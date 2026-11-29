@@ -1,4 +1,5 @@
 import logging
+from collections import defaultdict
 from functools import lru_cache
 from importlib.util import find_spec, module_from_spec, spec_from_file_location
 from pathlib import Path
@@ -70,11 +71,40 @@ def _model():
     return adapter.FoodAdapter(MODEL_DIR, device="cpu")
 
 
-def recognize(db, images):
-    if len(images) != 1:
-        raise AppException(
-            "VALIDATION_ERROR", "VietFood accepts one image per meal", 422
+def group_suggestions(candidates, scores, labels, foods, dish_ids, regions=None):
+    groups = defaultdict(list)
+    for row in candidates:
+        groups[row["model_label"]].append(row)
+    suggestions = []
+    for label, rows in groups.items():
+        masses = [
+            row["suggested_mass_g"]
+            for row in rows
+            if row["suggested_mass_g"] is not None
+        ]
+        food_ids = dict.fromkeys(
+            food_id for row in rows for food_id in row["candidate_food_ids"]
         )
+        suggestions.append(
+            {
+                "name": labels[label],
+                "confidence": max(scores[row["detection_id"]] for row in rows),
+                "grams": round(sum(masses), 2) if masses else None,
+                "detectionCount": len(rows),
+                "estimatedCount": len(masses),
+                "regions": [regions[row["detection_id"]] for row in rows]
+                if regions is not None
+                else [],
+                "dishes": [
+                    {"dishId": dish_ids[key], "name": foods[key]["name_vi"]}
+                    for key in food_ids
+                ],
+            }
+        )
+    return suggestions
+
+
+def recognize(db, images):
     if not available():
         raise AppException(
             "VISION_UNAVAILABLE", "VietFood assets or libraries missing", 503
@@ -92,7 +122,7 @@ def recognize(db, images):
                 "VISION_UNAVAILABLE", "Could not initialize VietFood", 503
             ) from exc
         try:
-            prediction = model.predict(images[0][1])
+            predictions = [model.predict(content) for _, content in images]
         except (
             UnidentifiedImageError,
             Image.DecompressionBombError,
@@ -106,26 +136,34 @@ def recognize(db, images):
     labels = {
         entry["model_label"]: entry["name_vi"] for entry in kb["mapping"]["entries"]
     }
-    scores = {
-        row["detection_id"]: row["confidence"] for row in prediction["detections"]
-    }
-    candidates = tools.adapter_candidates(kb, prediction)
+    candidates, scores, regions = [], {}, {}
+    warnings = set()
+    seen_images = set()
+    for index, prediction in enumerate(predictions):
+        width, height = prediction["image"]["width"], prediction["image"]["height"]
+        image_hash = prediction["image"]["sha256_rgb"]
+        if image_hash in seen_images:
+            raise AppException(
+                "DUPLICATE_IMAGE", "Do not upload the same image twice", 422
+            )
+        seen_images.add(image_hash)
+        warnings.update(prediction["warnings"])
+        for detection in prediction["detections"]:
+            key = (index, detection["detection_id"])
+            x1, y1, x2, y2 = detection["bbox_xyxy"]
+            scores[key] = detection["confidence"]
+            regions[key] = {
+                "imageIndex": index,
+                "bbox": (x1 / width, y1 / height, x2 / width, y2 / height),
+            }
+        for row in tools.adapter_candidates(kb, prediction):
+            candidates.append(row | {"detection_id": (index, row["detection_id"])})
     food_ids = {food_id for row in candidates for food_id in row["candidate_food_ids"]}
     dish_ids = {
         food_id: _import_food(db, foods[food_id], sources)
         for food_id in sorted(food_ids)
     }
-    suggestions = []
-    for row in candidates:
-        suggestions.append(
-            {
-                "name": labels[row["model_label"]],
-                "confidence": scores[row["detection_id"]],
-                "grams": row["suggested_mass_g"],
-                "dishes": [
-                    {"dishId": dish_ids[food_id], "name": foods[food_id]["name_vi"]}
-                    for food_id in row["candidate_food_ids"]
-                ],
-            }
-        )
-    return suggestions, prediction["warnings"]
+    return (
+        group_suggestions(candidates, scores, labels, foods, dish_ids, regions),
+        sorted(warnings),
+    )

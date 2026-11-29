@@ -234,11 +234,19 @@ class RecognitionDish(CamelModel):
     name: str
 
 
+class RecognitionRegion(CamelModel):
+    image_index: int = Field(ge=0, lt=3)
+    bbox: tuple[float, float, float, float]
+
+
 class RecognitionSuggestion(CamelModel):
     name: str
     confidence: float
     grams: float | None
     dishes: list[RecognitionDish]
+    detection_count: int = 1
+    estimated_count: int = 1
+    regions: list[RecognitionRegion] = Field(default_factory=list)
 
 
 class MealOutput(CamelModel):
@@ -255,6 +263,37 @@ class MealOutput(CamelModel):
     is_estimate: bool
     warnings: list[str]
     recognition: list[RecognitionSuggestion] | None = None
+
+
+class NutritionEstimate(CamelModel):
+    dish_name: str
+    value: float
+    method: Literal[
+        "similar_food_mean", "dish_energy_ratio_mean", "plain_food_assumption"
+    ]
+    sample_count: int
+    source_url: str
+
+
+class NutritionMetric(CamelModel):
+    key: str
+    label: str
+    unit: Literal["kcal", "g", "mg"]
+    value: float | None
+    known_items: int
+    total_items: int
+    estimated_items: int
+    available_subtotal: float | None
+    estimates: list[NutritionEstimate]
+
+
+class MealNutrition(CamelModel):
+    revision: int
+    metrics: list[NutritionMetric]
+
+
+class MealNutritionResponse(BaseModel):
+    data: MealNutrition
 
 
 class AssessmentOutput(CamelModel):

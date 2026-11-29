@@ -58,6 +58,8 @@ def test_upload_review_assess_and_keep_unverified_meal_as_draft(monkeypatch):
         assert uploaded.status_code == 201, uploaded.text
         meal_id = uploaded.json()["data"]["mealId"]
         assert uploaded.json()["data"]["status"] == "draft"
+        nutrition_path = f"/meals/{meal_id}/nutrition"
+        assert client.get(nutrition_path, headers=headers).status_code == 422
 
         added = client.post(
             f"/meals/{meal_id}/items",
@@ -65,7 +67,35 @@ def test_upload_review_assess_and_keep_unverified_meal_as_draft(monkeypatch):
             json={"dishId": dish_id, "grams": 125, "confirmWeight": True},
         )
         assert added.status_code == 201, added.text
-        assert added.json()["data"]["items"][0]["isEstimate"] is False
+        draft = added.json()["data"]
+        assert draft["items"][0]["isEstimate"] is False
+        nutrition = client.get(
+            nutrition_path, headers=headers, params={"revision": draft["revision"]}
+        )
+        assert nutrition.status_code == 200
+        metrics = {
+            metric["key"]: metric for metric in nutrition.json()["data"]["metrics"]
+        }
+        assert len(metrics) == 11
+        assert metrics["kcal"]["value"] == 125
+        assert metrics["sodiumMg"]["value"] is None
+        assert metrics["sodiumMg"]["knownItems"] == 0
+        assert (
+            client.get(
+                nutrition_path,
+                headers=headers,
+                params={"revision": draft["revision"] - 1},
+            ).status_code
+            == 409
+        )
+        assert (
+            client.post(
+                f"/meals/{meal_id}/medical-advice",
+                headers=headers,
+                json={"memberId": member_id, "revision": draft["revision"] - 1},
+            ).status_code
+            == 409
+        )
         assessed = client.post(
             f"/meals/{meal_id}/assessments",
             headers=headers,

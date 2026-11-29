@@ -1,0 +1,93 @@
+{
+  "version": "1.1.0",
+  "scope": "adult_meal_education",
+  "sources": {
+    "NIN_BP": {
+      "publisher": "Viện Dinh dưỡng",
+      "title": "Thực đơn tham khảo cho người tăng huyết áp",
+      "url": "https://viendinhduong.vn/vi/nutritional-issues/benh-khong-lay-nhiem/69ba84d64bf37fcbdd0230a3",
+      "section": "Nguyên tắc dinh dưỡng cho người tăng huyết áp",
+      "checked_on": "2026-11-27"
+    },
+    "NIN_DM": {
+      "publisher": "Viện Dinh dưỡng",
+      "title": "Chất bột đường có phải là 'kẻ thù' của cân nặng?",
+      "url": "https://viendinhduong.vn/vi/article/tin-tuc/6acb2fd7315608b1750d7302",
+      "section": "Theo dõi tổng carbohydrate ở người bệnh đái tháo đường",
+      "checked_on": "2026-11-27"
+    },
+    "BM_CKD": {
+      "publisher": "Bệnh viện Bạch Mai",
+      "title": "Khuyến cáo về liệu pháp dinh dưỡng cho người mắc bệnh thận",
+      "url": "https://bachmai.gov.vn/bai-viet/khuyen-cao-ve-lieu-phap-dinh-duong-cho-nguoi-mac-benh-than?id=062f64b7-ce17-4043-bd60-db884b3a550f",
+      "section": "Dinh dưỡng theo giai đoạn bệnh thận mạn",
+      "checked_on": "2026-11-27"
+    },
+    "BM_K": {
+      "publisher": "Bệnh viện Bạch Mai",
+      "title": "Dinh dưỡng cho người bệnh thận mạn tính điều trị bảo tồn",
+      "url": "https://bachmai.gov.vn/bai-viet/dinh-duong-cho-nguoi-benh-than-man-tinh-dieu-tri-bao-ton?id=ed4c4f1b-2b0d-56bb-1b4c-0ea5737276c5",
+      "section": "Hạn chế kali theo kết quả xét nghiệm",
+      "checked_on": "2026-11-27"
+    }
+  },
+  "rules": [
+    {
+      "id": "HTN_SODIUM",
+      "condition": "hypertension",
+      "title": "Natri và tăng huyết áp",
+      "tags": ["natri", "muối", "nước chấm"],
+      "nutrients": ["sodiumMg"],
+      "source_ids": ["NIN_BP"],
+      "review_status": "source_checked",
+      "content": "Natri góp vào lượng muối ăn trong ngày. Muối từ món chế biến sẵn và nước chấm cũng cần được tính.",
+      "advice": "Kiểm tra nước chấm, nước dùng và thực phẩm chế biến sẵn khi ghi bữa ăn. Đối chiếu tổng cả ngày với hướng dẫn đã được cung cấp cho bạn.",
+      "short_advice": "Kiểm tra natri trong nước chấm và cộng vào tổng cả ngày.",
+      "reference": {
+        "nutrient": "sodiumMg",
+        "limit": 2000,
+        "unit": "mg",
+        "period": "day",
+        "severity_if_reached": "caution",
+        "message": "Riêng natri ước tính trong bữa này đã chạm hoặc vượt mốc tham khảo cho cả ngày ở người trưởng thành.",
+        "excluded_conditions": ["kidney_disease"]
+      }
+    },
+    {
+      "id": "DM_CARB",
+      "condition": "diabetes",
+      "title": "Carbohydrate trong khẩu phần",
+      "tags": ["carbohydrate", "đái tháo đường", "bột đường"],
+      "nutrients": ["carbG"],
+      "source_ids": ["NIN_DM"],
+      "review_status": "source_checked",
+      "content": "Lượng carbohydrate của bữa ăn là thông tin để đối chiếu với kế hoạch ăn uống. Hồ sơ hiện chưa ghi típ đái tháo đường hoặc mục tiêu carbohydrate cá nhân.",
+      "advice": "Dùng tổng gram carbohydrate như một số liệu để trao đổi về khẩu phần với người phụ trách điều trị. Cần biết típ đái tháo đường và mục tiêu cá nhân trước khi đặt giới hạn.",
+      "short_advice": "Đối chiếu gram carbohydrate với kế hoạch ăn uống cá nhân, nếu đã có."
+    },
+    {
+      "id": "CKD_K",
+      "condition": "kidney_disease",
+      "title": "Kali và chức năng thận",
+      "tags": ["kali", "bệnh thận mạn", "xét nghiệm"],
+      "nutrients": ["potassiumMg"],
+      "source_ids": ["BM_K", "BM_CKD"],
+      "review_status": "source_checked",
+      "content": "Giới hạn kali cho bệnh thận mạn phụ thuộc vào xét nghiệm và phương pháp điều trị. Kali ước tính từ món ăn không cho biết nồng độ kali máu.",
+      "advice": "Dùng số liệu kali của bữa ăn khi trao đổi với đội điều trị. Việc cần giảm hay giữ lượng kali phụ thuộc kết quả xét nghiệm và kế hoạch dinh dưỡng của bạn.",
+      "short_advice": "Trao đổi về số liệu kali cùng kết quả xét nghiệm và kế hoạch dinh dưỡng."
+    },
+    {
+      "id": "CKD_P",
+      "condition": "kidney_disease",
+      "title": "Phốt pho trong bữa ăn",
+      "tags": ["phốt pho", "bệnh thận mạn", "phụ gia"],
+      "nutrients": ["phosphorusMg"],
+      "source_ids": ["BM_CKD"],
+      "review_status": "source_checked",
+      "content": "Nhu cầu điều chỉnh phốt pho thay đổi theo giai đoạn bệnh thận. Món chế biến sẵn có thể chứa phụ gia phốt phát.",
+      "advice": "Nếu dùng món đóng gói, ghi thêm thông tin phụ gia trên nhãn để chuyên gia dinh dưỡng đối chiếu với kế hoạch đang dùng.",
+      "short_advice": "Ghi thêm phụ gia phốt phát trên nhãn món đóng gói, nếu có."
+    }
+  ]
+}

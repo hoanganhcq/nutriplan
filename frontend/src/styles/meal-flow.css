@@ -2,12 +2,95 @@
   margin-inline: auto;
 }
 
-.meal-flow .capture-grid { align-items: start; }
+.meal-flow .capture-grid {
+  align-items: start;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr);
+}
 .meal-flow .upload-zone { justify-items: center; }
 .meal-flow .upload-zone:focus-within { outline: 3px solid #d6ad58; }
+.meal-flow .button--primary { justify-self: start; }
+.meal-flow .capture-grid > .panel:first-child { min-width: 0; }
+.meal-flow .photo-preview { width: 100%; min-width: 0; }
+.meal-flow .photo-preview__tabs, .photo-list li, .meal-save {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .6rem;
+}
+.meal-flow .photo-preview__tabs { margin-bottom: .65rem; }
+.meal-flow .photo-preview__tabs button[aria-pressed="true"] {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+.photo-preview__image { position: relative; overflow: hidden; border-radius: .65rem; }
+.meal-flow .photo-preview__image img { display: block; width: 100%; height: auto; max-height: none; }
+.detection-box {
+  position: absolute;
+  border: 3px solid #ffe76b;
+  box-shadow: 0 0 0 1px #172519, inset 0 0 0 1px #172519;
+  pointer-events: none;
+}
+.detection-box span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: max-content;
+  max-width: 120px;
+  padding: .1rem .35rem;
+  background: #ffe76b;
+  color: #172519;
+  font-size: .75rem;
+  font-weight: 750;
+  line-height: 1.3;
+}
+.detection-box--right span { left: auto; right: 0; }
+.meal-flow .capture-grid--review .preview-panel { min-height: auto; }
+@media (max-width: 900px) {
+  .meal-flow .capture-grid { grid-template-columns: minmax(0, 1fr); }
+  .meal-flow .capture-grid--review .preview-panel { grid-row: 1; }
+}
+.photo-list { margin: 0; padding: 0; list-style: none; overflow-wrap: anywhere; }
+.photo-list li + li { margin-top: .25rem; }
+.meal-add { border-top: 1px solid var(--color-line); padding-top: .7rem; }
+.meal-add form { padding-top: .9rem; }
+.dish-picker { position: relative; display: grid; gap: .25rem; width: min(22rem, 100%); }
+.dish-picker__popup {
+  position: absolute;
+  z-index: 2;
+  inset: calc(100% + .2rem) 0 auto;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: .5rem;
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+.dish-picker__popup ul {
+  max-height: 15rem;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dish-picker__popup li, .dish-picker__popup p { padding: .55rem .75rem; }
+.dish-picker__popup li { cursor: pointer; overflow-wrap: anywhere; }
+.dish-picker__popup li:is(:hover, [data-active="true"], [aria-selected="true"]) {
+  color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+.meal-add summary, .advice-details summary {
+  width: fit-content;
+  color: var(--color-accent);
+  background: var(--color-accent-soft);
+  padding: .35rem .7rem;
+  border-radius: .5rem;
+  cursor: pointer;
+  font-weight: 700;
+}
+.meal-save { margin-bottom: 1rem; }
 
 .meal-flow__controls {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   border: 0;
   padding: 0;
@@ -18,6 +101,7 @@
 .meal-panel {
   display: grid;
   gap: .75rem;
+  min-width: 0;
   border: 1px solid var(--color-line);
   border-radius: 1rem;
   padding: 1.25rem;
@@ -30,8 +114,9 @@
 .meal-panel article { display: grid; gap: .5rem; min-width: 0; }
 .meal-row, .meal-checkbox { display: flex; gap: .75rem; align-items: end; flex-wrap: wrap; }
 .meal-checkbox { align-items: center; }
-.meal-flow label:not(.meal-checkbox) { display: grid; gap: .25rem; max-width: 100%; }
+.meal-flow label:not(.meal-checkbox) { display: grid; gap: .25rem; min-width: 0; max-width: 100%; }
 .meal-flow :is(input:not([type="checkbox"]), select, button) {
+  min-width: 0;
   min-height: 2.5rem;
   max-width: 100%;
   border: 1px solid var(--color-line);
@@ -48,6 +133,11 @@
 .meal-flow button:disabled { opacity: .55; }
 .meal-totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: .75rem; }
 .meal-totals dd { margin: 0; font-weight: 650; }
+.nutrition-subtotal, .nutrition-estimates small { display: block; }
+.nutrition-estimates { margin-top: .25rem; font-size: .8rem; font-weight: 500; }
+.nutrition-estimates summary { color: var(--color-accent); cursor: pointer; }
+.nutrition-estimates ul { margin: .3rem 0 0; padding-inline-start: 1rem; overflow-wrap: anywhere; }
+.nutrition-estimates li + li { margin-top: .3rem; }
 .meal-error { color: #942123; }
 
 .menu-panel { margin-bottom: 1.25rem; }
@@ -62,3 +152,38 @@
 }
 .menu-list { list-style: none; margin: 0; padding: 0; }
 .menu-list > li + li { margin-top: .6rem; }
+
+.advice-panel .advice-card {
+  padding: 1rem;
+  border: 1px solid #dbe7df;
+  border-left: 4px solid #568169;
+  border-radius: .75rem;
+  background: #f6faf5;
+}
+.advice-panel .advice-card[data-kind="threshold_reached"] { border-left-color: #b77819; background: #fff8e9; }
+.advice-panel .advice-card[data-kind="insufficient_data"] { border-left-color: #77838b; background: #f6f8f9; }
+.advice-card__header { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem; }
+.advice-level { width: fit-content; padding: .25rem .65rem; border-radius: 1rem; font-size: .85rem; font-weight: 700; }
+.advice-level--no_impact { color: #14532d; background: #dcfce7; }
+.advice-level--moderate { color: #244469; background: #e0efff; }
+.advice-level--caution { color: #713f12; background: #fef3c7; }
+.advice-level--danger { color: #8c1b24; background: #fee2e2; }
+.advice-level--extreme { color: #fff; background: #701a33; }
+.advice-level--unknown { color: #374151; background: #edf1f3; }
+.advice-facts, .advice-sources { margin: 0; padding-left: 1.2rem; }
+.advice-sources small { display: block; }
+.advice-action { font-size: 1.06rem; font-weight: 650; overflow-wrap: anywhere; }
+.advice-details { display: inline; font-size: .85rem; }
+.advice-details summary { display: inline-block; padding: .15rem .45rem; }
+.meal-add summary:focus-visible, .advice-details summary:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+.advice-details__content {
+  margin-top: .5rem;
+  padding: .6rem .8rem;
+  border: 1px solid var(--color-line);
+  border-radius: .5rem;
+  background: var(--color-surface);
+  font-weight: 400;
+}

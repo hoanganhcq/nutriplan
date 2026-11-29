@@ -17,12 +17,13 @@ from app.schemas.e2e import (
     ManualMealInput,
     MealItemUpdate,
     MealListResponse,
+    MealNutritionResponse,
     MealResponse,
     MealUndoResponse,
     UndoInput,
 )
 from app.schemas.error import ErrorResponse
-from app.services import assessment_service, meal_service
+from app.services import assessment_service, meal_service, medical_advice
 
 router = APIRouter(
     prefix="/meals",
@@ -35,6 +36,11 @@ router = APIRouter(
 
 class ClarificationAnswer(BaseModel):
     answer: str = Field(min_length=1, max_length=1000)
+
+
+class MealAdviceInput(BaseModel):
+    member_id: int = Field(alias="memberId", gt=0)
+    revision: int | None = Field(default=None, ge=0)
 
 
 @router.post("", status_code=201, response_model=MealResponse)
@@ -115,6 +121,20 @@ def get_meal(meal_id: int, session=Depends(get_current_session), db=Depends(get_
     return {"data": meal_service.detail(db, session["session_id"], meal_id)}
 
 
+@router.get("/{meal_id}/nutrition", response_model=MealNutritionResponse)
+def get_nutrition(
+    meal_id: int,
+    revision: int | None = Query(None, ge=0),
+    session=Depends(get_current_session),
+    db=Depends(get_db),
+):
+    return {
+        "data": meal_service.full_nutrition(
+            db, session["session_id"], meal_id, revision
+        )
+    }
+
+
 @router.patch("/{meal_id}/items/{item_id}", response_model=MealResponse)
 def patch_item(
     meal_id: int,
@@ -176,6 +196,20 @@ def get_assessments(
     return {
         "data": assessment_service.get_assessments(
             db, session["session_id"], meal_id, member_id
+        )
+    }
+
+
+@router.post("/{meal_id}/medical-advice")
+def get_medical_advice(
+    meal_id: int,
+    payload: MealAdviceInput,
+    session=Depends(get_current_session),
+    db=Depends(get_db),
+):
+    return {
+        "data": medical_advice.for_meal(
+            db, session["session_id"], meal_id, payload.member_id, payload.revision
         )
     }
 

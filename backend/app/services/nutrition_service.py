@@ -1,9 +1,98 @@
+import json
+from functools import lru_cache
+
+from app.services import vietfood
+
 KEYS = {
     "kcal": "kcal_per_100g",
     "proteinG": "protein_per_100g",
     "carbG": "carb_per_100g",
     "fatG": "fat_per_100g",
 }
+
+METRICS = {
+    "kcal": ("energy_kcal", "kcal_per_100g", "Năng lượng", "kcal"),
+    "proteinG": ("protein_g", "protein_per_100g", "Chất đạm", "g"),
+    "carbG": ("carb_g", "carb_per_100g", "Carbohydrate", "g"),
+    "fatG": ("fat_g", "fat_per_100g", "Chất béo", "g"),
+    "satFatG": ("sat_fat_g", None, "Chất béo bão hòa", "g"),
+    "sugarG": ("sugar_g", "sugar_per_100g", "Đường tổng số", "g"),
+    "addedSugarG": ("added_sugar_g", None, "Đường bổ sung", "g"),
+    "fiberG": ("fiber_g", "fiber_per_100g", "Chất xơ", "g"),
+    "sodiumMg": ("sodium_mg", "sodium_mg_per_100g", "Natri", "mg"),
+    "potassiumMg": ("potassium_mg", "potassium_mg_per_100g", "Kali", "mg"),
+    "phosphorusMg": ("phosphorus_mg", "phosphorus_mg_per_100g", "Phốt pho", "mg"),
+}
+
+
+@lru_cache(maxsize=1)
+def _load_estimates():
+    path = vietfood.KB_DIR / "data/nutrition_estimates.json"
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def calculate(items, *, include_estimates=False):
+    catalog = {}
+    if any(item.get("vietfood_food_id") for item in items):
+        _, _, catalog, _ = vietfood._catalog()
+    estimates = _load_estimates() if include_estimates and catalog else {}
+
+    metrics = []
+    for key, (kb_key, column, label, unit) in METRICS.items():
+        amounts = []
+        estimated = []
+        for item in items:
+            if not item.get("confirmed_weight_g"):
+                continue
+            food = catalog.get(item.get("vietfood_food_id"))
+            if food:
+                nutrition = food["nutrition"]
+                value = nutrition["values"][kb_key]
+                basis = nutrition["basis_g"]
+            elif item.get("source_name") and item.get("source_url"):
+                value, basis = item.get(column), 100
+            else:
+                continue
+            if value is not None:
+                amounts.append(float(value) * float(item["confirmed_weight_g"]) / basis)
+            elif food and estimates:
+                entry = estimates["foods"].get(food["food_id"], {}).get(kb_key)
+                if entry:
+                    estimated.append(
+                        {
+                            "dishName": food["name_vi"],
+                            "value": entry["value"]
+                            * float(item["confirmed_weight_g"])
+                            / estimates["basis_g"],
+                            "method": entry["method"],
+                            "sampleCount": len(entry["samples"]),
+                            "sourceUrl": estimates["sources"][entry["sourceId"]],
+                        }
+                    )
+        count = len(amounts) + len(estimated)
+        subtotal = sum(amounts) + sum(entry["value"] for entry in estimated)
+        metrics.append(
+            {
+                "key": key,
+                "label": label,
+                "unit": unit,
+                "value": subtotal if count and count == len(items) else None,
+                "knownItems": len(amounts),
+                "totalItems": len(items),
+            }
+        )
+        if include_estimates:
+            metrics[-1].update(
+                {
+                    "estimatedItems": len(estimated),
+                    "availableSubtotal": subtotal if count else None,
+                    "estimates": [
+                        entry | {"value": round(entry["value"], 2)}
+                        for entry in estimated
+                    ],
+                }
+            )
+    return metrics
 
 
 def portion(food, grams):

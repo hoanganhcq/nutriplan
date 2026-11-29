@@ -14,8 +14,8 @@ MAGIC = {
 
 
 async def validate_images(files):
-    if not 1 <= len(files) <= 5:
-        raise AppException("VALIDATION_ERROR", "Provide 1 to 5 images", 422)
+    if not 1 <= len(files) <= 3:
+        raise AppException("VALIDATION_ERROR", "Provide 1 to 3 images", 422)
     result = []
     for file in files:
         mime = file.content_type
@@ -60,6 +60,27 @@ def owned(db, session_id, meal_id, lock=False):
     if not row:
         raise AppException("NOT_FOUND", "Meal not found", 404)
     return row
+
+
+def nutrition_inputs(db, session_id, meal_id, expected_revision):
+    row = owned(db, session_id, meal_id)
+    if expected_revision is not None and row["revision"] != expected_revision:
+        raise AppException("STALE_MEAL", "Meal has changed; reload the draft", 409)
+    return row, meal_repository.items(db, meal_id)
+
+
+def full_nutrition(db, session_id, meal_id, expected_revision):
+    row, items = nutrition_inputs(db, session_id, meal_id, expected_revision)
+    if not items or any(not item["confirmed_weight_g"] for item in items):
+        raise AppException(
+            "VALIDATION_ERROR", "Confirm the weight of all dishes first", 422
+        )
+    metrics = nutrition_service.calculate(items, include_estimates=True)
+    for metric in metrics:
+        for key in ("value", "availableSubtotal"):
+            if metric[key] is not None:
+                metric[key] = round(metric[key], 2)
+    return {"revision": row["revision"], "metrics": metrics}
 
 
 def detail(db, session_id, meal_id):

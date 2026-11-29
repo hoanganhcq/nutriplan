@@ -33,6 +33,9 @@ def items(db, meal_id):
     return db.execute(
         """SELECT i.*, f.name, f.category, f.kcal_per_100g, f.protein_per_100g,
                   f.carb_per_100g, f.fat_per_100g, f.source_name, f.source_url,
+                  f.sodium_mg_per_100g, f.potassium_mg_per_100g,
+                  f.phosphorus_mg_per_100g, f.sugar_per_100g, f.fiber_per_100g,
+                  f.vietfood_food_id,
                   f.ingredients, f.allergen_codes, f.allergen_verified, f.texture
            FROM MEAL_ITEM i JOIN FOOD_ITEM f ON f.food_id = i.food_id
            WHERE i.meal_id = %s ORDER BY i.meal_item_id""",

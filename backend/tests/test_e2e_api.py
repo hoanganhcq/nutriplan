@@ -24,6 +24,25 @@ def test_upload_rejects_bad_signature_without_database():
         app.dependency_overrides.clear()
 
 
+def test_upload_rejects_four_images_before_recognition():
+    app.dependency_overrides[get_current_session] = lambda: {"session_id": 1}
+    app.dependency_overrides[get_db] = lambda: DummyDB()
+    try:
+        with TestClient(app) as client:
+            response = client.post(
+                "/meals/analyze",
+                data={"householdId": "1"},
+                files=[
+                    ("images", (f"{index}.png", b"bad", "image/png"))
+                    for index in range(4)
+                ],
+            )
+        assert response.status_code == 422
+        assert response.json()["error"]["message"] == "Provide 1 to 3 images"
+    finally:
+        app.dependency_overrides.clear()
+
+
 def test_new_private_endpoints_require_session():
     app.dependency_overrides[get_db] = lambda: DummyDB()
     try:

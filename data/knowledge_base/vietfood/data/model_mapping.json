@@ -449,8 +449,14 @@
       "model_label": "Nam",
       "name_vi": "Nấm",
       "supported_output": true,
-      "candidate_food_ids": [],
-      "status": "no_verified_nutrition_variant",
+      "candidate_food_ids": [
+        "NIN_F_4127",
+        "NIN_F_4128",
+        "NIN_F_4129",
+        "NIN_F_4130",
+        "NIN_F_4133"
+      ],
+      "status": "requires_user_variant_selection",
       "automatic_mapping": false
     },
     {
@@ -458,8 +464,10 @@
       "model_label": "Oc",
       "name_vi": "Ốc",
       "supported_output": true,
-      "candidate_food_ids": [],
-      "status": "no_verified_nutrition_variant",
+      "candidate_food_ids": [
+        "NIN_F_8074002"
+      ],
+      "status": "requires_user_variant_selection",
       "automatic_mapping": false
     },
     {

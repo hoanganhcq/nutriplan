@@ -58,8 +58,9 @@ backend không tự tạo hoặc tự sửa schema khi khởi động.
 
 ### Chụp bữa ăn bằng VietFood
 
-Luồng giao diện dùng phiên và hồ sơ thật, gửi một ảnh qua `POST /meals/analyze`,
-rồi dùng các API bữa ăn hiện có để xác nhận món, sửa gram và đánh giá hồ sơ.
+Luồng giao diện dùng phiên và hồ sơ thật, gửi tối đa ba ảnh qua
+`POST /meals/analyze`. Ảnh kết quả hiển thị các vùng nhận diện. Các vùng cùng
+nhãn được gộp thành một gợi ý với tổng gram ước lượng để người dùng kiểm tra.
 Chọn `VISION_PROVIDER=vietfood` trong `backend/.env` để chạy hai checkpoint
 trên CPU. MySQL lấy cấu hình từ `DATABASE_URL` của bạn.
 
@@ -92,6 +93,68 @@ phép bổ sung món thủ công. **Nhật ký** hiển thị bữa đã xác nh
 Bộ quy tắc hiện có quyết định bữa ăn có thể xác nhận hay cần giữ nháp.
 Giải thích lấy từ endpoint mẫu của backend. Hồ sơ y khoa cần dữ liệu và
 quy tắc đã xác minh để đánh giá.
+
+## Gợi ý dinh dưỡng theo hồ sơ
+
+Sau khi chốt món và gram, bấm **Tính dinh dưỡng** để mở hai khung kết quả.
+`GET /meals/{mealId}/nutrition?revision=...` trả 11 chỉ số, gồm số món có dữ
+liệu, số món được ước tính, nguồn và tạm tính nếu còn thiếu món.
+`POST /meals/{mealId}/medical-advice` dùng số liệu gốc của đúng món và cùng
+phiên bản bữa ăn để đối chiếu các chất liên quan đến hồ sơ. Cần cấp quyền
+**Lưu hồ sơ sức khỏe**. Bấm mã ở cuối mỗi gợi ý để xem nội dung trong KB và nguồn.
+
+Danh mục gốc dùng số liệu theo 100 g phần ăn được. Các giá trị hỗ trợ hiển thị
+nằm trong `data/knowledge_base/vietfood/data/nutrition_estimates.json`.
+Mỗi ước tính ghi cách tính, nguồn và mã mẫu. Trung bình lấy theo các mẫu thực
+phẩm tương đồng về nhóm và cách chế biến, hoặc theo tỉ lệ lượng chất trên năng
+lượng của các biến thể món tương ứng. Tỉ lệ từ trang món ăn dùng lượng chất và
+năng lượng của cùng mẫu, rồi quy chiếu sang kcal/100 g của bản ghi gốc.
+Giá trị 0 cho đường bổ sung chỉ áp dụng theo giả định món nguyên chất hoặc chế
+biến đơn giản, luôn hiển thị là ước tính. Cơ sở này chỉ đại diện các mẫu công
+bố phù hợp. Các ước tính dành cho khung dinh dưỡng và nằm ngoài luồng cảnh báo
+y khoa, đánh giá lưu bữa và LLM.
+
+Để tạo lại dữ liệu, tải các trang của hai feed ghi tại `data/knowledge_base/vietfood/data/sources.json`,
+gộp trường `data` của mỗi feed thành một mảng JSON, rồi chạy từ gốc dự án.
+
+```powershell
+py -3 ai/src/rag/build_nutrition_estimates.py nin-food.json nin-dish.json --checked-on YYYY-MM-DD
+```
+
+KB hoạt động nằm ở
+`data/knowledge_base/vietfood/data/meal_advice_kb.json`. Mỗi mục có mã ổn định,
+nhóm bệnh, chất dinh dưỡng, thẻ, nội dung, hai cách diễn đạt đã soạn, trạng thái
+rà nguồn, ngưỡng và mức cảnh báo nếu có, cùng liên kết đến đoạn được tham chiếu. KB lâm sàng thử nghiệm
+và bản thiết kế cảnh báo cũ được giữ làm tài liệu. Tình trạng `source_checked`
+xác nhận đã đối chiếu nguồn công khai.
+
+Mốc natri từ tài liệu tăng huyết áp có phạm vi cả ngày. Hệ thống chỉ phát hiện
+khi riêng bữa đã chạm mốc này và hiển thị thiếu dữ liệu nếu thiếu trị số natri.
+Khi hồ sơ có bệnh thận kèm theo, ưu tiên mục tiêu do đội điều trị đặt.
+Chỉ số dinh dưỡng của một bữa chưa đủ để suy ra tình trạng cấp cứu hoặc kết luận
+bữa ăn không ảnh hưởng. Ba nhãn tương ứng được dành cho quy tắc có căn cứ sau này.
+Hồ sơ dưới 18 tuổi nằm ngoài phạm vi áp dụng. Trạng thái lưu bữa ăn vẫn theo API đánh giá.
+
+Tuỳ chọn LLM tương thích Chat Completions cấu hình ở `backend/.env`:
+
+```dotenv
+MEDICAL_LLM_URL=https://API_CUA_NHOM/v1/chat/completions
+MEDICAL_LLM_MODEL=TEN_MODEL
+MEDICAL_LLM_API_KEY=KHOA_CUA_NHOM
+```
+
+Sau khi hộ gia đình bật quyền LLM, API gửi mã quy tắc, số liệu dinh dưỡng liên
+quan và cách diễn đạt trong KB. LLM chỉ trả danh sách mã dùng cách viết ngắn.
+Backend giữ quyền quyết định cảnh báo, nguồn và con số. Khi thiếu cấu hình,
+chưa cấp quyền, hoặc nhà cung cấp trả lỗi, giữ cách diễn đạt mặc định từ KB.
+
+Kiểm thử bằng MySQL local đã khởi tạo, chạy từ thư mục `backend`.
+
+```powershell
+& ./.venv/Scripts/python.exe -m pytest tests/test_meal_flow_integration.py -q
+```
+
+Bộ kiểm thử 10 hồ sơ giả lập và phản hồi LLM mô phỏng được giữ trên máy phát triển.
 
 ## Database development và dữ liệu demo
 
