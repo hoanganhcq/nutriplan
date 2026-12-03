@@ -1,4 +1,5 @@
-const apiUrl = (import.meta.env?.VITE_API_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');
+// Empty in development uses the Vite /api proxy. Production builds require HTTPS.
+const apiUrl = (import.meta.env?.VITE_API_URL || '/api').replace(/\/$/, '');
 const sessionKey = 'nutriplan-session';
 
 export function currentSession() {

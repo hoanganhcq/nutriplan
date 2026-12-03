@@ -21,8 +21,13 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
+build/
+*.egg-info/
 .coverage
 htmlcov/
+playwright-report/
+test-results/
+tests/reports/*.xml
 
 # Local database and session
 backend/meal_analysis.db

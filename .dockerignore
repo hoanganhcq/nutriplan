@@ -1,0 +1,20 @@
+# Allow-list: no env, VCS, models, tests, or node_modules in build context.
+**
+!backend/
+!backend/Dockerfile
+!backend/pyproject.toml
+!backend/app/
+!backend/app/**
+!ai/
+!ai/src/
+!ai/src/**
+!data/
+!data/knowledge_base/
+!data/knowledge_base/vietfood/
+!data/knowledge_base/vietfood/data/
+!data/knowledge_base/vietfood/data/*.json
+!data/knowledge_base/vietfood/schemas/
+!data/knowledge_base/vietfood/schemas/*.json
+**/__pycache__/
+**/*.pyc
+**/.env*

@@ -1,0 +1,180 @@
+name: MVP checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: mvp-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      VITE_API_URL: https://api.example.invalid
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Record the tested revision and Node runtime
+        run: |
+          mkdir -p "$RUNNER_TEMP/nutriplan-frontend"
+          git rev-parse HEAD > "$RUNNER_TEMP/nutriplan-frontend/commit.txt"
+          node --version > "$RUNNER_TEMP/nutriplan-frontend/node.txt"
+          npm --version > "$RUNNER_TEMP/nutriplan-frontend/npm.txt"
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: frontend-linux-evidence
+          retention-days: 7
+          path: |
+            frontend/playwright-report
+            frontend/test-results
+            ${{ runner.temp }}/nutriplan-frontend
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: isolated-ci-only
+          MYSQL_ROOT_HOST: '%'
+          MYSQL_DATABASE: nutriplan
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -pisolated-ci-only"
+          --health-interval=5s --health-timeout=5s --health-retries=30
+    env:
+      DATABASE_URL: mysql://root:isolated-ci-only@127.0.0.1:3306/nutriplan
+      ENVIRONMENT: test
+      VISION_PROVIDER: unavailable
+      NUTRIPLAN_CI_DATABASE: '1'
+      RUN_MYSQL_SUPPORT_TESTS: '1'
+      CORS_ORIGINS: '["http://localhost:5173"]'
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: backend/pyproject.toml
+      - run: pip install '.[dev,ai-test]'
+      - run: python -m pip check
+      - name: Capture Linux Python 3.12 dependencies (not approved constraints)
+        run: |
+          python scripts/capture_ci_environment.py --expect-linux-py312 --output-dir "$RUNNER_TEMP/nutriplan-backend"
+          git rev-parse HEAD > "$RUNNER_TEMP/nutriplan-backend/commit.txt"
+      - run: python -m app.db.schema_admin --apply
+      - name: Require actual MySQL 8.4 and case-sensitive uppercase table names
+        run: python scripts/check_ci_database.py
+      - run: python -m app.db.schema_admin --apply
+      - run: python -m app.db.schema_admin --check
+      - run: python -m pytest -q --junitxml=../tests/reports/backend.xml
+      - name: AI contract and knowledge-base tests (no neural inference)
+        working-directory: .
+        run: python -m pytest -q ai/tests/evaluation --junitxml=tests/reports/ai.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: backend-linux-evidence
+          retention-days: 7
+          path: |
+            tests/reports/backend.xml
+            tests/reports/ai.xml
+            ${{ runner.temp }}/nutriplan-backend
+  linux-image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build the API image from the repository root
+        run: |
+          mkdir -p "$RUNNER_TEMP/nutriplan-image"
+          git rev-parse HEAD > "$RUNNER_TEMP/nutriplan-image/commit.txt"
+          docker build -f backend/Dockerfile -t nutriplan-api:ci .
+          docker image inspect nutriplan-api:ci > "$RUNNER_TEMP/nutriplan-image/image.json"
+      - name: Start an isolated CI MySQL 8.4 (no existing database or volume)
+        run: |
+          docker network create nutriplan-ci
+          docker run -d --name mysql --network nutriplan-ci \
+            -e MYSQL_DATABASE=nutriplan -e MYSQL_USER=ci_app \
+            -e MYSQL_PASSWORD=isolated-ci-only -e MYSQL_ROOT_PASSWORD=isolated-ci-only \
+            --health-cmd='mysqladmin ping -h 127.0.0.1 -pisolated-ci-only' \
+            --health-interval=2s --health-timeout=3s --health-retries=60 mysql:8.4
+          for attempt in {1..60}; do
+            if [ "$(docker inspect --format '{{.State.Health.Status}}' mysql)" = healthy ]; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo 'CI MySQL did not become healthy within 120s' >&2
+          exit 1
+      - name: Initialize the image database and verify migration idempotence
+        run: |
+          for operation in --apply --apply --check; do
+            docker run --rm --network nutriplan-ci \
+              -e DATABASE_URL=mysql://ci_app:isolated-ci-only@mysql:3306/nutriplan \
+              -e ENVIRONMENT=production -e VISION_PROVIDER=unavailable \
+              -e 'CORS_ORIGINS=["https://app.example.invalid"]' \
+              nutriplan-api:ci python -m app.db.schema_admin "$operation"
+          done
+      - name: Start the production image using Railway's PORT variable
+        run: |
+          docker run -d --name api --network nutriplan-ci -p 127.0.0.1:8010:8765 \
+            -e PORT=8765 -e DATABASE_CONNECT_TIMEOUT_SECONDS=1 \
+            -e DATABASE_URL=mysql://ci_app:isolated-ci-only@mysql:3306/nutriplan \
+            -e ENVIRONMENT=production -e VISION_PROVIDER=unavailable \
+            -e 'CORS_ORIGINS=["https://app.example.invalid"]' nutriplan-api:ci
+      - name: Probe the real image with a ready database and disabled AI
+        run: python backend/scripts/smoke_ci_image.py --database up
+      - name: Verify image schema, package data and repository-relative KB
+        run: |
+          docker exec -i -e NUTRIPLAN_CI_DATABASE=1 api python - < backend/scripts/check_ci_database.py
+          docker exec api python -c 'from app.services.vietfood import _catalog; from app.db.schema_admin import schema_statements; assert len(_catalog()[2]) == 150; assert len(schema_statements()) == 19'
+          test "$(docker exec api id -u)" = 10001
+          docker exec api python -m pip check
+          docker exec -i api python - --expect-linux-py312 --output-dir /tmp/nutriplan-evidence < backend/scripts/capture_ci_environment.py
+          docker cp api:/tmp/nutriplan-evidence/. "$RUNNER_TEMP/nutriplan-image/"
+      - name: Stop only the CI database and require readiness to fail
+        run: |
+          docker stop mysql
+          python backend/scripts/smoke_ci_image.py --database down
+      - name: Collect container logs and clean up disposable resources
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/nutriplan-image"
+          if docker inspect api >/dev/null 2>&1; then
+            docker logs api > "$RUNNER_TEMP/nutriplan-image/api.log" 2>&1
+          fi
+          if docker inspect mysql >/dev/null 2>&1; then
+            docker logs mysql > "$RUNNER_TEMP/nutriplan-image/mysql.log" 2>&1
+          fi
+          docker rm -fv api mysql 2>/dev/null || true
+          docker network rm nutriplan-ci 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: image-linux-evidence
+          retention-days: 7
+          path: ${{ runner.temp }}/nutriplan-image

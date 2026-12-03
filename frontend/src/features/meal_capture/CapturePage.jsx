@@ -93,6 +93,9 @@ export default function CapturePage() {
     body.set('memberIds', JSON.stringify([Number(memberId)]));
     body.set('mealType', mealType);
     action.run(async () => {
+      const vision = await request('/services/vision');
+      // The backend separately enforces the household's explicit AI consent.
+      body.set('useExternalVision', String(vision.provider === 'http'));
       const result = await request('/meals/analyze', { method: 'POST', body });
       updateMeal(result.data);
       setSuggestions((result.data.recognition || []).map((item, index) => ({ ...item, index })));
