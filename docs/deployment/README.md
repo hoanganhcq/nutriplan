@@ -8,6 +8,14 @@ deploy hoặc kết nối DB production.
 
 Đọc theo thứ tự:
 
+**Đợt controlled staging hiện tại:** bắt đầu tại
+[hướng dẫn tuần tự MySQL/Backend trước](./controlled-staging.md),
+[env Backend staging](./staging-backend.env.example) và
+[checklist browser E2E thật](./staging-e2e-checklist.md).
+Giữ PR #6 chưa merge; Backend ban đầu private. Trước khi public ingress cần cơ chế
+chặn người ngoài thực sự, chưa có trong revision đã test. Tài liệu mới cũng ghi
+thay đổi Railway Config as Code và kiểm tra Effective Configuration cho service mới.
+
 1. [Báo cáo readiness và các BLOCKED](./readiness-report.md).
 2. [Cấu trúc, API và database](./architecture.md).
 3. [Biến môi trường](./environment.md).

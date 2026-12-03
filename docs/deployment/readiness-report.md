@@ -13,6 +13,28 @@ Public với dữ liệu sức khỏe thật vẫn NO-GO (B02–B06).** Các m�
 cần được xử lý trước nghiệm thu tương ứng.
 Không diễn giải trạng thái health 200 thành mọi tính năng nghiệp vụ đã sẵn sàng.
 
+## Checkpoint controlled staging mới
+
+Rà soát trước khi commit bổ sung staging: PR #6 vẫn open/chưa merge, source HEAD
+`acc40d0e1dc8b02fcd13d42c7efbfd67253a3c8e`; [run cuối 47174397366](https://github.com/hoanganhcq/nutriplan/actions/runs/47174397366)
+vẫn completed/success cả ba job. Merge checkout SHA
+`c181e72d159598e5d4e5f262d8aac91bc800863a`. Ba ZIP artifacts đã lưu và kiểm hashes
+ở thư mục local Git-ignored `.deployment-evidence/47174397366/`.
+
+Trạng thái Settings được đọc thực tế: main chưa được bảo vệ (`Branch not protected`),
+rulesets trống. Người vận hành cần đặt required checks, agent chưa sửa settings.
+Kế hoạch từng gate ở [controlled-staging](./controlled-staging.md). Tài liệu/env
+mới của giai đoạn này được commit có chọn lọc theo phê duyệt, chưa áp dụng cloud;
+source deployment phải chọn HEAD mới sau CI thay vì main cũ hoặc SHA merge tạm.
+
+**Cho phép chuẩn bị/deploy private sau phê duyệt chi phí; chưa cho phép mở ingress
+nghiệp vụ public chỉ dựa vào CI.** Backend revision hiện tại chưa có tester gate;
+Frontend Authentication không tự bảo vệ Railway API. Thiết kế proxy cùng origin +
+gateway token cần implement/review/CI riêng hoặc dùng gateway/VPN đã xác minh.
+Railway docs hiện đánh dấu `railway.toml` deprecated cho service mới: cần kiểm
+Effective Configuration thực tế trước cloud, không dùng file config cũ làm bằng
+chứng rằng nền tảng đã sẵn sàng. Không đổi schema/dependencies/nghiệp vụ trong lượt này.
+
 ## Bằng chứng gate CI ngày 2026-12-04
 
 - [Run Linux đầu tiên 47171097137](https://github.com/hoanganhcq/nutriplan/actions/runs/47171097137),

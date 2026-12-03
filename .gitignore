@@ -28,6 +28,7 @@ htmlcov/
 playwright-report/
 test-results/
 tests/reports/*.xml
+/.deployment-evidence/
 
 # Local database and session
 backend/meal_analysis.db

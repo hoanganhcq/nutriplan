@@ -1,5 +1,12 @@
 # Runbook Vercel + Railway + MySQL
 
+> Bổ sung 2026-12-04: cho service staging **mới**, ưu tiên
+> [controlled-staging](./controlled-staging.md), theo checkpoint GitHub → MySQL →
+> bootstrap → API private → ingress gate → FE. Hướng dẫn này có cập nhật chính sách
+> Railway `railway.toml` deprecated; các bước Config as Code dưới đây là tham chiếu
+> legacy, không đảm bảo áp dụng nguyên trạng cho service mới. Không mở domain API
+> khi chưa có staging ingress gate; CORS không phải hạn chế người thử.
+
 Tài liệu để người vận hành thực hiện sau khi giải quyết [BLOCKED](./readiness-report.md).
 Các bước cloud dưới đây chưa được chạy. Không có chi phí/cloud credential nào được
 sử dụng trong đợt chuẩn bị repository.

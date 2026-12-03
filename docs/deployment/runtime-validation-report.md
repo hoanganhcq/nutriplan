@@ -1,5 +1,12 @@
 # Kết quả kiểm thử thực tế
 
+> Rà soát trước controlled staging 2026-12-04: PR #6 vẫn mở, HEAD `acc40d0…`,
+> [run cuối 47174397366](https://github.com/hoanganhcq/nutriplan/actions/runs/47174397366)
+> được đọc lại và vẫn success 3/3. Artifacts đã lưu local và đối chiếu hashes.
+> Cloud MySQL/Backend/Frontend và browser E2E thật vẫn NOT_RUN. Xem
+> [controlled-staging](./controlled-staging.md) để thực hiện lần lượt;
+> không dùng trạng thái CI để bỏ qua gate quyền truy cập/ngân sách/cloud.
+
 > Báo cáo này ghi nhận lần local ngày 2026-12-03. Gate CI cập nhật ngày 2026-12-04
 > nằm ở [ci-verification.md](./ci-verification.md): ba job đã PASS trước và sau
 > constraints. Phần bổ sung cuối file ghi evidence Linux; các kết quả Windows dưới

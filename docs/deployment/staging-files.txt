@@ -35,11 +35,14 @@ docs/deployment/README.md
 docs/deployment/acceptance.md
 docs/deployment/architecture.md
 docs/deployment/ci-verification.md
+docs/deployment/controlled-staging.md
 docs/deployment/environment.md
 docs/deployment/readiness-report.md
 docs/deployment/runbook.md
 docs/deployment/runtime-validation-report.md
 docs/deployment/staging-files.txt
+docs/deployment/staging-backend.env.example
+docs/deployment/staging-e2e-checklist.md
 docs/deployment/storage-and-ai.md
 docs/deployment/testing-strategy.md
 frontend/.env.example
