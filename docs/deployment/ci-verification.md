@@ -1,214 +1,139 @@
-# Gate GitHub Actions trước triển khai staging
+# Kiểm chứng GitHub Actions trước staging
 
-Ngày cập nhật: **2026-12-04** (Asia/Saigon).
+Cập nhật **2026-12-04** (Asia/Saigon). Publish branch/commit/push/PR và chạy CI đã
+được chủ dự án phê duyệt. [PR #6](https://github.com/hoanganhcq/nutriplan/pull/6)
+từ `deploy/staging-readiness` vào `main` vẫn mở, chưa merge. Không deploy cloud,
+không dùng credentials production, không thay đổi DB hiện có, không triển khai AI/R2.
 
-**Kết luận: NO-GO staging.** Workflow đã được rà soát và tăng cường ở local, nhưng
-chưa có run Linux thực tế. Không tự push/merge/dispatch/deploy, không tạo dịch vụ,
-không dùng credential production, không chạy Docker/WSL hay sửa DB hiện có trong
-lượt này. AI inference và R2 không được triển khai.
+## Git và review phạm vi
 
-## 1. Git và GitHub thực tế
+- Trước publish: branch `main`, HEAD và remote main đều là
+  `1799a6c078a41a48bd4a4155a55f994f6566ba99`; index trống; 20 tracked files sửa,
+  34 files untracked. API GitHub lúc `2026-12-03T17:43:54Z` có 0 workflow/0 run.
+  Đây là lịch sử trước publish, không phải trạng thái CI hiện tại.
+- Review diff và manifest **53 file ban đầu**; stage đúng manifest. Kiểm tra
+  credential URLs/assignments: chỉ placeholders, biến chương trình hoặc credentials
+  cố định của DB test tạm. Không thấy token/private key trong nội dung được stage.
+  Không đưa `.env` thật, checkpoints, dữ liệu cá nhân hoặc file ngoài phạm vi vào commit.
+  Kiểm tra này không thay cho secret scan toàn bộ Git history.
+- Tạo branch từ working tree hiện có, giữ nguyên các thay đổi; commit chuẩn bị
+  `7da0f16ccfee5fb7d62fd4cb931afc3960d582e9`, normal push rồi tạo PR #6.
+- File cá nhân `docs/planning/t01-doi-chieu-yeu-cau.md` vẫn untracked, không sửa/stage.
+- Commit constraints `a398429041caee3995c22ea69225a42fa1fb57b3` bổ sung hai file pins;
+  [manifest hiện tại](./staging-files.txt) có **55 file**, không thêm dữ liệu/model.
+- Dùng Git Credential Manager hiện có và GitHub REST API. Token chỉ ở bộ nhớ,
+  không ghi vào command, file, report hoặc artifacts. Không force push/merge.
 
-| Nội dung | Bằng chứng |
+## Run Linux đầu tiên: PASS
+
+[Run 47171097137, attempt 1](https://github.com/hoanganhcq/nutriplan/actions/runs/47171097137)
+hoàn tất `success` lúc `2026-12-03T18:18:27Z` (2026-12-04 giờ Việt Nam).
+
+| Revision | SHA |
 |---|---|
-| Branch hiện tại | `main`, tracking `origin/main` |
-| Local HEAD | `1799a6c078a41a48bd4a4155a55f994f6566ba99` |
-| Remote main qua `git ls-remote` | Cùng SHA với local HEAD |
-| Index | Trống; không có file staged |
-| Working tree trước lượt rà soát này | 20 tracked files đã sửa cùng các file triển khai chưa tracked từ lượt trước |
-| Working tree sau lượt rà soát | 20 tracked files modified + 34 untracked files; manifest 53 file triển khai, còn 1 planning file cá nhân ngoài manifest |
-| Workflow chuẩn bị | `.github/workflows/ci.yml` còn untracked; remote SHA chưa chứa workflow này |
-| Repository | Public, default branch `main`, [hoanganhcq/nutriplan](https://github.com/hoanganhcq/nutriplan) |
-| Actions workflows | REST `GET /repos/hoanganhcq/nutriplan/actions/workflows`: **total_count=0** |
-| Actions runs | REST `GET /repos/hoanganhcq/nutriplan/actions/runs?per_page=10`: **total_count=0** |
+| PR head | `7da0f16ccfee5fb7d62fd4cb931afc3960d582e9` |
+| Checkout merge SHA, đối chiếu artifacts | `0c63b733ea9bf48db91d1c731dfab518cb49f2ba` |
+| Base main | `1799a6c078a41a48bd4a4155a55f994f6566ba99` |
 
-Metadata/workflow API được đọc lúc `2026-12-03T17:43:54Z` (2026-12-04 giờ Việt Nam).
-Truy vấn chỉ đọc, không gửi dispatch. GitHub CLI `gh` không có trên PATH; REST
-public đủ để xác nhận không có run. Không suy ra có quyền ghi từ quyền đọc public.
-Lần truy cập mạng trong sandbox lỗi proxy `127.0.0.1:9`; đọc lại ngoài sandbox đạt.
+| Job | Kết quả thực tế |
+|---|---|
+| [frontend](https://github.com/hoanganhcq/nutriplan/actions/runs/47171097137/job/144484365887) | **PASS**: Ubuntu, Node **22.23.5**, npm **10.9.9**, `npm ci`, **4/4 unit tests**, build thành công, **3/3 Playwright tests** |
+| [backend](https://github.com/hoanganhcq/nutriplan/actions/runs/47171097137/job/144484366699) | **PASS**: Ubuntu, Python **3.12.16**, MySQL **8.4.13**, `lower_case_table_names=0`, đủ **19 bảng uppercase**; apply → apply → check; **103 backend + 34 AI contract/KB tests**, 0 failed/error/skipped; `pip check` sạch |
+| [linux-image](https://github.com/hoanganhcq/nutriplan/actions/runs/47171097137/job/144484366539) | **PASS**: build từ root, Python **3.12.16**, DB MySQL 8.4 thật; migration idempotent; PORT **8765**, uid **10001**, KB **150 foods**, SQL package data; readiness 200 khi DB up, 503 khi DB down và liveness vẫn 200; docs/dev routes 404, AI unavailable, CORS, `pip check` đạt |
 
-Tài liệu planning có sẵn `docs/planning/t01-doi-chieu-yeu-cau.md` được giữ nguyên,
-không có trong manifest stage của công việc triển khai. Không đổi branch, stage
-hay commit tự động. Diff từ HEAD còn bao gồm thay đổi của lượt chuẩn bị trước,
-không quy tất cả thành thay đổi mới của lượt này.
+Backend JUnit không bỏ qua suite MySQL. Cảnh báo Starlette TestClient còn trong log,
+không làm test fail. Chromium mất gần 6 phút cài trên runner nhưng hoàn tất;
+không có job thất bại, không cần bỏ test hoặc sửa nghiệp vụ để đạt xanh.
+Browser tests chỉ xác minh SPA/login/deep links và lỗi API được fault-inject;
+chưa chứng minh toàn bộ browser → API → DB trên cloud. API/MySQL flow được kiểm
+bằng backend suite trên MySQL thật. Không chạy neural inference trong CI.
 
-## 2. Job đã được cấu hình và kết quả thực tế
+## Review dependency artifacts và constraints
 
-| Job | Nội dung trong workflow hiện tại | Kết quả GitHub thực tế |
-|---|---|---|
-| `frontend` | Ubuntu; Node 22; `npm ci`; 4 unit tests hiện có; production build; cài Chromium; Playwright; lưu Node/npm/SHA và browser report | **NOT_RUN / BLOCKED**, không có run ID |
-| `backend` | Ubuntu; Python 3.12; MySQL 8.4 service mới; `pip check`; version server + tên bảng; apply → apply → check; toàn bộ backend pytest; AI contract/KB tests; JUnit + environment snapshot | **NOT_RUN / BLOCKED**, không có run ID |
-| `linux-image` | Build context gốc; image Python 3.12; MySQL 8.4 mới trong network CI; migration từ image; PORT=8765; HTTP readiness 200 khi DB up; non-root uid 10001; KB/package data; `pip check`; tắt DB CI → readiness/health 503, liveness 200; logs + cleanup | **NOT_RUN / BLOCKED**, không có run ID |
+Artifacts giữ **7 ngày**. Đã tải backend/image, đối chiếu SHA256 ZIP với GitHub,
+đọc environment, commit.txt, JUnit và API logs. Cả hai môi trường Linux x86_64,
+Python 3.12.16; toàn bộ **28 runtime versions trùng nhau**. Backend có thêm
+**10 dev/test packages**. Không dùng freeze Windows hoặc artifact từ run lỗi.
 
-Không dùng local unit tests, actionlint hoặc kết quả Windows trước đây để ghi PASS
-cho một trong ba job. Timeout lần lượt 15/15/20 phút; artifacts giữ 7 ngày, ghi cả
-khi failure để phân tích. Bước cleanup được phép bỏ qua lỗi cleanup riêng, không
-bỏ qua exit code của build/migration/tests/smoke.
+| Artifact run đầu | SHA256 do GitHub cung cấp |
+|---|---|
+| image-linux-evidence | `e51a41dddc4b9a4b701e7fee6f1d03aebe5d849f721e232a557694c636a59763` |
+| backend-linux-evidence | `b401551af334972ce73a9c5befa8176efcbc793726f518b4e9e4a61beb22a1cc` |
+| frontend-linux-evidence | `4a1fed9fd2005a66815487ab0a316334d818604bf2fc68630681c7d48c163f0c` |
 
-Artifacts dự kiến:
+- [Runtime constraints](../../backend/constraints-linux-py312.txt): 28 pins,
+  gồm FastAPI 0.165.1, Uvicorn 0.55.0, mysql-connector-python 26.10.0,
+  pydantic 2.14.4, jsonschema 4.26.0 và các transitive packages thực tế.
+- [Dev constraints](../../backend/constraints-dev-linux-py312.txt): tham chiếu
+  runtime constraints bằng `-c`, thêm 10 pins pytest/httpx/Pillow và dependencies.
+- Backend CI cài `pip install -c constraints-dev-linux-py312.txt '.[dev,ai-test]'`.
+  [Dockerfile](../../backend/Dockerfile) COPY runtime constraints và cài
+  `pip install -c constraints-linux-py312.txt .`.
+  [.dockerignore](../../.dockerignore) đã cho phép runtime constraints; cache key CI
+  bao gồm cả hai file pins. Dev packages không được đưa vào image runtime.
+- Phạm vi **Linux x86_64 / Python 3.12**. Không khóa project local, pip/setuptools/
+  wheel, base image digest hoặc neural packages. Constraints không phải lockfile
+  có hashes hoặc kết quả CVE audit. Base image/toolchain và security audit còn riêng.
 
-- `frontend-linux-evidence`: commit SHA, Node/npm version, Playwright HTML và traces.
-- `backend-linux-evidence`: backend/AI JUnit, Linux/Python/package metadata và candidate.
-- `image-linux-evidence`: SHA, image metadata, environment/candidate trong image,
-  API/MySQL logs; không đưa container inspect chứa env vào report.
+## Run sau constraints
 
-Các candidate xuất hiện cả trong run lỗi chỉ là bằng chứng để phân tích, không phải
-constraints đã phê duyệt. Các biến DB đều là giá trị test cố định trên instance mới.
-Job `backend` cần root test để suite tạo/xóa database UUID; job image dùng `ci_app`
-chỉ trên DB test. Không có references đến GitHub production secrets hay lệnh deploy.
+[Run 47172763360](https://github.com/hoanganhcq/nutriplan/actions/runs/47172763360)
+kiểm commit `a398429041caee3995c22ea69225a42fa1fb57b3`.
+**PASS**, attempt 1, hoàn tất `2026-12-03T18:23:01Z`.
+Checkout merge SHA trong cả ba artifacts:
+`e16b8dca6e901c207115527c9b9115c51a4c8bd0`.
 
-## 3. Lỗi/gap được sửa đúng phạm vi CI
+| Job | Kết quả sau áp dụng constraints |
+|---|---|
+| [frontend](https://github.com/hoanganhcq/nutriplan/actions/runs/47172763360/job/144490312130) | **PASS**, Node 22.23.5, npm 10.9.9, npm ci/unit/build/Playwright đều đạt |
+| [backend](https://github.com/hoanganhcq/nutriplan/actions/runs/47172763360/job/144490312780) | **PASS**, Linux/Python 3.12.16, MySQL gate + migration + pip check; JUnit **103 + 34 passed**, 0 failed/error/skipped |
+| [linux-image](https://github.com/hoanganhcq/nutriplan/actions/runs/47172763360/job/144490312876) | **PASS**, build và toàn bộ DB-up/DB-down smoke, PORT/non-root/KB/package data/CORS guards đạt |
 
-1. **Docker smoke cũ chỉ có DB không tồn tại:** không thể chứng minh image kết nối
-   MySQL 8.4/schema thật. Job mới kiểm cả DB hoạt động và DB dừng trên instance CI riêng.
-2. **Chưa kiểm định version/case sensitivity:** script mới yêu cầu `VERSION()` bắt
-   đầu `8.4.`, `@@lower_case_table_names=0` và đủ 19 bảng uppercase chính xác.
-3. **Root access của MySQL service phụ thuộc mặc định image:** khai báo rõ
-   `MYSQL_ROOT_HOST=%` chỉ trong service CI, không đưa sang production.
-4. **Chưa lưu dependencies để chốt sau CI:** ghi snapshot backend và image riêng;
-   candidate loại project local và pip/setuptools/wheel, không có `@ file:///...`.
-5. **Evidence xanh chưa đầy đủ:** upload artifacts cả khi thành công; thêm JUnit AI,
-   runtime/SHA, `pip check`, timeout và cleanup tài nguyên tạm.
-6. **Railway PORT/non-root chưa được smoke:** chạy API với port 8765 khác mặc định,
-   kiểm uid 10001; giữ nguyên CMD và nghiệp vụ trong image.
+Đã tải đủ ba artifacts của run sau constraints, kiểm SHA256 ZIP với API, đối chiếu
+commit.txt. **28 runtime pins khớp chính xác image/backend và 10 dev/test pins khớp
+backend**, không thiếu/thừa package runtime trong snapshot. Candidate vẫn được ghi
+như evidence, không tự thay constraints đã review.
 
-Không sửa schema SQL, repositories/services nghiệp vụ, API/FE hay dependencies
-runtime trong lượt này. Dockerfile chỉ thêm ghi chú build context. Snapshot Python
-local Windows không được chép sang constraints Linux.
+| Artifact run sau constraints | SHA256 đã tải và xác minh |
+|---|---|
+| image-linux-evidence | `f02337a21ffb4e75559343c43adadd38e0bf8326adb23ece45d2c0588d72be1b` |
+| backend-linux-evidence | `bf67b4becda3d8c9b6d6a67170525a670b7fc17ab50345d05a85a8b87e9ab29e` |
+| frontend-linux-evidence | `c24b4882acb54e2029983d655e6e41f21adb56467f57e8c2ac3e66ac4f3d5bc2` |
 
-File sửa/thêm **trong lượt này**:
+**Gate CI: GO cho controlled staging dùng dữ liệu test không nhạy cảm.** Không có
+CI failure cần sửa; thay đổi tiếp theo chỉ chốt báo cáo/checklist/hướng dẫn theo
+bằng chứng đã đạt. Latest-head status tiếp tục xem [Checks của PR #6](https://github.com/hoanganhcq/nutriplan/pull/6/checks)
+sau mỗi push; một run xanh trước đó không xác nhận thay đổi runtime tương lai.
+Chưa merge/deploy hoặc nghiệm thu cloud/public.
 
-- [.github/workflows/ci.yml](../../.github/workflows/ci.yml).
-- [backend/Dockerfile](../../backend/Dockerfile): chỉ ghi chú context, không đổi CMD.
-- [check_ci_database.py](../../backend/scripts/check_ci_database.py),
-  [capture_ci_environment.py](../../backend/scripts/capture_ci_environment.py),
-  [smoke_ci_image.py](../../backend/scripts/smoke_ci_image.py).
-- [test_ci_checks.py](../../backend/tests/test_ci_checks.py).
-- [readiness-report](./readiness-report.md), [runbook](./runbook.md),
-  [acceptance](./acceptance.md), [README](./README.md),
-  [runtime-validation-report](./runtime-validation-report.md) (thêm liên kết tới gate mới).
-- Báo cáo CI này và [staging-files.txt](./staging-files.txt).
+## Cấu hình và giới hạn kiểm chứng
 
-## 4. Kiểm chứng local đã chạy trong lượt này
+[MVP checks](../../.github/workflows/ci.yml) có ba job Ubuntu, timeout 15/15/20 phút,
+permissions `contents: read`, không production secrets và không có lệnh deploy.
+Job backend dùng root chỉ trên MySQL service mới để suite tạo DB test UUID;
+job image dùng `ci_app` trên database/container/network CI riêng. Cleanup chỉ xóa
+resources tạm của runner. Không kết nối MySQL trên máy cá nhân hoặc production.
 
-| Kiểm tra | Kết quả thực tế | Giới hạn |
-|---|---|---|
-| actionlint 1.7.12, official release + SHA256 verified | **PASS, exit 0** | `-shellcheck= -pyflakes=`; không thay runtime Actions/shellcheck |
-| Ruff trên ba script CI và unit tests mới | **PASS, exit 0** | Chỉ các file mới |
-| `pytest -m 'not integration and not mysql_support' backend/tests` | **87 passed, 16 deselected**, exit 0 | Python 3.14.3, Windows; DB URL bị ép tới localhost:1, không kết nối DB thật |
-| Parser workflow/config, 19 bảng và FK uppercase, critical inputs tracked | **PASS, exit 0** | Kiểm tĩnh, chưa execute DDL trên Linux |
-| Guard CLI database khi không opt-in CI | **PASS (negative test)** | Script từ chối trước khi mở connection; không đọc credential `.env` |
-| Guard evidence Linux trên máy Windows/Python 3.14 | **PASS (negative test)** | Script từ chối ghi evidence mang nhãn Linux/Python 3.12 |
-| Links tài liệu, manifest 53 file và `git diff --check` | **PASS, exit 0** | Index vẫn trống, planning file cá nhân được loại khỏi manifest |
+Local trước publish: actionlint **1.7.12 exit 0**, Ruff exit 0, **87 unit/slice
+passed, 16 deselected** trên Windows Python 3.14.3. Actionlint tắt shellcheck/pyflakes;
+đây là kiểm tĩnh, không được dùng thay kết quả Linux. Sau khi thêm pins, actionlint
+và `git diff --check` vẫn exit 0. Kết quả local ban đầu giữ ở
+[runtime-validation-report](./runtime-validation-report.md).
 
-Workflow SHA256 được lint/parse:
-`665d6c011959b3a69e833985ca09202603f473287ccb74595f4017352249daab`.
-Hai negative-test CLI cố ý trả exit code 1 và wrapper xác nhận lỗi đúng kỳ vọng;
-không diễn giải lỗi guard thành runtime integration PASS.
+## Việc tiếp theo trên GitHub, Railway và Vercel
 
-Unit tests mới kiểm tra gate từ chối server sai version/case, không lẫn liveness
-với readiness, và candidate không chứa local project/build tooling. Fake responses
-chỉ kiểm tra code gate; không được ghi là MySQL/Docker integration pass.
-Một Starlette TestClient deprecation warning còn tồn tại. Kết quả local đầy đủ ngày
-2026-12-03 nằm ở [runtime-validation-report](./runtime-validation-report.md).
-
-Build context đã đối chiếu: [Dockerfile](../../backend/Dockerfile) dùng gốc repo;
-[.dockerignore](../../.dockerignore) cho backend app, AI source và JSON KB/schema,
-loại env/venv/node_modules/checkpoints. Các input KB chính đã tracked dù food KB
-có entry trong gitignore. `jsonschema` là dependency runtime; SQL/JSON đã khai báo
-package data. Chưa khẳng định các kiểm tra này tương đương Docker build thực tế.
-
-## 5. Thao tác GitHub cần người vận hành thực hiện
-
-Chỉ thực hiện phần publish dưới đây sau khi **bạn phê duyệt push branch/PR và việc
-chạy GitHub Actions theo chính sách/budget tài khoản**. Các lệnh chưa được agent chạy.
-
-1. Review diff và các file untracked bằng VS Code Source Control. Manifest tại
-   [staging-files.txt](./staging-files.txt) chỉ liệt kê file chuẩn bị triển khai;
-   không thêm tài liệu planning cá nhân. Không commit `.env` thật, tokens hoặc
-   credential DB. Giữ Vercel/Railway auto-deploy tắt nếu integration đã được thiết lập.
-2. Từ repo root, tạo branch và stage theo manifest, kiểm tra staged diff:
-
-   ```powershell
-   git switch -c ci/staging-readiness
-   $deployFiles = Get-Content docs/deployment/staging-files.txt
-   git add -- $deployFiles
-   git diff --cached --stat
-   git diff --cached --check
-   git diff --cached
-   # Chỉ sau khi review nội dung staged:
-   git commit -m "ci: verify staging on Linux and MySQL 8.4"
-   git push -u origin ci/staging-readiness
-   ```
-
-3. Trên [repository GitHub](https://github.com/hoanganhcq/nutriplan), tạo PR
-   `ci/staging-readiness` → `main`, không merge. `pull_request` sẽ chạy workflow
-   mới của PR; kiểm tra tab **Checks** và [Actions](https://github.com/hoanganhcq/nutriplan/actions).
-   Nếu Actions bị tắt, repository admin bật trong Settings → Actions → General,
-   cho phép các action checkout/setup/upload đang dùng. Fork PR có thể cần admin
-   duyệt run; không cấp secrets production để sửa lỗi quyền chạy.
-4. **Không cần merge vào main để thử PR CI.** Nút **Run workflow** của
-   `workflow_dispatch` cần workflow hiện diện trên default branch; hiện main chưa
-   có file đó nên không lấy việc thiếu nút này làm lỗi YAML. [GitHub docs](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow).
-5. Chờ đủ `frontend`, `backend`, `linux-image` có conclusion `success` trong cùng
-   run/revision; ghi run URL, run attempt, tested SHA (PR có thể là merge SHA),
-   thời gian và exit status. Tải ba artifacts trước khi hết 7 ngày. Xanh của commit
-   cũ không xác nhận thay đổi vừa push. Sửa failure theo logs rồi push lại **branch PR**.
-
-Không dùng lại log Windows hay tự điền run ID/conclusion. Nếu Actions bị chặn vì
-quyền/quota/budget, giữ gate BLOCKED và ghi đúng thông báo từ GitHub.
-
-## 6. Chốt constraints sau khi Linux lần đầu đạt
-
-**Chưa thực hiện:** chưa có CI Linux success để làm đầu vào. Không thêm một file
-constraints mang nhãn đã xác minh vào repository trong lượt này.
-
-Sau khi ba job lần đầu pass:
-
-1. Từ `image-linux-evidence`, lấy `environment.json` và `constraints.candidate.txt`
-   của **image Linux Python 3.12**; từ backend artifact lấy dev/test dependency versions.
-   Kiểm đúng run/SHA, Python/system, `pip check`, JUnit không che failed/skipped suites.
-2. Review direct + transitive packages, so sánh các runtime package chung giữa
-   backend và image. Nếu version khác, dùng runtime image làm constraint cho lần
-   cài/test backend kế tiếp, không tự trộn hai version hoặc lấy freeze từ Windows.
-3. Tạo `backend/constraints-linux-py312.txt` sau review, ghi run URL/SHA/provenance.
-   Runtime constraints có thể kèm các pin dev/test đã review hoặc tách file dev.
-   Không đưa project `meal-analysis-backend @ file:///...`, packages ML local,
-   credentials hoặc pin platform Windows vào đó. Linux-only package như uvloop
-   cần giữ rõ phạm vi Linux. Pip/build toolchain và base-image digest là phạm vi
-   khóa riêng, không mặc nhiên được freeze runtime khóa hết.
-4. Áp dụng **cùng runtime constraints** cho backend install và Docker build:
-   backend job chạy `pip install -c constraints-linux-py312.txt '.[dev,ai-test]'`;
-   Dockerfile COPY constraints trước RUN và dùng
-   `pip install -c constraints-linux-py312.txt .`; bổ sung file vào allow-list
-   `.dockerignore`. Không chỉ commit constraints mà quên đưa vào lệnh cài.
-5. Push thay đổi constraints trên cùng PR sau review; chạy lại cả ba job sạch.
-   So sánh versions được cài với pins và `pip check`, xác minh image + MySQL thật
-   vẫn đạt. Chỉ cập nhật readiness thành CI PASS theo bằng chứng của run thứ hai.
-
-Constraints giới hạn version, không tự cài package và không phải kiểm thử hay audit
-CVE: xem [pip constraints](https://pip.pypa.io/en/stable/user_guide/#constraints-files)
-và [repeatable installs](https://pip.pypa.io/en/stable/topics/repeatable-installs/).
-
-## 7. Sau CI: Railway và Vercel
-
-Chưa tạo/deploy gì trong giai đoạn này. Sau run có constraints pass, review lại
-gate với chủ dự án trước khi deploy staging có chi phí:
-
-- **GitHub:** giữ PR chưa merge cho tới review; chọn đúng commit staging, cấu hình
-  required checks. Không bật CD bỏ qua CI. Tất cả file trong manifest phải hiện
-  diện ở revision được build.
-- **Railway:** người vận hành tạo/chọn environment staging tách production; MySQL
-  8.4 + Volume `/var/lib/mysql`, private networking, credential staging và backup;
-  API build context `/`, Dockerfile `backend/Dockerfile`, env production + CORS đúng,
-  provider unavailable; migration riêng theo [runbook](./runbook.md), không reset DB.
-- **Vercel:** project staging/preview lấy cùng revision, Root `frontend`, Node 22,
-  API URL HTTPS của staging. Thêm đúng origin FE vào CORS BE, giữ deployment thủ
-  công/preview phù hợp cho tới khi gate cloud được phê duyệt.
-- **Nghiệm thu staging:** readiness 200, route SPA reload, session/consent/manual
-  meal qua browser/API/MySQL thật; giới hạn dữ liệu test không nhạy cảm. Public
-  health data vẫn bị chặn bởi rate limit/session/consent/data review trong readiness.
-
-GO staging có kiểm soát chỉ sau **CI Linux lần đầu pass → constraints review + áp
-dụng → CI pass lại → chủ dự án phê duyệt cloud/staging**. Gate này không tự đóng
-các BLOCKED bảo mật public, AI hoặc R2.
+1. **GitHub:** review PR #6 và latest-head Checks; giữ PR chưa merge. Khi gate CI
+   sau constraints đạt, admin cấu hình required checks `frontend`, `backend`,
+   `linux-image`, bảo vệ main, xác định revision triển khai. Lưu artifacts trước
+   hết 7 ngày. Chỉ bật CD sau phê duyệt; không tự bật workflow/deploy bypass CI.
+2. **Railway:** sau phê duyệt riêng về cloud/chi phí, tạo staging tách production;
+   MySQL 8.4 + Volume `/var/lib/mysql`, private networking, users app/migration riêng,
+   backup và restore drill. API context `/`, Dockerfile `backend/Dockerfile`,
+   production env/CORS origin chính xác, `VISION_PROVIDER=unavailable`.
+   Thực hiện migration additive theo [runbook](./runbook.md), không reset DB.
+3. **Vercel:** sau phê duyệt cloud, cấu hình cùng revision, Root `frontend`,
+   Node 22, `VITE_API_URL` HTTPS staging. Thêm đúng origin Vercel vào CORS backend;
+   kiểm tra rewrite/deep link và session/consent/manual meal với API/MySQL thật.
+4. **Nghiệm thu:** chỉ dữ liệu test không nhạy cảm. CI GO cho phép bước chuẩn bị
+   controlled staging; cloud deployment chưa được thực hiện/nghiệm thu. Public
+   health-data release vẫn NO-GO với B02–B06 trong [readiness](./readiness-report.md).

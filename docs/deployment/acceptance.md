@@ -11,13 +11,15 @@ Các checkbox chưa đánh dấu là việc còn lại, không phải kết qu�
 - [x] Giới hạn tổng body, giữ giới hạn 5 ảnh × 8 MiB và MIME/signature hiện có.
 - [x] Vercel SPA config, Railway Docker context gốc, PORT và non-root user.
 - [x] Công cụ schema additive, read-only check, không seed/reset lúc startup.
-- [x] CI Ubuntu/MySQL 8.4/image build/browser tests đã viết, chưa chạy remote.
+- [x] CI Ubuntu/MySQL 8.4/image build/browser tests đã chạy remote trên PR #6.
 - [x] Có thiết kế R2 object_key private, signed URL, cleanup và tách inference.
-- [ ] Linux CI cả ba job pass trên commit sẽ triển khai.
-- [ ] Review artifacts của run Linux thành công, chốt constraints Python Linux 3.12,
-  áp dụng cho cả backend job và Dockerfile rồi cả ba job pass lại.
+- [x] Linux CI cả ba job pass trên commit constraints `a398429` (run 47172763360);
+  khi chọn revision triển khai khác phải xác nhận Checks lại.
+- [x] Review artifacts run 47171097137, chốt constraints Python Linux 3.12,
+  áp dụng backend/Docker rồi run 47172763360 pass 3/3; pins khớp artifacts mới.
 - [ ] Full browser flow dùng API/MySQL thật và catalog đã review trên staging.
-- [ ] Khóa dependencies BE sau khi Linux pass, audit Python/OS image.
+- [x] Chốt 28 runtime pins và 10 dev/test pins theo evidence Linux thành công.
+- [ ] Audit CVE Python/OS image; chốt base image/build toolchain theo policy.
 
 ## Bắt buộc trước public với dữ liệu sức khỏe thật
 

@@ -5,8 +5,10 @@ Các bước cloud dưới đây chưa được chạy. Không có chi phí/clou
 sử dụng trong đợt chuẩn bị repository.
 
 **Gate trước bước cloud:** thực hiện [CI verification](./ci-verification.md), có ba
-job Linux pass và chạy lại thành công sau khi chốt constraints. Hiện chưa có run
-GitHub Actions nào; chưa được chuyển trạng thái staging thành GO.
+job Linux pass và chạy lại thành công sau khi chốt constraints. Gate này đã đạt ở
+[run 47172763360](https://github.com/hoanganhcq/nutriplan/actions/runs/47172763360),
+commit `a398429041caee3995c22ea69225a42fa1fb57b3`. Xác minh Checks của revision
+được chọn trước deploy; PR #6 vẫn chưa merge. Cloud cần phê duyệt riêng.
 
 ## 1. Kiểm tra branch và local
 
@@ -26,7 +28,8 @@ npm run test:e2e
 cd ../backend
 python -m venv .venv
 . .venv/bin/activate
-pip install '.[dev]'
+# Linux x86_64 / Python 3.12: cùng runtime pins với image, kèm dev/AI contract tests
+pip install -c constraints-dev-linux-py312.txt '.[dev,ai-test]'
 python scripts/smoke_production.py
 ```
 

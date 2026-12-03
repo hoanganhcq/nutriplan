@@ -1,34 +1,45 @@
 # Báo cáo readiness MVP
 
 Ngày kiểm tra local ban đầu: 2026-12-03. Cập nhật gate CI: **2026-12-04**.
-Kiến trúc giữ React + FastAPI + MySQL. Chưa triển khai
-cloud, chưa push/merge, chưa dùng database production hay tạo dữ liệu demo để đạt
-nghiệm thu. Bộ test có fixtures tổng hợp tách biệt, không đi vào dữ liệu MVP.
+Kiến trúc giữ React + FastAPI + MySQL. Đã publish branch `deploy/staging-readiness`
+và mở [PR #6](https://github.com/hoanganhcq/nutriplan/pull/6) theo phê duyệt;
+chưa merge/deploy cloud, chưa dùng database production hay tạo dữ liệu demo để đạt
+nghiệm thu. Bộ test có fixtures tổng hợp trong database CI tạm, không đi vào dữ liệu MVP.
 
-**Kết luận hiện tại: NO-GO triển khai staging cho đến khi có Linux CI thành công
-và chạy lại sau khi chốt constraints. Chưa đạt gate mở public với dữ liệu sức khỏe
-thật.** Các mục BLOCKED bên dưới cần được xử lý trước nghiệm thu.
+**Kết luận: GO về gate CI để chuyển sang controlled staging với dữ liệu test không
+nhạy cảm. Cả ba job Linux đã PASS trước và sau khi chốt constraints. Chưa deploy
+hoặc nghiệm thu cloud; cần phê duyệt riêng trước các thao tác Railway/Vercel.
+Public với dữ liệu sức khỏe thật vẫn NO-GO (B02–B06).** Các mục BLOCKED bên dưới
+cần được xử lý trước nghiệm thu tương ứng.
 Không diễn giải trạng thái health 200 thành mọi tính năng nghiệp vụ đã sẵn sàng.
 
 ## Bằng chứng gate CI ngày 2026-12-04
 
-- Local branch `main`, HEAD và remote `main` cùng
-  `1799a6c078a41a48bd4a4155a55f994f6566ba99`; working tree có thay đổi chưa commit,
-  index trống. Workflow mới chưa được Git theo dõi, nên chưa có trên remote.
-- GitHub REST API đọc thành công repository public `hoanganhcq/nutriplan`:
-  **0 workflow, 0 workflow run** tại lần kiểm tra này. Không có kết quả Linux CI
-  để đánh dấu PASS. Không push, merge, dispatch workflow hoặc deploy dịch vụ.
-- Workflow đã được tăng cường: Node 22; Python 3.12 + MySQL 8.4; kiểm tra version
-  server thật, `lower_case_table_names=0`, đủ 19 tên bảng uppercase; migration lặp;
-  toàn bộ pytest; image production có DB thật, test PORT/non-root, rồi dừng riêng
-  DB CI và yêu cầu readiness 503 trong khi liveness vẫn 200.
-- Chỉ kiểm chứng local trong lượt này: actionlint **1.7.12 exit 0**, Ruff exit 0,
-  **87 unit/API-slice tests pass, 16 integration/MySQL tests deselected**, Python
-  3.14 trên Windows. Kiểm tra tĩnh schema/config/build-context inputs đạt. Các số
-  này không thay thế job Linux hoặc MySQL 8.4 thực tế.
-- Chưa tạo hoặc áp dụng constraints Python được phê duyệt. CI sẽ ghi runtime,
-  versions và candidate trong artifacts để review **sau một run Linux thành công**.
-  Candidate từ run lỗi không được dùng làm bằng chứng chốt dependencies.
+- [Run Linux đầu tiên 47171097137](https://github.com/hoanganhcq/nutriplan/actions/runs/47171097137),
+  attempt 1: **PASS cả frontend/backend/linux-image**. PR head
+  `7da0f16ccfee5fb7d62fd4cb931afc3960d582e9`, checkout merge SHA
+  `0c63b733ea9bf48db91d1c731dfab518cb49f2ba` được đối chiếu qua artifacts.
+- Frontend Ubuntu/Node **22.23.5**: `npm ci`, **4 unit tests**, build và
+  **3 Playwright tests** đều PASS. Browser checks chưa phải full cloud/API/DB journey.
+- Backend Ubuntu/Python **3.12.16**/MySQL **8.4.13**: **103 backend tests + 34 AI
+  contract/KB tests PASS, 0 failed/error/skipped**; migration apply → apply → check,
+  `lower_case_table_names=0`, **19 bảng uppercase** và `pip check` đều đạt.
+- Image Linux: build context gốc, SQL/KB (150 foods), non-root uid 10001, PORT 8765,
+  MySQL thật, readiness 200 khi DB up → 503 khi DB down, liveness vẫn 200, CORS,
+  docs/dev route guards và provider unavailable đều PASS; không chạy neural inference.
+- Đã review SHA256, environment, JUnit và logs trong artifacts. **28 runtime pins**
+  giống nhau giữa backend/image; thêm **10 dev/test pins**, provenance lưu ngay trong
+  [runtime constraints](../../backend/constraints-linux-py312.txt) và
+  [dev constraints](../../backend/constraints-dev-linux-py312.txt). Runtime constraints
+  dùng cho cả Docker và backend CI; dev constraints tham chiếu cùng runtime pins.
+- [Run sau constraints 47172763360](https://github.com/hoanganhcq/nutriplan/actions/runs/47172763360)
+  cho commit `a398429041caee3995c22ea69225a42fa1fb57b3`: **PASS đủ ba job**, attempt 1,
+  hoàn tất `2026-12-03T18:23:01Z`. Checkout merge SHA trong cả ba artifacts:
+  `e16b8dca6e901c207115527c9b9115c51a4c8bd0`. JUnit vẫn **103 + 34 passed, 0 skipped**;
+  28 runtime + 10 dev/test versions khớp constraints, SHA256 ZIP đã xác minh.
+- Manifest 53 file ban đầu đã review và commit; hiện **55 file** sau thêm constraints.
+  Không commit `.env` thật/model/personal data; tài liệu planning có sẵn vẫn untracked.
+  Base main `1799a6c078a41a48bd4a4155a55f994f6566ba99` không bị push/merge.
 
 Chi tiết từng job, file sửa trong lượt này và thao tác GitHub/Railway/Vercel:
 [ci-verification.md](./ci-verification.md). Kết quả ngày 2026-12-03 giữ tại
@@ -56,7 +67,7 @@ Chi tiết từng job, file sửa trong lượt này và thao tác GitHub/Railwa
 
 | ID | Mức / ảnh hưởng | Bằng chứng | Điều kiện đóng |
 |---|---|---|---|
-| B01 | **BLOCKED – Linux/image/MySQL 8.4 / staging NO-GO** | GitHub có 0 workflow/0 run; workflow local chưa commit/push. Docker/WSL local chưa xác minh và không dùng làm hướng kiểm thử chính trong lượt này | Người vận hành phê duyệt publish branch/PR, cả 3 job `MVP checks` pass đúng revision; chốt constraints từ Linux artifacts rồi chạy lại cả 3 job |
+| B01 | **CLOSED – gate Linux/image/MySQL 8.4 + constraints** | Run 47171097137 và 47172763360 đều PASS 3/3; runtime/dev pins áp dụng và khớp artifacts mới | Duy trì ba required checks trên revision triển khai; cloud nghiệm thu còn B05 |
 | B02 | **BLOCKED – public API abuse** | `POST /sessions` mở, chưa rate limit/quota; upload và menu search có chi phí CPU/DB | Đặt ingress rate limit theo IP + session, concurrent inference, storage quota; test 429 và proxy trust; không chỉ giới hạn theo IP header do client tự gửi |
 | B03 | **BLOCKED – session chứa dữ liệu sức khỏe** | Token không expiry/revoke; logout chỉ xóa localStorage; ai có token truy cập toàn bộ household | Chốt TTL + revoke/rotate/recovery hoặc user identity; không tự thêm expiry làm người dùng mất khả năng truy cập dữ liệu |
 | B04 | **BLOCKED – consent legacy** | `profile_service.create_profile/update_profile` và `household_service.create_member` không gọi consent guard như endpoint mới | Kiểm tra và đồng bộ consent cho alias legacy, test create/update/read sau revoke; quyết định retention/xóa dữ liệu khi thu hồi |
@@ -78,8 +89,9 @@ Chi tiết từng job, file sửa trong lượt này và thao tác GitHub/Railwa
 - **Vừa:** migration chưa có version ledger/checksum và chỉ nhận biết các thay đổi
   additive đã định nghĩa, không sửa type/FK/collation drift; readiness không đo chất
   lượng catalog/rules. Phải restore staging và review DDL cho DB cũ.
-- **Vừa:** BE dependencies dùng version ranges, chưa khóa transitive Linux và chưa
-  audit CVE đầy đủ Python/OS/model. `npm` báo 0 vulnerabilities lúc cài Playwright;
+- **Vừa:** BE dependencies đã có constraints direct/transitive cho Linux/Python 3.12;
+  pip/build toolchain và base image digest chưa khóa, chưa audit CVE đầy đủ Python/OS/model.
+  `npm` báo 0 vulnerabilities lúc cài Playwright;
   kết quả này chỉ bao phủ dependency audit npm tại thời điểm đó.
 - **Vừa:** chưa có account/admin role; quyền thực là session ownership, rules public
   read-only. Không dùng anonymous session như tài khoản có recovery hay chia sẻ gia đình.

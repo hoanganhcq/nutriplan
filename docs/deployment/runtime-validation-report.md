@@ -1,15 +1,17 @@
 # Kết quả kiểm thử thực tế
 
 > Báo cáo này ghi nhận lần local ngày 2026-12-03. Gate CI cập nhật ngày 2026-12-04
-> nằm ở [ci-verification.md](./ci-verification.md): GitHub hiện có 0 workflow/0 run,
-> chưa có Linux PASS. Không dùng các kết quả Windows dưới đây để nghiệm thu staging.
+> nằm ở [ci-verification.md](./ci-verification.md): ba job đã PASS trước và sau
+> constraints. Phần bổ sung cuối file ghi evidence Linux; các kết quả Windows dưới
+> đây chỉ mô tả lần local lịch sử.
 
 Ngày: **2026-12-03**. Môi trường thực: Windows, Node **20.20.2**, npm **10.8.2**,
 Python venv **3.14.3**, MySQL Community **9.4.0** tạm, Playwright **1.65.2** + Chromium.
 Mục tiêu triển khai/CI: Linux, Node 22, Python 3.12, MySQL 8.4.
 
-**Tổng quan: local PASS; nghiệm thu production BLOCKED.** Chưa chạy remote CI,
-Docker image Linux, MySQL 8.4 hay cloud staging. Không đổi MySQL sang SQLite.
+**Tổng quan tại lần local 2026-12-03: local PASS; nghiệm thu production BLOCKED.**
+Tại lần local đó chưa chạy remote CI, Docker image Linux, MySQL 8.4 hay cloud
+staging. Không đổi MySQL sang SQLite. Xem bổ sung Linux 2026-12-04 cuối file.
 
 ## Kết quả cuối cùng
 
@@ -119,3 +121,26 @@ overall: NEEDS_SIGNOFF — local checks pass; Linux/cloud and security/data BLOC
 ```
 
 Xem [readiness](./readiness-report.md) và [acceptance](./acceptance.md) trước khi mở public.
+
+## Bổ sung evidence Linux ngày 2026-12-04
+
+Phần trên giữ nguyên bằng chứng **local Windows ngày 2026-12-03**. Giới hạn Linux
+trong verdict lịch sử đã được kiểm chứng tiếp bằng GitHub Actions, không diễn giải
+lại kết quả Windows thành kết quả Linux.
+
+- [Run đầu 47171097137](https://github.com/hoanganhcq/nutriplan/actions/runs/47171097137):
+  frontend/backend/linux-image **3/3 PASS**.
+- [Run sau constraints 47172763360](https://github.com/hoanganhcq/nutriplan/actions/runs/47172763360):
+  **3/3 PASS**, PR head `a398429041caee3995c22ea69225a42fa1fb57b3`, merge checkout
+  `e16b8dca6e901c207115527c9b9115c51a4c8bd0`.
+- Node 22.23.5: 4 unit tests + build + 3 Playwright tests; Python 3.12.16/Linux:
+  103 backend + 34 AI contract/KB tests, 0 failed/error/skipped. MySQL 8.4.13,
+  `lower_case_table_names=0`, 19 bảng uppercase, migration idempotence đạt.
+- Image chạy MySQL thật, PORT/non-root/KB/package data/CORS guards đạt; DB dừng
+  thì readiness 503 còn liveness 200. 28 runtime pins + 10 dev/test pins đã review,
+  áp dụng và khớp artifacts của lần chạy lại; SHA256 artifacts đã đối chiếu API.
+
+Chi tiết job links, hashes, phạm vi browser tests và constraints:
+[ci-verification](./ci-verification.md). Gate CI cho controlled staging đạt;
+cloud deployment, full browser/API/DB trên cloud và public health-data signoff còn
+chưa nghiệm thu. PR chưa merge, không deploy cloud hoặc kết nối DB hiện có.

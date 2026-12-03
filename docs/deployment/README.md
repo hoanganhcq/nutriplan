@@ -2,8 +2,9 @@
 
 Mục tiêu: React/Vite trên Vercel Hobby, FastAPI trên Railway Hobby, MySQL 8.4
 trên Railway với Volume, ảnh trên R2 khi có nhu cầu lưu ảnh. AI là tùy chọn.
-Không có thao tác tạo tài khoản, provision, deploy, push hay kết nối DB production
-nào được thực hiện trong đợt chuẩn bị này.
+Đã publish branch `deploy/staging-readiness`, mở [PR #6](https://github.com/hoanganhcq/nutriplan/pull/6)
+và chạy GitHub Actions theo phê duyệt. PR chưa merge. Chưa tạo tài khoản, provision,
+deploy hoặc kết nối DB production.
 
 Đọc theo thứ tự:
 
@@ -16,10 +17,12 @@ nào được thực hiện trong đợt chuẩn bị này.
 7. [Checklist nghiệm thu](./acceptance.md).
 8. [Gate CI và thao tác GitHub tiếp theo](./ci-verification.md).
 
-Trạng thái cập nhật 2026-12-04: **NO-GO staging khi chưa có Linux CI và lần chạy lại
-với constraints đã chốt; chưa nghiệm thu để mở public với dữ liệu sức khỏe thật**.
-Cấu hình sẵn sàng để người vận hành review; các phụ thuộc cloud, bảo mật session,
-giới hạn lạm dụng và dữ liệu có nguồn cần được chốt theo checklist.
+Trạng thái 2026-12-04: **GO về gate CI cho controlled staging với dữ liệu test không
+nhạy cảm**: ba job Linux PASS trước và sau constraints trong
+[run 47172763360](https://github.com/hoanganhcq/nutriplan/actions/runs/47172763360).
+Cloud chưa được triển khai/nghiệm thu; cần phê duyệt riêng trước bước Railway/Vercel.
+**Public với dữ liệu sức khỏe thật vẫn NO-GO**: session, rate limit, consent legacy,
+backup/cloud và dữ liệu có nguồn còn BLOCKED theo checklist.
 
 Các file triển khai chính:
 

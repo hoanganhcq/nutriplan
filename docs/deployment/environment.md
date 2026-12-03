@@ -16,6 +16,12 @@ khi gửi đến BE. Production build từ chối URL trống, HTTP, loopback, c
 hoặc URL có path/query/hash. Khi đổi URL trên Vercel phải rebuild/redeploy.
 Node 22 được dùng trong CI và `.nvmrc`; Vite 8 cần Node >=20.19 hoặc >=22.12.
 
+Runtime staging backend dùng **Linux x86_64 / Python 3.12**, với
+[runtime constraints](../../backend/constraints-linux-py312.txt) áp dụng trong
+Docker và [dev/test constraints](../../backend/constraints-dev-linux-py312.txt)
+trong job backend. Pins lấy từ artifacts Linux thành công, không phải freeze Windows.
+Xem [CI evidence](./ci-verification.md) trước khi đổi interpreter hoặc cập nhật pins.
+
 ## Backend
 
 | Biến | Giá trị / bắt buộc | Ý nghĩa |
