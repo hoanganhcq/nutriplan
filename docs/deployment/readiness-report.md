@@ -29,7 +29,8 @@ source deployment phải chọn HEAD mới sau CI thay vì main cũ hoặc SHA m
 
 **Cho phép chuẩn bị/deploy private sau phê duyệt chi phí; chưa cho phép mở ingress
 nghiệp vụ public chỉ dựa vào CI.** HEAD mới bổ sung Backend shared-token gate,
-đang chờ kiểm chứng CI mới; proxy/identity gateway chưa triển khai. Frontend
+đã PASS Linux CI [47181643141](https://github.com/hoanganhcq/nutriplan/actions/runs/47181643141)
+tại commit `f89045b66a25ba95067d3ced6c4ead1f0b6c0671`; proxy/identity gateway chưa triển khai. Frontend
 Authentication không tự bảo vệ Railway API; cần hoàn tất gateway hoặc VPN đã xác minh.
 Railway docs hiện đánh dấu `railway.toml` deprecated cho service mới: cần kiểm
 Effective Configuration thực tế trước cloud, không dùng file config cũ làm bằng

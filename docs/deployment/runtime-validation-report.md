@@ -1,5 +1,17 @@
 # Kết quả kiểm thử thực tế
 
+> Staging gate mới: [run 47181643141](https://github.com/hoanganhcq/nutriplan/actions/runs/47181643141)
+> PASS 3/3 tại head `f89045b66a25ba95067d3ced6c4ead1f0b6c0671`, merge checkout
+> `d65f55cc062c90d9c90d6ed53f1513211a07d8e3`. JUnit **126 backend + 34 AI contract/KB
+> passed, 0 failed/error/skipped**. Image bật gate thật: route nghiệp vụ thiếu/sai
+> token và OPTIONS bị chặn 403; gate hợp lệ không vượt bearer session (401).
+> DB up: readiness 200; DB down: readiness 503; liveness vẫn 200. Artifacts SHA256
+> và 28 runtime + 10 dev/test pins khớp. Local unit/slice: 110 passed, 16 deselected,
+> exit 0 (Windows/Python 3.14; DB URL cố ý không tồn tại). Ruff/actionlint exit 0.
+> Primary infra/image và browser checks dùng GitHub Actions, không dùng Docker/DB
+> cá nhân. Cloud deployment vẫn NOT_RUN, chưa được phê duyệt chi phí; identity
+> gateway/FE chưa triển khai. Không diễn giải kiểm thử gate thành cloud/public GO.
+
 > Rà soát trước controlled staging 2026-12-04: PR #6 vẫn mở, HEAD `acc40d0…`,
 > [run cuối 47174397366](https://github.com/hoanganhcq/nutriplan/actions/runs/47174397366)
 > được đọc lại và vẫn success 3/3. Artifacts đã lưu local và đối chiếu hashes.

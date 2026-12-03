@@ -17,9 +17,10 @@ Chỉ dùng dữ liệu thử không gắn với người thật. AI inference v
 | Branch protection hiện tại | API trả `404 Branch not protected`; repository rulesets `[]` |
 | Local | Không có thay đổi tracked trước đợt hướng dẫn này; tài liệu planning cá nhân vẫn untracked |
 
-**`acc40d0…` là baseline đã test trước khi bổ sung hướng dẫn/access gate.**
-Sau khi branch PR được cập nhật, chọn HEAD mới chỉ khi cả ba checks của HEAD đó
-PASS; không deploy main cũ hoặc SHA merge tạm.
+**Revision gate đã kiểm chứng: `f89045b66a25ba95067d3ced6c4ead1f0b6c0671`,**
+[run 47181643141](https://github.com/hoanganhcq/nutriplan/actions/runs/47181643141)
+PASS 3/3. Commit tài liệu staging riêng: `9316caf`. Sau mỗi lần cập nhật branch,
+chỉ chọn HEAD mới khi cả ba checks PASS; không deploy main cũ hoặc SHA merge tạm.
 Trong UI chọn branch trên và đối chiếu full SHA trong deployment. Tắt auto-deploy;
 nếu branch đã tiến lên revision khác, phải review/CI lại trước khi dùng revision đó.
 Bộ hướng dẫn/env example được commit có chọn lọc vào branch PR #6 theo phê duyệt;
@@ -258,8 +259,8 @@ chỉ gate deployment; vẫn cần monitoring sau release. [Backups](https://doc
 
 ## 7. Gate G5: giới hạn truy cập trước khi tạo domain API/FE
 
-**Baseline acc40d0 chưa có staging gate; HEAD mới bổ sung gate Backend và phải có
-CI mới xác minh. CORS/session/URL khó đoán không phải allow-list người thử.**
+**Backend gate đã PASS Linux/MySQL/image ở run 47181643141.** CORS/session/URL
+khó đoán không phải allow-list người thử; identity gateway chưa triển khai.
 Khi chưa có lựa chọn đã xác minh, MySQL/API vẫn private và Frontend chưa deploy.
 
 Phương án khuyến nghị cho đợt manual-only nếu chưa có VPN/gateway sẵn:
@@ -322,7 +323,7 @@ thực và quyền tester, không tự nâng gói hoặc dùng bypass links côn
 | G2 MySQL | NOT_RUN | Version, Volume/datadir, private host, DB mới và grants |
 | G3 Bootstrap/API/catalog | NOT_RUN | DDL/check exit codes, row counts, private HTTP probes, deployment SHA |
 | G4 Railway config | Cần kiểm tra platform thực | Effective settings không bị TOML cũ override; giữ migration riêng |
-| G5 Restricted access | Backend gate đã viết; chờ CI, proxy/identity gateway chưa triển khai | Tester allow-list + direct-origin denial + CI cho thay đổi code |
+| G5 Restricted access | Backend gate PASS CI; proxy/identity gateway chưa triển khai | Chưa public; cần tester allow-list trước mở browser access |
 | G6 FE/E2E | NOT_RUN, phụ thuộc G3/G5 | Vercel protection, browser/API/DB thật và persistent data sau restart |
 
 Không cần gửi password/token/DSN thật. Mỗi lần phản hồi chỉ cần metadata không nhạy
