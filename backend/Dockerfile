@@ -9,8 +9,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app/backend
 COPY backend/pyproject.toml ./
+COPY backend/constraints-linux-py312.txt ./
 COPY backend/app ./app
-RUN pip install . && useradd --create-home --uid 10001 nutriplan
+RUN pip install -c constraints-linux-py312.txt . && useradd --create-home --uid 10001 nutriplan
 # Preserve repository layout for backend/services/vietfood.py.
 # ML checkpoints and torch are absent from the manual-entry API image.
 COPY ai/src /app/ai/src

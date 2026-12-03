@@ -75,8 +75,11 @@ jobs:
         with:
           python-version: '3.12'
           cache: pip
-          cache-dependency-path: backend/pyproject.toml
-      - run: pip install '.[dev,ai-test]'
+          cache-dependency-path: |
+            backend/pyproject.toml
+            backend/constraints-linux-py312.txt
+            backend/constraints-dev-linux-py312.txt
+      - run: pip install -c constraints-dev-linux-py312.txt '.[dev,ai-test]'
       - run: python -m pip check
       - name: Capture Linux Python 3.12 dependencies (not approved constraints)
         run: |

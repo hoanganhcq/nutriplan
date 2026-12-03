@@ -3,6 +3,7 @@
 !backend/
 !backend/Dockerfile
 !backend/pyproject.toml
+!backend/constraints-linux-py312.txt
 !backend/app/
 !backend/app/**
 !ai/

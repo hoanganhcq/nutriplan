@@ -5,6 +5,8 @@
 README.md
 backend/.env.example
 backend/Dockerfile
+backend/constraints-linux-py312.txt
+backend/constraints-dev-linux-py312.txt
 backend/README.md
 backend/app/core/config.py
 backend/app/core/request_limits.py
