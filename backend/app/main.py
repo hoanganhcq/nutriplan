@@ -10,6 +10,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from app.core.config import settings
 from app.core.exceptions import AppException
 from app.core.request_limits import RequestLimitMiddleware
+from app.core.staging_access import StagingAccessMiddleware
 from app.routers.assessment_explanations import router as assessment_explanations_router
 from app.routers.consents import router as consents_router
 from app.routers.dev import router as dev_router
@@ -46,6 +47,16 @@ app.add_middleware(
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
+)
+# Outermost: unauthorized requests cannot bypass via CORS or multipart parsing.
+app.add_middleware(
+    StagingAccessMiddleware,
+    enabled=settings.staging_access_enabled,
+    token=(
+        settings.staging_access_token.get_secret_value()
+        if settings.staging_access_token is not None
+        else None
+    ),
 )
 
 

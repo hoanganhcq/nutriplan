@@ -1,8 +1,9 @@
+import re
 from functools import lru_cache
 from typing import Literal
 from urllib.parse import urlsplit
 
-from pydantic import AliasChoices, Field, model_validator
+from pydantic import AliasChoices, Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -30,9 +31,21 @@ class Settings(BaseSettings):
     )
 
     cors_origins: list[str] = Field(default_factory=list)
+    staging_access_enabled: bool = False
+    staging_access_token: SecretStr | None = None
 
     @model_validator(mode="after")
     def validate_production(self):
+        token = self.staging_access_token
+        if self.staging_access_enabled:
+            if token is None or not re.fullmatch(
+                r"[A-Za-z0-9_-]{43,256}", token.get_secret_value()
+            ):
+                raise ValueError(
+                    "Enabled staging access requires a 43-256 character URL-safe token"
+                )
+        elif token is not None:
+            raise ValueError("Set STAGING_ACCESS_ENABLED when providing its token")
         for origin in self.cors_origins:
             parsed = urlsplit(origin)
             if (
@@ -67,6 +80,7 @@ class Settings(BaseSettings):
         env_file=".env",
         env_file_encoding="utf-8",
         extra="ignore",
+        hide_input_in_errors=True,
     )
 
 

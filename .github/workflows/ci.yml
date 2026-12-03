@@ -106,6 +106,8 @@ jobs:
   linux-image:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      NUTRIPLAN_CI_STAGING_TOKEN: ci-only-staging-access-token-not-a-production-secret
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -148,9 +150,11 @@ jobs:
             -e PORT=8765 -e DATABASE_CONNECT_TIMEOUT_SECONDS=1 \
             -e DATABASE_URL=mysql://ci_app:isolated-ci-only@mysql:3306/nutriplan \
             -e ENVIRONMENT=production -e VISION_PROVIDER=unavailable \
+            -e STAGING_ACCESS_ENABLED=true \
+            -e STAGING_ACCESS_TOKEN="$NUTRIPLAN_CI_STAGING_TOKEN" \
             -e 'CORS_ORIGINS=["https://app.example.invalid"]' nutriplan-api:ci
       - name: Probe the real image with a ready database and disabled AI
-        run: python backend/scripts/smoke_ci_image.py --database up
+        run: python backend/scripts/smoke_ci_image.py --database up --staging-gate
       - name: Verify image schema, package data and repository-relative KB
         run: |
           docker exec -i -e NUTRIPLAN_CI_DATABASE=1 api python - < backend/scripts/check_ci_database.py
@@ -162,7 +166,7 @@ jobs:
       - name: Stop only the CI database and require readiness to fail
         run: |
           docker stop mysql
-          python backend/scripts/smoke_ci_image.py --database down
+          python backend/scripts/smoke_ci_image.py --database down --staging-gate
       - name: Collect container logs and clean up disposable resources
         if: always()
         run: |

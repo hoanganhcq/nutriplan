@@ -258,8 +258,8 @@ chỉ gate deployment; vẫn cần monitoring sau release. [Backups](https://doc
 
 ## 7. Gate G5: giới hạn truy cập trước khi tạo domain API/FE
 
-**Revision acc40d0 không có lớp chặn người ngoài ở ingress. CORS/session/URL khó
-đoán không phải allow-list người thử. Không tạo public API chỉ vì CI đã xanh.**
+**Baseline acc40d0 chưa có staging gate; HEAD mới bổ sung gate Backend và phải có
+CI mới xác minh. CORS/session/URL khó đoán không phải allow-list người thử.**
 Khi chưa có lựa chọn đã xác minh, MySQL/API vẫn private và Frontend chưa deploy.
 
 Phương án khuyến nghị cho đợt manual-only nếu chưa có VPN/gateway sẵn:
@@ -276,9 +276,14 @@ Phương án khuyến nghị cho đợt manual-only nếu chưa có VPN/gateway 
 5. Test browser ngoài allow-list và direct API từ bên ngoài đều bị chặn trước khi
    cho nhóm thử nghiệm vào. Cần review riêng, CI và E2E cho code proxy/gate mới.
 
-**Đây là thiết kế chưa implement, chưa có CI chứng minh.** Không tự thêm env
-`STAGING_ACCESS_TOKEN` vào image hiện tại rồi coi API đã được bảo vệ; settings hiện
-không đọc nó. Nếu có VPN/IP cố định hoặc gateway identity đã vận hành, có thể chọn
+**Gate Backend đã được implement; proxy/identity gateway phía FE chưa triển khai.**
+Trên image HEAD mới sau CI PASS, bật `STAGING_ACCESS_ENABLED=true` và secret
+`STAGING_ACCESS_TOKEN` URL-safe 43–256 ký tự từ ít nhất 32 random bytes. Gửi token
+chỉ từ gateway/admin client qua `X-NutriPlan-Staging-Token`; bearer session vẫn
+riêng. Thiếu/sai/duplicate token trả 403, trước CORS/body parsing. Chỉ GET chính xác
+`/health/live` và `/health/ready` được miễn; readiness vẫn phản ánh DB/schema thật.
+Không coi gate shared-secret là định danh tester hoặc giải pháp rate limit/session.
+Nếu có VPN/IP cố định hoặc gateway identity đã vận hành, có thể chọn
 phương án đó thay thế nhưng phải kiểm tra origin bypass, CORS/preflight, session
 bearer và trusted proxy trước. WAF chống bot không mặc nhiên là tester allow-list.
 
@@ -317,7 +322,7 @@ thực và quyền tester, không tự nâng gói hoặc dùng bypass links côn
 | G2 MySQL | NOT_RUN | Version, Volume/datadir, private host, DB mới và grants |
 | G3 Bootstrap/API/catalog | NOT_RUN | DDL/check exit codes, row counts, private HTTP probes, deployment SHA |
 | G4 Railway config | Cần kiểm tra platform thực | Effective settings không bị TOML cũ override; giữ migration riêng |
-| G5 Restricted access | BLOCKED, chưa chọn/implement ingress gate | Tester allow-list + direct-origin denial + CI cho thay đổi code |
+| G5 Restricted access | Backend gate đã viết; chờ CI, proxy/identity gateway chưa triển khai | Tester allow-list + direct-origin denial + CI cho thay đổi code |
 | G6 FE/E2E | NOT_RUN, phụ thuộc G3/G5 | Vercel protection, browser/API/DB thật và persistent data sau restart |
 
 Không cần gửi password/token/DSN thật. Mỗi lần phản hồi chỉ cần metadata không nhạy

@@ -35,6 +35,8 @@ Xem [CI evidence](./ci-verification.md) trước khi đổi interpreter hoặc c
 | `APP_NAME` | `NutriPlan Backend` | Tên API |
 | `APP_VERSION` | `0.1.0` | Phiên bản trả health |
 | `MAX_REQUEST_BYTES` | `44040192` (42 MiB) | Tổng request body, cả multipart/chunked; không đổi mức 8 MiB/ảnh, tối đa 5 ảnh |
+| `STAGING_ACCESS_ENABLED` | Mặc định false, bật true trước public staging ingress | Lớp ingress riêng, không thay bearer session |
+| `STAGING_ACCESS_TOKEN` | Secret URL-safe 43–256 ký tự khi bật gate | Sinh từ >=32 random bytes; header `X-NutriPlan-Staging-Token` chỉ từ gateway/admin; không `VITE_*` |
 | `VISION_PROVIDER` | **`unavailable` cho MVP chưa có AI** | unavailable/http/vietfood/mock; mock bị cấm production |
 | `VISION_URL` | Bắt buộc với provider http | URL nhận diện do quản trị cấu hình, không nhận URL từ người dùng |
 | `VISION_HEALTH_URL` | Bắt buộc với provider http | Readiness inference |

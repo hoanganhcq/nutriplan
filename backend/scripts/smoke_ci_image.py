@@ -2,10 +2,31 @@
 
 import argparse
 import json
+import os
 import time
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
+
+GATE_HEADER = "X-NutriPlan-Staging-Token"
+
+
+def verify_staging_boundary(probe):
+    for path, method in [
+        ("/sessions", "POST"),
+        ("/openapi.json", "GET"),
+        ("/services/vision", "GET"),
+        ("/health", "GET"),
+        ("/health/live", "POST"),
+        ("/sessions", "OPTIONS"),
+    ]:
+        if probe(path, method=method)[0] != 403:
+            raise RuntimeError(f"Staging gate did not block {method} {path}")
+    if probe("/services/vision", headers={GATE_HEADER: "incorrect"})[0] != 403:
+        raise RuntimeError("Staging gate accepted an incorrect credential")
+    if probe("/health/live")[0] != 200:
+        raise RuntimeError("Staging gate blocked Railway liveness")
+    print("Staging gate: unauthorized business requests blocked; health probe allowed")
 
 
 def verify_responses(probe, database_ready):
@@ -50,6 +71,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base-url", default="http://127.0.0.1:8010")
     parser.add_argument("--database", choices=["up", "down"], required=True)
+    parser.add_argument("--staging-gate", action="store_true")
     args = parser.parse_args()
     parsed = urlsplit(args.base_url)
     if parsed.scheme != "http" or parsed.hostname != "127.0.0.1":
@@ -74,7 +96,22 @@ def main():
         time.sleep(0.5)
     else:
         raise SystemExit("Container did not become live within 45s")
-    verify_responses(probe, database_ready=args.database == "up")
+    authenticated_probe = probe
+    if args.staging_gate:
+        token = os.environ.get("NUTRIPLAN_CI_STAGING_TOKEN")
+        if not token:
+            raise SystemExit("Explicit disposable CI staging token is required")
+        verify_staging_boundary(probe)
+
+        def authenticated_probe(path, method="GET", headers=None):
+            return probe(
+                path, method=method, headers={**(headers or {}), GATE_HEADER: token}
+            )
+
+        if args.database == "up":
+            if authenticated_probe("/members?householdId=1")[0] != 401:
+                raise RuntimeError("Gateway credential bypassed household session auth")
+    verify_responses(authenticated_probe, database_ready=args.database == "up")
 
 
 if __name__ == "__main__":

@@ -10,6 +10,7 @@ backend/constraints-dev-linux-py312.txt
 backend/README.md
 backend/app/core/config.py
 backend/app/core/request_limits.py
+backend/app/core/staging_access.py
 backend/app/db/database.py
 backend/app/db/schema_admin.py
 backend/app/main.py
@@ -31,6 +32,7 @@ backend/tests/test_deployment_config.py
 backend/tests/test_deployment_http.py
 backend/tests/test_deployment_manual_mysql.py
 backend/tests/test_schema_admin.py
+backend/tests/test_staging_access.py
 docs/deployment/README.md
 docs/deployment/acceptance.md
 docs/deployment/architecture.md
