@@ -1,5 +1,10 @@
 # NutriPlan Backend
 
+Triển khai Internet: xem [Vercel/Railway runbook](../docs/deployment/runbook.md),
+[biến môi trường](../docs/deployment/environment.md) và
+[các BLOCKED](../docs/deployment/readiness-report.md). Các lệnh seed/reset bên dưới
+chỉ dành cho development, không dùng trên production.
+
 Backend API của NutriPlan, xây dựng bằng FastAPI.
 
 Nhóm H (`GET /health`, `POST /dev/seed-demo`, `POST /events`) đã được bổ sung.

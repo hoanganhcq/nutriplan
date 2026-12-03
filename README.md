@@ -100,6 +100,7 @@ Chạy kiểm thử khi cần:
 ```powershell
 # Tại thư mục gốc
 npm.cmd --prefix frontend test
+$env:VITE_API_URL = 'https://api.example.invalid' # URL kiểm thử build; triển khai dùng origin API thật
 npm.cmd --prefix frontend run build
 & backend/.venv/Scripts/python.exe -m pytest -q ai/tests/evaluation
 
@@ -109,3 +110,8 @@ Set-Location backend
 ```
 
 Xem thêm [hướng dẫn backend](./backend/README.md) và [quy trình E2E](./docs/E2E_TESTING.md) để biết chi tiết về API, dữ liệu demo và kiểm thử MySQL.
+
+## Chuẩn bị triển khai Internet
+
+Hướng dẫn Vercel + Railway + MySQL, báo cáo readiness, biến môi trường và checklist:
+[docs/deployment/README.md](./docs/deployment/README.md).

@@ -49,11 +49,14 @@ def recognize(images, reference_object=None, portion_method=None):
         method="POST",
     )
     try:
-        with urlopen(request, timeout=30) as response:
-            body = json.load(response)
-    except (HTTPError, URLError, TimeoutError, ValueError) as exc:
+        with urlopen(request, timeout=settings.vision_timeout_seconds) as response:
+            raw = response.read(1024 * 1024 + 1)
+            if len(raw) > 1024 * 1024:
+                raise ValueError("Vision response too large")
+            body = json.loads(raw)
+    except (HTTPError, URLError, OSError, TimeoutError, ValueError) as exc:
         raise AppException("VISION_UNAVAILABLE", "Vision provider failed", 502) from exc
-    detections = body.get("detections")
-    if not isinstance(detections, list):
+    detections = body.get("detections") if isinstance(body, dict) else None
+    if not isinstance(detections, list) or len(detections) > 100:
         raise AppException("VISION_UNAVAILABLE", "Vision response is invalid", 502)
     return detections, []
