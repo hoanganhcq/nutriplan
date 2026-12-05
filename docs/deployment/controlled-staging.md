@@ -277,7 +277,8 @@ Phương án khuyến nghị cho đợt manual-only nếu chưa có VPN/gateway 
 5. Test browser ngoài allow-list và direct API từ bên ngoài đều bị chặn trước khi
    cho nhóm thử nghiệm vào. Cần review riêng, CI và E2E cho code proxy/gate mới.
 
-**Gate Backend đã được implement; proxy/identity gateway phía FE chưa triển khai.**
+**Gate Backend đã được implement; proxy FE đã có mã nguồn local nhưng chưa được
+deploy/xác minh trên Vercel.** Xem [hướng dẫn Vercel staging](vercel-staging.md).
 Trên image HEAD mới sau CI PASS, bật `STAGING_ACCESS_ENABLED=true` và secret
 `STAGING_ACCESS_TOKEN` URL-safe 43–256 ký tự từ ít nhất 32 random bytes. Gửi token
 chỉ từ gateway/admin client qua `X-NutriPlan-Staging-Token`; bearer session vẫn
@@ -303,10 +304,9 @@ thực và quyền tester, không tự nâng gói hoặc dùng bypass links côn
 3. Chọn đúng source SHA đã review/CI. Có thể dùng Create Deployment với git SHA
    trong Dashboard; đối chiếu deployment source và environment variables.
    [Nguồn Vercel](https://vercel.com/changelog/manually-create-deployments-by-commit-or-branch-in-the-dashboard).
-4. Nếu dùng gateway/proxy khuyến nghị, **phải triển khai code G5 trước**, cập nhật
-   revision/CI; `VITE_API_URL` là HTTPS origin FE/proxy. Nếu chọn ingress bảo vệ độc
-   lập đã test tương thích browser, dùng HTTPS API origin. Không thêm `/api/v1`
-   hoặc secrets vào biến VITE. Frontend acc40d0 từ chối API URL có path.
+4. Dùng proxy cùng origin theo [hướng dẫn hiện tại](vercel-staging.md), cập nhật
+   revision/CI. Bỏ `VITE_API_URL` cũ hoặc đặt `/api`; cấu hình upstream và gateway
+   token chỉ ở server environment Vercel. Không đưa secrets vào biến VITE.
 5. Backend ban đầu có CORS placeholder fail-closed. Sau khi biết URL FE thật, thay
    JSON array bằng đúng origin đang được nhóm dùng, không slash cuối/wildcard.
    Redeploy BE theo review; đổi VITE_API_URL thì rebuild FE. CORS không thay G5.
@@ -323,7 +323,7 @@ thực và quyền tester, không tự nâng gói hoặc dùng bypass links côn
 | G2 MySQL | NOT_RUN | Version, Volume/datadir, private host, DB mới và grants |
 | G3 Bootstrap/API/catalog | NOT_RUN | DDL/check exit codes, row counts, private HTTP probes, deployment SHA |
 | G4 Railway config | Cần kiểm tra platform thực | Effective settings không bị TOML cũ override; giữ migration riêng |
-| G5 Restricted access | Backend gate PASS CI; proxy/identity gateway chưa triển khai | Chưa public; cần tester allow-list trước mở browser access |
+| G5 Restricted access | Backend gate có sẵn; proxy có mã nguồn local, chưa deploy/xác minh Vercel | Chưa mở browser access; cần All Deployments protection và kiểm tra thực tế |
 | G6 FE/E2E | NOT_RUN, phụ thuộc G3/G5 | Vercel protection, browser/API/DB thật và persistent data sau restart |
 
 Không cần gửi password/token/DSN thật. Mỗi lần phản hồi chỉ cần metadata không nhạy

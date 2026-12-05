@@ -4,12 +4,11 @@ import react from '@vitejs/plugin-react';
 export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   if (command === 'build') {
-    const value = env.VITE_API_URL;
-    const url = value ? new URL(value) : null;
-    if (!url || url.protocol !== 'https:' || url.username || url.password ||
-        ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname) ||
-        !['', '/'].includes(url.pathname) || url.search || url.hash) {
-      throw new Error('Set VITE_API_URL to the HTTPS backend origin before building.');
+    if (env.VITE_API_URL && env.VITE_API_URL !== '/api') {
+      throw new Error('Remove VITE_API_URL or set it to /api; cross-origin API access is disabled.');
+    }
+    if (Object.keys(env).some((key) => key.startsWith('VITE_') && /TOKEN|SECRET|PASSWORD|DATABASE/i.test(key))) {
+      throw new Error('Secrets must not use the VITE_ prefix.');
     }
   }
   return {

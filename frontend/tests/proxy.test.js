@@ -1,0 +1,165 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import handler from '../api/index.js';
+import { proxyRequest, MAX_BODY_BYTES, MAX_RESPONSE_BYTES } from '../server/api-proxy.js';
+
+const token = 'isolated-test-gateway-token-not-a-real-secret-12345';
+const env = { BACKEND_API_ORIGIN: 'https://backend.example.invalid', STAGING_ACCESS_TOKEN: token };
+const req = (path, options = {}) => new Request(`https://frontend.example.invalid/api${path}`, options);
+const failFetch = () => { throw new Error('Unexpected upstream request'); };
+
+test('forwards fixed upstream, query, JSON and bearer; drops spoofed headers and cookies', async () => {
+  let seen;
+  const result = await proxyRequest(req('/meals?householdId=7', {
+    method: 'POST', body: '{"items":[]}', headers: {
+      'content-type': 'application/json', authorization: 'Bearer session-token',
+      cookie: 'vercel-protection=private', 'x-forwarded-for': 'spoof',
+      'x-nutriplan-staging-token': 'attacker', 'x-upstream-url': 'https://attacker.invalid',
+    },
+  }), { env, fetchImpl: async (url, options) => {
+    seen = { url, options };
+    return Response.json({ data: { mealId: 1 } }, { status: 201, headers: {
+      'set-cookie': 'private', 'x-nutriplan-staging-token': token,
+    } });
+  } });
+  assert.equal(result.status, 201);
+  assert.equal(seen.url, `${env.BACKEND_API_ORIGIN}/meals?householdId=7`);
+  assert.equal(seen.options.headers.get('authorization'), 'Bearer session-token');
+  assert.equal(seen.options.headers.get('x-nutriplan-staging-token'), token);
+  for (const header of ['cookie', 'x-forwarded-for', 'x-upstream-url']) assert.equal(seen.options.headers.get(header), null);
+  assert.equal(seen.options.body.toString(), '{"items":[]}');
+  assert.equal(seen.options.redirect, 'manual');
+  assert.equal(result.headers.get('set-cookie'), null);
+  assert.equal(result.headers.get('x-nutriplan-staging-token'), null);
+  assert.equal(result.headers.get('cache-control'), 'no-store');
+  assert.equal((await result.text()).includes(token), false);
+});
+
+test('allows session creation without bearer, preserves backend errors and empty deletes', async () => {
+  let calls = 0;
+  const response = await proxyRequest(req('/sessions', { method: 'POST' }), { env, fetchImpl: async (_, options) => {
+    calls++;
+    assert.equal(options.headers.has('authorization'), false);
+    return Response.json({ error: { code: 'STAGING_ACCESS_DENIED' } }, { status: 403 });
+  } });
+  assert.equal(calls, 1);
+  assert.equal(response.status, 403);
+  assert.equal((await response.json()).error.code, 'STAGING_ACCESS_DENIED');
+  const empty = await proxyRequest(req('/meals/1', { method: 'DELETE' }), {
+    env, fetchImpl: async () => new Response(null, { status: 204 }),
+  });
+  assert.equal(empty.status, 204);
+  assert.equal(await empty.text(), '');
+});
+
+test('denies dev, docs, inference/upload, unknown routes, encoded separators and wrong methods', async () => {
+  for (const path of ['/dev/reset', '/docs', '/openapi.json', '/meals/analyze', '/unknown', '//attacker.invalid', '/dishes%2f1']) {
+    const response = await proxyRequest(req(path, { method: 'POST' }), { env, fetchImpl: failFetch });
+    assert.equal(response.status, 404, path);
+  }
+  for (const method of ['GET', 'PUT', 'OPTIONS', 'HEAD']) {
+    const response = await proxyRequest(req('/sessions', { method }), { env, fetchImpl: failFetch });
+    assert.equal(response.status, 405, method);
+    assert.equal(response.headers.get('allow'), 'POST');
+  }
+});
+
+test('rejects oversized declared and chunked bodies before contacting upstream', async () => {
+  const declared = await proxyRequest(req('/sessions', { method: 'POST', headers: { 'content-length': MAX_BODY_BYTES + 1 } }), { env, fetchImpl: failFetch });
+  assert.equal(declared.status, 413);
+  const stream = new ReadableStream({ start(controller) {
+    controller.enqueue(new Uint8Array(MAX_BODY_BYTES));
+    controller.enqueue(new Uint8Array(1)); controller.close();
+  } });
+  const chunked = await proxyRequest(req('/meals', {
+    method: 'POST', body: stream, duplex: 'half', headers: { 'content-type': 'application/json' },
+  }), { env, fetchImpl: failFetch });
+  assert.equal(chunked.status, 413);
+});
+
+test('accepts JSON only, rejects malformed JSON and compressed bodies', async () => {
+  for (const [headers, body, status] of [
+    [{ 'content-type': 'multipart/form-data; boundary=test' }, 'data', 415],
+    [{ 'content-type': 'application/json' }, '{broken', 400],
+    [{ 'content-type': 'application/json', 'content-encoding': 'gzip' }, '{}', 415],
+  ]) {
+    const response = await proxyRequest(req('/meals', { method: 'POST', body, headers }), { env, fetchImpl: failFetch });
+    assert.equal(response.status, status);
+  }
+});
+
+test('fails closed on invalid server configuration without echoing it', async () => {
+  for (const overrides of [
+    { BACKEND_API_ORIGIN: undefined }, { BACKEND_API_ORIGIN: 'http://backend.invalid' },
+    { BACKEND_API_ORIGIN: 'https://user:password@backend.invalid' },
+    { BACKEND_API_ORIGIN: 'https://backend.invalid/path' }, { STAGING_ACCESS_TOKEN: '' },
+  ]) {
+    const response = await proxyRequest(req('/sessions', { method: 'POST' }), { env: { ...env, ...overrides }, fetchImpl: failFetch });
+    assert.equal(response.status, 503);
+    assert.equal((await response.text()).includes(token), false);
+  }
+});
+
+test('rejects cross-origin browser requests before attaching the server token', async () => {
+  for (const headers of [{ origin: 'https://attacker.invalid' }, { 'sec-fetch-site': 'cross-site' }]) {
+    const response = await proxyRequest(req('/sessions', { method: 'POST', headers }), { env, fetchImpl: failFetch });
+    assert.equal(response.status, 403);
+  }
+});
+
+test('never follows upstream redirects or exposes Location', async () => {
+  const response = await proxyRequest(req('/dishes'), { env, fetchImpl: async () =>
+    new Response(null, { status: 307, headers: { location: `https://attacker.invalid/${token}` } }) });
+  assert.equal(response.status, 502);
+  assert.equal(response.headers.has('location'), false);
+  assert.equal((await response.text()).includes(token), false);
+});
+
+test('refuses secret reflected in response body or allowed headers', async () => {
+  for (const upstream of [new Response(token), new Response('safe', { headers: { 'content-disposition': token } })]) {
+    const response = await proxyRequest(req('/dishes'), { env, fetchImpl: async () => upstream });
+    assert.equal(response.status, 502);
+    assert.equal((await response.text()).includes(token), false);
+  }
+});
+
+test('bounds response size and keeps export content type/disposition', async () => {
+  const tooLarge = await proxyRequest(req('/dishes'), { env, fetchImpl: async () => new Response(new Uint8Array(MAX_RESPONSE_BYTES + 1)) });
+  assert.equal(tooLarge.status, 502);
+  const csv = await proxyRequest(req('/menu-plans/1/export?format=csv'), { env, fetchImpl: async () => new Response('name\nrice', {
+    headers: { 'content-type': 'text/csv', 'content-disposition': 'attachment; filename=menu.csv' },
+  }) });
+  assert.equal(csv.headers.get('content-type'), 'text/csv');
+  assert.equal(csv.headers.get('content-disposition'), 'attachment; filename=menu.csv');
+  assert.equal(await csv.text(), 'name\nrice');
+});
+
+test('deadline covers both fetch and response streaming; aborts upstream', async () => {
+  for (const slowBody of [false, true]) {
+    let signal;
+    const response = await proxyRequest(req('/dishes'), { env, timeoutMs: 15, fetchImpl: async (_, options) => {
+      signal = options.signal;
+      if (!slowBody) return new Promise(() => {});
+      return new Response(new ReadableStream({ start() {} }));
+    } });
+    assert.equal(response.status, 504);
+    assert.equal(signal.aborted, true);
+  }
+});
+
+test('does not echo exception text and exposes a Vercel fetch entry point', async () => {
+  assert.equal(typeof handler.fetch, 'function');
+  const response = await proxyRequest(req('/dishes'), { env, fetchImpl: async () => { throw new Error(token); } });
+  assert.equal(response.status, 503);
+  assert.equal((await response.text()).includes(token), false);
+});
+
+test('deadline also cancels a stalled incoming request body', async () => {
+  let cancelled = false;
+  const body = new ReadableStream({ start() {}, cancel() { cancelled = true; } });
+  const response = await proxyRequest(req('/meals', {
+    method: 'POST', body, duplex: 'half', headers: { 'content-type': 'application/json' },
+  }), { env, timeoutMs: 15, fetchImpl: failFetch });
+  assert.equal(response.status, 504);
+  assert.equal(cancelled, true);
+});

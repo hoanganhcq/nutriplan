@@ -8,12 +8,16 @@ variables trực tiếp, không copy `.env` vào image. Đừng đặt secrets d
 
 | Biến | Production | Ý nghĩa |
 |---|---|---|
-| `VITE_API_URL` | Bắt buộc, ví dụ `https://api.example.com` | Origin backend; không `/api/v1`, không secret; cố định lúc build |
+| `VITE_API_URL` | Bỏ trống hoặc `/api` | FE luôn gọi `/api/*` cùng origin; không dùng HTTPS backend origin nữa |
+| `BACKEND_API_ORIGIN` | HTTPS origin Railway | Chỉ Vercel Function server runtime; không có tiền tố `VITE_` |
+| `STAGING_ACCESS_TOKEN` | Cùng secret staging gate Backend | Chỉ Vercel Function server runtime; không đưa vào bundle/browser |
 | `DEV_API_TARGET` | Không cần | Chỉ Vite dev proxy; mặc định `http://127.0.0.1:8000` |
 
-Nếu chưa đặt `VITE_API_URL` khi chạy dev, FE gọi `/api`, Vite proxy bỏ `/api` trước
-khi gửi đến BE. Production build từ chối URL trống, HTTP, loopback, credentials
-hoặc URL có path/query/hash. Khi đổi URL trên Vercel phải rebuild/redeploy.
+FE gọi `/api`; local Vite proxy bỏ `/api` trước khi gửi đến BE local. Vercel dùng
+server-side proxy, chỉ mở các route/method nhập món thủ công. Build từ chối
+`VITE_API_URL` khác `/api` và tên biến secret có tiền tố `VITE_`.
+Bắt buộc bật Deployment Protection cho toàn bộ Frontend/proxy trước sử dụng;
+xem [cấu hình Vercel staging](vercel-staging.md). Thay server variables cần redeploy.
 Node 22 được dùng trong CI và `.nvmrc`; Vite 8 cần Node >=20.19 hoặc >=22.12.
 
 Runtime staging backend dùng **Linux x86_64 / Python 3.12**, với

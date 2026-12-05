@@ -22,7 +22,13 @@ test('direct SPA routes reload and private routes require a session', async ({ p
 
 test('API network failure is shown and does not manufacture a session', async ({ page }) => {
   // Deliberate fault injection only; no successful API response is simulated.
-  await page.route('**/sessions', (route) => route.abort('connectionrefused'));
+  await page.route('**/sessions', (route) => {
+    const request = route.request();
+    expect(new URL(request.url()).origin).toBe('http://127.0.0.1:4173');
+    expect(new URL(request.url()).pathname).toBe('/api/sessions');
+    expect(request.headers()['x-nutriplan-staging-token']).toBeUndefined();
+    return route.abort('connectionrefused');
+  });
   await page.goto('/dang-nhap');
   await page.getByLabel('Tên hộ gia đình').fill('Browser failure test');
   await page.getByRole('button', { name: 'Tạo phiên' }).click();
