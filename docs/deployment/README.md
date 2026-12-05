@@ -1,5 +1,12 @@
 # Triển khai MVP NutriPlan
 
+**Cập nhật 2026-12-05:** [review trước merge](mvp-release-review.md) và
+[proxy/public Frontend](vercel-staging.md) là trạng thái mới nhất. Chủ dự án đã
+triển khai Vercel/Railway, thử luồng thủ công và tải mysqldump về máy. Production
+Domain FE công khai; restore chưa thử. R01/R03 đã sửa và PASS local: **READY FOR COMMIT**,
+chưa READY TO MERGE do R02 và CI revision mới chưa đạt. Các đoạn 2026-12-04
+bên dưới là lịch sử chuẩn bị, không phải trạng thái mới nhất.
+
 Mục tiêu: React/Vite trên Vercel Hobby, FastAPI trên Railway Hobby, MySQL 8.4
 trên Railway với Volume, ảnh trên R2 khi có nhu cầu lưu ảnh. AI là tùy chọn.
 Đã publish branch `deploy/staging-readiness`, mở [PR #6](https://github.com/hoanganhcq/nutriplan/pull/6)

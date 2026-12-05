@@ -4,21 +4,24 @@ The Frontend calls `/api/*`. Vercel rewrites API requests to `frontend/api/index
 which imports server-only code from `frontend/server/api-proxy.js`.
 The gateway secret is never imported by the React application.
 
-## Required access protection (before use)
+## Current public MVP boundary — 2026-12-05
 
-1. Create/configure the Vercel project without adding the gateway secret first.
-2. Security → Deployment Protection → Vercel Authentication → **All Deployments**.
-   Protect preview, production, generated URLs, custom domains and `/api/*`.
-   Do not add public exceptions or share protection bypass URLs/tokens.
-3. Confirm an incognito visitor without project access cannot retrieve the SPA
-   or call `/api/sessions`. Protection is a Vercel project setting, NOT enabled by
-   `vercel.json` or by the proxy code. A public proxy would expose the gated API.
-4. Only then add server variables and deploy the approved revision. If the
-   dashboard cannot enable this protection on the existing plan, stop; do not
-   upgrade or expose an unprotected proxy.
+The owner reports the Production Domain is public WITHOUT Vercel Authentication.
+The earlier All Deployments requirement is superseded by this explicit decision;
+do not assume visitors are allow-listed. See [release review](mvp-release-review.md).
 
-Vercel announcement (September 2026):
-https://vercel.com/changelog/protect-production-deployments-for-free-on-every-plan
+- `/api/sessions` is an anonymous bootstrap endpoint. Tenant authorization remains
+  Backend bearer-session ownership, not the gateway secret or an Origin header.
+- The owner reports firewall rate limiting 120 requests/60 seconds/IP for `/api/*`.
+  Verify rule coverage and action on every public deployment/domain/alias before
+  release; this review did not inspect settings or send traffic to trigger 429.
+- Keep gateway secret server-side and Railway business endpoints gated. Origin
+  checks are not authentication: non-browser clients may omit/forge Origin.
+- Preview protection can remain enabled; otherwise apply the same ingress controls.
+  Do not leak protection bypass URLs/tokens or assume settings follow Git config.
+- No new identity/recovery/inference features are added. Only synthetic,
+  synthetic testing is accepted. Consent fixes passed locally but are not deployed;
+  session recovery and restore testing remain deferred.
 
 ## Project configuration
 
@@ -63,18 +66,18 @@ permissions do not change. Keep Railway's staging gate enabled.
 - Only bearer authorization and JSON content headers are forwarded, plus the
   server gateway token. Cookies, client gateway headers, forwarded IP headers,
   and upstream Set-Cookie/Location are not forwarded. Responses are no-store.
-- Cross-origin browser calls are rejected. This is not a replacement for Vercel
-  Deployment Protection, tester identity or Backend session ownership checks.
+- Cross-origin browser calls are rejected. This does not establish tester identity
+  or replace edge rate limiting and Backend session ownership checks.
 - `npm run dev` still uses Vite's LOCAL proxy to `DEV_API_TARGET` (default
   `http://127.0.0.1:8000`). It does not use the Vercel handler or attach the gateway
   secret. Do not point this local-only proxy at gated staging expecting auth.
 - Vite preview serves the compiled SPA only; it does not emulate Vercel Functions.
 
-## Acceptance on the actual protected deployment (not yet executed)
+## Acceptance on the actual public deployment
 
-- Unauthenticated/unauthorized visitor: both SPA and `/api/sessions` are denied
-  by Vercel Authentication, not served successfully.
-- Authorized tester: create session/household, add a synthetic member, obtain
+- Anonymous visitor can load the public SPA and create their own session, but
+  cannot read/change/delete another session's household/profile/meal/menu data.
+- Tester with their own session: create household, add a synthetic member, obtain
   consent, search catalog, manually create/assess a meal; confirm/reload history.
 - DevTools: requests are same-origin `/api/*`; session bearer is present when
   required, but the staging gateway token is absent from requests and responses.
@@ -105,5 +108,9 @@ restricted sandbox after `spawn EPERM` failures; no cloud/database was contacted
 | Editor diagnostics for proxy/entry/config/security tests | No errors |
 | Vercel deployment routing, protection and Railway business flow | NOT_RUN |
 
-Ready for review and subsequent approved CI/Preview deployment; not accepted for
-public/unprotected use. There is no newly committed or pushed SHA for this change.
+Historical local preparation above was followed by commit efaf4a8, CI 3/3 PASS and
+owner-reported cloud deployment. New release tests identify consent blockers;
+consent fixes now pass locally (not deployed); see [release review](mvp-release-review.md).
+RED confirmation records an actual meal, not nutritional safety; warnings persist.
+This does not certify public use with
+real health data; no platform settings are changed by this documentation update.

@@ -12,6 +12,27 @@ def _session(client: TestClient) -> dict[str, str]:
     return {"Authorization": f"Bearer {response.json()['token']}"}
 
 
+def _consented_member(client, headers, name, member):
+    household = client.post("/households", headers=headers, json={"name": name})
+    assert household.status_code == 201
+    household_id = household.json()["household_id"]
+    consent = client.put(
+        "/consents",
+        headers=headers,
+        json={
+            "householdId": household_id,
+            "policyVersion": "0.1",
+            "consents": {"store_health_profile": True},
+        },
+    )
+    assert consent.status_code == 200
+    created = client.post(
+        f"/households/{household_id}/members", headers=headers, json=member
+    )
+    assert created.status_code == 201
+    return created.json()["member_id"]
+
+
 def test_profile_is_owned_by_session():
     with TestClient(app) as client:
         owner_headers = _session(client)
@@ -32,18 +53,20 @@ def test_profile_is_owned_by_session():
             ],
         }
 
-        created = client.post("/profiles", json=payload, headers=owner_headers)
-        assert created.status_code == 201
-        member_id = created.json()["members"][0]["member_id"]
+        member_id = _consented_member(
+            client, owner_headers, payload["household_name"], payload["members"][0]
+        )
 
-        assert client.get(
-            f"/profiles/{member_id}", headers=owner_headers
-        ).status_code == 200
+        assert (
+            client.get(f"/profiles/{member_id}", headers=owner_headers).status_code
+            == 200
+        )
 
         other_headers = _session(client)
-        assert client.get(
-            f"/profiles/{member_id}", headers=other_headers
-        ).status_code == 404
+        assert (
+            client.get(f"/profiles/{member_id}", headers=other_headers).status_code
+            == 404
+        )
 
 
 def test_profile_requires_session_and_valid_choices():
@@ -61,25 +84,18 @@ def test_profile_requires_session_and_valid_choices():
         assert client.post("/profiles", json=payload).status_code == 401
 
         headers = _session(client)
-        assert client.post(
-            "/profiles", json=payload, headers=headers
-        ).status_code == 422
+        assert (
+            client.post("/profiles", json=payload, headers=headers).status_code == 422
+        )
 
 
 def test_profile_update_and_delete_keep_session_ownership():
     with TestClient(app) as client:
         owner_headers = _session(client)
         other_headers = _session(client)
-        created = client.post(
-            "/profiles",
-            json={
-                "household_name": "Update test",
-                "members": [{"name": "Before", "age": 30}],
-            },
-            headers=owner_headers,
+        member_id = _consented_member(
+            client, owner_headers, "Update test", {"name": "Before", "age": 30}
         )
-        assert created.status_code == 201
-        member_id = created.json()["members"][0]["member_id"]
 
         denied = client.put(
             f"/profiles/{member_id}",
@@ -99,13 +115,15 @@ def test_profile_update_and_delete_keep_session_ownership():
         assert updated.status_code == 200
         assert updated.json()["name"] == "After"
         assert updated.json()["age"] == 31
-        assert client.delete(
-            f"/profiles/{member_id}", headers=other_headers
-        ).status_code == 404
+        assert (
+            client.delete(f"/profiles/{member_id}", headers=other_headers).status_code
+            == 404
+        )
 
         deleted = client.delete(f"/profiles/{member_id}", headers=owner_headers)
         assert deleted.status_code == 204
         assert deleted.content == b""
-        assert client.get(
-            f"/profiles/{member_id}", headers=owner_headers
-        ).status_code == 404
+        assert (
+            client.get(f"/profiles/{member_id}", headers=owner_headers).status_code
+            == 404
+        )

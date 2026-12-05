@@ -1,5 +1,11 @@
 # Runbook Vercel + Railway + MySQL
 
+> Cập nhật 2026-12-05: cloud đã được chủ dự án triển khai; Production Domain FE công
+> khai. [Release review và checklist main/rollback](mvp-release-review.md) là trạng
+> thái mới nhất. Bootstrap bên dưới chỉ dành cho instance mới, **không chạy lại trên
+> nutriplanstaging**. R01/R03 đã sửa và PASS local, chưa deploy. R02 còn chặn merge;
+> chỉ dùng dữ liệu giả lập, không thay Branch Protection hoặc cloud trong lượt này.
+
 > Bổ sung 2026-12-04: cho service staging **mới**, ưu tiên
 > [controlled-staging](./controlled-staging.md), theo checkpoint GitHub → MySQL →
 > bootstrap → API private → ingress gate → FE. Hướng dẫn này có cập nhật chính sách
@@ -8,8 +14,8 @@
 > khi chưa có staging ingress gate; CORS không phải hạn chế người thử.
 
 Tài liệu để người vận hành thực hiện sau khi giải quyết [BLOCKED](./readiness-report.md).
-Các bước cloud dưới đây chưa được chạy. Không có chi phí/cloud credential nào được
-sử dụng trong đợt chuẩn bị repository.
+Các bước chuẩn bị ban đầu không phải bằng chứng nghiệm thu cloud hiện tại. Release
+review tách thông tin chủ dự án cung cấp với kết quả test độc lập; restore chưa thử.
 
 **Gate trước bước cloud:** thực hiện [CI verification](./ci-verification.md), có ba
 job Linux pass và chạy lại thành công sau khi chốt constraints. Gate này đã đạt ở
@@ -27,7 +33,7 @@ CI. Linux Docker/MySQL 8.4 phải pass trước khi public.
 # Từ gốc repository, trên Linux hoặc shell tương đương
 cd frontend
 npm ci
-export VITE_API_URL=https://api.example.com
+export VITE_API_URL=/api
 npm test
 npm run build
 npx playwright install --with-deps chromium
@@ -121,15 +127,20 @@ danh mục, review khác biệt trước import; import không phải công cụ
 
 1. Người vận hành import GitHub repo, Root Directory `frontend`, Framework Vite,
    Node 22, build `npm run build`, output `dist`.
-2. Set `VITE_API_URL` bằng HTTPS origin backend thật, không `/api`/`/api/v1`.
-   FE không chứa database/R2/inference secret.
+2. Bỏ `VITE_API_URL` cũ hoặc đặt `/api`. `BACKEND_API_ORIGIN` là HTTPS origin Railway;
+   `STAGING_ACCESS_TOKEN` cùng secret Backend, chỉ ở Vercel server environment.
+   FE không chứa gateway/database/R2/inference secret.
 3. Review `frontend/vercel.json`; rewrite route SPA về index, giữ asset paths.
    CSP hiện cho HTTPS connect để backend domain thay đổi được; sau khi cố định domain
    nên thu hẹp `connect-src` về đúng API origin (và nơi signed image nếu bật R2).
-4. Deploy theo thao tác của người vận hành, đối chiếu origin cuối cùng với CORS BE.
+4. Production Domain công khai theo quyết định chủ dự án, không có tester allow-list.
+   Kiểm tra firewall 120 requests/60 giây/IP cho `/api/*` trên mọi domain/alias public.
+   Origin/CORS không xác thực người gọi. Deploy chỉ sau phê duyệt, đối chiếu CORS BE.
    Thử truy cập thẳng và reload `/dang-nhap`, `/chup-bua-an`, `/gia-dinh`.
 5. Kiểm tra trên desktop/mobile: tạo phiên, consent, member, thêm món thủ công, đọc
    bản nháp, quyền riêng tư. Không kỳ vọng xác nhận GREEN nếu rules/data chưa đủ nguồn.
+   Confirm chỉ ghi nhận bữa đã ăn: RED vẫn được ghi nhật ký với cảnh báo giữ nguyên;
+   không coi confirmed là an toàn sức khỏe. INSUFFICIENT_DATA vẫn giữ nháp/409.
 6. Kiểm tra quy định sử dụng Vercel Hobby hiện hành trong tài khoản, đặc biệt mục
    đích thương mại; nếu không phù hợp cần đổi gói sau quyết định của chủ dự án.
    Tài liệu không xác nhận điều kiện/quota/giá tại thời điểm đăng ký.

@@ -107,6 +107,24 @@ test('rejects cross-origin browser requests before attaching the server token', 
   }
 });
 
+test('public proxy permits anonymous session bootstrap; Origin is not tester identity', async () => {
+  // Isolated upstream fixture, not a request to the deployed API.
+  let calls = 0;
+  for (const headers of [{}, { origin: 'https://frontend.example.invalid' }]) {
+    const response = await proxyRequest(req('/sessions', { method: 'POST', headers }), {
+      env, fetchImpl: async (_, options) => {
+        calls++;
+        assert.equal(options.headers.has('authorization'), false);
+        assert.equal(options.headers.get('x-nutriplan-staging-token'), token);
+        return Response.json({ token: 'isolated-session-fixture' }, { status: 201 });
+      },
+    });
+    assert.equal(response.status, 201);
+    assert.equal((await response.text()).includes(token), false);
+  }
+  assert.equal(calls, 2);
+});
+
 test('never follows upstream redirects or exposes Location', async () => {
   const response = await proxyRequest(req('/dishes'), { env, fetchImpl: async () =>
     new Response(null, { status: 307, headers: { location: `https://attacker.invalid/${token}` } }) });

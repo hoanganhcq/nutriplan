@@ -1,5 +1,13 @@
 # Báo cáo readiness MVP
 
+> Review 2026-12-05: [MVP release review](mvp-release-review.md). Cloud đã triển khai
+> theo chủ dự án; Production Domain FE công khai. HEAD efaf4a8 có CI PASS nhưng
+> ba consent regression trước sửa đã PASS trong 137 Backend tests; FE 18 tests,
+> build và 4 Playwright PASS local. **READY FOR COMMIT**, chưa merge/deploy: R02
+> chưa sửa, CI mới chưa chạy. B04 sửa local, chưa chứng minh deployment đã nhận fix.
+> Confirm RED là ghi nhận nhật ký, không chứng nhận an toàn; chỉ dùng dữ liệu giả lập.
+> Nội dung ngày trước dưới đây là lịch sử.
+
 Ngày kiểm tra local ban đầu: 2026-12-03. Cập nhật gate CI: **2026-12-04**.
 Kiến trúc giữ React + FastAPI + MySQL. Đã publish branch `deploy/staging-readiness`
 và mở [PR #6](https://github.com/hoanganhcq/nutriplan/pull/6) theo phê duyệt;
@@ -72,7 +80,7 @@ Chi tiết từng job, file sửa trong lượt này và thao tác GitHub/Railwa
 
 | ID | Mức | Phát hiện | Thay đổi |
 |---|---|---|---|
-| D01 | Cao | FE mặc định gọi localhost khi build thiếu biến | Dev proxy `/api`; production build bắt buộc origin HTTPS `VITE_API_URL` |
+| D01 | Cao | FE từng mặc định gọi localhost khi build thiếu biến | FE dùng `/api` cùng origin; upstream HTTPS và secret chỉ ở server proxy |
 | D02 | Cao | CORS mặc định localhost, chưa fail-safe production | JSON array qua env, cấm wildcard/path; production bắt buộc HTTPS; bearer không cần credentials |
 | D03 | Cao | Root backend không đủ AI/KB ngoài thư mục | Docker context gốc repo, copy source AI/KB đúng layout, image non-root, không chứa model/secrets |
 | D04 | Cao | Khởi tạo DB chỉ cho development và tên nutriplan | `schema_admin --check/--apply` cho DB được cấu hình; chỉ additive, lock, không seed/reset |
@@ -91,10 +99,10 @@ Chi tiết từng job, file sửa trong lượt này và thao tác GitHub/Railwa
 | ID | Mức / ảnh hưởng | Bằng chứng | Điều kiện đóng |
 |---|---|---|---|
 | B01 | **CLOSED – gate Linux/image/MySQL 8.4 + constraints** | Run 47171097137 và 47172763360 đều PASS 3/3; runtime/dev pins áp dụng và khớp artifacts mới | Duy trì ba required checks trên revision triển khai; cloud nghiệm thu còn B05 |
-| B02 | **BLOCKED – public API abuse** | `POST /sessions` mở, chưa rate limit/quota; upload và menu search có chi phí CPU/DB | Đặt ingress rate limit theo IP + session, concurrent inference, storage quota; test 429 và proxy trust; không chỉ giới hạn theo IP header do client tự gửi |
+| B02 | **PARTIAL – public API abuse** | Chủ dự án báo cáo edge 120 requests/60 giây/IP cho /api/*; chưa audit coverage/429/quota | Verify rule trên mọi public alias; không coi IP limit là identity hoặc global cost quota; AI/upload vẫn tắt |
 | B03 | **BLOCKED – session chứa dữ liệu sức khỏe** | Token không expiry/revoke; logout chỉ xóa localStorage; ai có token truy cập toàn bộ household | Chốt TTL + revoke/rotate/recovery hoặc user identity; không tự thêm expiry làm người dùng mất khả năng truy cập dữ liệu |
-| B04 | **BLOCKED – consent legacy** | `profile_service.create_profile/update_profile` và `household_service.create_member` không gọi consent guard như endpoint mới | Kiểm tra và đồng bộ consent cho alias legacy, test create/update/read sau revoke; quyết định retention/xóa dữ liệu khi thu hồi |
-| B05 | **BLOCKED – cloud nghiệm thu** | Chưa có account/config/domain/Volume/backup thật; chưa chạy CD | Chủ dự án cấu hình từng service, budget, backup+restore, protected branch/CI gate, TLS/CORS và smoke thật |
+| B04 | **FIXED LOCAL – chưa deploy** | Hai service sửa consent; 3 regression cũ và no-write snapshots PASS trong 137 tests | CI Linux cho code mới và deploy sau phê duyệt; retention/xóa dữ liệu sau revoke chưa được mở rộng |
+| B05 | **PARTIAL – cloud nghiệm thu** | Cloud, Volume, CRUD, 19 bảng/150 món và backup theo chủ dự án; FE HTML/JS public 200 độc lập | Ghi deployment IDs/SHA, đóng R02, CI mới và nghiệm thu fix; restore drill deferred, không gọi backup đã restore-tested |
 | B06 | **BLOCKED – đánh giá/menu đủ nguồn** | Import catalog không bật allergen_verified/rules; có báo cáo quality flags; `INSUFFICIENT_DATA` có thể chặn confirm | Người phụ trách dữ liệu review catalog/clinical sources, bổ sung rules đã xác minh; chấp nhận giới hạn MVP rõ ràng, không seed giả để mở khóa confirm |
 | B07 | **BLOCKED riêng cho AI** | Chưa có inference HTTP service; VietFood schema khác response HTTP; checkpoint/dependencies nặng | Wrapper/host/auth/contracts/limits/real inference tests; manual MVP không phụ thuộc mục này |
 | B08 | **BLOCKED riêng cho lưu ảnh R2** | Không có SDK, upload persistence, object_key hay delete lifecycle | Triển khai thiết kế R2 và migration additive sau khi chốt consent/retention; manual MVP không phụ thuộc mục này |

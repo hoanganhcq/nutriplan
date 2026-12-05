@@ -16,8 +16,9 @@ variables trực tiếp, không copy `.env` vào image. Đừng đặt secrets d
 FE gọi `/api`; local Vite proxy bỏ `/api` trước khi gửi đến BE local. Vercel dùng
 server-side proxy, chỉ mở các route/method nhập món thủ công. Build từ chối
 `VITE_API_URL` khác `/api` và tên biến secret có tiền tố `VITE_`.
-Bắt buộc bật Deployment Protection cho toàn bộ Frontend/proxy trước sử dụng;
-xem [cấu hình Vercel staging](vercel-staging.md). Thay server variables cần redeploy.
+Production Domain hiện public theo chủ dự án, không có All Deployments identity
+gate. Phải kiểm tra edge rate limit và bearer ownership; xem [public MVP boundary](vercel-staging.md)
+và [release review](mvp-release-review.md). Thay server variables cần redeploy.
 Node 22 được dùng trong CI và `.nvmrc`; Vite 8 cần Node >=20.19 hoặc >=22.12.
 
 Runtime staging backend dùng **Linux x86_64 / Python 3.12**, với

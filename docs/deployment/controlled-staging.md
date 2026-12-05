@@ -1,5 +1,11 @@
 # Staging có kiểm soát: GitHub → MySQL → Backend → Frontend
 
+> Kế hoạch bootstrap 2026-12-04 bên dưới được giữ làm lịch sử. Trạng thái mới nhất
+> là [release review 2026-12-05](mvp-release-review.md): cloud đã hoạt động theo chủ
+> dự án, Production Domain public không All Deployments, có edge rate limit được
+> báo cáo. Không chạy lại bootstrap trên DB hiện có; consent đã sửa/PASS local,
+> chưa deploy; protection/CI revision mới còn chặn merge. Chỉ dùng dữ liệu giả lập.
+
 Ngày rà soát: **2026-12-04**. Đây là hướng dẫn để người vận hành thực hiện tuần tự;
 **chưa tạo/deploy dịch vụ, chạy DDL/import trên cloud hoặc phát sinh chi phí cloud**.
 Chỉ dùng dữ liệu thử không gắn với người thật. AI inference và R2 không nằm trong đợt này.

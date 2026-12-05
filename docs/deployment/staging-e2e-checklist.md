@@ -1,6 +1,13 @@
 # Nghiệm thu browser/API/MySQL thật trên staging
 
-**Trạng thái hiện tại: NOT_RUN.** CI đã xanh không tự đánh dấu các mục cloud dưới đây.
+**Cập nhật 2026-12-05:** chủ dự án đã thử manual draft/journal trên cloud; xem
+[release review](mvp-release-review.md) để phân biệt reported/verified/NOT_RUN.
+Checklist chi tiết bên dưới chưa có evidence từng mục, không tự đánh dấu từ CI xanh.
+R01/R03 đã retest local: 137 Backend/18 Frontend/4 browser tests PASS; chưa deploy.
+Confirm RED được phép ghi nhận nhưng phải giữ cảnh báo sau reload/nhật ký; confirmed
+không chứng nhận an toàn. Chỉ dùng dữ liệu giả lập, không coi fixtures là cloud E2E.
+Production Domain public: yêu cầu allow-list trong checklist cũ không còn áp dụng
+cho domain này; thay bằng kiểm tra edge rate limit và cross-session 401/404.
 Thực hiện sau G3/G5 trong [controlled-staging](./controlled-staging.md). Không dùng
 thông tin hoặc số đo sức khỏe người thật. Dữ liệu ghi test phải được nhận diện là
 `STAGING QA`, không dùng để che lỗi nguồn catalog/rules.

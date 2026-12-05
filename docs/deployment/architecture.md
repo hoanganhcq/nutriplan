@@ -47,9 +47,12 @@ constraints sau khi CI Linux pass để tránh drift dependency ở lần build 
 
 ## API contract
 
-API thực dùng route ở **gốc origin**, không mount `/api/v1`. FE dùng bearer token,
-không dùng session cookie; CORS vì vậy không bật credentials. Không thêm `/api`
-vào `VITE_API_URL`; `/api` chỉ là dev proxy của Vite.
+Backend dùng route ở **gốc origin**, không mount `/api/v1`. FE dùng bearer token,
+không dùng session cookie; CORS không bật credentials. Browser gọi `/api/*` cùng
+origin; Vercel server proxy bỏ `/api` khi gọi Backend và thêm gateway secret.
+`VITE_API_URL` bỏ trống hoặc `/api`; upstream chỉ ở server environment. Vite local
+cũng bỏ prefix `/api` bằng dev proxy. Production Domain hiện public, không phải
+tester identity gate; xem [release review](mvp-release-review.md).
 
 Snapshot [openapi.yaml](../../backend/openapi.yaml) đã export lại từ FastAPI production,
 có 39 path, lưu JSON hợp lệ theo YAML 1.2. File cũ có route/prefix không khớp runtime.

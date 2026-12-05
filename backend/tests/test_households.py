@@ -17,6 +17,17 @@ def test_household_then_members_are_created_separately():
         assert household.status_code == 201
         household_id = household.json()["household_id"]
 
+        consent = client.put(
+            "/consents",
+            headers=headers,
+            json={
+                "householdId": household_id,
+                "policyVersion": "0.1",
+                "consents": {"store_health_profile": True},
+            },
+        )
+        assert consent.status_code == 200
+
         first_member = client.post(
             f"/households/{household_id}/members",
             json={"name": "Thành viên 1", "age": 30},

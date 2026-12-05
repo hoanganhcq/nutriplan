@@ -1,11 +1,15 @@
 # Checklist nghiệm thu
 
+> Trạng thái hiện tại: [release review 2026-12-05](mvp-release-review.md), **BLOCKED**
+> bởi protection/CI mới; consent đã sửa và retest local. Cloud/manual flow đã được chủ dự án báo cáo, không biến
+> mọi checkbox cũ thành PASS; restore và full confirm trên catalog thật chưa chứng minh.
+
 Các checkbox chưa đánh dấu là việc còn lại, không phải kết quả đã kiểm chứng.
 
 ## Repository và local
 
 - [x] Xác định entry points, API contract, 19 bảng và phụ thuộc source/KB ngoài backend.
-- [x] FE production config bắt buộc API HTTPS; dev dùng proxy; examples không có secret thật.
+- [x] FE dùng `/api/*` cùng origin; upstream HTTPS/secret chỉ ở server proxy; local giữ dev proxy.
 - [x] CORS exact origins qua JSON env, production không dùng localhost/wildcard.
 - [x] Thêm liveness, readiness DB/schema không phụ thuộc AI.
 - [x] Giới hạn tổng body, giữ giới hạn 5 ảnh × 8 MiB và MIME/signature hiện có.
@@ -20,6 +24,17 @@ Các checkbox chưa đánh dấu là việc còn lại, không phải kết qu�
 - [ ] Full browser flow dùng API/MySQL thật và catalog đã review trên staging.
 - [x] Chốt 28 runtime pins và 10 dev/test pins theo evidence Linux thành công.
 - [ ] Audit CVE Python/OS image; chốt base image/build toolchain theo policy.
+
+### R01/R03 — đã kiểm chứng local, chưa deploy
+
+- [x] 3 consent regressions trả 403 CONSENT_REQUIRED; dữ liệu health/household/consent
+  không thay đổi sau từ chối. Ownership/cross-session giữ nguyên.
+- [x] Luồng household → consent → member và regrant → update hoạt động.
+- [x] RED được ghi nhận, giữ level/reasons và hardConstraintsPassed=false.
+- [x] UI giữ cảnh báo RED sau ghi nhận/reload/nhật ký (fixture UI cô lập).
+- [x] Toàn bộ Backend 137 PASS, Frontend 18 PASS, build PASS, browser 4 PASS.
+- [ ] Publish sau approval, chạy CI Linux/Python 3.12/MySQL 8.4 cho revision mới.
+- [ ] Xác minh deployment mới nhận fix sau phê duyệt; không coi local PASS là cloud PASS.
 
 ## Bắt buộc trước public với dữ liệu sức khỏe thật
 
