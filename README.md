@@ -2,6 +2,28 @@
 
 NutriPlan là ứng dụng quản lý hồ sơ gia đình, ghi nhận bữa ăn và đánh giá dinh dưỡng. Dự án gồm giao diện React/Vite, API FastAPI, MySQL và model nhận diện món VietFood chạy cục bộ. Hướng dẫn dưới đây dành cho **Windows PowerShell**, bắt đầu từ thư mục gốc `nutriplan` sau khi clone hoặc pull code.
 
+## MVP cloud và giới hạn hiện tại
+
+- Frontend công khai: <https://nutriplan-kappa-jade.vercel.app>.
+- Backend: <https://nutriplan-backend-staging.up.railway.app>; secret staging chỉ ở
+  Vercel server proxy; browser gọi `/api/*`, bearer session phân quyền dữ liệu.
+- Theo chủ dự án: MySQL 8.4.13, 19 bảng, 150 món; tạo phiên/gia đình/thành viên,
+  nhập món thủ công, tính dinh dưỡng, lưu nháp và nhật ký đã được thử trên cloud.
+- Production Domain không yêu cầu Vercel Authentication. Rate limit `/api/*`
+  120 requests/60 giây/IP do chủ dự án báo cáo, chưa audit dashboard hoặc thử 429.
+- AI/upload ảnh, tài khoản/khôi phục session và restore drill ngoài phạm vi MVP.
+  Mất token sẽ mất khả năng truy cập phiên; logout không thu hồi token phía server.
+- Lưu nháp khác hoàn tất bữa ăn: `INSUFFICIENT_DATA` có thể chặn confirm.
+  Không dùng dữ liệu giả để mở khóa đánh giá hoặc confirm trên cloud.
+- [Review trước merge](docs/deployment/mvp-release-review.md): R01/R03 đã sửa và
+  kiểm thử local, **READY FOR COMMIT**, chưa sẵn sàng merge/deploy khi R02 và CI mới
+  chưa đạt. Chỉ dùng dữ liệu giả lập; không coi đánh giá là tư vấn y tế.
+- `confirmed` nghĩa là ghi nhận bữa thực tế vào nhật ký, không chứng nhận đạt yêu cầu
+  dinh dưỡng. Bữa RED vẫn ghi nhận được nhưng cảnh báo phải được giữ nguyên.
+
+Các bước dưới đây dành cho **local development**; không chạy init/seed/reset hoặc
+migration trên Railway đang hoạt động theo hướng dẫn local.
+
 ## 1. Chuẩn bị
 
 - Python **3.11 trở lên** (`py -0p` để xem các phiên bản đã cài).
@@ -62,7 +84,7 @@ Set-Location backend
 Set-Location ..
 ```
 
-Lệnh nhập danh mục có thể chạy lại mà không nhân đôi món. Model chạy trên CPU, nên lần nhận diện đầu có thể chậm. Nếu chưa cần nhận diện ảnh, giữ `VISION_PROVIDER=unavailable` và có thể bỏ qua hai lệnh cài PyTorch/AI cùng lệnh nhập danh mục; giao diện vẫn cho nhập món thủ công. Có thể tạo ba món mẫu để thử luồng thủ công bằng lệnh `& .\.venv\Scripts\python.exe -m app.db.dev_db seed` khi đang ở thư mục `backend`; dữ liệu seed chỉ là mô phỏng.
+Lệnh nhập danh mục có thể chạy lại mà không nhân đôi món. Nếu chưa cần nhận diện ảnh, giữ `VISION_PROVIDER=unavailable` và bỏ qua cài PyTorch/AI, nhưng vẫn nhập catalog VietFood thật vào database local để tìm món thủ công. Không dùng seed mô phỏng để che lỗi catalog hoặc mở khóa đánh giá trên cloud.
 
 ## 4. Chạy ứng dụng
 
@@ -85,6 +107,10 @@ Mở giao diện tại <http://127.0.0.1:5173>. Kiểm tra API tại <http://127
 
 Trên giao diện, chọn **Bắt đầu trải nghiệm** để tạo phiên, bật **Lưu hồ sơ sức khỏe** trong **Cài đặt**, thêm thành viên ở **Gia đình**, rồi vào **Chụp bữa ăn**. Kết quả model và khẩu phần chỉ là gợi ý để người dùng kiểm tra. Khi thiếu quy tắc hoặc nguồn y khoa đã xác minh, đánh giá có thể trả `INSUFFICIENT_DATA` và bữa ăn được giữ ở trạng thái nháp.
 
+API legacy `POST /profiles` không có trường consent cho household mới nên trả
+`403 CONSENT_REQUIRED` mà không ghi dữ liệu. Dùng `POST /households` → `PUT /consents`
+với `store_health_profile=true` → `POST /members` hoặc `/households/{id}/members`.
+
 **Những lần chạy sau:** chỉ cần bật MySQL và chạy hai lệnh server ở bước 4. Khi pull code có thay đổi dependency, chạy lại lệnh `pip install -e ".[dev]"` trong `backend` và `npm.cmd --prefix frontend ci` ở thư mục gốc; khi schema hoặc danh mục VietFood thay đổi, chạy lại `init` và lệnh nhập danh mục.
 
 ## Kiểm tra và xử lý lỗi thường gặp
@@ -100,6 +126,7 @@ Chạy kiểm thử khi cần:
 ```powershell
 # Tại thư mục gốc
 npm.cmd --prefix frontend test
+$env:VITE_API_URL = '/api' # cùng origin; upstream chỉ ở Vercel server environment
 npm.cmd --prefix frontend run build
 & backend/.venv/Scripts/python.exe -m pytest -q ai/tests/evaluation
 
@@ -109,3 +136,8 @@ Set-Location backend
 ```
 
 Xem thêm [hướng dẫn backend](./backend/README.md) và [quy trình E2E](./docs/E2E_TESTING.md) để biết chi tiết về API, dữ liệu demo và kiểm thử MySQL.
+
+## Chuẩn bị triển khai Internet
+
+Hướng dẫn Vercel + Railway + MySQL, báo cáo readiness, biến môi trường và checklist:
+[docs/deployment/README.md](./docs/deployment/README.md).

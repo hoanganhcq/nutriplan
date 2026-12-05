@@ -9,6 +9,8 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.core.config import settings
 from app.core.exceptions import AppException
+from app.core.request_limits import RequestLimitMiddleware
+from app.core.staging_access import StagingAccessMiddleware
 from app.routers.assessment_explanations import router as assessment_explanations_router
 from app.routers.consents import router as consents_router
 from app.routers.dev import router as dev_router
@@ -32,16 +34,29 @@ app = FastAPI(
     title=settings.app_name,
     version=settings.app_version,
     description="Backend API for AI Meal Analysis System",
+    docs_url=None if settings.environment == "production" else "/docs",
+    redoc_url=None if settings.environment == "production" else "/redoc",
 )
 
 
 # 2. Cấu hình CORS
+app.add_middleware(RequestLimitMiddleware, max_bytes=settings.max_request_bytes)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,
-    allow_credentials=True,
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
+)
+# Outermost: unauthorized requests cannot bypass via CORS or multipart parsing.
+app.add_middleware(
+    StagingAccessMiddleware,
+    enabled=settings.staging_access_enabled,
+    token=(
+        settings.staging_access_token.get_secret_value()
+        if settings.staging_access_token is not None
+        else None
+    ),
 )
 
 
@@ -115,5 +130,6 @@ app.include_router(dishes_router)
 app.include_router(meals_router)
 app.include_router(menu_plans_router)
 app.include_router(rules_router)
-app.include_router(dev_router)
+if settings.environment != "production":
+    app.include_router(dev_router)
 app.include_router(events_router)

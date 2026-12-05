@@ -1,6 +1,7 @@
 from app.core.exceptions import AppException
 from app.repositories import household_repository, member_repository
 from app.schemas.profiles import MemberUpdate, ProfileCreateRequest, ProfileResponse
+from app.services import consent_service
 from app.services.member_mapper import member_response
 
 
@@ -21,17 +22,21 @@ def _owned_member(db, member_id: int, session_id: int):
 
 
 def create_profile(db, session_id: int, payload: ProfileCreateRequest):
-    household_id = household_repository.create(db, session_id, payload.household_name)
-    for member in payload.members:
-        member_repository.create(db, household_id, member)
-    return _profile_response(db, household_id, payload.household_name)
+    # A new household has no store_health_profile consent. This legacy payload
+    # cannot identify an existing household or grant consent; never inherit it
+    # from another household, implicitly grant it, or INSERT before denying.
+    raise AppException(
+        "CONSENT_REQUIRED",
+        "Consent required: store_health_profile. Create a household, grant consent, "
+        "then add members through the existing member endpoints.",
+        403,
+    )
 
 
 def list_profiles(db, session_id: int):
     households = household_repository.list_by_session(db, session_id)
     return [
-        _profile_response(db, row["household_id"], row["name"])
-        for row in households
+        _profile_response(db, row["household_id"], row["name"]) for row in households
     ]
 
 
@@ -40,7 +45,8 @@ def get_profile(db, session_id: int, profile_id: int):
 
 
 def update_profile(db, session_id: int, profile_id: int, payload: MemberUpdate):
-    _owned_member(db, profile_id, session_id)
+    row = _owned_member(db, profile_id, session_id)
+    consent_service.require(db, session_id, row["household_id"], "store_health_profile")
     member_repository.update(db, profile_id, payload)
     member_repository.bump_version_if_available(db, profile_id)
     return member_response(_owned_member(db, profile_id, session_id))

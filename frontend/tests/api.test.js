@@ -46,6 +46,10 @@ test('creates a session, then sends its token for private API requests', async (
   assert.equal(calls[0].options.headers.Authorization, undefined);
   assert.equal(calls[1].options.headers.Authorization, 'Bearer test-token');
   assert.equal(calls[2].options.headers.Authorization, 'Bearer test-token');
+  assert.equal(calls[0].url, '/api/sessions');
+  assert.equal(calls[1].url, '/api/households');
+  assert.equal(calls[2].url, '/api/members?householdId=7');
+  assert.equal(calls[1].options.headers['X-NutriPlan-Staging-Token'], undefined);
   clearSession();
   assert.equal(currentSession(), null);
 });

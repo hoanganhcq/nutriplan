@@ -63,18 +63,20 @@ export default function CapturePage() {
     if (!session) return;
     if (draftId && String(meal?.mealId) === draftId) return;
     action.run(async () => {
-      const [profiles, catalog, draft] = await Promise.all([
+      const [profiles, catalog, draft, savedAssessments] = await Promise.all([
         request(`/members?householdId=${session.householdId}`),
         loadDishes(),
         draftId ? request(`/meals/${draftId}`) : null,
+        draftId ? request(`/meals/${draftId}/assessments`) : null,
       ]);
       setMembers(profiles.data);
       setDishes(catalog);
-      setMemberId(draft?.data.memberIds[0] || profiles.data[0]?.memberId || '');
+      const selectedMember = draft?.data.memberIds[0] || profiles.data[0]?.memberId || '';
+      setMemberId(selectedMember);
       setMeal(draft?.data ?? null);
       setSuggestions([]);
       setRecognitionEmpty(false);
-      setAssessment(null);
+      setAssessment(savedAssessments?.data.assessments.find((item) => item.memberId === Number(selectedMember)) || null);
       setExplanation(null);
     });
   }, [session, draftId]);
@@ -93,6 +95,9 @@ export default function CapturePage() {
     body.set('memberIds', JSON.stringify([Number(memberId)]));
     body.set('mealType', mealType);
     action.run(async () => {
+      const vision = await request('/services/vision');
+      // The backend separately enforces the household's explicit AI consent.
+      body.set('useExternalVision', String(vision.provider === 'http'));
       const result = await request('/meals/analyze', { method: 'POST', body });
       updateMeal(result.data);
       setSuggestions((result.data.recognition || []).map((item, index) => ({ ...item, index })));
@@ -143,10 +148,13 @@ export default function CapturePage() {
 
   function confirm() {
     action.run(async () => {
-      await request(`/meals/${meal.mealId}/confirm`, {
+      const result = await request(`/meals/${meal.mealId}/confirm`, {
         method: 'POST', body: { eatenBy: [Number(memberId)] },
       });
-      setMeal({ ...meal, status: 'confirmed' });
+      const savedLevel = result.data.journalEntries.find((item) => item.memberId === Number(memberId))?.level;
+      if (savedLevel) setAssessment((previous) => ({ ...previous, level: savedLevel }));
+      setExplanation(null);
+      setMeal({ ...meal, status: result.data.status });
     });
   }
 
@@ -222,7 +230,8 @@ export default function CapturePage() {
           : <p>Danh mục dinh dưỡng hiện chưa có món.</p>}
       </section>}
       {meal && <section className="meal-panel">
-        <h2>{confirmed ? 'Bữa ăn đã lưu' : 'Bữa ăn nháp'}</h2>
+        <h2>{confirmed ? 'Bữa ăn đã ghi nhận' : 'Bữa ăn nháp'}</h2>
+        <p>Ghi nhận bữa ăn là lưu bữa đã ăn vào nhật ký, không chứng nhận an toàn sức khỏe hay đạt yêu cầu dinh dưỡng.</p>
         {meal.items.map((item) => <article key={item.itemId}>
           <h3>{item.name}</h3>
           <form key={`${item.itemId}-${item.grams}-${item.isEstimate}`} className="meal-row" onSubmit={(event) => {
@@ -245,11 +254,12 @@ export default function CapturePage() {
         </button>}
         {assessment && <div>
           <h3>{levels[assessment.level] || assessment.level}</h3>
+          {assessment.level === 'RED' && <p role="alert">Cảnh báo RED vẫn còn hiệu lực khi ghi nhận bữa ăn. Việc lưu nhật ký không có nghĩa bữa ăn an toàn hoặc đạt yêu cầu dinh dưỡng.</p>}
           {!explanation && <button type="button" onClick={explain}>Xem giải thích</button>}
           {explanation && <><p>{explanation.explanation}</p><p>{explanation.disclaimer}</p></>}
           {!confirmed && (assessment.level === 'INSUFFICIENT_DATA'
             ? <p>Bữa ăn được giữ ở bản nháp trong nhật ký.</p>
-            : <button type="button" onClick={confirm}>Xác nhận và lưu nhật ký</button>)}
+            : <button type="button" onClick={confirm}>Ghi nhận bữa ăn vào nhật ký</button>)}
         </div>}
       </section>}
     </fieldset>

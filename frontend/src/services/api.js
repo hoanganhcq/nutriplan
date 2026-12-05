@@ -1,4 +1,5 @@
-const apiUrl = (import.meta.env?.VITE_API_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');
+// Same-origin only: the server proxy owns upstream credentials.
+const apiUrl = '/api';
 const sessionKey = 'nutriplan-session';
 
 export function currentSession() {
