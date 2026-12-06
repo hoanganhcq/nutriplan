@@ -28,7 +28,7 @@
 | GET /meals | Chưa có | — | Nhật ký thuộc phiên hiện tại |
 | POST /menu-plans/generate | Chưa có | — | Sinh thực đơn một ngày có xét ràng buộc |
 | GET /menu-plans/{planId} | Chưa có | — | Đọc thực đơn đã lưu và kiểm tra quyền |
-| GET /health | Đã có | `backend/app/routers/health.py` | Giữ phản hồi hiện tại; bổ sung trạng thái nhận diện ảnh nếu phù hợp |
+| GET /health | Đã có | `backend/app/routers/health.py` | Trả trạng thái các thành phần và HTTP 503 khi DB lỗi; xem [API nhóm H](./SYSTEM_SUPPORT_API.md) |
 
 ## Kết quả kiểm kê
 
@@ -49,7 +49,7 @@ Cần đối chiếu migration với schema của cơ sở dữ liệu đích tr
 
 ## Trạng thái API sau triển khai
 
-Tất cả đường dẫn dưới đây là đường dẫn gốc. `POST /sessions`, `POST /households` và `GET /health` giữ cấu trúc phản hồi cũ. Phản hồi thành công của API mới dùng `{"data": ...}`; danh sách món ăn và nhật ký có `meta.nextCursor`. Các trường JSON mới dùng camelCase.
+Tất cả đường dẫn dưới đây là đường dẫn gốc. `POST /sessions` và `POST /households` giữ cấu trúc phản hồi cũ. `GET /health` dùng cấu trúc nhóm H với `services`, `version`, `rulesetVersion`. Phản hồi thành công của API mới dùng `{"data": ...}`; danh sách món ăn và nhật ký có `meta.nextCursor`. Các trường JSON mới dùng camelCase.
 
 | API | Trạng thái | Ghi chú |
 |---|---|---|
@@ -68,7 +68,7 @@ Tất cả đường dẫn dưới đây là đường dẫn gốc. `POST /sessi
 | GET /meals | Một phần (Partial) | Đã có mã; chỉ liệt kê bữa ăn đã xác nhận |
 | POST /menu-plans/generate | Một phần (Partial) | Sinh một ngày; từ chối khi thiếu quy tắc hoặc danh mục đã xác minh |
 | GET /menu-plans/{planId} | Một phần (Partial) | Đã có mã; đọc kế hoạch đã lưu |
-| GET /health | Đã có (Existing) | Trả trạng thái DB; phản hồi cũ chưa hiển thị trạng thái nhận diện ảnh |
+| GET /health | Đã có (Existing) | Trả trạng thái DB, vision, LLM và version; xem [API nhóm H](./SYSTEM_SUPPORT_API.md) |
 | POST /meals/{mealId}/undo | Một phần (Partial) | Có snapshot tối đa 20 revision; cần chạy migration |
 | GET /meals/{mealId}/assessments | Một phần (Partial) | Trả assessment đã lưu và tính `stale` theo revision hồ sơ/bữa ăn |
 | POST /assessments/{assessmentId}/explain | Một phần (Partial) | Chỉ trả mẫu; chưa tích hợp LLM |

@@ -1,5 +1,25 @@
 # NutriPlan
 
+## Chạy frontend và backend cùng nhau
+
+Chạy từ thư mục gốc dự án:
+
+```powershell
+npm.cmd run dev
+```
+
+Giao diện mặc định: **http://127.0.0.1:5173**. Swagger:
+**http://127.0.0.1:8000/docs**. Lệnh trên khởi động cả Vite và FastAPI;
+nếu cổng đã được sử dụng sẽ chọn cổng trống và in địa chỉ thực tế.
+Frontend gọi API qua proxy `/api`; tạo phiên gia đình tại màn hình bắt đầu và
+giữ token trên trình duyệt.
+
+Xem [hướng dẫn chạy hệ thống](./docs/RUNNING.md) để cài dependency, cấu hình MySQL
+và cấu hình model local. Giao diện đã nối quản lý gia đình, quyền đồng ý, bữa ăn thủ
+công/ảnh, đánh giá, nhật ký và thực đơn với API. `VISION_PROVIDER=vietfood` chạy
+hai checkpoint trong thư mục AI trực tiếp trên CPU của backend;
+đánh giá và tạo thực đơn cần nguồn dinh dưỡng cùng luật đã xác minh.
+
 Khung dự án hệ thống AI phân tích bữa ăn và đề xuất thực đơn cá nhân hóa theo bệnh lý cho từng thành viên trong gia đình, dựa trên báo cáo tiến độ, WBS và sơ đồ kiến trúc tổng quan.
 
 Backend hiện dùng một database MySQL `nutriplan` cho phát triển, kiểm thử và

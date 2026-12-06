@@ -706,6 +706,7 @@ components:
           type: array
           items:
             type: string
+            enum: [diabetes, kidney_disease, cardiovascular_disease, none]
         allergies:
           type: array
           items:

@@ -52,11 +52,11 @@ cd backend
 .\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider
 ```
 
-Pytest dùng `DATABASE_URL` hiện tại và chỉ chấp nhận tên database `nutriplan`. Các test tích hợp có dấu `pytest.mark.integration`; fixture xác nhận `SELECT DATABASE()` trước khi ghi và thay dependency `get_db` bằng một kết nối dùng chung trong từng test. Mọi thao tác của test được rollback sau test, kể cả khi lỗi. Test tích hợp mới có ghi DB cũng phải mang dấu này. Không chạy đồng thời các test tích hợp với thao tác reset hoặc thay đổi schema. Pytest không `DROP`, `TRUNCATE` hay seed tự động và không phụ thuộc bản ghi từ test trước.
+Các test tích hợp development dùng `DATABASE_URL` hiện tại và chấp nhận tên database `nutriplan` hoặc `nutrition_ai`. Các test này có dấu `pytest.mark.integration`; fixture xác nhận `SELECT DATABASE()` trước khi ghi và thay dependency `get_db` bằng một kết nối dùng chung trong từng test. Mọi thao tác của test được rollback sau test, kể cả khi lỗi. Không chạy đồng thời các test tích hợp với thao tác reset hoặc thay đổi schema. Luồng test này không tự tạo schema hoặc seed và không phụ thuộc bản ghi từ test trước. Riêng bài nhóm H có dấu `mysql_support` dùng database tạm với cờ bật riêng; xem [API nhóm H](./SYSTEM_SUPPORT_API.md#kiểm-thử).
 
 ## Reset development khi chủ động yêu cầu
 
-Lệnh dưới đây xóa **toàn bộ dữ liệu** trong `nutriplan` nhưng giữ schema. Nó chỉ chấp nhận `ENVIRONMENT=development`, URL và DB thực tế tên `nutriplan`, cờ xác nhận, rồi yêu cầu nhập chính xác `RESET nutriplan`. Không có đường gọi reset từ pytest hoặc FastAPI.
+Lệnh dưới đây xóa **toàn bộ dữ liệu** trong `nutriplan` nhưng giữ schema. Nó chỉ chấp nhận `ENVIRONMENT=development`, URL và DB thực tế tên `nutriplan`, cờ xác nhận, rồi yêu cầu nhập chính xác `RESET nutriplan`. CLI reset không được gọi từ pytest hoặc FastAPI. API nhóm H `/dev/seed-demo` có reset riêng, chỉ dọn bộ dữ liệu demo do API quản lý.
 
 ```powershell
 .\.venv\Scripts\python.exe -m app.db.dev_db reset --confirm-reset-nutriplan

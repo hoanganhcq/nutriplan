@@ -46,8 +46,10 @@ RULE_NUTRIENTS = {
 }
 CONDITION_CODES = {
     "diabetes": {"diabetes", "t2d"},
-    "hypertension": {"hypertension", "htn"},
     "kidney_disease": {"kidney_disease", "ckd"},
+    "cardiovascular_disease": {"cardiovascular_disease", "cvd"},
+    # Historical profiles retain their original condition and rule coverage.
+    "hypertension": {"hypertension", "htn"},
 }
 MAX_SEARCH_NODES = 8000
 

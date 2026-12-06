@@ -25,9 +25,13 @@ def vision_status():
     return {
         "status": status,
         "provider": mode,
+        "processing": "local" if mode == "vietfood" else "external",
+        "maxImages": 1 if mode == "vietfood" else 5,
         "supports": {
-            "referenceObject": True,
-            "portionConfidence": True,
-            "entityTypes": ["DISH", "INGREDIENT", "NON_FOOD"],
+            "referenceObject": mode != "vietfood",
+            "portionConfidence": mode != "vietfood",
+            "entityTypes": ["DISH"]
+            if mode == "vietfood"
+            else ["DISH", "INGREDIENT", "NON_FOOD"],
         },
     }

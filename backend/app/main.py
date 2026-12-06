@@ -1,10 +1,12 @@
 import logging
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.core.config import settings
@@ -27,11 +29,21 @@ from app.routers.sessions import router as sessions_router
 logger = logging.getLogger(__name__)
 
 
+@asynccontextmanager
+async def lifespan(_app):
+    if settings.vision_provider == "vietfood":
+        from app.services import vietfood
+
+        await run_in_threadpool(vietfood.initialize)
+    yield
+
+
 # 1. Khởi tạo FastAPI
 app = FastAPI(
     title=settings.app_name,
     version=settings.app_version,
     description="Backend API for AI Meal Analysis System",
+    lifespan=lifespan,
 )
 
 
