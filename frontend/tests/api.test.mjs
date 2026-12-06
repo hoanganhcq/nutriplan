@@ -34,3 +34,12 @@ test('empty 204 responses are accepted without attempting JSON parsing', async (
   const request = createApiClient({ fetcher: async () => new Response(null, { status: 204 }) });
   assert.equal(await request('/meals/1', { method: 'DELETE' }), null);
 });
+
+test('menu generation errors include the specific missing data reason', async () => {
+  const reason = 'Món kiểm thử: Chưa có dữ liệu dị ứng đã xác minh cho món ăn.';
+  const request = createApiClient({ fetcher: async () => Response.json({
+    error: { code: 'CONSTRAINT_UNSATISFIABLE', details: { violations: [reason] } },
+  }, { status: 422 }) });
+  await assert.rejects(() => request('/menu-plans/generate'), (error) =>
+    error instanceof ApiError && error.message.includes(reason));
+});

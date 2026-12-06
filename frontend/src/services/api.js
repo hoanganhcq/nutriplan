@@ -45,10 +45,13 @@ export function createApiClient({ baseURL = apiUrl, getToken = () => currentSess
         INVALID_IMAGE: 'Ảnh không hợp lệ. Hãy thử một ảnh JPEG, PNG hoặc WebP khác.',
         CONSENT_REQUIRED: 'Cần đồng ý lưu hồ sơ sức khỏe trong Cài đặt & quyền riêng tư.',
         PROFILE_INCOMPLETE: 'Hồ sơ thành viên chưa đủ thông tin. Kiểm tra mục tiêu năng lượng trong Gia đình.',
-        CONSTRAINT_UNSATISFIABLE: 'Danh mục và bộ quy tắc hiện có chưa đủ để tạo thực đơn phù hợp.',
+        CONSTRAINT_UNSATISFIABLE: 'Chưa tìm được thực đơn đáp ứng dữ liệu, khẩu phần và ràng buộc hiện có.',
         HARD_CONSTRAINT_VIOLATION: 'Chưa đủ căn cứ để xác nhận bữa ăn. Bữa ăn vẫn ở bản nháp.',
       };
-      throw new ApiError(messages[code] || result?.error?.message || `API trả lỗi ${response.status}.`, response.status, result);
+      let message = messages[code] || result?.error?.message || `API trả lỗi ${response.status}.`;
+      const reason = result?.error?.details?.violations?.find((item) => typeof item === 'string');
+      if (code === 'CONSTRAINT_UNSATISFIABLE' && reason) message += ` ${reason}`;
+      throw new ApiError(message, response.status, result);
     }
     return result;
   };

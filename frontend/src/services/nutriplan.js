@@ -116,8 +116,11 @@ export const service = {
   },
   listPlans: () => request('/menu-plans'),
   getPlan: (planId) => request(`/menu-plans/${planId}`),
-  generateMenu: (memberId, startDate, days) => request('/menu-plans/generate', {
-    method: 'POST', body: { memberId: Number(memberId), startDate, days: Number(days) },
+  generateMenu: (memberId, startDate, energyGoalKcal) => request('/menu-plans/generate', {
+    method: 'POST', body: {
+      memberId: Number(memberId), startDate, days: 1,
+      energyGoalKcal: Number(energyGoalKcal), planningMode: 'draft',
+    },
   }),
   getAlternatives: (planId, itemId) => request(`/menu-plans/${planId}/items/${itemId}/alternatives`),
   replaceMenuItem: (planId, itemId, dishId, grams) => request(`/menu-plans/${planId}/items/${itemId}`, {

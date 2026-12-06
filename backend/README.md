@@ -148,7 +148,7 @@ kết quả là `INSUFFICIENT_DATA`.
 ### Đề xuất thực đơn
 
 Các API thực đơn dùng ID số nguyên của thành viên, món và thực đơn. Quy trình
-hỗ trợ sinh thực đơn tối đa 3 ngày, xem danh sách/chi tiết, lấy món thay thế,
+hỗ trợ sinh thực đơn một ngày theo `energyGoalKcal` riêng của ngày, xem danh sách/chi tiết, lấy món thay thế,
 đổi món, khoá món, sinh lại phần chưa khoá, hoàn tác tối đa 5 bước, kiểm tra,
 xuất PDF/HTML và xoá thực đơn:
 
@@ -163,10 +163,13 @@ xuất PDF/HTML và xoá thực đơn:
 - `GET /menu-plans/{planId}/export`
 - `DELETE /menu-plans/{planId}`
 
-Sinh thực đơn yêu cầu hồ sơ thành viên có mục tiêu năng lượng, đồng ý lưu hồ sơ
+Sinh thực đơn yêu cầu năng lượng trong request (hoặc mục tiêu hồ sơ nếu bỏ trống), đồng ý lưu hồ sơ
 sức khỏe, cùng món ăn có khẩu phần, dữ liệu dinh dưỡng và thông tin nguồn cần
-thiết. Các ràng buộc cứng không tự được nới lỏng; nếu thiếu dữ liệu/rule hoặc
-không tìm được thực đơn phù hợp, API trả lỗi thay vì tạo thực đơn không hợp lệ.
+thiết. Chế độ `draft` có thể lưu khẩu phần khi thiếu căn cứ bệnh lý, đồng thời
+giữ `hardConstraintsPassed: false` và nhãn chưa xác nhận phù hợp bệnh lý.
+Chế độ `verified` yêu cầu đủ căn cứ; dữ liệu món ăn không đầy đủ, dị ứng, kết
+cấu không phù hợp và vi phạm quy tắc đã áp dụng vẫn bị chặn ở cả hai chế độ.
+Nếu không tìm được khẩu phần đáp ứng năng lượng đã nhập, API trả lỗi rõ ràng.
 Rule dinh dưỡng lấy từ `HEALTH_RULE` và `RULE_SOURCE`; không bật rule thiếu
 nguồn. Lịch sử hoàn tác thực đơn được lưu riêng trong
 `MENU_PLAN_REVISION_HISTORY`; lịch sử bữa ăn dùng `MEAL_REVISION_HISTORY`.
