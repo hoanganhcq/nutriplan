@@ -85,6 +85,8 @@ jobs:
         run: |
           python scripts/capture_ci_environment.py --expect-linux-py312 --output-dir "$RUNNER_TEMP/nutriplan-backend"
           git rev-parse HEAD > "$RUNNER_TEMP/nutriplan-backend/commit.txt"
+      - name: Rehearse Account upgrade on the empty disposable database
+        run: python scripts/check_account_upgrade.py
       - run: python -m app.db.schema_admin --apply
       - name: Require actual MySQL 8.4 and case-sensitive uppercase table names
         run: python scripts/check_ci_database.py
@@ -158,7 +160,7 @@ jobs:
       - name: Verify image schema, package data and repository-relative KB
         run: |
           docker exec -i -e NUTRIPLAN_CI_DATABASE=1 api python - < backend/scripts/check_ci_database.py
-          docker exec api python -c 'from app.services.vietfood import _catalog; from app.db.schema_admin import schema_statements; assert len(_catalog()[2]) == 150; assert len(schema_statements()) == 19'
+          docker exec -i api python - < backend/scripts/check_ci_image_assets.py
           test "$(docker exec api id -u)" = 10001
           docker exec api python -m pip check
           docker exec -i api python - --expect-linux-py312 --output-dir /tmp/nutriplan-evidence < backend/scripts/capture_ci_environment.py
