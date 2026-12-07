@@ -6,6 +6,17 @@ from app.services import health_service
 router = APIRouter(tags=["Health"])
 
 
+@router.get("/services/explanation")
+def explanation_status():
+    # assessment_service.explain currently uses local templates, not an LLM.
+    return {
+        "status": "available",
+        "provider": "template",
+        "processing": "local",
+        "usesLlm": False,
+    }
+
+
 @router.get(
     "/health",
     response_model=HealthResponse,

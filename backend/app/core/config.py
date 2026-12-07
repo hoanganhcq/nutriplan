@@ -14,6 +14,10 @@ class Settings(BaseSettings):
     )
 
     database_url: str
+    auth_token_ttl_seconds: int = Field(default=86400, ge=60)
+    auth_max_failures: int = Field(default=5, ge=1)
+    auth_lock_seconds: int = Field(default=900, ge=1)
+    auth_policy_version: str = "0.1"
     vision_provider: str = "unavailable"
     vision_url: str | None = None
     vision_api_key: str | None = None

@@ -12,6 +12,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from app.core.config import settings
 from app.core.exceptions import AppException
 from app.routers.assessment_explanations import router as assessment_explanations_router
+from app.routers.auth import router as auth_router
 from app.routers.consents import router as consents_router
 from app.routers.dev import router as dev_router
 from app.routers.dishes import router as dishes_router
@@ -83,14 +84,23 @@ async def http_exception_handler(request: Request, exc: StarletteHTTPException):
 # 5. Xử lý lỗi dữ liệu đầu vào
 @app.exception_handler(RequestValidationError)
 async def validation_exception_handler(request: Request, exc: RequestValidationError):
-
+    errors = exc.errors()
+    if request.url.path.startswith("/auth/"):
+        errors = [
+            {
+                key: value
+                for key, value in error.items()
+                if key in {"type", "loc", "msg"}
+            }
+            for error in errors
+        ]
     return JSONResponse(
         status_code=422,
         content={
             "error": {
                 "code": "VALIDATION_ERROR",
                 "message": "Request data is invalid.",
-                "details": jsonable_encoder(exc.errors()),
+                "details": jsonable_encoder(errors),
             }
         },
     )
@@ -116,6 +126,7 @@ async def unexpected_exception_handler(request: Request, exc: Exception):
 
 # 7. Đăng ký router
 app.include_router(health_router)
+app.include_router(auth_router)
 app.include_router(households_router)
 app.include_router(household_alias_router)
 app.include_router(sessions_router)
