@@ -26,7 +26,8 @@ def database_ready():
             present = {
                 (row["table_name"], row["column_name"])
                 for row in db.execute(
-                    "SELECT TABLE_NAME AS table_name, COLUMN_NAME AS column_name "
+                    "SELECT IF(@@lower_case_table_names = 0, TABLE_NAME, UPPER(TABLE_NAME)) "
+                    "AS table_name, COLUMN_NAME AS column_name "
                     "FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()"
                 ).fetchall()
             }

@@ -54,6 +54,82 @@ pip install -e ".[dev]"
 
 ## Chạy API
 
+### Đăng ký và đăng nhập
+
+`POST /auth/register` tạo tài khoản owner và một hộ gia đình mới trong cùng
+giao dịch. Không nhận `role`, `householdId` hoặc ID tài khoản từ client.
+
+```json
+{
+  "password": "Example password 2026!",
+  "householdName": "Gia đình Demo",
+  "displayName": "Người dùng Demo",
+  "email": "owner@example.test",
+  "termsAccepted": true,
+  "policyVersion": "0.1"
+}
+```
+
+Đăng ký bằng số điện thoại thay `email` bằng `phoneNumber`, ví dụ
+`"phoneNumber": "0901234567"`. Số điện thoại Việt Nam được chuẩn hóa sang
+`+84`; số quốc tế dùng dạng `+` và 8–15 chữ số. Email và số điện thoại đều duy
+nhất khi được cung cấp. Username là tùy chọn cho client cũ (3–50 ký tự chữ ASCII,
+số, `_`, `-`, `.`); khi bỏ trống, server sinh mã nội bộ. Cần ít nhất email,
+phoneNumber hoặc username. Mật khẩu đăng ký dài 12–128 ký tự, không tự cắt
+khoảng trắng. Email/số điện thoại chưa được xác minh qua OTP và chưa có API
+khôi phục mật khẩu. Đồng ý điều khoản không tự cấp quyền lưu hồ
+sơ sức khỏe; tiếp tục dùng API `/consents` như trước.
+
+`POST /auth/login` nhận JSON:
+
+```json
+{"identifier":"owner@example.test","password":"Example password 2026!"}
+```
+
+`identifier` nhận email hoặc số điện thoại (cũng nhận username cũ). Client cũ
+vẫn có thể gửi `username` thay `identifier`; không gửi đồng thời cả hai.
+
+Cả hai API trả `data` gồm `account` (accountId, username, displayName, email, phoneNumber,
+role), `token`, `tokenType: bearer`, `expiresAt`, `householdId` và `name`.
+Gửi `Authorization: Bearer <token>` cho các API gia đình, thành viên, bữa ăn
+và thực đơn hiện có. Response không chứa mật khẩu hoặc password_hash.
+
+Mật khẩu dùng PBKDF2-HMAC-SHA256, 600.000 vòng và salt ngẫu nhiên riêng;
+tham khảo [OWASP Password Storage](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html).
+Token ngẫu nhiên chỉ được lưu dưới dạng SHA-256. Token tài khoản mặc định hết
+hạn sau 24 giờ; tài khoản bị vô hiệu hóa sẽ không dùng được token đã cấp.
+Kiến trúc hiện tại có một SESSION cho mỗi household: đăng nhập thành công sẽ
+thay token cũ, vì vậy thiết bị đăng nhập trước sẽ cần đăng nhập lại.
+
+Sai thông tin trả `401 INVALID_CREDENTIALS`; sai 5 lần liên tiếp sẽ khóa 15
+phút và trả `429 ACCOUNT_LOCKED` kèm `Retry-After`. Đăng nhập thành công xóa
+bộ đếm sai. Trùng username/email/số điện thoại trả `409 ACCOUNT_EXISTS`; dữ liệu không hợp
+lệ hoặc chưa đồng ý điều khoản trả `422`. Các giá trị cấu hình trong môi trường:
+`AUTH_TOKEN_TTL_SECONDS`, `AUTH_MAX_FAILURES`, `AUTH_LOCK_SECONDS`,
+`AUTH_POLICY_VERSION`. Thời điểm hết hạn và khóa được lưu theo UTC.
+
+Database cần bảng ACCOUNT với `phone_number` duy nhất và cột SESSION.expires_at.
+Schema và migration đã bao gồm các phần này. Với database đã có HOUSEHOLD, chạy
+từ thư mục backend:
+
+```powershell
+..\.venv\Scripts\python.exe -m app.db.migrate_e2e --check
+..\.venv\Scripts\python.exe -m app.db.migrate_e2e
+```
+
+Migration chỉ bổ sung phần thiếu, không sửa/xóa bảng ACCOUNT đã có. Kiểm thử:
+
+```powershell
+..\.venv\Scripts\python.exe -m pytest -q tests/test_auth.py
+```
+
+Các test tích hợp dùng giao dịch rollback. Giao diện bắt đầu có hai lựa chọn
+Đăng ký/Đăng nhập; `/dang-ky` cho chọn email hoặc số điện thoại và gọi API tài
+khoản. `/dang-nhap` nhận email/số điện thoại và mật khẩu. Sau khi thành công,
+frontend lưu session trả về và mở trang chủ. Phiên ẩn danh cũ trên trình duyệt
+được chuyển sang khóa `nutriplan-legacy-session` để giữ bản sao, rồi hiển thị
+màn hình bắt đầu; dữ liệu trong database không bị xóa hoặc tự ghép vào tài khoản.
+
 ```bash
 uvicorn app.main:app --reload
 ```
@@ -190,7 +266,7 @@ kết quả là `INSUFFICIENT_DATA`.
 ### Đề xuất thực đơn
 
 Các API thực đơn dùng ID số nguyên của thành viên, món và thực đơn. Quy trình
-hỗ trợ sinh thực đơn tối đa 3 ngày, xem danh sách/chi tiết, lấy món thay thế,
+hỗ trợ sinh thực đơn một ngày theo `energyGoalKcal` riêng của ngày, xem danh sách/chi tiết, lấy món thay thế,
 đổi món, khoá món, sinh lại phần chưa khoá, hoàn tác tối đa 5 bước, kiểm tra,
 xuất PDF/HTML và xoá thực đơn:
 
@@ -205,10 +281,13 @@ xuất PDF/HTML và xoá thực đơn:
 - `GET /menu-plans/{planId}/export`
 - `DELETE /menu-plans/{planId}`
 
-Sinh thực đơn yêu cầu hồ sơ thành viên có mục tiêu năng lượng, đồng ý lưu hồ sơ
+Sinh thực đơn yêu cầu năng lượng trong request (hoặc mục tiêu hồ sơ nếu bỏ trống), đồng ý lưu hồ sơ
 sức khỏe, cùng món ăn có khẩu phần, dữ liệu dinh dưỡng và thông tin nguồn cần
-thiết. Các ràng buộc cứng không tự được nới lỏng; nếu thiếu dữ liệu/rule hoặc
-không tìm được thực đơn phù hợp, API trả lỗi thay vì tạo thực đơn không hợp lệ.
+thiết. Chế độ `draft` có thể lưu khẩu phần khi thiếu căn cứ bệnh lý, đồng thời
+giữ `hardConstraintsPassed: false` và nhãn chưa xác nhận phù hợp bệnh lý.
+Chế độ `verified` yêu cầu đủ căn cứ; dữ liệu món ăn không đầy đủ, dị ứng, kết
+cấu không phù hợp và vi phạm quy tắc đã áp dụng vẫn bị chặn ở cả hai chế độ.
+Nếu không tìm được khẩu phần đáp ứng năng lượng đã nhập, API trả lỗi rõ ràng.
 Rule dinh dưỡng lấy từ `HEALTH_RULE` và `RULE_SOURCE`; không bật rule thiếu
 nguồn. Lịch sử hoàn tác thực đơn được lưu riêng trong
 `MENU_PLAN_REVISION_HISTORY`; lịch sử bữa ăn dùng `MEAL_REVISION_HISTORY`.

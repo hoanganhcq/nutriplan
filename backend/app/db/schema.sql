@@ -1,6 +1,7 @@
 CREATE TABLE IF NOT EXISTS SESSION (
     session_id INTEGER PRIMARY KEY AUTO_INCREMENT,
     token_hash VARCHAR(64) NOT NULL UNIQUE,
+    expires_at DATETIME NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -11,6 +12,31 @@ CREATE TABLE IF NOT EXISTS HOUSEHOLD (
     INDEX idx_household_session (session_id),
     FOREIGN KEY (session_id) REFERENCES SESSION(session_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS ACCOUNT (
+    account_id INT AUTO_INCREMENT PRIMARY KEY,
+    household_id INT NOT NULL,
+    username VARCHAR(50) NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    display_name VARCHAR(100) NULL,
+    email VARCHAR(255) NULL,
+    phone_number VARCHAR(20) NULL UNIQUE,
+    role VARCHAR(20) NOT NULL DEFAULT 'owner',
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    failed_login_count INT NOT NULL DEFAULT 0,
+    locked_until DATETIME NULL,
+    last_login_at DATETIME NULL,
+    policy_version_accepted VARCHAR(30) NULL,
+    terms_accepted_at DATETIME NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    CONSTRAINT uq_account_username UNIQUE (username),
+    CONSTRAINT uq_account_household UNIQUE (household_id),
+    CONSTRAINT uq_account_email UNIQUE (email),
+    CONSTRAINT fk_ACCOUNT_HOUSEHOLD FOREIGN KEY (household_id)
+        REFERENCES HOUSEHOLD(household_id) ON DELETE CASCADE,
+    CONSTRAINT chk_account_role CHECK (role IN ('owner','member'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS MEMBER (
     member_id INTEGER PRIMARY KEY AUTO_INCREMENT,

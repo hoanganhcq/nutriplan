@@ -1,10 +1,12 @@
 import logging
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.core.config import settings
@@ -12,6 +14,7 @@ from app.core.exceptions import AppException
 from app.core.request_limits import RequestLimitMiddleware
 from app.core.staging_access import StagingAccessMiddleware
 from app.routers.assessment_explanations import router as assessment_explanations_router
+from app.routers.auth import router as auth_router
 from app.routers.consents import router as consents_router
 from app.routers.dev import router as dev_router
 from app.routers.dishes import router as dishes_router
@@ -29,11 +32,21 @@ from app.routers.sessions import router as sessions_router
 logger = logging.getLogger(__name__)
 
 
+@asynccontextmanager
+async def lifespan(_app):
+    if settings.vision_provider == "vietfood":
+        from app.services import vietfood
+
+        await run_in_threadpool(vietfood.initialize)
+    yield
+
+
 # 1. Khởi tạo FastAPI
 app = FastAPI(
     title=settings.app_name,
     version=settings.app_version,
     description="Backend API for AI Meal Analysis System",
+    lifespan=lifespan,
     docs_url=None if settings.environment == "production" else "/docs",
     redoc_url=None if settings.environment == "production" else "/redoc",
 )
@@ -86,14 +99,23 @@ async def http_exception_handler(request: Request, exc: StarletteHTTPException):
 # 5. Xử lý lỗi dữ liệu đầu vào
 @app.exception_handler(RequestValidationError)
 async def validation_exception_handler(request: Request, exc: RequestValidationError):
-
+    errors = exc.errors()
+    if request.url.path.startswith("/auth/"):
+        errors = [
+            {
+                key: value
+                for key, value in error.items()
+                if key in {"type", "loc", "msg"}
+            }
+            for error in errors
+        ]
     return JSONResponse(
         status_code=422,
         content={
             "error": {
                 "code": "VALIDATION_ERROR",
                 "message": "Request data is invalid.",
-                "details": jsonable_encoder(exc.errors()),
+                "details": jsonable_encoder(errors),
             }
         },
     )
@@ -119,6 +141,7 @@ async def unexpected_exception_handler(request: Request, exc: Exception):
 
 # 7. Đăng ký router
 app.include_router(health_router)
+app.include_router(auth_router)
 app.include_router(households_router)
 app.include_router(household_alias_router)
 app.include_router(sessions_router)

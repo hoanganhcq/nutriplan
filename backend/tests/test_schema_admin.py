@@ -18,7 +18,7 @@ class SchemaDB:
         self.ddl = []
 
     def execute(self, query, params=()):
-        if "TABLE_NAME AS name" in query:
+        if "AS name" in query and "information_schema.TABLES" in query:
             return Result([{"name": name} for name in self.tables])
         if "information_schema.TABLES" in query:
             return Result([{"1": 1}] if params[0] in self.tables else [])

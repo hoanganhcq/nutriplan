@@ -1,17 +1,27 @@
 import html
 import json
+import math
 import random
 import time
 import unicodedata
 from collections import defaultdict
 from datetime import UTC, date, datetime, timedelta
+from functools import lru_cache
+from itertools import product
+from pathlib import Path
 
 from app.core.exceptions import AppException
 from app.repositories import dish_repository, menu_plan_repository, rule_repository
-from app.services import consent_service, rule_engine
+from app.services import consent_service
 from app.services.ownership import member
 
 MEAL_TYPES = ("breakfast", "lunch", "dinner", "snack", "snack2", "snack3")
+MEAL_SHARES = {"breakfast": 35, "lunch": 40, "dinner": 25}
+MAIN_MEAL_COUNTS = {"breakfast": (2, 1), "lunch": (3, 4, 5), "dinner": (3, 4, 5)}
+MEDICAL_KB_PATH = (
+    Path(__file__).resolve().parents[3]
+    / "data/knowledge_base/vietfood/data/medical_alert_kb.json"
+)
 EFFORT = {"easy": 1.0, "medium": 0.7, "hard": 0.4}
 NUTRIENTS = {
     "energyKcal": "kcal_per_100g",
@@ -46,10 +56,105 @@ RULE_NUTRIENTS = {
 }
 CONDITION_CODES = {
     "diabetes": {"diabetes", "t2d"},
-    "hypertension": {"hypertension", "htn"},
     "kidney_disease": {"kidney_disease", "ckd"},
+    "cardiovascular_disease": {"cardiovascular_disease", "cvd"},
+    # Historical profiles retain their original condition and rule coverage.
+    "hypertension": {"hypertension", "htn"},
 }
 MAX_SEARCH_NODES = 8000
+EVIDENCE_GAPS = {
+    "rule_coverage",
+    "rule_source",
+    "nutrition_data",
+    "ruleset",
+    "medical_kb",
+}
+UNVERIFIED_ALLERGENS = "Chưa có dữ liệu dị ứng đã xác minh cho món ăn."
+
+
+@lru_cache(maxsize=1)
+def _medical_kb():
+    try:
+        return json.loads(MEDICAL_KB_PATH.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def _medical_kb_issues(conditions):
+    conditions = {
+        condition.casefold() for condition in conditions if condition != "none"
+    }
+    if not conditions:
+        return []
+    knowledge = _medical_kb()
+    if not knowledge:
+        return ["Chưa tải được kho cảnh báo bệnh lý VietFood."]
+    groups = [
+        group
+        for group in knowledge["condition_codes"]
+        if conditions.intersection(code.casefold() for code in group["profile_codes"])
+    ]
+    messages = []
+    if groups:
+        labels = ", ".join(group["label_vi"] for group in groups)
+        version = knowledge["version"]
+        if not knowledge["production_enabled"]:
+            messages.append(
+                f"Kho bệnh lý VietFood ({version}) có dữ liệu tham chiếu cho {labels}, "
+                "nhưng là bản nháp chưa được duyệt để đánh giá thực đơn."
+            )
+        else:
+            messages.append(
+                f"Kho bệnh lý VietFood ({version}) nhận diện nhóm {labels}. "
+                "Các cảnh báo trong kho cần dữ liệu lâm sàng "
+                "và khẩu phần thực tế đã xác nhận."
+            )
+    mapped = {code.casefold() for group in groups for code in group["profile_codes"]}
+    if conditions - mapped:
+        messages.append("Kho bệnh lý VietFood chưa bao phủ tất cả bệnh lý trong hồ sơ.")
+    return messages
+
+
+def _can_use_validation(validation, mode="draft"):
+    if mode == "verified":
+        return validation["hardConstraintsPassed"]
+    return not any(
+        issue["type"] not in EVIDENCE_GAPS for issue in validation["violations"]
+    )
+
+
+def _plan_goal(plan, profile):
+    options = json.loads(plan.get("generation_json") or "{}")
+    return options.get("energyGoalKcal") or profile.get("energy_target_kcal")
+
+
+def _food_issues(profile, food):
+    issues = []
+    if not food.get("source_name") or not food.get("source_url"):
+        issues.append("Thiếu nguồn dữ liệu dinh dưỡng.")
+    for column in (
+        "kcal_per_100g",
+        "protein_per_100g",
+        "carb_per_100g",
+        "fat_per_100g",
+    ):
+        value = food.get(column)
+        if value is None or not math.isfinite(float(value)) or float(value) < 0:
+            issues.append("Dữ liệu năng lượng hoặc chất dinh dưỡng chưa đầy đủ.")
+            break
+    allergies = _json_list(profile.get("allergies"))
+    if allergies is None:
+        issues.append("Thông tin dị ứng của thành viên chưa hợp lệ.")
+    elif any(value != "none" for value in allergies):
+        allergens = _json_list(food.get("allergen_codes"))
+        if not food.get("allergen_verified") or allergens is None:
+            issues.append(UNVERIFIED_ALLERGENS)
+        elif set(allergies) & set(allergens):
+            issues.append("Món ăn chứa chất gây dị ứng của thành viên.")
+    texture = profile.get("texture_requirements")
+    if texture and texture != "normal" and food.get("texture") != texture:
+        issues.append("Kết cấu món ăn không đáp ứng hồ sơ thành viên.")
+    return issues
 
 
 def _json_list(value):
@@ -135,13 +240,34 @@ def _rule_contexts(rule, items):
     raise ValueError(f"Unsupported menu rule scope: {scope}")
 
 
-def _base_profile(profile):
-    clean = dict(profile)
-    clean["health_conditions"] = "[]"
-    return clean
+def _menu_layout_issue(items, goal):
+    meals = defaultdict(list)
+    for item in items:
+        meals[item["meal_type"]].append(item)
+    for meal, rows in meals.items():
+        counts = MAIN_MEAL_COUNTS.get(meal, (1,))
+        if len(rows) not in counts or len({row["food_id"] for row in rows}) != len(
+            rows
+        ):
+            return (
+                "Số món trong bữa chưa đúng yêu cầu hoặc có món trùng trong cùng bữa."
+            )
+    totals = {
+        meal: _nutrition_totals(rows)["energyKcal"] for meal, rows in meals.items()
+    }
+    if any(total is None for total in totals.values()):
+        return "Thiếu dữ liệu năng lượng để kiểm tra thực đơn."
+    dinner = totals.get("dinner")
+    if dinner is not None and any(
+        totals[meal] <= dinner for meal in ("breakfast", "lunch") if meal in totals
+    ):
+        return "Calo bữa sáng và bữa trưa phải cao hơn bữa tối."
+    if abs(sum(totals.values()) - goal) > max(2, goal * 0.05):
+        return "Tổng calo lệch quá xa mức đã nhập."
+    return None
 
 
-def _validate_day(db, profile, items, day_date, enabled_rules=None):
+def _validate_day(db, profile, items, day_date, enabled_rules=None, energy_goal=None):
     violations = []
     if not items:
         return [
@@ -153,19 +279,21 @@ def _validate_day(db, profile, items, day_date, enabled_rules=None):
             }
         ], None
 
-    baseline = rule_engine.evaluate(db, _base_profile(profile), items)
-    if not baseline["hardConstraintsPassed"]:
+    for item in items:
+        issues = _food_issues(profile, item)
+        grams = _as_float(item.get("portion_g"))
+        if grams is None or not math.isfinite(grams) or not 0 < grams <= 10000:
+            issues.append("Khối lượng món ăn chưa hợp lệ.")
         violations.extend(
             {
                 "date": day_date.isoformat(),
                 "mealType": item.get("meal_type"),
                 "itemId": item.get("menu_item_id"),
-                "type": "coverage",
+                "type": "food_data",
                 "ruleId": None,
                 "message": reason,
             }
-            for item in items
-            for reason in baseline["reasons"]
+            for reason in issues
         )
 
     conditions, codes = _condition_codes(profile)
@@ -180,6 +308,27 @@ def _validate_day(db, profile, items, day_date, enabled_rules=None):
         )
         return violations, None
 
+    if energy_goal is not None:
+        issue = _menu_layout_issue(items, energy_goal)
+        if issue:
+            violations.append(
+                {
+                    "date": day_date.isoformat(),
+                    "type": "meal_layout",
+                    "ruleId": None,
+                    "message": issue,
+                }
+            )
+        violations.extend(
+            {
+                "date": day_date.isoformat(),
+                "type": "medical_kb",
+                "ruleId": None,
+                "message": message,
+            }
+            for message in _medical_kb_issues(conditions)
+        )
+
     rules = (
         enabled_rules
         if enabled_rules is not None
@@ -191,6 +340,15 @@ def _validate_day(db, profile, items, day_date, enabled_rules=None):
         if rule["condition_name"].casefold() == "general"
         or rule["condition_name"].casefold() in codes
     ]
+    if not applicable:
+        violations.append(
+            {
+                "date": day_date.isoformat(),
+                "type": "rule_coverage",
+                "ruleId": None,
+                "message": "Chưa có bộ quy tắc sức khỏe phù hợp đã được bật.",
+            }
+        )
     for condition in conditions:
         if condition != "none" and not any(
             rule["condition_name"].casefold()
@@ -217,6 +375,7 @@ def _validate_day(db, profile, items, day_date, enabled_rules=None):
                 "source_year",
                 "source_applicability",
                 "source_updated_at",
+                "source_url",
             )
         ):
             violations.append(
@@ -268,17 +427,19 @@ def _validate_day(db, profile, items, day_date, enabled_rules=None):
                 "message": "Enabled health rules have different versions.",
             }
         )
-    return violations, next(iter(versions), baseline.get("rulesetVersion"))
+    return violations, next(iter(versions), None)
 
 
-def _validate_plan(db, profile, items, start_date, days, enabled_rules=None):
+def _validate_plan(
+    db, profile, items, start_date, days, enabled_rules=None, energy_goal=None
+):
     violations = []
     versions = set()
     for day_index in range(1, days + 1):
         day_date = start_date + timedelta(days=day_index - 1)
         day_items = [item for item in items if item["day_index"] == day_index]
         day_violations, version = _validate_day(
-            db, profile, day_items, day_date, enabled_rules
+            db, profile, day_items, day_date, enabled_rules, energy_goal
         )
         violations.extend(day_violations)
         if version:
@@ -294,6 +455,10 @@ def _validate_plan(db, profile, items, start_date, days, enabled_rules=None):
         )
     return {
         "hardConstraintsPassed": not violations,
+        "assessmentStatus": "INSUFFICIENT_DATA"
+        if any(issue["type"] in EVIDENCE_GAPS for issue in violations)
+        else "ASSESSED",
+        "warnings": [issue for issue in violations if issue["type"] in EVIDENCE_GAPS],
         "violations": violations,
         "rulesetVersion": next(iter(versions), None),
         "profileVersion": profile.get("profile_version", 1),
@@ -307,7 +472,7 @@ def _item_output(item):
         "name": item["name"],
         "grams": _as_float(item["portion_g"]),
         "locked": bool(item.get("locked")),
-        "reason": "Selected from sourced nutrition data and passed hard constraints.",
+        "reason": "Khẩu phần tính từ năng lượng và dữ liệu dinh dưỡng có nguồn.",
         "nutrition": _item_nutrition(item),
     }
 
@@ -364,7 +529,17 @@ def _day_response(plan, day_index, items, goal):
         if item["day_index"] == day_index:
             groups[item["meal_type"]].append(_item_output(item))
     meals = [
-        {"mealType": meal_type, "items": groups[meal_type]}
+        {
+            "mealType": meal_type,
+            "items": groups[meal_type],
+            "totals": _nutrition_totals(
+                [
+                    item
+                    for item in items
+                    if item["day_index"] == day_index and item["meal_type"] == meal_type
+                ]
+            ),
+        }
         for meal_type in MEAL_TYPES
         if groups[meal_type]
     ]
@@ -396,10 +571,9 @@ def detail(db, session_id, plan_id):
     if not plan:
         raise AppException("NOT_FOUND", "Menu plan not found", 404)
     items = menu_plan_repository.items(db, plan_id)
-    goal = plan.get("energy_target_kcal")
-    if goal is None:
-        profile = member(db, session_id, plan["member_id"])
-        goal = profile.get("energy_target_kcal")
+    profile = member(db, session_id, plan["member_id"])
+    goal = _plan_goal(plan, profile)
+    generation = json.loads(plan.get("generation_json") or "{}")
     validation = json.loads(plan.get("validation_json") or "{}")
     score = (
         json.loads(plan["soft_score_json"])
@@ -414,6 +588,8 @@ def detail(db, session_id, plan_id):
         "planId": plan_id,
         "memberId": plan["member_id"],
         "startDate": start_date.isoformat(),
+        "energyGoalKcal": _as_float(goal),
+        "planningMode": generation.get("planningMode", "verified"),
         "revision": plan["revision"],
         "canUndo": _can_undo(db, plan_id, plan["revision"]),
         "days": [
@@ -428,23 +604,20 @@ def detail(db, session_id, plan_id):
 def _candidate_pool(db, profile, excluded, max_effort):
     candidates = []
     rejected = []
-    baseline_profile = _base_profile(profile)
     for row in dish_repository.list_candidates(db):
         if row["food_id"] in excluded:
             continue
         if row.get("entity_type", "DISH") != "DISH":
             continue
         portion = row.get("default_portion_g")
-        if portion is None or any(
-            row.get(key) is None
-            for key in (
-                "kcal_per_100g",
-                "protein_per_100g",
-                "carb_per_100g",
-                "fat_per_100g",
-            )
-        ):
+        if portion is None or not math.isfinite(float(portion)) or float(portion) <= 0:
             rejected.append(f"{row['name']}: incomplete nutrition or portion data")
+            continue
+        issues = _food_issues(profile, row)
+        if issues:
+            rejected.extend(f"{row['name']}: {issue}" for issue in issues)
+            continue
+        if float(row["kcal_per_100g"]) <= 0:
             continue
         if max_effort and (
             row.get("cooking_effort") not in EFFORT
@@ -452,12 +625,29 @@ def _candidate_pool(db, profile, excluded, max_effort):
         ):
             rejected.append(f"{row['name']}: cooking effort is not verified")
             continue
-        result = rule_engine.evaluate(db, baseline_profile, [row])
-        if not result["hardConstraintsPassed"]:
-            rejected.extend(result["reasons"])
-            continue
         candidates.append(row)
-    return candidates, sorted(set(rejected))
+    reasons = sorted(set(rejected))
+    if not candidates and any(
+        reason.endswith(UNVERIFIED_ALLERGENS) for reason in reasons
+    ):
+        reasons.insert(
+            0,
+            "Hồ sơ có khai báo dị ứng nhưng chưa tìm được món phù hợp. "
+            "Cần bổ sung dữ liệu dị ứng đã xác minh cho danh mục món ăn.",
+        )
+    return candidates, reasons
+
+
+def _portion_for_energy(dish, target):
+    default = float(dish["default_portion_g"])
+    requested = target * 100 / float(dish["kcal_per_100g"])
+    return round(max(0.1, min(10000, default * 2, max(default * 0.5, requested))), 1)
+
+
+def _meal_targets(meal_types, goal):
+    weights = {meal: MEAL_SHARES.get(meal, 10) for meal in meal_types}
+    total_weight = sum(weights.values())
+    return {meal: goal * weight / total_weight for meal, weight in weights.items()}
 
 
 def _search_day(
@@ -473,49 +663,83 @@ def _search_day(
     goal,
     enabled_rules,
     rng,
+    mode="draft",
+    meal_targets=None,
+    max_nodes=MAX_SEARCH_NODES,
 ):
     shuffled_candidates = rng.sample(candidates, len(candidates))
     rank = {row["food_id"]: index for index, row in enumerate(shuffled_candidates)}
     chosen = []
     last_violations = []
     nodes = [0]
-    meal_target = goal / max(1, len(meal_types))
 
     def search(slot):
         nodes[0] += 1
-        if nodes[0] > MAX_SEARCH_NODES:
+        if nodes[0] > max_nodes:
             return None
         if slot == len(meal_types):
             trial = fixed_items + chosen
-            violations, _ = _validate_day(db, profile, trial, day_date, enabled_rules)
-            if not violations:
+            energy = _nutrition_totals(trial)["energyKcal"]
+            if energy is None or abs(energy - goal) > max(2, goal * 0.05):
+                return None
+            violations, _ = _validate_day(
+                db,
+                profile,
+                trial,
+                day_date,
+                enabled_rules,
+                goal if meal_targets is not None else None,
+            )
+            if _can_use_validation(
+                {"hardConstraintsPassed": not violations, "violations": violations},
+                mode,
+            ):
                 return list(chosen)
-            last_violations.extend(violations)
+            if not last_violations:
+                last_violations.extend(violations)
             return None
 
+        meal = meal_types[slot]
+        trial = fixed_items + chosen
+        meal_items = [row for row in trial if row["meal_type"] == meal]
+        target_items = meal_items if meal_targets is not None else trial
         current_energy = sum(
             _as_float(row.get("kcal_per_100g")) * float(row["portion_g"]) / 100
-            for row in fixed_items + chosen
+            for row in target_items
         )
+        remaining = meal_types[slot:]
+        if meal_targets is None:
+            target = (goal - current_energy) / len(remaining)
+        else:
+            target = (meal_targets[meal] - current_energy) / remaining.count(meal)
+        if target <= 0:
+            return None
+
+        used_in_meal = {item["food_id"] for item in meal_items}
+        chosen_ids = {item["food_id"] for item in chosen}
 
         def candidate_order(row):
-            portion = float(row["default_portion_g"])
+            portion = _portion_for_energy(row, target)
             kcal = float(row["kcal_per_100g"]) * portion / 100
             return (
                 row["food_id"] not in preferred_ids,
                 row["food_id"] in used_dishes,
-                row["food_id"] in {item["food_id"] for item in chosen},
-                abs(current_energy + kcal - meal_target * (slot + 1)),
+                row["food_id"] in chosen_ids,
+                round(abs(kcal - target)),
                 rank[row["food_id"]],
             )
 
         for row in sorted(candidates, key=candidate_order):
+            if nodes[0] >= max_nodes:
+                break
+            if meal_targets is not None and row["food_id"] in used_in_meal:
+                continue
             chosen.append(
                 {
                     **row,
                     "food_id": row["food_id"],
-                    "portion_g": row["default_portion_g"],
-                    "meal_type": meal_types[slot],
+                    "portion_g": _portion_for_energy(row, target),
+                    "meal_type": meal,
                     "day_index": day_index,
                     "locked": False,
                 }
@@ -535,7 +759,11 @@ def _validation_for_items(db, profile, items, plan):
     if isinstance(start_date, str):
         start_date = date.fromisoformat(start_date)
     rules = rule_repository.enabled_rules(db)
-    return _validate_plan(db, profile, items, start_date, plan["duration_days"], rules)
+    generation = json.loads(plan.get("generation_json") or "{}")
+    goal = _plan_goal(plan, profile) if generation.get("balancedMeals") else None
+    return _validate_plan(
+        db, profile, items, start_date, plan["duration_days"], rules, goal
+    )
 
 
 def _generation_options(payload):
@@ -545,6 +773,9 @@ def _generation_options(payload):
         "excludeDishIds": payload.exclude_dish_ids,
         "maxCookingEffort": payload.max_cooking_effort,
         "seed": payload.seed,
+        "energyGoalKcal": payload.energy_goal_kcal,
+        "planningMode": payload.planning_mode,
+        "balancedMeals": True,
     }
 
 
@@ -554,7 +785,7 @@ def generate(db, session_id, payload):
     consent_service.require(
         db, session_id, profile["household_id"], "store_health_profile"
     )
-    goal = profile.get("energy_target_kcal")
+    goal = payload.energy_goal_kcal or profile.get("energy_target_kcal")
     if not goal:
         raise AppException("PROFILE_INCOMPLETE", "Energy goal is required", 422)
 
@@ -579,42 +810,20 @@ def generate(db, session_id, payload):
         )
 
     enabled_rules = rule_repository.enabled_rules(db)
-    rng = random.Random(payload.seed)
-    selected = []
-    used = set()
-    final_violations = []
-    for day_index in range(1, payload.days + 1):
-        day_date = payload.start_date + timedelta(days=day_index - 1)
-        day_items, violations = _search_day(
-            db,
-            profile,
-            day_date,
-            day_index,
-            payload.meal_types,
-            candidates,
-            [],
-            used,
-            set(payload.prefer_dish_ids),
-            float(goal),
-            enabled_rules,
-            rng,
-        )
-        if day_items is None:
-            final_violations.extend(violations)
-            raise AppException(
-                "CONSTRAINT_UNSATISFIABLE",
-                "No menu satisfies the hard constraints for every requested meal.",
-                422,
-                details={
-                    "violations": final_violations[:30],
-                    "suggestions": [
-                        "Add verified dishes or sourced health rules.",
-                        "Adjust only soft preferences such as maxCookingEffort.",
-                    ],
-                },
-            )
-        selected.extend(day_items)
-        used.update(row["food_id"] for row in day_items)
+    goal = float(goal)
+    preferred = set(payload.prefer_dish_ids)
+    selected = _select_menu(
+        db,
+        profile,
+        payload.start_date,
+        payload.meal_types,
+        candidates,
+        goal,
+        enabled_rules,
+        preferred,
+        random.Random(payload.seed),
+        payload.planning_mode,
+    )
 
     validation = _validate_plan(
         db,
@@ -623,17 +832,95 @@ def generate(db, session_id, payload):
         payload.start_date,
         payload.days,
         enabled_rules,
+        goal,
     )
-    if not validation["hardConstraintsPassed"]:
+    if not _can_use_validation(validation, payload.planning_mode):
         raise AppException(
             "CONSTRAINT_UNSATISFIABLE",
             "The complete menu failed final hard-constraint validation.",
             422,
             details={"violations": validation["violations"]},
         )
-    preferred = set(payload.prefer_dish_ids)
+    return _save_generated_menu(
+        db, session_id, payload, selected, goal, preferred, validation, started
+    )
+
+
+def preview(db, payload):
+    profile = {"health_conditions": [], "allergies": []}
+    candidates, _ = _candidate_pool(db, profile, set(), None)
+    goal = payload.energy_goal_kcal
+    selected = _select_menu(
+        db,
+        profile,
+        payload.start_date,
+        tuple(MAIN_MEAL_COUNTS),
+        candidates,
+        goal,
+        [],
+        set(),
+        random.Random(),
+        "draft",
+    )
+    items = [dict(item, menu_item_id=index) for index, item in enumerate(selected, 1)]
+    return {
+        "data": {
+            "startDate": payload.start_date.isoformat(),
+            "energyGoalKcal": goal,
+            "days": [_day_response({"start_date": payload.start_date}, 1, items, goal)],
+        }
+    }
+
+
+def _select_menu(
+    db, profile, start_date, meal_types, candidates, goal, rules, preferred, rng, mode
+):
+    meal_targets = _meal_targets(meal_types, goal)
+    layouts = list(product(*(MAIN_MEAL_COUNTS.get(meal, (1,)) for meal in meal_types)))
+    violations = []
+    for counts in layouts:
+        if max(counts) > len(candidates):
+            continue
+        slots = [meal for meal, count in zip(meal_types, counts) for _ in range(count)]
+        selected, issues = _search_day(
+            db,
+            profile,
+            start_date,
+            1,
+            slots,
+            candidates,
+            [],
+            set(),
+            preferred,
+            goal,
+            rules,
+            rng,
+            mode,
+            meal_targets,
+            max_nodes=MAX_SEARCH_NODES // len(layouts),
+        )
+        if selected is not None:
+            return selected
+        if not violations:
+            violations = issues
+    else:
+        raise AppException(
+            "CONSTRAINT_UNSATISFIABLE",
+            "Không tìm được thực đơn đạt số món và tổng calo với danh mục hiện có.",
+            422,
+            details={
+                "violations": violations
+                or ["Không đủ tổ hợp món và khẩu phần phù hợp với mức calo đã nhập."],
+            },
+        )
+
+
+def _save_generated_menu(
+    db, session_id, payload, selected, goal, preferred, validation, started
+):
     score = _soft_score(selected, goal, preferred, payload.max_cooking_effort)
     options = _generation_options(payload)
+    options["energyGoalKcal"] = goal
     plan_id = menu_plan_repository.create(
         db,
         payload.member_id,
@@ -657,7 +944,7 @@ def generate(db, session_id, payload):
         "data": detail(db, session_id, plan_id),
         "meta": {
             "generationMs": round((time.perf_counter() - started) * 1000),
-            "algorithm": "greedy+backtracking",
+            "algorithm": "weighted-meal-targets+portion-scaling+backtracking",
         },
     }
 
@@ -724,7 +1011,7 @@ def _save_revision(db, plan, items):
 
 def _advance_revision(db, plan, profile, updated_items, generation):
     validation = _validation_for_items(db, profile, updated_items, plan)
-    if not validation["hardConstraintsPassed"]:
+    if not _can_use_validation(validation, generation.get("planningMode", "verified")):
         raise AppException(
             "HARD_CONSTRAINT_VIOLATION",
             "The updated menu does not satisfy all hard constraints.",
@@ -734,7 +1021,7 @@ def _advance_revision(db, plan, profile, updated_items, generation):
     preferred = set(generation.get("preferDishIds", []))
     score = _soft_score(
         updated_items,
-        profile.get("energy_target_kcal"),
+        _plan_goal(plan, profile),
         preferred,
         generation.get("maxCookingEffort"),
     )
@@ -774,10 +1061,11 @@ def _alternatives_for(db, profile, plan, all_items, current, limit, enabled_rule
         db, profile, excluded | {current["food_id"]}, generation.get("maxCookingEffort")
     )
     current_day = [row for row in all_items if row["day_index"] == day_index]
+    energy_goal = _plan_goal(plan, profile) if generation.get("balancedMeals") else None
     old_totals = _nutrition_totals(current_day)
     old_score = _soft_score(
         all_items,
-        profile.get("energy_target_kcal"),
+        _plan_goal(plan, profile),
         set(generation.get("preferDishIds", [])),
         generation.get("maxCookingEffort"),
     )["total"]
@@ -788,16 +1076,23 @@ def _alternatives_for(db, profile, plan, all_items, current, limit, enabled_rule
         replacement = dict(current)
         replacement.update(dish)
         replacement["food_id"] = dish["food_id"]
-        replacement["portion_g"] = current["portion_g"]
+        replacement["portion_g"] = _portion_for_energy(
+            dish, _item_nutrition(current)["energyKcal"]
+        )
         changed = _replace_day_item(all_items, current["menu_item_id"], replacement)
         day_rows = [row for row in changed if row["day_index"] == day_index]
-        violations, _ = _validate_day(db, profile, day_rows, day_date, enabled_rules)
-        if violations:
+        violations, _ = _validate_day(
+            db, profile, day_rows, day_date, enabled_rules, energy_goal
+        )
+        if not _can_use_validation(
+            {"hardConstraintsPassed": not violations, "violations": violations},
+            generation.get("planningMode", "verified"),
+        ):
             continue
         new_totals = _nutrition_totals(day_rows)
         new_score = _soft_score(
             changed,
-            profile.get("energy_target_kcal"),
+            _plan_goal(plan, profile),
             set(generation.get("preferDishIds", [])),
             generation.get("maxCookingEffort"),
         )["total"]
@@ -806,14 +1101,14 @@ def _alternatives_for(db, profile, plan, all_items, current, limit, enabled_rule
             if new_totals["sodiumMg"] is not None and old_totals["sodiumMg"] is not None
             else None
         )
-        reason = "Same dish group; candidate passes hard constraints."
+        reason = "Cùng nhóm món; khẩu phần được tính lại theo năng lượng món cũ."
         if sodium_delta is not None and sodium_delta < 0:
-            reason = "Same dish group, lower sodium, and passes hard constraints."
+            reason = "Cùng nhóm món, lượng natri tính được thấp hơn món cũ."
         choices.append(
             {
                 "dishId": dish["food_id"],
                 "name": dish["name"],
-                "grams": _as_float(current["portion_g"]),
+                "grams": replacement["portion_g"],
                 "nutritionDelta": {
                     "energyKcal": (
                         round(new_totals["energyKcal"] - old_totals["energyKcal"], 2)
@@ -856,8 +1151,8 @@ def change_item(db, session_id, plan_id, item_id, payload):
     replacement["portion_g"] = payload.grams
     updated = _replace_day_item(items, item_id, replacement)
     validation = _validation_for_items(db, profile, updated, plan)
-    if not validation["hardConstraintsPassed"]:
-        generation = json.loads(plan.get("generation_json") or "{}")
+    generation = json.loads(plan.get("generation_json") or "{}")
+    if not _can_use_validation(validation, generation.get("planningMode", "verified")):
         suggestions = _alternatives_for(
             db,
             profile,
@@ -876,7 +1171,6 @@ def change_item(db, session_id, plan_id, item_id, payload):
                 "alternatives": suggestions,
             },
         )
-    generation = json.loads(plan.get("generation_json") or "{}")
     _save_revision(db, plan, items)
     menu_plan_repository.update_item(
         db, plan_id, item_id, payload.dish_id, payload.grams
@@ -946,7 +1240,8 @@ def regenerate(db, session_id, plan_id, payload):
             422,
         )
     generation = json.loads(plan.get("generation_json") or "{}")
-    if not profile.get("energy_target_kcal"):
+    goal = _plan_goal(plan, profile)
+    if not goal:
         raise AppException("PROFILE_INCOMPLETE", "Energy goal is required", 422)
     if payload.seed is not None:
         generation["seed"] = payload.seed
@@ -976,6 +1271,11 @@ def regenerate(db, session_id, plan_id, payload):
             if row["day_index"] == day_index and row["menu_item_id"] not in target_ids
         ]
         meal_types = [row["meal_type"] for row in day_targets]
+        meal_targets = (
+            _meal_targets(meal_types + [row["meal_type"] for row in fixed], float(goal))
+            if generation.get("balancedMeals")
+            else None
+        )
         day_date = plan["start_date"]
         if isinstance(day_date, str):
             day_date = date.fromisoformat(day_date)
@@ -990,9 +1290,11 @@ def regenerate(db, session_id, plan_id, payload):
             fixed,
             {row["food_id"] for row in fixed},
             set(generation.get("preferDishIds", [])),
-            float(profile["energy_target_kcal"]),
+            float(goal),
             rules,
             rng,
+            generation.get("planningMode", "verified"),
+            meal_targets,
         )
         if selected is None:
             failure_details.extend(violations)
@@ -1008,19 +1310,14 @@ def regenerate(db, session_id, plan_id, payload):
     updated = [
         {
             **item,
-            **(
-                {
-                    "food_id": replacements[item["menu_item_id"]]["food_id"],
-                    "portion_g": replacements[item["menu_item_id"]]["portion_g"],
-                }
-                if item["menu_item_id"] in replacements
-                else {}
-            ),
+            **replacements.get(item["menu_item_id"], {}),
+            "menu_item_id": item["menu_item_id"],
+            "locked": item["locked"],
         }
         for item in current_items
     ]
     validation = _validation_for_items(db, profile, updated, plan)
-    if not validation["hardConstraintsPassed"]:
+    if not _can_use_validation(validation, generation.get("planningMode", "verified")):
         raise AppException(
             "CONSTRAINT_UNSATISFIABLE",
             "The regenerated plan failed final hard-constraint validation.",
@@ -1071,7 +1368,7 @@ def validate(db, session_id, plan_id):
     result = _validation_for_items(db, profile, items, plan)
     return {
         "data": {
-            "hardConstraintsPassed": result["hardConstraintsPassed"],
+            **result,
             "checkedAt": datetime.now(UTC).isoformat(),
             "rulesetVersion": result["rulesetVersion"],
             "profileVersion": profile.get("profile_version", 1),
@@ -1090,9 +1387,14 @@ def delete(db, session_id, plan_id):
 def _export_lines(plan, include_nutrition):
     lines = [f"NutriPlan - Menu for {plan['startDate']}"]
     lines.append(f"Revision {plan['revision']}")
+    if plan.get("energyGoalKcal") is not None:
+        lines.append(f"Requested daily energy: {plan['energyGoalKcal']:g} kcal")
+    if not plan.get("validation", {}).get("hardConstraintsPassed", False):
+        lines.append("BAN DU THAO - Chua xac nhan phu hop benh ly.")
     for day in plan["days"]:
         lines.append("")
         lines.append(day["date"])
+        lines.append(f"Daily energy: {day['dayTotals']['energyKcal']} kcal")
         for meal in day["meals"]:
             lines.append(f"  {meal['mealType'].title()}")
             for item in meal["items"]:
@@ -1205,14 +1507,15 @@ def export(db, session_id, plan_id, output_format, font_scale, include_nutrition
     from fastapi.responses import Response
 
     validation = validate(db, session_id, plan_id)["data"]
-    if not validation["hardConstraintsPassed"]:
+    plan = detail(db, session_id, plan_id)
+    plan["validation"] = validation
+    if not _can_use_validation(validation, plan.get("planningMode", "verified")):
         raise AppException(
             "PLAN_INVALID",
             "Menu plan does not satisfy current hard constraints.",
             409,
             details={"violations": validation["violations"]},
         )
-    plan = detail(db, session_id, plan_id)
     filename = f"thuc-don-{plan['startDate']}.{output_format}"
     if output_format == "html":
         content = _html_export(plan, include_nutrition, font_scale)

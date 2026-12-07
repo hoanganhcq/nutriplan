@@ -1,20 +1,21 @@
 import { expect, test } from '@playwright/test';
 
-test('anonymous visitor can follow the landing page to session creation', async ({ page }) => {
+test('anonymous visitor can follow the landing page to account registration', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/welcome');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Chăm sóc bữa ăn');
-  await page.getByRole('link', { name: /Bắt đầu trải nghiệm/ }).click();
-  await expect(page).toHaveURL(/\/dang-nhap$/);
-  await expect(page.getByLabel('Tên hộ gia đình')).toBeVisible();
+  await page.getByRole('navigation', { name: 'Tài khoản' }).getByRole('link', { name: 'Đăng ký' }).click();
+  await expect(page).toHaveURL(/\/dang-ky$/);
+  await expect(page.getByLabel('Tên gia đình')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'điều khoản sử dụng và quyền riêng tư' })).toHaveAttribute('href', '/dieu-khoan');
   expect(errors).toEqual([]);
 });
 
 test('direct SPA routes reload and private routes require a session', async ({ page }) => {
   await page.goto('/dang-nhap');
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Tạo phiên gia đình' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Đăng nhập' })).toBeVisible();
   await page.goto('/chup-bua-an');
   await expect(page).toHaveURL(/\/welcome$/);
   expect(await page.evaluate(() => localStorage.getItem('nutriplan-session'))).toBeNull();
@@ -22,16 +23,17 @@ test('direct SPA routes reload and private routes require a session', async ({ p
 
 test('API network failure is shown and does not manufacture a session', async ({ page }) => {
   // Deliberate fault injection only; no successful API response is simulated.
-  await page.route('**/sessions', (route) => {
+  await page.route('**/auth/login', (route) => {
     const request = route.request();
     expect(new URL(request.url()).origin).toBe('http://127.0.0.1:4173');
-    expect(new URL(request.url()).pathname).toBe('/api/sessions');
+    expect(new URL(request.url()).pathname).toBe('/api/auth/login');
     expect(request.headers()['x-nutriplan-staging-token']).toBeUndefined();
     return route.abort('connectionrefused');
   });
   await page.goto('/dang-nhap');
-  await page.getByLabel('Tên hộ gia đình').fill('Browser failure test');
-  await page.getByRole('button', { name: 'Tạo phiên' }).click();
+  await page.getByLabel('Email hoặc số điện thoại').fill('failure@example.test');
+  await page.getByLabel('Mật khẩu', { exact: true }).fill('Synthetic passphrase');
+  await page.getByRole('button', { name: 'Đăng nhập' }).click();
   await expect(page.getByRole('alert')).toContainText('Không kết nối được API NutriPlan');
   expect(await page.evaluate(() => localStorage.getItem('nutriplan-session'))).toBeNull();
   await expect(page).toHaveURL(/\/dang-nhap$/);
@@ -41,6 +43,7 @@ test('isolated RED UI fixture retains warning after recording, reload and diary'
   // UI-only HTTP fixture. Real persistence/RED evaluation is tested on disposable MySQL.
   await page.addInitScript(() => localStorage.setItem('nutriplan-session', JSON.stringify({
     token: 'isolated-ui-session-fixture', householdId: 1, name: 'Synthetic UI fixture',
+    account: { accountId: 1 },
   })));
   let confirmed = false;
   const unexpected = [];
@@ -57,6 +60,9 @@ test('isolated RED UI fixture retains warning after recording, reload and diary'
     expect(request.headers()['x-nutriplan-staging-token']).toBeUndefined();
     let body;
     if (path === '/api/households/1') body = { data: { householdId: 1, name: 'Synthetic UI fixture' } };
+    else if (path === '/api/consents') body = { data: { consents: {} } };
+    else if (path === '/api/services/vision') body = { status: 'unavailable' };
+    else if (path === '/api/services/explanation') body = { status: 'available', usesLlm: false };
     else if (path === '/api/members') body = { data: [{ memberId: 2, name: 'Synthetic member', age: 30 }] };
     else if (path === '/api/dishes') body = { data: [{ dishId: 4, name: 'Synthetic dish' }], meta: { nextCursor: null } };
     else if (path === '/api/meals/42/confirm' && request.method() === 'POST') {

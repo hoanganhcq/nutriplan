@@ -118,7 +118,7 @@ def test_demo_seed_is_idempotent_and_returns_real_token(mysql_client):
         ("Ông Thanh", 70),
     }
     assert all(m["isSimulated"] for m in members)
-    assert members[0]["conditions"] == ["diabetes", "hypertension"]
+    assert members[0]["conditions"] == ["diabetes", "cardiovascular_disease"]
     assert members[1]["conditions"] == ["kidney_disease"]
     assert (
         db.execute(

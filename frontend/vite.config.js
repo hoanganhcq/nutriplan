@@ -16,9 +16,9 @@ export default defineConfig(({ command, mode }) => {
     server: {
       proxy: {
         '/api': {
-          target: env.DEV_API_TARGET || 'http://127.0.0.1:8000',
+          target: env.NUTRIPLAN_BACKEND_URL || env.DEV_API_TARGET || 'http://127.0.0.1:8000',
           changeOrigin: true,
-          rewrite: (path) => path.replace(/^\/api/, ''),
+          rewrite: (path) => path.replace(/^\/api(?=\/|$)/, ''),
         },
       },
     },

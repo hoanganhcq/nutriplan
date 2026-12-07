@@ -11,38 +11,64 @@ export function clearSession() {
   localStorage.removeItem(sessionKey);
 }
 
-export async function request(path, { method = 'GET', body, token = currentSession()?.token, raw = false } = {}) {
-  const multipart = body instanceof FormData;
-  const headers = {};
-  if (token) headers.Authorization = `Bearer ${token}`;
-  if (body !== undefined && !multipart) headers['Content-Type'] = 'application/json';
-  let response;
-  try {
-    response = await fetch(`${apiUrl}${path}`, {
-      method, headers, body: multipart ? body : JSON.stringify(body),
-    });
-  } catch {
-    throw new Error('Không kết nối được API NutriPlan.');
+export class ApiError extends Error {
+  constructor(message, status, payload) {
+    super(message);
+    this.status = status;
+    this.payload = payload;
+    this.code = payload?.error?.code;
   }
-  if (response.ok && raw) return response;
-  if (response.status === 204) return null;
-  const result = await response.json().catch(() => null);
-  if (!response.ok) {
-    const code = result?.error?.code;
-    if (response.status === 401) clearSession();
-    const messages = {
-      VISION_UNAVAILABLE: 'Chưa kết nối được model nhận diện. Bạn có thể nhập món thủ công.',
-      INVALID_IMAGE: 'Ảnh không hợp lệ. Hãy thử một ảnh JPEG, PNG hoặc WebP khác.',
-      CONSENT_REQUIRED: 'Cần đồng ý lưu hồ sơ sức khỏe trong Cài đặt & quyền riêng tư.',
-      PROFILE_INCOMPLETE: 'Hồ sơ thành viên chưa đủ thông tin. Kiểm tra mục tiêu năng lượng trong Gia đình.',
-      CONSTRAINT_UNSATISFIABLE: 'Danh mục và bộ quy tắc hiện có chưa đủ để tạo thực đơn phù hợp.',
-      HARD_CONSTRAINT_VIOLATION: 'Chưa đủ căn cứ để xác nhận bữa ăn. Bữa ăn vẫn ở bản nháp.',
-    };
-    const error = new Error(messages[code] || result?.error?.message || `API trả lỗi ${response.status}.`);
-    error.status = response.status;
-    throw error;
-  }
-  return result;
+}
+
+export function createApiClient({ baseURL = apiUrl, getToken = () => currentSession()?.token, fetcher = (...args) => fetch(...args) } = {}) {
+  return async function request(path, { method = 'GET', body, token = getToken(), auth = true, raw = false, timeout = 120000, signal } = {}) {
+    const multipart = body instanceof FormData;
+    const headers = {};
+    if (auth && token) headers.Authorization = `Bearer ${token}`;
+    if (body !== undefined && !multipart) headers['Content-Type'] = 'application/json';
+    let response;
+    try {
+      response = await fetcher(`${baseURL}${path}`, {
+        method, headers, body: multipart ? body : JSON.stringify(body),
+        signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(timeout)]) : AbortSignal.timeout(timeout),
+      });
+    } catch {
+      throw new Error('Không kết nối được API NutriPlan.');
+    }
+    if (response.ok && raw) return response;
+    if (response.status === 204) return null;
+    const result = await response.json().catch(() => null);
+    if (!response.ok) {
+      const code = result?.error?.code;
+      if (response.status === 401) clearSession();
+      const messages = {
+        ACCOUNT_EXISTS: 'Email hoặc số điện thoại này đã được sử dụng. Hãy đăng nhập hoặc dùng thông tin khác.',
+        INVALID_CREDENTIALS: 'Email, số điện thoại hoặc mật khẩu không đúng.',
+        ACCOUNT_LOCKED: 'Tài khoản tạm khóa do đăng nhập sai nhiều lần. Vui lòng thử lại sau.',
+        VALIDATION_ERROR: 'Thông tin chưa hợp lệ. Vui lòng kiểm tra các ô đã nhập.',
+        VISION_UNAVAILABLE: 'Chưa kết nối được model nhận diện. Bạn có thể nhập món thủ công.',
+        INVALID_IMAGE: 'Ảnh không hợp lệ. Hãy thử một ảnh JPEG, PNG hoặc WebP khác.',
+        CONSENT_REQUIRED: 'Chưa có quyền sử dụng dữ liệu cho thao tác này. Vui lòng cấp quyền ngay tại thao tác rồi thử lại.',
+        PROFILE_INCOMPLETE: 'Hồ sơ thành viên chưa đủ thông tin. Kiểm tra mục tiêu năng lượng trong Gia đình.',
+        CONSTRAINT_UNSATISFIABLE: 'Chưa tìm được thực đơn đáp ứng dữ liệu, khẩu phần và ràng buộc hiện có.',
+        HARD_CONSTRAINT_VIOLATION: 'Chưa đủ căn cứ để xác nhận bữa ăn. Bữa ăn vẫn ở bản nháp.',
+      };
+      let message = messages[code] || result?.error?.message || `API trả lỗi ${response.status}.`;
+      if (code === 'VALIDATION_ERROR' && result?.error?.details?.some(item => item.loc?.includes('phoneNumber'))) message = 'Số điện thoại chưa hợp lệ. Hãy dùng dạng 0901234567 hoặc +84901234567.';
+      const reason = result?.error?.details?.violations?.find((item) => typeof item === 'string');
+      if (code === 'CONSTRAINT_UNSATISFIABLE' && reason) message += ` ${reason}`;
+      throw new ApiError(message, response.status, result);
+    }
+    return result;
+  };
+}
+
+export const request = createApiClient();
+
+export async function authenticate(path, body) {
+  const { data } = await request(path, { method: 'POST', body, auth: false });
+  localStorage.setItem(sessionKey, JSON.stringify(data));
+  return data;
 }
 
 export async function createSession(name) {

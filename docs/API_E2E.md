@@ -28,7 +28,7 @@
 | GET /meals | Chưa có | — | Nhật ký thuộc phiên hiện tại |
 | POST /menu-plans/generate | Chưa có | — | Sinh thực đơn một ngày có xét ràng buộc |
 | GET /menu-plans/{planId} | Chưa có | — | Đọc thực đơn đã lưu và kiểm tra quyền |
-| GET /health | Đã có | `backend/app/routers/health.py` | Giữ phản hồi hiện tại; bổ sung trạng thái nhận diện ảnh nếu phù hợp |
+| GET /health | Đã có | `backend/app/routers/health.py` | Trả trạng thái các thành phần và HTTP 503 khi DB lỗi; xem [API nhóm H](./SYSTEM_SUPPORT_API.md) |
 
 ## Kết quả kiểm kê
 
@@ -49,7 +49,7 @@ Cần đối chiếu migration với schema của cơ sở dữ liệu đích tr
 
 ## Trạng thái API sau triển khai
 
-Tất cả đường dẫn dưới đây là đường dẫn gốc. `POST /sessions`, `POST /households` và `GET /health` giữ cấu trúc phản hồi cũ. Phản hồi thành công của API mới dùng `{"data": ...}`; danh sách món ăn và nhật ký có `meta.nextCursor`. Các trường JSON mới dùng camelCase.
+Tất cả đường dẫn dưới đây là đường dẫn gốc. `POST /sessions` và `POST /households` giữ cấu trúc phản hồi cũ. `GET /health` dùng cấu trúc nhóm H với `services`, `version`, `rulesetVersion`. Phản hồi thành công của API mới dùng `{"data": ...}`; danh sách món ăn và nhật ký có `meta.nextCursor`. Các trường JSON mới dùng camelCase.
 
 | API | Trạng thái | Ghi chú |
 |---|---|---|
@@ -66,9 +66,9 @@ Tất cả đường dẫn dưới đây là đường dẫn gốc. `POST /sessi
 | POST /meals/{mealId}/assessments | Một phần (Partial) | Chưa thể đánh giá bệnh lý nếu thiếu bộ đánh giá đã xác minh |
 | POST /meals/{mealId}/confirm | Một phần (Partial) | Đã có mã; yêu cầu đánh giá còn hiệu lực |
 | GET /meals | Một phần (Partial) | Đã có mã; chỉ liệt kê bữa ăn đã xác nhận |
-| POST /menu-plans/generate | Một phần (Partial) | Sinh một ngày; từ chối khi thiếu quy tắc hoặc danh mục đã xác minh |
+| POST /menu-plans/generate | Đã nối UC2 | Sinh một ngày theo calo nhập; tính gram và giữ nhãn dự thảo khi thiếu căn cứ bệnh lý |
 | GET /menu-plans/{planId} | Một phần (Partial) | Đã có mã; đọc kế hoạch đã lưu |
-| GET /health | Đã có (Existing) | Trả trạng thái DB; phản hồi cũ chưa hiển thị trạng thái nhận diện ảnh |
+| GET /health | Đã có (Existing) | Trả trạng thái DB, vision, LLM và version; xem [API nhóm H](./SYSTEM_SUPPORT_API.md) |
 | POST /meals/{mealId}/undo | Một phần (Partial) | Có snapshot tối đa 20 revision; cần chạy migration |
 | GET /meals/{mealId}/assessments | Một phần (Partial) | Trả assessment đã lưu và tính `stale` theo revision hồ sơ/bữa ăn |
 | POST /assessments/{assessmentId}/explain | Một phần (Partial) | Chỉ trả mẫu; chưa tích hợp LLM |
@@ -108,10 +108,14 @@ API bổ sung `POST /meals/{mealId}/items` cho phép thêm món thủ công khi 
 `POST /menu-plans/generate`:
 
 ```json
-{"memberId":3,"days":1,"startDate":"2026-11-19","mealsPerDay":3,"preferDishIds":[7],"excludeDishIds":[],"maxCookingEffort":"medium"}
+{"memberId":3,"days":1,"startDate":"2026-12-06","energyGoalKcal":2100,"planningMode":"draft","mealsPerDay":3,"preferDishIds":[7],"excludeDishIds":[]}
 ```
 
-Phản hồi kế hoạch gồm `planId`, `meals`, `dayTotals`, `validation`, `softScore` và `revision`. API chỉ dùng món có nguồn dữ liệu và vượt qua bộ quy tắc. Thiếu mục tiêu năng lượng trả `PROFILE_INCOMPLETE`; không đủ món an toàn trả `CONSTRAINT_UNSATISFIABLE` và không lưu kế hoạch.
+UC2 chỉ tạo một ngày (`days: 1`). `energyGoalKcal` là giá trị riêng của ngày, được lưu trong `generation_json` và không sửa mục tiêu trong hồ sơ. Nếu client cũ bỏ trường này, API dùng mục tiêu trong hồ sơ; thiếu cả hai trả `PROFILE_INCOMPLETE`.
+
+Phản hồi `data` gồm `planId`, `energyGoalKcal`, `days`, `validation`, `softScore` và `revision`. Mỗi ngày có `meals`, `dayTotals`, `goalDiff`; mỗi món có `grams` và `nutrition`, mỗi bữa có `totals`. Thuật toán tính gram từ kcal/100 g, trong khoảng 0,5–2 lần khẩu phần danh mục và sai lệch năng lượng cả ngày tối đa 5%. Đây là giới hạn tìm kiếm phần mềm, không phải khuyến nghị dinh dưỡng.
+
+`planningMode: draft` cho phép lưu kế hoạch có nguồn dinh dưỡng khi thiếu căn cứ bệnh lý. Kết quả giữ `hardConstraintsPassed: false`, `assessmentStatus: INSUFFICIENT_DATA` và các cảnh báo; giao diện và bản xuất ghi rõ chưa xác nhận phù hợp bệnh lý. Món thiếu dữ liệu dinh dưỡng, dị ứng chưa xác minh khi hồ sơ có dị ứng, dị ứng đã biết, kết cấu không phù hợp và vi phạm quy tắc đang áp dụng vẫn bị chặn. `planningMode: verified` yêu cầu tất cả kiểm tra đều đạt. Không đủ món/khẩu phần đáp ứng trả `CONSTRAINT_UNSATISFIABLE`.
 
 ### Lỗi và bảo mật
 

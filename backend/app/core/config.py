@@ -17,6 +17,10 @@ class Settings(BaseSettings):
     )
 
     database_url: str
+    auth_token_ttl_seconds: int = Field(default=86400, ge=60)
+    auth_max_failures: int = Field(default=5, ge=1)
+    auth_lock_seconds: int = Field(default=900, ge=1)
+    auth_policy_version: str = "0.1"
     database_connect_timeout_seconds: int = Field(default=5, ge=1, le=30)
     database_ssl_ca: str | None = None
     vision_provider: Literal["unavailable", "http", "vietfood", "mock"] = "unavailable"

@@ -104,10 +104,19 @@ class ExplainInput(CamelModel):
     max_words: int = Field(default=80, ge=1, le=200)
 
 
+class MenuPreviewInput(CamelModel):
+    start_date: Date
+    energy_goal_kcal: float = Field(gt=0, le=10000, allow_inf_nan=False)
+
+
 class MenuGenerateInput(CamelModel):
     member_id: int = Field(gt=0)
-    days: int = Field(default=1, ge=1, le=3)
+    days: Literal[1] = 1
     start_date: Date
+    energy_goal_kcal: float | None = Field(
+        default=None, gt=0, le=10000, allow_inf_nan=False
+    )
+    planning_mode: Literal["draft", "verified"] = "draft"
     meals_per_day: (
         list[Literal["breakfast", "lunch", "dinner", "snack", "snack2", "snack3"]] | int
     ) = Field(default_factory=lambda: ["breakfast", "lunch", "dinner"])

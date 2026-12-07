@@ -47,3 +47,4 @@ backend/.demo-session-token
 # OS generated files
 .DS_Store
 Thumbs.db
+.dev-logs/

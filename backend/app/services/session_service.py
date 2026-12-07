@@ -1,8 +1,9 @@
 import secrets
+from datetime import UTC, datetime
 from hashlib import sha256
 
 from app.core.exceptions import AppException
-from app.repositories import session_repository
+from app.repositories import account_repository, session_repository
 
 
 def create_session(db):
@@ -17,4 +18,15 @@ def get_current_session(db, token: str):
     session = session_repository.find_by_token_hash(db, token_hash)
     if not session:
         raise AppException("UNAUTHORIZED", "Phiên không hợp lệ", 401)
+    expires = session.get("expires_at")
+    if expires is not None:
+        account = account_repository.find_by_session(db, session["session_id"])
+        if (
+            expires <= datetime.now(UTC).replace(tzinfo=None)
+            or not account
+            or not account["is_active"]
+        ):
+            raise AppException(
+                "UNAUTHORIZED", "Phiên đã hết hạn hoặc tài khoản bị vô hiệu hóa", 401
+            )
     return session

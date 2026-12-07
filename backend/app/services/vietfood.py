@@ -1,4 +1,5 @@
 import logging
+import os
 from functools import lru_cache
 from importlib.util import find_spec, module_from_spec, spec_from_file_location
 from pathlib import Path
@@ -13,6 +14,7 @@ MODEL_DIR = AI / "models/vietfood"
 KB_DIR = ROOT / "data/knowledge_base/vietfood"
 LOCK = Lock()
 logger = logging.getLogger(__name__)
+_ready = False
 
 
 def _load_module(name, path):
@@ -44,7 +46,7 @@ def import_catalog(db):
     return len(foods)
 
 
-def available():
+def _assets_present():
     return all(
         find_spec(name) is not None
         for name in (
@@ -64,8 +66,43 @@ def available():
     )
 
 
+def available():
+    """Readiness is set only after weights, KB and a real inference load."""
+    return _ready
+
+
+def initialize():
+    global _ready
+    with LOCK:
+        if _ready:
+            return True
+        if not _assets_present():
+            logger.warning("VietFood assets or libraries missing")
+            return False
+        try:
+            from PIL import Image
+
+            _catalog()
+            _model().predict(Image.new("RGB", (640, 640), "white"))
+        except Exception:
+            logger.exception("Could not initialize VietFood")
+            return False
+        _ready = True
+        logger.info("VietFood ready on CPU; portion estimates require user review")
+        return True
+
+
 @lru_cache(maxsize=1)
 def _model():
+    # The checkpoints are local; inference must not download or install assets.
+    os.environ["YOLO_OFFLINE"] = "true"
+    os.environ["YOLO_AUTOINSTALL"] = "false"
+    config_dir = ROOT / ".dev-logs/ultralytics"
+    config_dir.mkdir(parents=True, exist_ok=True)
+    os.environ["YOLO_CONFIG_DIR"] = str(config_dir)
+    from ultralytics import settings as yolo_settings
+
+    yolo_settings.update({"sync": False})
     adapter = _load_module("vietfood_adapter", AI / "src/vision/vietfood_adapter.py")
     return adapter.FoodAdapter(MODEL_DIR, device="cpu")
 
@@ -75,7 +112,7 @@ def recognize(db, images):
         raise AppException(
             "VALIDATION_ERROR", "VietFood accepts one image per meal", 422
         )
-    if not available():
+    if not available() and not initialize():
         raise AppException(
             "VISION_UNAVAILABLE", "VietFood assets or libraries missing", 503
         )
@@ -101,6 +138,11 @@ def recognize(db, images):
         ) as exc:
             raise AppException(
                 "INVALID_IMAGE", "Invalid image for VietFood", 422
+            ) from exc
+        except Exception as exc:
+            logger.exception("VietFood inference failed")
+            raise AppException(
+                "VISION_UNAVAILABLE", "VietFood inference failed", 503
             ) from exc
 
     labels = {

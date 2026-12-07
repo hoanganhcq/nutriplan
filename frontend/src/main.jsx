@@ -12,6 +12,11 @@ import './styles/extras.css';
 import './styles/theme.css';
 import './styles/accessibility.css';
 import './styles/meal-flow.css';
+import './styles/menu.css';
+import './styles/experience.css';
+import './styles/auth.css';
+import './styles/privacy.css';
+import './styles/modal.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <BrowserRouter>

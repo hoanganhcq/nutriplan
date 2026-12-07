@@ -6,6 +6,8 @@ from pathlib import Path
 from app.db.database import get_connection
 
 COLUMNS = {
+    "ACCOUNT": {"phone_number": "VARCHAR(20) NULL UNIQUE"},
+    "SESSION": {"expires_at": "DATETIME NULL"},
     "MEMBER": {
         "is_simulated": "BOOLEAN NOT NULL DEFAULT FALSE",
         "profile_version": "INTEGER NOT NULL DEFAULT 1",
@@ -58,6 +60,7 @@ COLUMNS = {
 }
 
 NEW_TABLES = (
+    "ACCOUNT",
     "CONSENT",
     "CONSENT_HISTORY",
     "MEAL_MEMBER",

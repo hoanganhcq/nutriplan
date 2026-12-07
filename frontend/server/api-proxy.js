@@ -4,6 +4,7 @@ export const MAX_RESPONSE_BYTES = 2 * 1024 * 1024;
 export const TIMEOUT_MS = 15_000;
 
 const routes = [
+  [/^\/auth\/(?:login|register)$/, ['POST']],
   [/^\/sessions$/, ['POST']],
   [/^\/households$/, ['GET', 'POST']],
   [/^\/households\/[1-9]\d*$/, ['GET']],
@@ -21,14 +22,14 @@ const routes = [
   [/^\/meals\/[1-9]\d*\/(?:confirm|undo)$/, ['POST']],
   [/^\/assessments\/[1-9]\d*\/explain$/, ['POST']],
   [/^\/menu-plans$/, ['GET']],
-  [/^\/menu-plans\/generate$/, ['POST']],
+  [/^\/menu-plans\/(?:generate|preview)$/, ['POST']],
   [/^\/menu-plans\/[1-9]\d*$/, ['GET', 'DELETE']],
   [/^\/menu-plans\/[1-9]\d*\/items\/[1-9]\d*\/alternatives$/, ['GET']],
   [/^\/menu-plans\/[1-9]\d*\/items\/[1-9]\d*$/, ['PATCH']],
   [/^\/menu-plans\/[1-9]\d*\/items\/[1-9]\d*\/lock$/, ['PUT']],
   [/^\/menu-plans\/[1-9]\d*\/(?:regenerate|undo|validate)$/, ['POST']],
   [/^\/menu-plans\/[1-9]\d*\/export$/, ['GET']],
-  [/^\/services\/vision$/, ['GET']],
+  [/^\/services\/(?:vision|explanation)$/, ['GET']],
   [/^\/events$/, ['POST']],
 ];
 
