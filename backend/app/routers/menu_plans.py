@@ -7,6 +7,7 @@ from app.schemas.e2e import (
     MenuGenerateInput,
     MenuItemLock,
     MenuItemUpdate,
+    MenuPreviewInput,
     MenuRegenerateInput,
     UndoInput,
 )
@@ -27,6 +28,15 @@ def generate(
     db=Depends(get_db),
 ):
     return menu_plan_service.generate(db, session["session_id"], payload)
+
+
+@router.post("/preview")
+def preview(
+    payload: MenuPreviewInput,
+    _session=Depends(get_current_session),
+    db=Depends(get_db),
+):
+    return menu_plan_service.preview(db, payload)
 
 
 @router.get("")

@@ -11,7 +11,7 @@ Dùng Python 3.11+, MySQL và cài gói backend. Sao chép `backend/.env.example
 ```powershell
 cd backend
 .\.venv\Scripts\python.exe -m pip install -e ".[dev]"
-Copy-Item .env.example .env
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 # Sửa DATABASE_URL trong .env, giữ tên database là nutriplan.
 ```
 
@@ -23,7 +23,7 @@ Copy-Item .env.example .env
 .\.venv\Scripts\python.exe -m app.db.dev_db init
 ```
 
-Nếu `nutriplan` chưa tồn tại, lệnh cần quyền tạo database. Nếu đã tồn tại nhưng thiếu bảng/cột E2E, lệnh cần quyền `CREATE`/`ALTER`. DDL của MySQL có thể commit riêng từng câu lệnh. Tài khoản ứng dụng trên máy hiện tại chưa có quyền này; quản trị viên cần cấp quyền hoặc tự chạy lệnh `init`. Có thể xem các thay đổi migration dự kiến bằng lệnh đọc sau:
+Nếu `nutriplan` chưa tồn tại, lệnh cần quyền tạo database. Nếu đã tồn tại nhưng thiếu bảng/cột E2E, lệnh cần quyền `CREATE`/`ALTER`. DDL của MySQL có thể commit riêng từng câu lệnh. Nếu tài khoản hiện tại thiếu quyền, dùng tài khoản có quyền để chạy `init`. Có thể xem các thay đổi migration dự kiến bằng lệnh đọc sau:
 
 ```powershell
 .\.venv\Scripts\python.exe -m app.db.migrate_e2e --check
@@ -38,6 +38,24 @@ Nếu `nutriplan` chưa tồn tại, lệnh cần quyền tạo database. Nếu 
 Lệnh seed tạo ba món `DEMO` với số dinh dưỡng **mô phỏng**, ba bản ghi quy tắc `verified=0` và `active=0`, cùng một phiên, hộ gia đình, thành viên `is_simulated=1` và sự đồng ý lưu hồ sơ giả lập. Món demo có dấu `DEMO_SYNTHETIC_UNVERIFIED` và không có URL nguồn dinh dưỡng; quy tắc demo dùng URL `example.invalid`. Chúng không phải dữ liệu dinh dưỡng hoặc y khoa đã xác thực. Lệnh bỏ qua bản ghi đã seed và giữ token demo trong `backend/.demo-session-token` (Git bỏ qua tệp này). Dùng token đó trong `Authorization: Bearer <token>` khi thử API.
 
 Dữ liệu mẫu đủ để kiểm tra danh mục món, hồ sơ, tạo bản nháp bữa ăn và xử lý lỗi thiếu bằng chứng. Bộ quy tắc hiện từ chối xác nhận bữa ăn hoặc lưu thực đơn nếu thiếu quy tắc, nguồn và bộ đánh giá đã xác minh. Vì vậy chỉ có thể demo kết quả thành công cuối luồng sau khi bổ sung dữ liệu và quy tắc thực sự được xác thực; không đánh dấu ngưỡng y khoa giả là đã xác minh.
+
+### Danh mục và nhận diện VietFood trên nhánh Vanh
+
+Để chạy nhận diện cục bộ, thêm `VISION_PROVIDER=vietfood` vào `backend/.env` (không commit tệp này). Từ thư mục gốc dự án, cài các thư viện model vào venv backend:
+
+```powershell
+$python = 'backend/.venv/Scripts/python.exe'
+& $python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+& $python -m pip install -r ai/requirements.txt
+```
+
+Sau khi `init` thành công, trở lại thư mục `backend` và nhập 150 món từ KB. Lệnh có thể chạy lại mà không nhân đôi món VietFood:
+
+```powershell
+.\.venv\Scripts\python.exe -m app.db.vietfood_catalog
+```
+
+Model dùng một ảnh JPEG/PNG/WebP mỗi bữa, chạy trên CPU và có thể mất thời gian ở lần tải đầu. Kết quả nhận diện và gram là gợi ý cần người dùng xác nhận; nếu model không sẵn sàng, giao diện vẫn cho nhập món thủ công. Không cần bật quyền gửi ảnh ra dịch vụ ngoài khi chạy provider `vietfood` cục bộ.
 
 ## Chạy backend và pytest
 
@@ -69,7 +87,7 @@ Sau reset, chạy lại `seed` nếu cần demo. Chỉ thực hiện lệnh khi 
 1. Gọi `POST /sessions`, lưu `token` và gửi `Authorization: Bearer <token>` cho các request riêng tư.
 2. Gọi `POST /households`, lưu `household_id`; gọi `PUT /consents` với `store_health_profile: true`.
 3. Gọi `POST /members`, lưu `data.memberId`; gọi `GET /dishes` để chọn món mẫu.
-4. Gửi ảnh qua `POST /meals/analyze` với `images`, `householdId` và `memberIds` là chuỗi mảng JSON. Có thể dùng `ENVIRONMENT=demo` và `VISION_PROVIDER=mock` để thử nhận diện mô phỏng; nếu không nhận diện được món, dùng `POST /meals/{mealId}/items`.
+4. Gửi một ảnh qua `POST /meals/analyze` với `images`, `householdId` và `memberIds` là chuỗi mảng JSON. Với `VISION_PROVIDER=vietfood`, kiểm tra gợi ý món và gram trên giao diện, chọn ứng viên từ danh mục. Nếu không nhận diện được món, dùng `POST /meals/{mealId}/items` hoặc tạo bữa thủ công bằng `POST /meals`.
 5. Sửa khẩu phần bằng `PATCH /meals/{mealId}/items/{itemId}`, rồi xem `GET /meals/{mealId}`.
 6. Gọi `POST /meals/{mealId}/assessments`. Nếu thiếu bằng chứng đã xác minh, kết quả phải là `INSUFFICIENT_DATA` và `POST /meals/{mealId}/confirm` phải từ chối. Khi có bộ quy tắc hợp lệ, xác nhận rồi đọc `GET /meals?memberId=...`.
 7. Kiểm tra undo bằng cách thêm hoặc sửa món, gọi `POST /meals/{mealId}/undo`, rồi đọc lại `GET /meals/{mealId}`. Migration phải được áp dụng trước để tạo bảng snapshot.
@@ -78,7 +96,7 @@ Sau reset, chạy lại `seed` nếu cần demo. Chỉ thực hiện lệnh khi 
 
 Gọi `POST /menu-plans/generate` với `days: 1`, `energyGoalKcal` riêng cho ngày và `planningMode: draft`, rồi `GET /menu-plans/{planId}`. Kiểm tra gram, dinh dưỡng từng món/bữa/ngày và mức calo được giữ nguyên sau khi sửa hồ sơ, tạo lại, đổi món hoặc hoàn tác. Kế hoạch thiếu căn cứ bệnh lý phải giữ `hardConstraintsPassed: false` và nhãn dự thảo, kể cả khi xuất PDF. Dữ liệu seed không có nguồn vẫn bị loại. `planningMode: verified` từ chối khi thiếu căn cứ xác minh. Kiểm thử UC2 dùng dữ liệu giả lập trong giao dịch rollback tại `backend/tests/test_daily_menus_api.py`.
 
-## Kết quả kiểm tra gần nhất
+## Kiểm tra thủ công trước khi PR
 
-Đã chạy pytest trên `nutriplan`: **26 bài đạt**, không có bài bị bỏ qua; test tích hợp dùng rollback. Số bản ghi trong `SESSION`, `HOUSEHOLD` và `MEMBER` không đổi trước và sau lần chạy kiểm tra. Chưa áp dụng schema E2E lên DB hiện tại vì tài khoản MySQL thiếu quyền `CREATE`/`ALTER`. Lệnh `init` đã dừng tại bảng `CONSENT` còn thiếu. Vì vậy chưa chạy seed hoặc xác minh đầy đủ UC1/UC2 trên DB thật.
+Trên frontend: **Bắt đầu trải nghiệm** → bật **Lưu hồ sơ sức khỏe** trong **Cài đặt** → thêm thành viên → tải ảnh trong **Chụp bữa ăn** → chọn món và xác nhận gram → đánh giá → mở **Nhật ký**. Kiểm tra bữa vẫn là bản nháp khi đánh giá `INSUFFICIENT_DATA`; không ép xác nhận để hoàn tất demo. Ghi lại kết quả kiểm tra trong mô tả PR, gồm trạng thái `/health` và ảnh/model đã dùng. Không đưa token, ảnh cá nhân hoặc dữ liệu sức khỏe thật vào PR.
 

@@ -11,5 +11,5 @@ const items = [
 ];
 
 export default function NavBar({ mobile = false }) {
-  return <div className="nav">{items.filter((item) => !mobile || item.to !== '/cai-dat').map(({ to, label, icon }) => <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => `nav__link${isActive ? ' active' : ''}`}><Icon name={icon} /><span>{label}</span></NavLink>)}</div>;
+  return <div className="nav">{items.filter((item) => !mobile || item.to !== '/cai-dat').map(({ to, label, icon }) => <NavLink key={to} to={to} end={to === '/'} aria-label={label} className={({ isActive }) => `nav__link${isActive ? ' active' : ''}`}><Icon name={icon} /><span>{label}</span></NavLink>)}</div>;
 }

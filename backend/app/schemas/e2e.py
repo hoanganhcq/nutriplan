@@ -63,6 +63,7 @@ class MealItemUpdate(CamelModel):
     dish_id: int | None = Field(default=None, gt=0)
     grams: float | None = Field(default=None, gt=0, le=10000)
     seasoning: str | None = Field(default=None, max_length=500)
+    confirm_weight: bool = False
 
 
 class ManualMealItem(CamelModel):
@@ -101,6 +102,11 @@ class ConfirmInput(CamelModel):
 class ExplainInput(CamelModel):
     style: Literal["simple"] = "simple"
     max_words: int = Field(default=80, ge=1, le=200)
+
+
+class MenuPreviewInput(CamelModel):
+    start_date: Date
+    energy_goal_kcal: float = Field(gt=0, le=10000, allow_inf_nan=False)
 
 
 class MenuGenerateInput(CamelModel):
@@ -232,6 +238,18 @@ class MealItemOutput(CamelModel):
     nutrition: NutritionOutput
 
 
+class RecognitionDish(CamelModel):
+    dish_id: int
+    name: str
+
+
+class RecognitionSuggestion(CamelModel):
+    name: str
+    confidence: float
+    grams: float | None
+    dishes: list[RecognitionDish]
+
+
 class MealOutput(CamelModel):
     meal_id: int
     household_id: int
@@ -245,6 +263,7 @@ class MealOutput(CamelModel):
     member_ids: list[int]
     is_estimate: bool
     warnings: list[str]
+    recognition: list[RecognitionSuggestion] | None = None
 
 
 class AssessmentOutput(CamelModel):

@@ -9,5 +9,5 @@ export default function SessionProvider({ children }) {
   useEffect(() => {
     service.getSession().then(({ data }) => setSession(data)).catch((cause) => setError(cause.message)).finally(() => setLoading(false));
   }, []);
-  return <SessionContext.Provider value={{ session, setSession, loading, error }}>{children}</SessionContext.Provider>;
+  return <SessionContext.Provider value={{ session, setSession: value => { setError(''); setSession(value); }, loading, error }}>{children}</SessionContext.Provider>;
 }

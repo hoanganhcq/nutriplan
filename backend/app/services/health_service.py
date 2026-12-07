@@ -7,10 +7,38 @@ from app.core.config import settings
 from app.db.database import get_connection
 from app.repositories import health_repository
 from app.schemas.health import HealthResponse, ServiceHealth
-from app.services import vision_service
+from app.services import vietfood, vision_service
+
+
+def database_ready():
+    try:
+        from app.db.schema_admin import schema_statements
+
+        with get_connection() as db:
+            db.execute("SELECT 1").fetchone()
+            import re
+
+            expected = {
+                (table, column)
+                for table, sql in schema_statements()
+                for column in re.findall(r"^    ([a-z][a-z_0-9]*)\s", sql, re.MULTILINE)
+            }
+            present = {
+                (row["table_name"], row["column_name"])
+                for row in db.execute(
+                    "SELECT IF(@@lower_case_table_names = 0, TABLE_NAME, UPPER(TABLE_NAME)) "
+                    "AS table_name, COLUMN_NAME AS column_name "
+                    "FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()"
+                ).fetchall()
+            }
+            return expected <= present
+    except (MySQLError, ValueError, OSError):
+        return False
 
 
 def vision_status():
+    if vision_service.mode() == "vietfood":
+        return "ok" if vietfood.available() else "degraded"
     # An inference URL alone does not establish that a provider is reachable.
     if (
         vision_service.mode() != "http"

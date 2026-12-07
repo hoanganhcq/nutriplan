@@ -3,6 +3,12 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { currentSession, levels, nutrients, request } from '../../services/api.js';
 import useRequest from '../../services/useRequest.js';
 import Icon from '../../components/Icon.jsx';
+import { FoodPhoto } from '../../components/FoodPhotography.jsx';
+import ConsentField from '../../components/ConsentField.jsx';
+import { service } from '../../services/nutriplan.js';
+import { runWithConsent } from '../../services/consent.js';
+import { useResource } from '../../hooks/useResource.js';
+import { ResourceState } from '../../components/Feedback.jsx';
 
 function DishForm({ dishes, grams, button, onSubmit }) {
   function submit(event) {
@@ -51,6 +57,10 @@ export default function CapturePage() {
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState('');
   const [vision, setVision] = useState(null);
+  const [allowExternal, setAllowExternal] = useState(false);
+  const [allowLlm, setAllowLlm] = useState(false);
+  const permissions = useResource(service.getSettings);
+  const explanationService = useResource(service.getExplanationService);
   const action = useRequest();
 
   useEffect(() => {
@@ -74,18 +84,20 @@ export default function CapturePage() {
     if (!session) return;
     if (draftId && String(meal?.mealId) === draftId) return;
     action.run(async () => {
-      const [profiles, catalog, draft] = await Promise.all([
+      const [profiles, catalog, draft, savedAssessments] = await Promise.all([
         request(`/members?householdId=${session.householdId}`),
         loadDishes(),
         draftId ? request(`/meals/${draftId}`) : null,
+        draftId ? request(`/meals/${draftId}/assessments`) : null,
       ]);
       setMembers(profiles.data);
       setDishes(catalog);
-      setMemberId(draft?.data.memberIds[0] || profiles.data[0]?.memberId || '');
+      const selectedMember = draft?.data.memberIds[0] || profiles.data[0]?.memberId || '';
+      setMemberId(selectedMember);
       setMeal(draft?.data ?? null);
       setSuggestions([]);
       setRecognitionEmpty(false);
-      setAssessment(null);
+      setAssessment(savedAssessments?.data.assessments.find((item) => item.memberId === Number(selectedMember)) || null);
       setExplanation(null);
     });
   }, [session, draftId]);
@@ -104,12 +116,24 @@ export default function CapturePage() {
     body.set('memberIds', JSON.stringify([Number(memberId)]));
     body.set('mealType', mealType);
     if (vision?.provider === 'http') body.set('useExternalVision', 'true');
-    action.run(async () => {
+    const analyze = async () => {
       const result = await request('/meals/analyze', { method: 'POST', body });
       updateMeal(result.data);
       setSuggestions((result.data.recognition || []).map((item, index) => ({ ...item, index })));
       setRecognitionEmpty(!result.data.recognition?.length && !result.data.items.length);
       setDishes(await loadDishes());
+    };
+    action.run(async () => {
+      try {
+        if (vision?.provider === 'http') {
+          await runWithConsent('send_image_to_ai_provider', allowExternal, analyze);
+        } else {
+          await analyze();
+        }
+      } finally {
+        setAllowExternal(false);
+        permissions.refresh();
+      }
     });
   }
 
@@ -146,19 +170,37 @@ export default function CapturePage() {
 
   function explain() {
     action.run(async () => {
-      const result = await request(`/assessments/${assessment.assessmentId}/explain`, {
-        method: 'POST', body: { style: 'simple', maxWords: 120 },
-      });
-      setExplanation(result.data);
+      // Recheck capabilities at the point of use, just like the consent itself.
+      const { data: capability } = await service.getExplanationService();
+      explanationService.setData(capability);
+      const generate = async () => {
+        const result = await request(`/assessments/${assessment.assessmentId}/explain`, {
+          method: 'POST', body: { style: 'simple', maxWords: 120 },
+        });
+        setExplanation(result.data);
+      };
+      try {
+        if (capability.usesLlm) {
+          await runWithConsent('llm_explanation', allowLlm, generate);
+        } else {
+          await generate();
+        }
+      } finally {
+        setAllowLlm(false);
+        permissions.refresh();
+      }
     });
   }
 
   function confirm() {
     action.run(async () => {
-      await request(`/meals/${meal.mealId}/confirm`, {
+      const result = await request(`/meals/${meal.mealId}/confirm`, {
         method: 'POST', body: { eatenBy: [Number(memberId)] },
       });
-      setMeal({ ...meal, status: 'confirmed' });
+      const savedLevel = result.data.journalEntries.find((item) => item.memberId === Number(memberId))?.level;
+      if (savedLevel) setAssessment((previous) => ({ ...previous, level: savedLevel }));
+      setExplanation(null);
+      setMeal({ ...meal, status: result.data.status });
     });
   }
 
@@ -169,7 +211,7 @@ export default function CapturePage() {
 
   return <section className="page capture-page meal-flow">
     <div className="page-top">
-      <div><h1>Chụp bữa ăn</h1><p>Tải ảnh, xác nhận các món và xem đánh giá theo hồ sơ.</p></div>
+      <div><span className="eyebrow">LƯU MỘT BỮA ĂN, GIỮ MỘT THÓI QUEN</span><h1>Chụp bữa ăn</h1><p>Tải ảnh, xác nhận các món và xem đánh giá theo hồ sơ.</p></div>
     </div>
     <ol className="stepper">{['Chụp ảnh', 'Xác nhận món', 'Đánh giá'].map((label, index) =>
       <li key={label} className={index <= step ? 'active' : ''} aria-current={index === step ? 'step' : undefined}>
@@ -177,6 +219,7 @@ export default function CapturePage() {
       </li>)}
     </ol>
     {action.error && <p className="meal-error" role="alert">{action.error}</p>}
+    <ResourceState loading={false} error={permissions.error} onRetry={permissions.refresh} />
     {action.busy && <p role="status">Đang xử lý…</p>}
     {!action.busy && !members.length && <p>Hãy thêm thành viên ở <Link to="/gia-dinh">Gia đình</Link>.</p>}
     <fieldset className="meal-flow__controls" disabled={action.busy || !members.length || confirmed}>
@@ -199,7 +242,9 @@ export default function CapturePage() {
             ? vision.processing === 'local' ? 'AI VietFood đã sẵn sàng · Ảnh được xử lý trên máy này.' : 'Dịch vụ nhận diện đã sẵn sàng.'
             : 'Nhận diện ảnh chưa sẵn sàng. Bạn vẫn có thể chọn món thủ công bên dưới.'}</p>
           {vision?.processing === 'local' && <p className="helper">Model gợi ý món và khẩu phần. Hãy kiểm tra món, các vùng trùng nhau và gram trước khi thêm vào bữa ăn.</p>}
-          {vision?.provider === 'http' && <p className="helper">Cần bật quyền gửi ảnh đến dịch vụ nhận diện trong Cài đặt.</p>}
+          {vision?.provider === 'http' && <ConsentField kind="send_image_to_ai_provider"
+            granted={permissions.data?.consents.send_image_to_ai_provider === true}
+            accepted={allowExternal} onChange={setAllowExternal} disabled={permissions.loading || action.busy} required />}
           <label className="upload-zone">
             <input name="images" type="file" accept="image/jpeg,image/png,image/webp" required
               disabled={vision?.status !== 'available'}
@@ -208,13 +253,13 @@ export default function CapturePage() {
             <b>{file?.name || 'Chọn ảnh bữa ăn'}</b>
             <small>JPEG, PNG hoặc WebP · Tối đa 8 MB</small>
           </label>
-          <button className="button button--primary" type="submit" disabled={!file || vision?.status !== 'available'}>Nhận diện món ăn</button>
+          <button className="button button--primary" type="submit" disabled={!file || vision?.status !== 'available' || (vision?.provider === 'http' && (permissions.loading || !!permissions.error))}>Nhận diện món ăn</button>
         </form>}
       </section>
-      {(!meal || file) && <div className="preview-panel panel">
+      {(!meal || file) && <div className={`preview-panel panel${file && preview ? '' : ' preview-panel--inspiration'}`}>
         {file && preview
           ? <img src={preview} alt="Ảnh bữa ăn đã chọn" />
-          : <div className="preview-empty"><Icon name="plate" size={68} /><p>Ảnh của bạn sẽ hiển thị ở đây</p></div>}
+          : <div className="capture-inspiration"><FoodPhoto variant="colorful" /><span className="capture-inspiration__label">Ảnh minh họa</span><div><Icon name="camera" size={25} /><h2>Mỗi bữa ăn có một câu chuyện.</h2><p>Chọn ảnh của bạn để bắt đầu ghi lại. Ảnh đã chọn sẽ hiển thị ở đây.</p></div></div>}
       </div>}
       </div>
       {recognitionEmpty && <p>Ảnh chưa có món nhận diện được. Bạn có thể thêm từ danh mục.</p>}
@@ -241,7 +286,8 @@ export default function CapturePage() {
           : <p>Danh mục dinh dưỡng hiện chưa có món.</p>}
       </section>}
       {meal && <section className="meal-panel">
-        <h2>{confirmed ? 'Bữa ăn đã lưu' : 'Bữa ăn nháp'}</h2>
+        <h2>{confirmed ? 'Bữa ăn đã ghi nhận' : 'Bữa ăn nháp'}</h2>
+        <p>Ghi nhận bữa ăn là lưu bữa đã ăn vào nhật ký, không chứng nhận an toàn sức khỏe hay đạt yêu cầu dinh dưỡng.</p>
         {meal.items.map((item) => <article key={item.itemId}>
           <h3>{item.name}</h3>
           <form key={`${item.itemId}-${item.grams}-${item.isEstimate}`} className="meal-row" onSubmit={(event) => {
@@ -264,11 +310,17 @@ export default function CapturePage() {
         </button>}
         {assessment && <div>
           <h3>{levels[assessment.level] || assessment.level}</h3>
-          {!explanation && <button type="button" onClick={explain}>Xem giải thích</button>}
+          {assessment.level === 'RED' && <p role="alert">Cảnh báo RED vẫn còn hiệu lực khi ghi nhận bữa ăn. Việc lưu nhật ký không có nghĩa bữa ăn an toàn hoặc đạt yêu cầu dinh dưỡng.</p>}
+          <ResourceState loading={explanationService.loading} error={explanationService.error} onRetry={explanationService.refresh} />
+          {!explanation && explanationService.data?.usesLlm && <ConsentField kind="llm_explanation"
+            granted={permissions.data?.consents.llm_explanation === true} accepted={allowLlm} onChange={setAllowLlm}
+            disabled={permissions.loading || action.busy} />}
+          {!explanation && explanationService.data && !explanationService.data.usesLlm && <p className="helper">Giải thích hiện dùng nội dung mẫu, không gọi LLM và không cần cấp quyền LLM.</p>}
+          {!explanation && <button type="button" onClick={explain} disabled={explanationService.loading || !!explanationService.error || (explanationService.data?.usesLlm && (permissions.loading || !!permissions.error || (!permissions.data?.consents.llm_explanation && !allowLlm)))}>Xem giải thích</button>}
           {explanation && <><p>{explanation.explanation}</p><p>{explanation.disclaimer}</p></>}
           {!confirmed && (assessment.level === 'INSUFFICIENT_DATA'
             ? <p>Bữa ăn được giữ ở bản nháp trong nhật ký.</p>
-            : <button type="button" onClick={confirm}>Xác nhận và lưu nhật ký</button>)}
+            : <button type="button" onClick={confirm}>Ghi nhận bữa ăn vào nhật ký</button>)}
         </div>}
       </section>}
     </fieldset>

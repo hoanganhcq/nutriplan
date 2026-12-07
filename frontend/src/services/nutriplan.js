@@ -1,4 +1,4 @@
-import { clearSession, createSession, currentSession, request as fetchApi } from './api.js';
+import { authenticate, clearSession, currentSession, request as fetchApi } from './api.js';
 export { levels as assessmentLabels } from './api.js';
 
 async function request(path, options) {
@@ -45,6 +45,11 @@ export const service = {
   async getSession() {
     const session = currentSession();
     if (!session) return { data: null };
+    if (!session.account) {
+      localStorage.setItem('nutriplan-legacy-session', JSON.stringify(session));
+      clearSession();
+      return { data: null };
+    }
     try {
       await request(`/households/${session.householdId}`);
       return { data: session };
@@ -54,8 +59,11 @@ export const service = {
       return { data: null };
     }
   },
-  async login({ householdName }) {
-    return { data: await createSession(householdName.trim()) };
+  async login({ identifier, password }) {
+    return { data: await authenticate('/auth/login', { identifier: identifier.trim(), password }) };
+  },
+  async register(values) {
+    return { data: await authenticate('/auth/register', values) };
   },
   async logout() {
     clearSession();
@@ -108,6 +116,13 @@ export const service = {
     return { data: { items: meal.data.items, assessments: assessment.data.assessments } };
   },
   getSettings,
+  async getExplanationService() {
+    const result = await request('/services/explanation', { auth: false });
+    if (result.data?.status !== 'available' || typeof result.data.usesLlm !== 'boolean') {
+      throw new Error('Chưa xác định được cách xử lý dữ liệu của dịch vụ giải thích. Vui lòng thử lại.');
+    }
+    return result;
+  },
   async updateSettings(changes) {
     const { data } = await getSettings();
     return request('/consents', { method: 'PUT', body: {
@@ -116,6 +131,9 @@ export const service = {
   },
   listPlans: () => request('/menu-plans'),
   getPlan: (planId) => request(`/menu-plans/${planId}`),
+  previewMenu: (startDate, energyGoalKcal) => request('/menu-plans/preview', {
+    method: 'POST', body: { startDate, energyGoalKcal: Number(energyGoalKcal) },
+  }),
   generateMenu: (memberId, startDate, energyGoalKcal) => request('/menu-plans/generate', {
     method: 'POST', body: {
       memberId: Number(memberId), startDate, days: 1,

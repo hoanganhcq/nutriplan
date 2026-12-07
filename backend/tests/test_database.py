@@ -66,6 +66,7 @@ def test_mysql_connection_executes_and_commits(monkeypatch):
         "database": "nutriplan",
         "charset": "utf8mb4",
         "autocommit": False,
+        "connection_timeout": 5,
     }
     assert fake_connection.cursor_options == {"dictionary": True}
     assert cursor.query == "SELECT * FROM SESSION WHERE session_id = %s"
@@ -108,3 +109,32 @@ def test_health_connection_check_consumes_probe_result(monkeypatch):
 
     assert check_database_connection()
     assert fake_connection.fake_cursor.fetched
+
+
+def test_database_url_does_not_silently_ignore_tls_query(monkeypatch):
+    monkeypatch.setattr(
+        settings,
+        "database_url",
+        "mysql://user:password@localhost/nutriplan?sslmode=require",
+    )
+    with pytest.raises(ValueError, match="Unsupported DATABASE_URL options"):
+        get_connection()
+
+
+def test_database_ca_enables_certificate_and_hostname_verification(monkeypatch):
+    options = {}
+
+    def connect(**kwargs):
+        options.update(kwargs)
+        return FakeMySQLConnection()
+
+    monkeypatch.setattr("app.db.database.mysql.connector.connect", connect)
+    monkeypatch.setattr(
+        settings, "database_url", "mysql://user:password@localhost/nutriplan"
+    )
+    monkeypatch.setattr(settings, "database_ssl_ca", "/run/certs/mysql-ca.pem")
+    with get_connection():
+        pass
+    assert options["ssl_ca"] == "/run/certs/mysql-ca.pem"
+    assert options["ssl_verify_cert"] is True
+    assert options["ssl_verify_identity"] is True

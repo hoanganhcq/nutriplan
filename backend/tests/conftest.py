@@ -16,6 +16,9 @@ def pytest_configure(config):
         )
     from app.core.config import settings
 
+    if settings.environment == "production":
+        raise pytest.UsageError("Never run pytest with production settings")
+
     parsed = urlsplit(settings.database_url)
     if unquote(parsed.path.lstrip("/")) not in DEVELOPMENT_DATABASES:
         raise pytest.UsageError(
@@ -34,6 +37,12 @@ def rollback_integration_data(request):
     from app.db.database import get_connection
     from app.dependencies import get_db
     from app.main import app
+
+    from app.core.config import settings
+
+    parsed = urlsplit(settings.database_url)
+    if parsed.hostname not in {"localhost", "127.0.0.1", "::1", "mysql"}:
+        raise pytest.UsageError("Integration tests require an isolated local MySQL")
 
     db = get_connection()
     try:

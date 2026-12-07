@@ -1,6 +1,9 @@
+import re
 from functools import lru_cache
+from typing import Literal
+from urllib.parse import urlsplit
 
-from pydantic import AliasChoices, Field
+from pydantic import AliasChoices, Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -8,7 +11,7 @@ class Settings(BaseSettings):
     app_name: str = "Meal Analysis API"
     app_version: str = "0.1.0"
 
-    environment: str = Field(
+    environment: Literal["development", "dev", "test", "demo", "production"] = Field(
         default="development",
         validation_alias=AliasChoices("ENVIRONMENT", "ENV", "environment"),
     )
@@ -18,22 +21,70 @@ class Settings(BaseSettings):
     auth_max_failures: int = Field(default=5, ge=1)
     auth_lock_seconds: int = Field(default=900, ge=1)
     auth_policy_version: str = "0.1"
-    vision_provider: str = "unavailable"
+    database_connect_timeout_seconds: int = Field(default=5, ge=1, le=30)
+    database_ssl_ca: str | None = None
+    vision_provider: Literal["unavailable", "http", "vietfood", "mock"] = "unavailable"
     vision_url: str | None = None
     vision_api_key: str | None = None
     vision_mock_detections: str = "[]"
     vision_health_url: str | None = None
     vision_health_timeout_seconds: float = Field(default=1.0, gt=0, le=5)
+    vision_timeout_seconds: float = Field(default=30, gt=0, le=60)
+    max_request_bytes: int = Field(
+        default=42 * 1024 * 1024, ge=1024, le=64 * 1024 * 1024
+    )
 
-    cors_origins: list[str] = [
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-    ]
+    cors_origins: list[str] = Field(default_factory=list)
+    staging_access_enabled: bool = False
+    staging_access_token: SecretStr | None = None
+
+    @model_validator(mode="after")
+    def validate_production(self):
+        token = self.staging_access_token
+        if self.staging_access_enabled:
+            if token is None or not re.fullmatch(
+                r"[A-Za-z0-9_-]{43,256}", token.get_secret_value()
+            ):
+                raise ValueError(
+                    "Enabled staging access requires a 43-256 character URL-safe token"
+                )
+        elif token is not None:
+            raise ValueError("Set STAGING_ACCESS_ENABLED when providing its token")
+        for origin in self.cors_origins:
+            parsed = urlsplit(origin)
+            if (
+                parsed.scheme not in {"http", "https"}
+                or not parsed.hostname
+                or parsed.username
+                or parsed.password
+                or parsed.path
+                or parsed.query
+                or parsed.fragment
+                or "*" in origin
+            ):
+                raise ValueError(
+                    "CORS_ORIGINS must contain exact origins without paths"
+                )
+        if self.vision_provider == "http" and not (
+            self.vision_url and self.vision_health_url
+        ):
+            raise ValueError("HTTP vision requires VISION_URL and VISION_HEALTH_URL")
+        if self.environment == "production":
+            if not self.cors_origins or any(
+                urlsplit(origin).scheme != "https"
+                or urlsplit(origin).hostname in {"localhost", "127.0.0.1", "::1"}
+                for origin in self.cors_origins
+            ):
+                raise ValueError("Production requires explicit HTTPS CORS_ORIGINS")
+            if self.vision_provider == "mock":
+                raise ValueError("Mock vision is forbidden in production")
+        return self
 
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
         extra="ignore",
+        hide_input_in_errors=True,
     )
 
 
