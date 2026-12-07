@@ -18,7 +18,7 @@ class NutritionTests(unittest.TestCase):
  def test_root_schema_rejects_unrelated_object(self):
   from jsonschema import Draft202012Validator, ValidationError
   with self.assertRaises(ValidationError):Draft202012Validator(self.kb['schema']).validate({'anything':1})
- def test_schema_and_links(self):self.assertEqual(validate(self.kb)['foods'],150)
+ def test_schema_and_links(self):self.assertEqual(validate(self.kb)['foods'],163)
  def test_rice_arithmetic(self):self.assertAlmostEqual(compute_meal(self.kb,self.request())['totals']['energy_kcal'],260)
  def test_serving_conversion(self):
   r=self.request();r['items'][0].update(amount=1,unit='reference_serving',quantity_source='reference_default')
@@ -69,7 +69,7 @@ class NutritionTests(unittest.TestCase):
   if not snapshot_path.is_file():
    self.skipTest('Local VietFood composition source records are unavailable')
   snapshots=json.loads(snapshot_path.read_text(encoding='utf-8'));hashes={hashlib.sha256(json.dumps(x['record'],ensure_ascii=False,sort_keys=True).encode()).hexdigest() for x in snapshots}
-  self.assertEqual(len(hashes),150)
+  self.assertEqual(len(hashes),163)
   for f in self.kb['food']['foods']:self.assertIn(f['nutrition']['source_record_sha256'],hashes)
  def test_adapter_no_auto_confirmation(self):
   r={'schema_version':'1.0.0','detections':[{'detection_id':'d1','dataset_class_id':34,'label':'Hamburger','portion':{'estimated_mass_g':861.28}}]}

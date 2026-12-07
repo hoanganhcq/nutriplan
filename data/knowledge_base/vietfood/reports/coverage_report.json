@@ -1,10 +1,10 @@
 {
-  "catalog_foods": 150,
-  "nin_per100g_records": 147,
+  "catalog_foods": 163,
+  "nin_per100g_records": 160,
   "usda_per100g_records": 3,
   "model_trained_classes": 68,
   "supported_output_classes": 57,
-  "supported_classes_with_candidates": 31,
+  "supported_classes_with_candidates": 33,
   "supported_classes_without_verified_variant": [
     "Banh canh",
     "Banh khot",
@@ -22,8 +22,6 @@
     "Hu tieu",
     "Kho qua thit",
     "Lau",
-    "Nam",
-    "Oc",
     "Thit kho",
     "Cao lau",
     "Mi Quang",
@@ -34,21 +32,49 @@
     "Sup cua"
   ],
   "nutrient_nonnull_counts": {
-    "energy_kcal": 150,
-    "protein_g": 147,
-    "fat_g": 136,
-    "sat_fat_g": 48,
-    "carb_g": 142,
-    "sugar_g": 38,
+    "energy_kcal": 163,
+    "protein_g": 160,
+    "fat_g": 149,
+    "sat_fat_g": 50,
+    "carb_g": 155,
+    "sugar_g": 40,
     "added_sugar_g": 0,
-    "fiber_g": 121,
-    "sodium_mg": 64,
-    "potassium_mg": 63,
-    "phosphorus_mg": 143
+    "fiber_g": 133,
+    "sodium_mg": 67,
+    "potassium_mg": 66,
+    "phosphorus_mg": 155
   },
   "source_quality_flagged_records": 10,
   "selected_has_blocking_quality_flags": 0,
   "source_dish_rows": 1024,
   "unique_source_dish_ids": 1023,
-  "portion_default_status": "147 editable design defaults + 3 source household measures; none are population-average prescriptions"
+  "portion_default_status": "160 editable design defaults + 3 source household measures; none are population-average prescriptions",
+  "nin_source_review": {
+    "checked_on": "2026-11-29",
+    "dish_source": "NIN_DISH",
+    "dish_pages_checked": 11,
+    "dish_codes_with_sodium_mg": 991,
+    "duplicate_dish_codes": [
+      "HAP-211091"
+    ],
+    "dish_basis_status": "no_edible_gram_basis_found_in_list_details_or_public_feed",
+    "dish_records_enabled_for_calculation": 0,
+    "composition_source": "NIN_FOOD",
+    "composition_basis_g": 100,
+    "composition_checked_record_ids_added": [
+      "15004",
+      "15018",
+      "15019",
+      "15028",
+      "15047",
+      "15052",
+      "15054",
+      "4127",
+      "4128",
+      "4129",
+      "4130",
+      "4133",
+      "8074002"
+    ]
+  }
 }

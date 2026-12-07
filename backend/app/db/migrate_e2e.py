@@ -35,7 +35,11 @@ COLUMNS = {
         "confirmed_at": "DATETIME",
         "note": "TEXT",
     },
-    "MEAL_ITEM": {"seasoning": "TEXT", "confidence": "DECIMAL(4,3)"},
+    "MEAL_ITEM": {
+        "seasoning": "TEXT",
+        "confidence": "DECIMAL(4,3)",
+        "reference_servings": "DECIMAL(6,2)",
+    },
     "ASSESSMENT": {
         "meal_revision": "INTEGER NOT NULL DEFAULT 1",
         "profile_version": "INTEGER NOT NULL DEFAULT 1",

@@ -10,7 +10,7 @@ export function clearSession() {
   localStorage.removeItem(sessionKey);
 }
 
-export async function request(path, { method = 'GET', body, token = currentSession()?.token, raw = false } = {}) {
+export async function request(path, { method = 'GET', body, token = currentSession()?.token, raw = false, signal } = {}) {
   const multipart = body instanceof FormData;
   const headers = {};
   if (token) headers.Authorization = `Bearer ${token}`;
@@ -18,7 +18,7 @@ export async function request(path, { method = 'GET', body, token = currentSessi
   let response;
   try {
     response = await fetch(`${apiUrl}${path}`, {
-      method, headers, body: multipart ? body : JSON.stringify(body),
+      method, headers, signal, body: multipart ? body : JSON.stringify(body),
     });
   } catch {
     throw new Error('Không kết nối được API NutriPlan.');
@@ -32,6 +32,8 @@ export async function request(path, { method = 'GET', body, token = currentSessi
     const messages = {
       VISION_UNAVAILABLE: 'Chưa kết nối được model nhận diện. Bạn có thể nhập món thủ công.',
       INVALID_IMAGE: 'Ảnh không hợp lệ. Hãy thử một ảnh JPEG, PNG hoặc WebP khác.',
+      DUPLICATE_IMAGE: 'Có ảnh trùng nhau. Hãy bỏ bớt một ảnh và thử lại.',
+      STALE_MEAL: 'Bữa ăn đã thay đổi. Hãy tải lại bản nháp trước khi tính.',
       CONSENT_REQUIRED: 'Cần đồng ý lưu hồ sơ sức khỏe trong Cài đặt & quyền riêng tư.',
       PROFILE_INCOMPLETE: 'Hồ sơ thành viên chưa đủ thông tin. Kiểm tra mục tiêu năng lượng trong Gia đình.',
       CONSTRAINT_UNSATISFIABLE: 'Danh mục và bộ quy tắc hiện có chưa đủ để tạo thực đơn phù hợp.',
@@ -39,6 +41,7 @@ export async function request(path, { method = 'GET', body, token = currentSessi
     };
     const error = new Error(messages[code] || result?.error?.message || `API trả lỗi ${response.status}.`);
     error.status = response.status;
+    error.code = code;
     throw error;
   }
   return result;

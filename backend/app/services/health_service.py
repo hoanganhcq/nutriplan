@@ -7,7 +7,7 @@ from app.core.config import settings
 from app.db.database import get_connection
 from app.repositories import health_repository
 from app.schemas.health import HealthResponse, ServiceHealth
-from app.services import vietfood, vision_service
+from app.services import medical_llm, vietfood, vision_service
 
 
 def vision_status():
@@ -54,5 +54,9 @@ def health_check() -> HealthResponse:
         ),
         version=settings.app_version,
         ruleset_version=versions[0] if len(versions) == 1 else None,
-        services=ServiceHealth(db=db_status, vision=vision),
+        services=ServiceHealth(
+            db=db_status,
+            vision=vision,
+            llm="configured" if medical_llm.configured() else "disabled",
+        ),
     )

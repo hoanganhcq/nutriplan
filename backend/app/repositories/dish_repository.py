@@ -1,3 +1,6 @@
+UNIDENTIFIED_SOUP_ID = "APP_UNIDENTIFIED_SOUP"
+
+
 # tìm kiếm các món ăn trong CSDL
 def search(db, q=None, category=None, limit=20, cursor=0):
     clauses = ["food_id > %s"]
@@ -43,6 +46,15 @@ def import_vietfood(db, food, source):
             food["reference_serving"]["grams"], ",".join(food["aliases"]),
             source["organization"], nutrition["record_url"],
         ),
+    ).lastrowid
+
+
+def import_reference_recipe(db, food_id, recipe):
+    return db.execute(
+        """INSERT INTO FOOD_ITEM (vietfood_food_id, name, category, aliases, source_name, source_url, entity_type)
+           VALUES (%s, %s, %s, %s, %s, %s, 'RECIPE')
+           ON DUPLICATE KEY UPDATE food_id = LAST_INSERT_ID(food_id)""",
+        (food_id, recipe["name"], "Canh", recipe["aliases"], recipe["sourceName"], recipe["sourceUrl"]),
     ).lastrowid
 
 

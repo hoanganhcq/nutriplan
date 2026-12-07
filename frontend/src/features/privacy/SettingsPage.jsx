@@ -6,7 +6,7 @@ import { service } from '../../services/nutriplan.js';
 const consentLabels = {
   store_health_profile: 'Lưu hồ sơ sức khỏe',
   send_image_to_ai_provider: 'Gửi ảnh đến dịch vụ nhận diện bên ngoài',
-  llm_explanation: 'Cho phép dùng LLM để giải thích',
+  llm_explanation: 'Cho phép gửi nhóm bệnh và số liệu dinh dưỡng liên quan tới dịch vụ LLM',
   usage_analytics: 'Chia sẻ thống kê sử dụng',
 };
 

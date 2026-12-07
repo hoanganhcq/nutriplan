@@ -173,8 +173,30 @@ class FoodAdapter:
             if close:
                 opened.close()
 
+    def _crop_mass(self, image, box):
+        import torch
+
+        x1, y1, x2, y2 = box
+        dx, dy = (x2 - x1) * 0.05, (y2 - y1) * 0.05
+        crop = image.crop((max(0, math.floor(x1 - dx)), max(0, math.floor(y1 - dy)),
+                           min(image.width, math.ceil(x2 + dx)), min(image.height, math.ceil(y2 + dy))))
+        with torch.inference_mode():
+            grams = float(self.mass(self.transform(crop).unsqueeze(0).to(self.device)).item())
+        return grams if math.isfinite(grams) and grams > 0 else None
+
+    def estimate_region(self, source, bbox):
+        """Estimate grams for normalized coordinates on the EXIF-oriented image."""
+        x1, y1, x2, y2 = bbox
+        if not (0 <= x1 < x2 <= 1 and 0 <= y1 < y2 <= 1):
+            raise ValueError("Invalid normalized bounding box")
+        image = self._image(source)
+        return self._crop_mass(
+            image, (x1 * image.width, y1 * image.height, x2 * image.width, y2 * image.height)
+        )
+
     def predict(self, source, request_id=None):
         import torch
+
         image = self._image(source)
         width, height = image.size
         device = (self.device.index if self.device.index is not None else 0) if self.device.type == "cuda" else "cpu"
@@ -201,11 +223,8 @@ class FoodAdapter:
                 if x2 <= x1 or y2 <= y1:
                     warnings.append("INVALID_BOX_SKIPPED")
                     continue
-                dx, dy = (x2-x1)*0.05, (y2-y1)*0.05
-                crop = image.crop((max(0, math.floor(x1-dx)), max(0, math.floor(y1-dy)),
-                                   min(width, math.ceil(x2+dx)), min(height, math.ceil(y2+dy))))
-                grams = float(self.mass(self.transform(crop).unsqueeze(0).to(self.device)).item())
-                valid = math.isfinite(grams) and grams > 0
+                grams = self._crop_mass(image, (x1, y1, x2, y2))
+                valid = grams is not None
                 if not valid:
                     warnings.append("INVALID_MASS_PREDICTION")
                 did = f"det_{len(detections):04d}"

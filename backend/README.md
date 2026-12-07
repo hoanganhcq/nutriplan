@@ -58,8 +58,9 @@ backend không tự tạo hoặc tự sửa schema khi khởi động.
 
 ### Chụp bữa ăn bằng VietFood
 
-Luồng giao diện dùng phiên và hồ sơ thật, gửi một ảnh qua `POST /meals/analyze`,
-rồi dùng các API bữa ăn hiện có để xác nhận món, sửa gram và đánh giá hồ sơ.
+Luồng giao diện dùng phiên và hồ sơ thật, gửi tối đa ba ảnh qua
+`POST /meals/analyze`. Ảnh kết quả hiển thị các vùng nhận diện. Các vùng cùng
+nhãn được gộp thành một gợi ý với tổng gram ước lượng để người dùng kiểm tra.
 Chọn `VISION_PROVIDER=vietfood` trong `backend/.env` để chạy hai checkpoint
 trên CPU. MySQL lấy cấu hình từ `DATABASE_URL` của bạn.
 
@@ -89,9 +90,117 @@ Bật **Lưu hồ sơ sức khỏe** trong **Cài đặt** rồi thêm thành vi
 Sau đó vào **Chụp bữa ăn**. Danh mục MySQL cho
 phép bổ sung món thủ công. **Nhật ký** hiển thị bữa đã xác nhận và bản nháp.
 
+Nút **Khoanh món chưa nhận diện** gọi `POST /meals/{mealId}/portion-estimate`
+với multipart gồm `image` và `bbox`. Trường `bbox` là mảng JSON bốn tọa độ
+`[x1, y1, x2, y2]` chuẩn hóa theo ảnh sau khi xoay EXIF. API trả gram gợi ý
+hoặc `null`. Người dùng chọn món và xác nhận gram trước khi thêm vào bữa.
+
 Bộ quy tắc hiện có quyết định bữa ăn có thể xác nhận hay cần giữ nháp.
 Giải thích lấy từ endpoint mẫu của backend. Hồ sơ y khoa cần dữ liệu và
 quy tắc đã xác minh để đánh giá.
+
+## Gợi ý dinh dưỡng theo hồ sơ
+
+Sau khi chốt món và gram, bấm **Tính dinh dưỡng** để xem kết quả. Bấm **Nêu ý nghĩa**
+ở cuối khung dinh dưỡng để mở phần gợi ý theo hồ sơ.
+`GET /meals/{mealId}/nutrition?revision=...` trả 11 chỉ số, gồm số món có dữ
+liệu, số món được ước tính, nguồn và tạm tính nếu còn thiếu món.
+`POST /meals/{mealId}/medical-advice` dùng số liệu gốc của đúng món và cùng
+phiên bản bữa ăn để đối chiếu các chất liên quan đến hồ sơ. Nút **Nêu ý nghĩa**
+gửi `explainWithLlm: true` cùng `revision` sau khi khung dinh dưỡng đã hiển thị.
+Cần cấp quyền
+**Lưu hồ sơ sức khỏe**. Bấm mã ở cuối mỗi gợi ý để xem nội dung trong KB và nguồn.
+
+Danh mục gốc dùng số liệu theo 100 g phần ăn được. Các giá trị hỗ trợ hiển thị
+nằm trong `data/knowledge_base/vietfood/data/nutrition_estimates.json`.
+Mỗi ước tính ghi cách tính, nguồn và mã mẫu. Trung bình lấy theo các mẫu thực
+phẩm tương đồng về nhóm và cách chế biến, hoặc theo tỉ lệ lượng chất trên năng
+lượng của các biến thể món tương ứng. Tỉ lệ từ trang món ăn dùng lượng chất và
+năng lượng của cùng mẫu, rồi quy chiếu sang kcal/100 g của bản ghi gốc.
+Giá trị 0 cho đường bổ sung chỉ áp dụng theo giả định món nguyên chất hoặc chế
+biến đơn giản, luôn hiển thị là ước tính. Cơ sở này chỉ đại diện các mẫu công
+bố phù hợp. Bảng dinh dưỡng và phần **Nêu ý nghĩa** hiển thị ước tính kèm ký
+hiệu ≈ và nguồn. Nếu còn thiếu món thì hiện tạm tính. Nếu nguồn chưa có giá
+trị nào thì hiện **Không có dữ liệu**. Mốc cảnh báo và đánh giá lưu bữa dựa
+trên số liệu gốc.
+
+Để tạo lại dữ liệu, tải các trang của hai feed ghi tại `data/knowledge_base/vietfood/data/sources.json`,
+gộp trường `data` của mỗi feed thành một mảng JSON, rồi chạy từ gốc dự án.
+
+```powershell
+py -3 ai/src/rag/build_nutrition_estimates.py nin-food.json nin-dish.json --checked-on YYYY-MM-DD
+```
+
+KB hoạt động nằm ở
+`data/knowledge_base/vietfood/data/meal_advice_kb.json`. Mỗi mục có mã ổn định,
+nhóm bệnh, chất dinh dưỡng, thẻ, nội dung, hai cách diễn đạt đã soạn, trạng thái
+rà nguồn, ngưỡng và mức cảnh báo nếu có, cùng liên kết đến đoạn được tham chiếu. KB lâm sàng thử nghiệm
+và bản thiết kế cảnh báo cũ được giữ làm tài liệu. Tình trạng `source_checked`
+xác nhận đã đối chiếu nguồn công khai.
+
+Mốc natri từ tài liệu tăng huyết áp có phạm vi cả ngày. Hệ thống chỉ phát hiện
+khi riêng bữa đã chạm mốc này và hiển thị thiếu dữ liệu nếu thiếu trị số natri.
+Khi hồ sơ có bệnh thận kèm theo, ưu tiên mục tiêu do đội điều trị đặt.
+Chỉ số dinh dưỡng của một bữa chưa đủ để suy ra tình trạng cấp cứu hoặc kết luận
+bữa ăn không ảnh hưởng. Ba nhãn tương ứng được dành cho quy tắc có căn cứ sau này.
+Hồ sơ dưới 18 tuổi nằm ngoài phạm vi áp dụng. Trạng thái lưu bữa ăn vẫn theo API đánh giá.
+
+Để diễn giải trên máy, đặt `LLM_PROVIDER=local_llama` trong `backend/.env`
+và tạo giá trị riêng cho `LOCAL_MEDICAL_LLM_API_KEY`. Chạy lệnh dưới đây từ
+thư mục `backend` với đường dẫn đến llama.cpp và model GGUF đã tải.
+
+```powershell
+& ./.venv/Scripts/python.exe -m app.local_llm --server "C:\duong-dan\llama-server.exe" --model "C:\duong-dan\model.gguf"
+```
+
+Máy chủ chỉ nhận kết nối từ `127.0.0.1:8081`. Backend gửi quy tắc đã đối
+chiếu, số liệu dinh dưỡng liên quan và các câu đã soạn. Model trả lựa chọn
+câu, sau đó backend kiểm tra lại trước khi hiển thị. Hồ sơ người trưởng
+thành cần bật quyền LLM và bấm **Nêu ý nghĩa** để dùng chế độ này.
+
+Để dùng **TryFlama Demo** với hồ sơ giả lập, cấu hình `backend/.env`:
+
+```dotenv
+LLM_PROVIDER=tryflama_demo
+TRYFLAMA_DEMO_API_KEY=
+```
+
+API gọi model `gpt-oss-120b` qua TryFlama. Yêu cầu chỉ chứa mã quy tắc, đoạn
+tài liệu và câu chữ đã soạn. Hồ sơ thật dùng giải thích trực tiếp từ KB.
+
+Nếu dùng nhà cung cấp tương thích OpenAI khác, cấu hình như sau:
+
+```dotenv
+LLM_PROVIDER=openai_compatible
+OPENAI_BASE_URL=https://api.xah.io/v1
+OPENAI_MODEL=mainnewnol/gpt-oss-120b
+OPENAI_API_KEY=
+OPENAI_API_KEY_BACKUP=
+```
+
+Điền khóa CKEY mới vào `backend/.env`. Backend thử khóa dự phòng nếu CKEY từ
+chối xác thực khóa chính (HTTP 401). `OPENAI_API_KEYS` nhận danh sách khóa phân
+cách bằng dấu phẩy. Cấu hình cũ `MEDICAL_LLM_URL`, `MEDICAL_LLM_MODEL` và
+`MEDICAL_LLM_API_KEY` vẫn được đọc khi bỏ trống `LLM_PROVIDER`.
+
+LLM chỉ chạy sau khi bấm **Nêu ý nghĩa**, hộ gia đình đã bật quyền và yêu
+cầu có phiên bản bữa ăn hiện tại. Mỗi mục cần đủ các số liệu liên quan đến
+quy tắc đó. Mục còn thiếu số liệu hiện hướng dẫn từ KB. Backend gửi mã
+quy tắc, thông tin cần thiết về nhóm bệnh, số liệu liên quan và kết quả đối
+chiếu. LLM chọn hai câu đã được kiểm tra cho từng quy tắc, một câu giải thích
+lý do và một câu nêu việc có thể làm. Backend kiểm tra câu trả lời trước
+khi dùng và quyết định cảnh báo, nguồn và con số. Nếu thiếu dữ liệu, thiếu cấu
+hình, chưa cấp quyền hoặc nhà cung cấp trả lỗi, dùng nội dung từ KB.
+
+Kiểm thử bằng MySQL local đã khởi tạo, chạy từ thư mục `backend`.
+
+```powershell
+& ./.venv/Scripts/python.exe -m pytest tests/test_medical_advice.py -q
+```
+
+Kiểm thử tạo 10 hồ sơ giả lập qua API và rollback mỗi lần chạy. Các ca bao phủ
+bệnh đơn lẻ, đồng mắc, dữ liệu thiếu, hồ sơ dưới 18 tuổi, gộp khẩu phần và phản
+hồi LLM giả lập hợp lệ hoặc sai hợp đồng.
 
 ## Database development và dữ liệu demo
 
