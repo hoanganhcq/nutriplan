@@ -8,6 +8,37 @@ const env = { BACKEND_API_ORIGIN: 'https://backend.example.invalid', STAGING_ACC
 const req = (path, options = {}) => new Request(`https://frontend.example.invalid/api${path}`, options);
 const failFetch = () => { throw new Error('Unexpected upstream request'); };
 
+for (const [endpoint, status, payload] of [
+  ['register', 201, { data: { account: { accountId: 7 }, householdId: 8 } }],
+  ['login', 200, { data: { account: { accountId: 7 }, householdId: 8 } }],
+  ['register', 409, { error: { code: 'ACCOUNT_EXISTS' } }],
+  ['login', 401, { error: { code: 'INVALID_CREDENTIALS' } }],
+  ['login', 429, { error: { code: 'ACCOUNT_LOCKED', details: { retryAfter: 900 } } }],
+]) {
+  test(`Account proxy POST /auth/${endpoint} preserves ${status} without browser gateway credentials`, async () => {
+    const body = {
+      ...(endpoint === 'register'
+        ? { email: 'qa@example.test', termsAccepted: true, policyVersion: '0.1' }
+        : { identifier: 'qa@example.test' }),
+      password: 'Disposable test password!',
+    };
+    const response = await proxyRequest(req(`/auth/${endpoint}`, {
+      method: 'POST', body: JSON.stringify(body), headers: { 'content-type': 'application/json' },
+    }), { env, fetchImpl: async (url, options) => {
+      assert.equal(url, `${env.BACKEND_API_ORIGIN}/auth/${endpoint}`);
+      assert.equal(options.method, 'POST');
+      assert.equal(options.headers.has('authorization'), false);
+      assert.equal(options.headers.get('x-nutriplan-staging-token'), token);
+      assert.deepEqual(JSON.parse(options.body.toString()), body);
+      return Response.json(payload, { status });
+    } });
+    assert.equal(response.status, status);
+    assert.deepEqual(await response.json(), payload);
+    assert.equal(response.headers.get('cache-control'), 'no-store');
+    assert.equal(response.headers.has('x-nutriplan-staging-token'), false);
+  });
+}
+
 test('forwards fixed upstream, query, JSON and bearer; drops spoofed headers and cookies', async () => {
   let seen;
   const result = await proxyRequest(req('/meals?householdId=7', {

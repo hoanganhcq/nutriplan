@@ -36,11 +36,8 @@ def verify_database(db, expected_version, require_case_sensitive=True):
     return {"server": server, "tables": sorted(expected)}
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--expected-version", default="8.4")
-    args = parser.parse_args()
-    # Never fall back to a developer's .env or an existing database.
+def require_disposable_database():
+    """Fail before connecting; shared by the read-only gate and upgrade rehearsal."""
     url = urlsplit(os.environ.get("DATABASE_URL", ""))
     if (
         os.environ.get("NUTRIPLAN_CI_DATABASE") != "1"
@@ -48,6 +45,14 @@ def main():
         or url.path != "/nutriplan"
     ):
         raise SystemExit("Only an explicitly configured disposable CI MySQL is allowed")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--expected-version", default="8.4")
+    args = parser.parse_args()
+    # Never fall back to a developer's .env or an existing database.
+    require_disposable_database()
     from app.db.database import get_connection
 
     with get_connection() as db:

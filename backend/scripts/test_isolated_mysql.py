@@ -70,8 +70,16 @@ def main():
             "CORS_ORIGINS": '["http://localhost:5173"]',
             "VISION_PROVIDER": "unavailable",
             "RUN_MYSQL_SUPPORT_TESTS": "1",
+            "NUTRIPLAN_CI_DATABASE": "1",
         }
         env.pop("TEST_DATABASE_URL", None)
+        subprocess.run(
+            [sys.executable, "scripts/check_account_upgrade.py"],
+            cwd=backend,
+            env=env,
+            check=True,
+            timeout=60,
+        )
         for flag in ["--apply", "--apply", "--check"]:
             subprocess.run(
                 [sys.executable, "-m", "app.db.schema_admin", flag],
