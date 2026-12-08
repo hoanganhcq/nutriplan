@@ -20,7 +20,15 @@ NUTRITION_FIELDS = (
     'catalog_updated_on',
 )
 ALLERGEN_CODES = ('milk', 'egg', 'peanut', 'tree_nut', 'soy', 'wheat', 'fish', 'shellfish')
-ALLERGEN_FIELDS = ('food_id', 'allergen_code', 'status', 'evidence_type', 'evidence', 'source_url')
+ALLERGEN_FIELDS = (
+    'food_id', 'name_vi', 'allergen_code', 'allergen_flag', 'status',
+    'evidence_type', 'evidence', 'source_url',
+)
+ALLERGEN_EVIDENCE = {
+    'contains': {'reference_name_vi', 'reference_name_en', 'ingredient_list', 'product_label'},
+    'possible': {'reference_food_standard', 'reference_recipe', 'serving_suggestion'},
+    'unknown': {'composition_record_only'},
+}
 
 
 def csv_rows(path, fields):
@@ -69,21 +77,22 @@ def load_nutrition_csv(path):
     }
 
 
-def load_allergen_csv(path, food_ids):
-    expected = {(food_id, code) for food_id in food_ids for code in ALLERGEN_CODES}
+def load_allergen_csv(path, food_names):
+    expected = {(food_id, code) for food_id in food_names for code in ALLERGEN_CODES}
     seen = set()
-    mappings = {food_id: {} for food_id in food_ids}
+    mappings = {food_id: {} for food_id in food_names}
     for row in csv_rows(path, ALLERGEN_FIELDS):
         key = (row['food_id'], row['allergen_code'])
         if key not in expected or key in seen:
             raise ValueError(f'Unexpected or duplicate allergen mapping: {key}')
         seen.add(key)
-        evidence = (row['evidence_type'], row['evidence'], row['source_url'])
         status = row['status']
-        if not (
-            (status in ('contains', 'possible') and all(evidence)
-             and row['source_url'].startswith('https://'))
-            or (status == 'unknown' and not any(evidence))
+        if (
+            row['name_vi'] != food_names[key[0]]
+            or row['evidence_type'] not in ALLERGEN_EVIDENCE.get(status, ())
+            or not row['evidence'].strip()
+            or not row['source_url'].startswith('https://')
+            or row['allergen_flag'] != ('0' if status == 'unknown' else '1')
         ):
             raise ValueError(f'Invalid status or evidence for allergen mapping: {key}')
         mappings[key[0]][key[1]] = status
@@ -134,7 +143,9 @@ def load_kb(folder=HERE):
     )
     allergen_path = data / ALLERGEN_CSV
     kb['allergens'] = (
-        load_allergen_csv(allergen_path, [food['food_id'] for food in kb['food']['foods']])
+        load_allergen_csv(
+            allergen_path, {food['food_id']: food['name_vi'] for food in kb['food']['foods']}
+        )
         if allergen_path.is_file() else {}
     )
     kb['schema']=json.loads((root/'schemas/kb_schema.json').read_text(encoding='utf-8'))

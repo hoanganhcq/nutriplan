@@ -118,16 +118,20 @@ def test_rule_engine_never_clears_condition_without_evaluator(monkeypatch):
 
 def test_catalog_reports_allergen_matches_and_gaps_even_without_clinical_rules(monkeypatch):
     monkeypatch.setattr(rule_engine.rule_repository, "active_verified", lambda db: [])
-    profile = {"health_conditions": [], "allergies": ["peanut", "egg", "wheat"]}
+    profile = {"health_conditions": [], "allergies": ["peanut", "egg", "wheat", "fish"]}
     foods = [
         {"vietfood_food_id": "NIN_F_15071", "name": "Xôi lạc"},
         {"vietfood_food_id": "NIN_F_1012", "name": "Bánh mì"},
+        {"vietfood_food_id": "NIN_F_15056", "name": "Cơm rang"},
+        {"vietfood_food_id": "NIN_F_4114", "name": "Cà pháo, muối sổi"},
     ]
     assessment = rule_engine.evaluate(None, profile, foods)
     assert assessment["level"] == "INSUFFICIENT_DATA"
     assert "Reference allergen peanut in Xôi lạc" in assessment["reasons"]
-    assert "Unknown allergens egg,wheat in Xôi lạc" in assessment["reasons"]
+    assert "Unknown allergens egg,wheat,fish in Xôi lạc" in assessment["reasons"]
     assert "Possible allergen wheat in Bánh mì" in assessment["reasons"]
+    assert "Reference allergen egg in Cơm rang" in assessment["reasons"]
+    assert "Possible allergen fish in Cà pháo, muối sổi" in assessment["reasons"]
     assert "Món tham chiếu có chứa chất gây dị ứng của thành viên." in (
         menu_plan_service._food_issues(profile, foods[0])
     )

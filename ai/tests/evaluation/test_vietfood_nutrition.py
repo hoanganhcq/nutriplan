@@ -24,8 +24,10 @@ class NutritionTests(unittest.TestCase):
   self.assertEqual(set(mappings),{food['food_id'] for food in self.kb['food']['foods']})
   self.assertTrue(all(set(mapping)==set(ALLERGEN_CODES) for mapping in mappings.values()))
   self.assertEqual(mappings['NIN_F_15071']['peanut'],'contains')
+  self.assertEqual(mappings['NIN_F_15056']['egg'],'contains')
   self.assertEqual(mappings['NIN_F_1012']['wheat'],'possible')
-  self.assertEqual(mappings['NIN_F_4114']['fish'],'unknown')
+  self.assertEqual(mappings['NIN_F_4114']['fish'],'possible')
+  self.assertEqual(mappings['NIN_F_4114']['egg'],'unknown')
  def test_rice_arithmetic(self):self.assertAlmostEqual(compute_meal(self.kb,self.request())['totals']['energy_kcal'],260)
  def test_serving_conversion(self):
   r=self.request();r['items'][0].update(amount=1,unit='reference_serving',quantity_source='reference_default')

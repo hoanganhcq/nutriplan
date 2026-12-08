@@ -65,8 +65,11 @@ ID món theo KB. Không reset dữ liệu khi khởi động.
 - [food_allergens.csv](../data/knowledge_base/vietfood/data/food_allergens.csv)
   dùng cùng `food_id`. Mỗi món có một hàng cho từng nhóm dị nguyên trong hồ sơ.
   Điền `contains` khi bản ghi xác định được thành phần, `possible` khi nguồn chỉ
-  cho phép nhận diện khả năng có mặt, và `unknown` khi chưa có căn cứ. Hai trạng thái
-  đầu yêu cầu loại căn cứ, nội dung căn cứ và liên kết nguồn. Mã `shellfish` của
+  cho phép nhận diện khả năng có mặt, và `unknown` khi chưa xác định được thành phần.
+  `allergen_flag=1` bật cảnh báo cho `contains` hoặc `possible`.
+  `allergen_flag=0` đi cùng `unknown` và biểu thị thiếu căn cứ để bật cảnh báo.
+  Mỗi hàng có loại căn cứ, nội dung căn cứ và liên kết nguồn. Với công thức tham khảo
+  hoặc nước chấm tùy cách phục vụ, dùng `possible`. Mã `shellfish` của
   NutriPlan bao gồm cả giáp xác và nhuyễn thể. Không dùng hàng `unknown` để suy ra
   công thức hoặc tình trạng tiếp xúc chéo.
 - Chạy `python ai/src/rag/vietfood_kb.py validate` ở thư mục gốc để kiểm tra hai bảng.

@@ -96,7 +96,9 @@ def detail(db, session_id, meal_id):
         ),
         "totals": totals,
         "knownTotals": nutrition_service.totals(items, allow_partial=True),
-        "missingNutrients": [key for key, value in totals.items() if items and value is None],
+        "missingNutrients": [
+            key for key, value in totals.items() if items and value is None
+        ],
         "memberIds": meal_repository.member_ids(db, meal_id),
         "isEstimate": bool(row["is_estimate"]),
         "warnings": json.loads(row.get("warnings") or "[]"),
