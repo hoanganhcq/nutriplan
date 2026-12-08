@@ -24,17 +24,29 @@ def find(db, dish_id):
     ).fetchone()
 
 
-def import_vietfood(db, food, source):
+def import_vietfood(db, food, source, *, refresh_nutrition=False):
     nutrition = food["nutrition"]
     values = nutrition["values"]
+    update = "food_id = LAST_INSERT_ID(food_id)"
+    if refresh_nutrition:
+        columns = (
+            "kcal_per_100g", "protein_per_100g", "carb_per_100g", "fat_per_100g",
+            "sugar_per_100g", "fiber_per_100g", "sodium_mg_per_100g",
+            "potassium_mg_per_100g", "phosphorus_mg_per_100g",
+            "source_name", "source_url",
+        )
+        update += "".join(
+            f", {column} = incoming.{column}"
+            for column in columns
+        )
     return db.execute(
-        """INSERT INTO FOOD_ITEM (
+        f"""INSERT INTO FOOD_ITEM (
                vietfood_food_id, name, category, kcal_per_100g, protein_per_100g,
                carb_per_100g, fat_per_100g, sugar_per_100g, fiber_per_100g,
                sodium_mg_per_100g, potassium_mg_per_100g, phosphorus_mg_per_100g,
                default_portion_g, aliases, source_name, source_url
-           ) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
-           ON DUPLICATE KEY UPDATE food_id = LAST_INSERT_ID(food_id)""",
+           ) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) AS incoming
+           ON DUPLICATE KEY UPDATE {update}""",
         (
             food["food_id"], food["name_vi"], food["category"],
             values["energy_kcal"], values["protein_g"], values["carb_g"],

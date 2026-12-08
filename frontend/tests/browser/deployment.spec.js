@@ -46,6 +46,7 @@ test('isolated RED UI fixture retains warning after recording, reload and diary'
     account: { accountId: 1 },
   })));
   let confirmed = false;
+  let explanations = 0;
   const unexpected = [];
   const totals = { kcal: 100, proteinG: 4, carbG: 20, fatG: 1 };
   const assessment = {
@@ -62,7 +63,11 @@ test('isolated RED UI fixture retains warning after recording, reload and diary'
     if (path === '/api/households/1') body = { data: { householdId: 1, name: 'Synthetic UI fixture' } };
     else if (path === '/api/consents') body = { data: { consents: {} } };
     else if (path === '/api/services/vision') body = { status: 'unavailable' };
-    else if (path === '/api/services/explanation') body = { status: 'available', usesLlm: false };
+    else if (path === '/api/assessments/3/explain' && request.method() === 'POST') {
+      expect(request.postDataJSON()).toEqual({ style: 'simple', maxWords: 120 });
+      explanations += 1;
+      body = { data: { generatedBy: 'llm', explanation: `Giải thích ${explanations}`, disclaimer: '' } };
+    }
     else if (path === '/api/members') body = { data: [{ memberId: 2, name: 'Synthetic member', age: 30 }] };
     else if (path === '/api/dishes') body = { data: [{ dishId: 4, name: 'Synthetic dish' }], meta: { nextCursor: null } };
     else if (path === '/api/meals/42/confirm' && request.method() === 'POST') {
@@ -72,7 +77,8 @@ test('isolated RED UI fixture retains warning after recording, reload and diary'
     } else if (path === '/api/meals/42/assessments') body = { data: { mealId: 42, assessments: [assessment], warnings: [] } };
     else if (path === '/api/meals/42') body = { data: {
       mealId: 42, householdId: 1, memberIds: [2], mealType: 'lunch',
-      status: confirmed ? 'confirmed' : 'draft', totals,
+      status: confirmed ? 'confirmed' : 'draft',
+      totals: { ...totals, fatG: null }, knownTotals: totals, missingNutrients: ['fatG'],
       items: [{ itemId: 5, dishId: 4, name: 'Synthetic dish', grams: 100, isEstimate: false, nutrition: totals }], warnings: [],
     } };
     else if (path === '/api/meals') body = { data: [{
@@ -84,6 +90,11 @@ test('isolated RED UI fixture retains warning after recording, reload and diary'
   });
   await page.goto('/chup-bua-an?draft=42');
   await expect(page.getByRole('alert')).toContainText('Cảnh báo RED vẫn còn hiệu lực');
+  await expect(page.getByText('1 g *', { exact: true })).toBeVisible();
+  await expect(page.getByText('Tổng phần đã biết', { exact: false })).toBeVisible();
+  expect(explanations).toBe(0);
+  await page.getByRole('button', { name: 'Nêu ý nghĩa' }).click();
+  await expect(page.getByText('Giải thích 1')).toBeVisible();
   await page.getByRole('button', { name: 'Ghi nhận bữa ăn vào nhật ký' }).click();
   await expect(page.getByRole('heading', { name: 'Bữa ăn đã ghi nhận' })).toBeVisible();
   await expect(page.getByRole('alert')).toContainText('Cảnh báo RED vẫn còn hiệu lực');
@@ -91,6 +102,8 @@ test('isolated RED UI fixture retains warning after recording, reload and diary'
   await expect(page.getByRole('heading', { name: 'Bữa ăn đã ghi nhận' })).toBeVisible();
   await expect(page.getByRole('alert')).toContainText('Cảnh báo RED vẫn còn hiệu lực');
   await expect(page.getByText(/không chứng nhận an toàn sức khỏe/)).toBeVisible();
+  await page.getByRole('button', { name: 'Nêu ý nghĩa' }).click();
+  await expect(page.getByText('Giải thích 2')).toBeVisible();
   await page.goto('/nhat-ky');
   await expect(page.getByRole('alert')).toContainText('Cảnh báo RED vẫn còn hiệu lực');
   await expect(page.getByText(/100 kcal · Đã ghi nhận/)).toBeVisible();

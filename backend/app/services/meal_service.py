@@ -65,6 +65,7 @@ def owned(db, session_id, meal_id, lock=False):
 def detail(db, session_id, meal_id):
     row = owned(db, session_id, meal_id)
     items = [_item(item) for item in meal_repository.items(db, meal_id)]
+    totals = nutrition_service.totals(items)
     return {
         "mealId": meal_id,
         "householdId": row["household_id"],
@@ -86,7 +87,9 @@ def detail(db, session_id, meal_id):
             if any(item["confidence"] is not None for item in items)
             else None
         ),
-        "totals": nutrition_service.totals(items),
+        "totals": totals,
+        "knownTotals": nutrition_service.totals(items, allow_partial=True),
+        "missingNutrients": [key for key, value in totals.items() if items and value is None],
         "memberIds": meal_repository.member_ids(db, meal_id),
         "isEstimate": bool(row["is_estimate"]),
         "warnings": json.loads(row.get("warnings") or "[]"),

@@ -1,7 +1,7 @@
-ITEM_SELECT = """SELECT i.*, f.name, f.category, f.entity_type, f.source_name,
-                        f.source_url, f.kcal_per_100g, f.protein_per_100g,
-                        f.carb_per_100g, f.fat_per_100g, f.sugar_per_100g,
-                        f.fiber_per_100g, f.sodium_mg_per_100g,
+ITEM_SELECT = """SELECT i.*, f.name, f.vietfood_food_id, f.category, f.entity_type,
+                        f.source_name, f.source_url, f.kcal_per_100g,
+                        f.protein_per_100g, f.carb_per_100g, f.fat_per_100g,
+                        f.sugar_per_100g, f.fiber_per_100g, f.sodium_mg_per_100g,
                         f.potassium_mg_per_100g, f.phosphorus_mg_per_100g,
                         f.allergen_codes, f.allergen_verified, f.texture,
                         f.cooking_effort

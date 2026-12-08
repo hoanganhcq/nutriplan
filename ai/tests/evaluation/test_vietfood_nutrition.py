@@ -1,10 +1,10 @@
 import unittest, json, copy, hashlib
-from ai.src.rag.vietfood_kb import HERE, load_kb, validate, compute_meal, assess_targets, retrieve_clinical, search_foods, prepare_rag, adapter_candidates
+from ai.src.rag.vietfood_kb import ALLERGEN_CODES, HERE, NUTRITION_CSV, load_kb, validate, compute_meal, assess_targets, retrieve_clinical, search_foods, prepare_rag, adapter_candidates
 
 class NutritionTests(unittest.TestCase):
  @classmethod
  def setUpClass(cls):
-  if not (HERE/'data/food_kb.json').is_file():
+  if not (HERE/'data'/NUTRITION_CSV).is_file():
    raise unittest.SkipTest('Local VietFood composition catalog is unavailable')
   cls.kb=load_kb()
  def request(self,**changes):
@@ -19,6 +19,13 @@ class NutritionTests(unittest.TestCase):
   from jsonschema import Draft202012Validator, ValidationError
   with self.assertRaises(ValidationError):Draft202012Validator(self.kb['schema']).validate({'anything':1})
  def test_schema_and_links(self):self.assertEqual(validate(self.kb)['foods'],150)
+ def test_allergens_cover_every_food_without_implying_absence(self):
+  mappings=self.kb['allergens']
+  self.assertEqual(set(mappings),{food['food_id'] for food in self.kb['food']['foods']})
+  self.assertTrue(all(set(mapping)==set(ALLERGEN_CODES) for mapping in mappings.values()))
+  self.assertEqual(mappings['NIN_F_15071']['peanut'],'contains')
+  self.assertEqual(mappings['NIN_F_1012']['wheat'],'possible')
+  self.assertEqual(mappings['NIN_F_4114']['fish'],'unknown')
  def test_rice_arithmetic(self):self.assertAlmostEqual(compute_meal(self.kb,self.request())['totals']['energy_kcal'],260)
  def test_serving_conversion(self):
   r=self.request();r['items'][0].update(amount=1,unit='reference_serving',quantity_source='reference_default')

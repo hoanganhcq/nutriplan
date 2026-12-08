@@ -34,16 +34,25 @@ def _catalog():
     return tools, kb, foods, sources
 
 
-def _import_food(db, food, sources):
+def _import_food(db, food, sources, *, refresh_nutrition=False):
     source = sources[food["nutrition"]["source_id"]]
-    return dish_repository.import_vietfood(db, food, source)
+    return dish_repository.import_vietfood(
+        db, food, source, refresh_nutrition=refresh_nutrition
+    )
 
 
 def import_catalog(db):
     _, _, foods, sources = _catalog()
     for food in foods.values():
-        _import_food(db, food, sources)
+        _import_food(db, food, sources, refresh_nutrition=True)
     return len(foods)
+
+
+def allergen_statuses(food_id):
+    if not food_id or not (KB_DIR / "data/food_allergens.csv").is_file():
+        return {}
+    _, kb, _, _ = _catalog()
+    return kb["allergens"].get(food_id, {})
 
 
 def _assets_present():
@@ -61,8 +70,9 @@ def _assets_present():
         for path in (
             MODEL_DIR / "models/food_detector.pt",
             MODEL_DIR / "models/portion_foodcnn_v2.pt",
-            KB_DIR / "data/food_kb.json",
         )
+    ) and any(
+        (KB_DIR / "data" / name).is_file() for name in ("nutrition.csv", "food_kb.json")
     )
 
 

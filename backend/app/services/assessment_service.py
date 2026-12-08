@@ -2,7 +2,7 @@ import json
 
 from app.core.exceptions import AppException
 from app.repositories import assessment_repository, meal_repository, member_repository
-from app.services import meal_service, rule_engine
+from app.services import local_explanation, meal_service, rule_engine
 from app.services.ownership import member
 
 
@@ -157,25 +157,29 @@ def explain(db, session_id, assessment_id, max_words):
     if not assessment:
         raise AppException("NOT_FOUND", "Assessment not found", 404)
     level = assessment["suitability_level"]
-    explanation = {
+    choices = {
         "RED": (
-            "Đánh giá ghi nhận vi phạm ràng buộc cứng đã xác minh. "
-            "Hãy xem lý do chi tiết và cân nhắc món thay thế."
+            "Đánh giá ghi nhận vi phạm ràng buộc cứng đã xác minh.",
+            "Mức đỏ cho biết bữa ăn vi phạm ít nhất một ràng buộc cứng đã xác minh.",
         ),
         "YELLOW": (
-            "Bữa ăn cần lưu ý theo các quy tắc dinh dưỡng đã xác minh. "
-            "Hãy xem chỉ số và lý do chi tiết."
+            "Bữa ăn cần lưu ý theo các quy tắc dinh dưỡng đã xác minh.",
+            "Mức vàng nhắc bạn xem các chỉ số và lý do được nêu trong đánh giá.",
         ),
-        "GREEN": "Đánh giá hiện không ghi nhận vi phạm ràng buộc cứng đã xác minh.",
+        "GREEN": (
+            "Đánh giá hiện không ghi nhận vi phạm ràng buộc cứng đã xác minh.",
+            "Mức xanh cho biết bộ quy tắc hiện tại chưa ghi nhận vi phạm ràng buộc cứng.",
+        ),
         "INSUFFICIENT_DATA": (
-            "Chưa đủ dữ liệu hoặc bằng chứng đã xác minh để đưa ra "
-            "đánh giá đáng tin cậy."
+            "Chưa đủ dữ liệu hoặc quy tắc đã xác minh để đánh giá bữa ăn.",
+            "Bạn có thể xem các mục còn thiếu trong phần lý do của đánh giá.",
         ),
-    }.get(level, "Chưa có nội dung giải thích cho đánh giá này.")
+    }
+    explanation = local_explanation.select(level, choices.get(level, choices["INSUFFICIENT_DATA"]))
     explanation = " ".join(explanation.split()[:max_words])
     return {
         "assessmentId": assessment_id,
-        "generatedBy": "template",
+        "generatedBy": "llm",
         "explanation": explanation,
         "disclaimer": "Thông tin hỗ trợ, không thay thế tư vấn của bác sĩ.",
     }

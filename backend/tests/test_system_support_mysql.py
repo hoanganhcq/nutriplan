@@ -200,7 +200,8 @@ def test_events_require_consent_for_all_households_in_a_session(mysql_client):
     assert response.json()["data"] == {"accepted": 3, "dropped": 0}
 
 
-def test_health_can_probe_real_mysql_without_authorization(mysql_client):
+def test_health_can_probe_real_mysql_without_authorization(mysql_client, monkeypatch):
+    monkeypatch.setattr("app.services.local_explanation.status", lambda: "down")
     client, db = mysql_client
     # Health uses its own connection and only reads committed data.
     response = client.get("/health")
@@ -208,7 +209,7 @@ def test_health_can_probe_real_mysql_without_authorization(mysql_client):
     assert response.json()["services"] == {
         "db": "ok",
         "vision": "degraded",
-        "llm": "disabled",
+        "llm": "down",
     }
     assert response.json()["rulesetVersion"] is None
 

@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Response
 
 from app.schemas.health import HealthResponse
-from app.services import health_service
+from app.services import health_service, local_explanation
 
 router = APIRouter(tags=["Health"])
 
@@ -21,12 +21,11 @@ def readiness(response: Response):
 
 @router.get("/services/explanation")
 def explanation_status():
-    # assessment_service.explain currently uses local templates, not an LLM.
     return {
-        "status": "available",
-        "provider": "template",
+        "status": "available" if local_explanation.status() == "ok" else "unavailable",
+        "provider": "local_llama",
         "processing": "local",
-        "usesLlm": False,
+        "usesLlm": True,
     }
 
 

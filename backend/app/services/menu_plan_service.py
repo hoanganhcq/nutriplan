@@ -12,7 +12,7 @@ from pathlib import Path
 
 from app.core.exceptions import AppException
 from app.repositories import dish_repository, menu_plan_repository, rule_repository
-from app.services import consent_service
+from app.services import consent_service, vietfood
 from app.services.ownership import member
 
 MEAL_TYPES = ("breakfast", "lunch", "dinner", "snack", "snack2", "snack3")
@@ -147,7 +147,10 @@ def _food_issues(profile, food):
         issues.append("Thông tin dị ứng của thành viên chưa hợp lệ.")
     elif any(value != "none" for value in allergies):
         allergens = _json_list(food.get("allergen_codes"))
-        if not food.get("allergen_verified") or allergens is None:
+        mapped = vietfood.allergen_statuses(food.get("vietfood_food_id"))
+        if any(mapped.get(code) == "contains" for code in allergies):
+            issues.append("Món tham chiếu có chứa chất gây dị ứng của thành viên.")
+        elif not food.get("allergen_verified") or allergens is None:
             issues.append(UNVERIFIED_ALLERGENS)
         elif set(allergies) & set(allergens):
             issues.append("Món ăn chứa chất gây dị ứng của thành viên.")

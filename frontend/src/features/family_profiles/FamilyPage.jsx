@@ -6,15 +6,11 @@ import { useAction } from '../../hooks/useAction.js';
 import { service } from '../../services/nutriplan.js';
 import ConsentField from '../../components/ConsentField.jsx';
 import { runWithConsent } from '../../services/consent.js';
-import { conditionLabels as conditions, hasLegacyConditions, supportedConditions } from './conditions.js';
+import { allergyLabels as allergies, conditionLabels as conditions, hasLegacyConditions, supportedConditions } from './conditions.js';
 import familyBackground from '../../../../data/FE_images/OIP.webp';
 import '../../styles/family.css';
 
 const emptyProfile = { name: '', age: '', energyGoalKcal: '', conditions: [], allergies: [] };
-const allergies = {
-  milk: 'Sữa', egg: 'Trứng', peanut: 'Đậu phộng', tree_nut: 'Hạt cây', soy: 'Đậu nành',
-  wheat: 'Lúa mì', fish: 'Cá', shellfish: 'Hải sản có vỏ',
-};
 
 function ProfileOptions({ title, options, values, onChange }) {
   return <fieldset className="profile-options">

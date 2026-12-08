@@ -45,7 +45,6 @@ Các tài nguyên local cần giữ:
 - `ai/models/vietfood/models/food_detector.pt`
 - `ai/models/vietfood/models/portion_foodcnn_v2.pt`
 - Cấu hình, manifest và danh sách lớp trong `ai/models/vietfood`.
-- Kho `data/knowledge_base/vietfood`, đặc biệt `data/food_kb.json`.
 
 Một số tài nguyên này đang được Git bỏ qua. Chuyển sang máy khác cần chép chúng
 riêng. Adapter kiểm tra SHA-256 theo manifest trước khi sử dụng checkpoint.
@@ -55,6 +54,26 @@ Máy hiện tại đã cài PyTorch 2.11.0 CPU, torchvision 0.26.0 và Ultralyti
 trong `.venv` ở gốc; đã nhập 150 món VietFood vào database `nutrition_ai` và bổ
 sung cột `FOOD_ITEM.vietfood_food_id`. Lệnh nhập danh mục có thể chạy lại mà giữ
 ID món theo KB. Không reset dữ liệu khi khởi động.
+
+## Danh mục dinh dưỡng và dị nguyên
+
+- [nutrition.csv](../data/knowledge_base/vietfood/data/nutrition.csv) là nguồn danh mục
+  cho backend. Mỗi hàng có một `food_id`, các chỉ số trên 100 g phần ăn được và
+  thông tin bản ghi nguồn. Giá trị `0` có tên cột trong `missing_nutrients` biểu thị
+  chỉ số chưa có số liệu. Khi tìm được nguồn, cập nhật giá trị và bỏ tên chỉ số
+  khỏi danh sách này.
+- [food_allergens.csv](../data/knowledge_base/vietfood/data/food_allergens.csv)
+  dùng cùng `food_id`. Mỗi món có một hàng cho từng nhóm dị nguyên trong hồ sơ.
+  Điền `contains` khi bản ghi xác định được thành phần, `possible` khi nguồn chỉ
+  cho phép nhận diện khả năng có mặt, và `unknown` khi chưa có căn cứ. Hai trạng thái
+  đầu yêu cầu loại căn cứ, nội dung căn cứ và liên kết nguồn. Mã `shellfish` của
+  NutriPlan bao gồm cả giáp xác và nhuyễn thể. Không dùng hàng `unknown` để suy ra
+  công thức hoặc tình trạng tiếp xúc chéo.
+- Chạy `python ai/src/rag/vietfood_kb.py validate` ở thư mục gốc để kiểm tra hai bảng.
+  Sau khi sửa dinh dưỡng, chạy `python -m app.db.vietfood_catalog` trong thư mục
+  `backend` để đồng bộ MySQL. Khởi động lại backend để nạp bảng dị nguyên mới.
+- Tài liệu y khoa trong `clinical_kb.json` lưu căn cứ tham khảo. Luồng đánh giá bữa
+  ăn dùng CSV để tra dị nguyên và đọc các quy tắc đã xác minh từ MySQL.
 
 ## Cài trên máy mới
 
@@ -83,6 +102,19 @@ Push-Location backend
 Pop-Location
 npm.cmd run dev
 ```
+
+## Giải thích đánh giá bằng LLM cục bộ
+
+Tại thư mục `backend`, dùng Python của dự án để khởi động llama.cpp với model GGUF đã cài:
+
+```powershell
+$assets = Join-Path $env:LOCALAPPDATA 'NutriPlan/llm'
+..\.venv\Scripts\python.exe -m app.local_llm --server (Join-Path $assets 'b13043-vulkan/llama-server.exe') --model (Join-Path $assets 'qwen2.5-1.5b-instruct-q4_k_m.gguf')
+```
+
+Giữ tiến trình này cùng backend và frontend. **Nêu ý nghĩa** gọi model tại
+`127.0.0.1:8081` mỗi lần bấm. Yêu cầu chỉ chứa trạng thái đánh giá và câu giải thích
+có sẵn để chọn. Kiểm tra `/services/explanation` để xem model có sẵn sàng hay không.
 
 ## Nhận diện một bữa ăn
 

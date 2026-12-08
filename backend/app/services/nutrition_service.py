@@ -16,15 +16,15 @@ def portion(food, grams):
     return result
 
 
-def totals(items):
+def totals(items, *, allow_partial=False):
     if not items:
         return {key: None for key in KEYS}
     result = {}
     for key in KEYS:
         values = [item["nutrition"][key] for item in items]
         result[key] = (
-            round(sum(values), 2)
-            if all(value is not None for value in values)
+            round(sum(value for value in values if value is not None), 2)
+            if allow_partial or all(value is not None for value in values)
             else None
         )
     return result

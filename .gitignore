@@ -37,6 +37,7 @@ backend/.demo-session-token
 # VietFood data and artifacts kept locally
 /ai/models/vietfood/models/
 /data/knowledge_base/vietfood/data/food_kb.json
+/data/knowledge_base/vietfood/data/nutrition_per_100g.csv
 /data/knowledge_base/vietfood/provenance/
 /tests/fixtures/vietfood_demo.jpg
 

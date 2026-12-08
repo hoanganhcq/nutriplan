@@ -14,6 +14,8 @@
 !data/knowledge_base/vietfood/
 !data/knowledge_base/vietfood/data/
 !data/knowledge_base/vietfood/data/*.json
+!data/knowledge_base/vietfood/data/nutrition.csv
+!data/knowledge_base/vietfood/data/food_allergens.csv
 !data/knowledge_base/vietfood/schemas/
 !data/knowledge_base/vietfood/schemas/*.json
 **/__pycache__/

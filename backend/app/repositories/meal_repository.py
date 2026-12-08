@@ -31,9 +31,10 @@ def add_item(db, meal_id, food_id, grams, seasoning=None, confidence=None):
 
 def items(db, meal_id):
     return db.execute(
-        """SELECT i.*, f.name, f.category, f.kcal_per_100g, f.protein_per_100g,
-                  f.carb_per_100g, f.fat_per_100g, f.source_name, f.source_url,
-                  f.ingredients, f.allergen_codes, f.allergen_verified, f.texture
+        """SELECT i.*, f.name, f.vietfood_food_id, f.category, f.kcal_per_100g,
+                  f.protein_per_100g, f.carb_per_100g, f.fat_per_100g,
+                  f.source_name, f.source_url, f.ingredients,
+                  f.allergen_codes, f.allergen_verified, f.texture
            FROM MEAL_ITEM i JOIN FOOD_ITEM f ON f.food_id = i.food_id
            WHERE i.meal_id = %s ORDER BY i.meal_item_id""",
         (meal_id,),

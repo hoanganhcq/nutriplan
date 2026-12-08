@@ -1,15 +1,142 @@
 """Nutrition arithmetic and source-grounded RAG preparation; no LLM arithmetic."""
 from pathlib import Path
 import json,math,re,unicodedata,difflib,argparse
+import csv
 HERE=Path(__file__).resolve().parents[3]/'data/knowledge_base/vietfood'
+
+NUTRITION_CSV = 'nutrition.csv'
+ALLERGEN_CSV = 'food_allergens.csv'
+FOOD_FIELDS = ('food_id', 'name_vi', 'category', 'food_state')
+SOURCE_FIELDS = ('source_id', 'record_id', 'record_url', 'source_record_sha256')
+SERVING_FIELDS = ('label', 'grams', 'source_id', 'status')
+NUTRIENT_UNITS = {
+    'energy_kcal': 'kcal', 'protein_g': 'g', 'fat_g': 'g', 'sat_fat_g': 'g',
+    'carb_g': 'g', 'sugar_g': 'g', 'added_sugar_g': 'g', 'fiber_g': 'g',
+    'sodium_mg': 'mg', 'potassium_mg': 'mg', 'phosphorus_mg': 'mg',
+}
+NUTRITION_FIELDS = (
+    *FOOD_FIELDS, 'aliases', 'basis_g', *NUTRIENT_UNITS, 'missing_nutrients',
+    *SOURCE_FIELDS, 'quality_flags', *(f'serving_{key}' for key in SERVING_FIELDS),
+    'catalog_updated_on',
+)
+ALLERGEN_CODES = ('milk', 'egg', 'peanut', 'tree_nut', 'soy', 'wheat', 'fish', 'shellfish')
+ALLERGEN_FIELDS = ('food_id', 'allergen_code', 'status', 'evidence_type', 'evidence', 'source_url')
+
+
+def csv_rows(path, fields):
+    with path.open(encoding='utf-8-sig', newline='') as stream:
+        rows = csv.DictReader(stream)
+        if rows.fieldnames != list(fields):
+            raise ValueError(f'Unexpected CSV columns: {path}')
+        for row in rows:
+            if None in row or None in row.values():
+                raise ValueError(f'Invalid CSV row {rows.line_num}: {path}')
+            yield row
+
+
+def load_nutrition_csv(path):
+    foods = []
+    dates = set()
+    for row in csv_rows(path, NUTRITION_FIELDS):
+        missing = set(filter(None, row['missing_nutrients'].split('|')))
+        values = {key: float(row[key]) for key in NUTRIENT_UNITS}
+        if float(row['basis_g']) != 100 or not missing.issubset(NUTRIENT_UNITS) or any(
+            not math.isfinite(value) or value < 0 or (key in missing and value != 0)
+            for key, value in values.items()
+        ):
+            raise ValueError(f"Invalid nutrition values: {row['food_id']}")
+        serving = {key: row[f'serving_{key}'] for key in SERVING_FIELDS}
+        serving['grams'] = float(serving['grams'])
+        serving['requires_confirmation'] = True
+        dates.add(row['catalog_updated_on'])
+        foods.append({
+            **{key: row[key] for key in FOOD_FIELDS},
+            'aliases': list(filter(None, row['aliases'].split('|'))),
+            'nutrition': {
+                'basis_g': 100,
+                'values': {key: None if key in missing else value for key, value in values.items()},
+                **{key: row[key] for key in SOURCE_FIELDS},
+                'quality_flags': list(filter(None, row['quality_flags'].split('|'))),
+                'status': 'source_retrieved_not_independently_measured',
+            },
+            'reference_serving': serving,
+        })
+    if len(dates) != 1:
+        raise ValueError('Nutrition CSV must have one catalog date and at least one food')
+    return {
+        'kb_type': 'food', 'kb_version': '2.0.0', 'updated_on': dates.pop(),
+        'nutrient_units': NUTRIENT_UNITS.copy(), 'foods': foods,
+    }
+
+
+def load_allergen_csv(path, food_ids):
+    expected = {(food_id, code) for food_id in food_ids for code in ALLERGEN_CODES}
+    seen = set()
+    mappings = {food_id: {} for food_id in food_ids}
+    for row in csv_rows(path, ALLERGEN_FIELDS):
+        key = (row['food_id'], row['allergen_code'])
+        if key not in expected or key in seen:
+            raise ValueError(f'Unexpected or duplicate allergen mapping: {key}')
+        seen.add(key)
+        evidence = (row['evidence_type'], row['evidence'], row['source_url'])
+        status = row['status']
+        if not (
+            (status in ('contains', 'possible') and all(evidence)
+             and row['source_url'].startswith('https://'))
+            or (status == 'unknown' and not any(evidence))
+        ):
+            raise ValueError(f'Invalid status or evidence for allergen mapping: {key}')
+        mappings[key[0]][key[1]] = status
+    if seen != expected:
+        raise ValueError(f'Allergen CSV is missing {len(expected - seen)} food/allergen pairs')
+    return mappings
+
+
+def write_nutrition_csv(food_kb, path):
+    with path.open('x', encoding='utf-8-sig', newline='') as stream:
+        writer = csv.DictWriter(stream, fieldnames=NUTRITION_FIELDS)
+        writer.writeheader()
+        for food in food_kb['foods']:
+            nutrition = food['nutrition']
+            values = nutrition['values']
+            writer.writerow({
+                **{key: food[key] for key in FOOD_FIELDS},
+                'aliases': '|'.join(food['aliases']),
+                'basis_g': nutrition['basis_g'],
+                **{key: 0 if values[key] is None else values[key] for key in NUTRIENT_UNITS},
+                'missing_nutrients': '|'.join(key for key in NUTRIENT_UNITS if values[key] is None),
+                **{key: nutrition[key] for key in SOURCE_FIELDS},
+                'quality_flags': '|'.join(nutrition['quality_flags']),
+                **{f'serving_{key}': food['reference_serving'][key] for key in SERVING_FIELDS},
+                'catalog_updated_on': food_kb['updated_on'],
+            })
+    return path
 
 def norm(text):
     text=unicodedata.normalize('NFKD',str(text).lower().replace('đ','d')).encode('ascii','ignore').decode()
     return ' '.join(re.sub('[^a-z0-9 ]',' ',text).split())
 
 def load_kb(folder=HERE):
-    root=Path(folder)
-    kb={name:json.loads((root/'data'/filename).read_text(encoding='utf-8')) for name,filename in [('food','food_kb.json'),('clinical','clinical_kb.json'),('sources','sources.json'),('mapping','model_mapping.json')]}
+    root = Path(folder)
+    data = root / 'data'
+    kb = {
+        name: json.loads((data / filename).read_text(encoding='utf-8'))
+        for name, filename in (
+            ('clinical', 'clinical_kb.json'),
+            ('sources', 'sources.json'),
+            ('mapping', 'model_mapping.json'),
+        )
+    }
+    nutrition = data / NUTRITION_CSV
+    kb['food'] = (
+        load_nutrition_csv(nutrition) if nutrition.is_file()
+        else json.loads((data / 'food_kb.json').read_text(encoding='utf-8'))
+    )
+    allergen_path = data / ALLERGEN_CSV
+    kb['allergens'] = (
+        load_allergen_csv(allergen_path, [food['food_id'] for food in kb['food']['foods']])
+        if allergen_path.is_file() else {}
+    )
     kb['schema']=json.loads((root/'schemas/kb_schema.json').read_text(encoding='utf-8'))
     return kb
 
@@ -213,7 +340,12 @@ def prepare_rag(kb,request,profile,query):
             'clinical_review_status':'not_clinically_reviewed'}
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('command',choices=['validate','status','search','demo']);p.add_argument('query',nargs='?',default='phở');args=p.parse_args();kb=load_kb()
+    p=argparse.ArgumentParser();p.add_argument('command',choices=['validate','status','search','demo','export-nutrition']);p.add_argument('query',nargs='?',default='phở');args=p.parse_args()
+    if args.command == 'export-nutrition':
+        raw = json.loads((HERE / 'data/food_kb.json').read_text(encoding='utf-8'))
+        print(write_nutrition_csv(raw, HERE / 'data' / NUTRITION_CSV).relative_to(HERE))
+        return
+    kb=load_kb()
     if args.command=='validate':result=validate(kb)
     elif args.command=='status':result=json.loads((HERE/'reports/coverage_report.json').read_text(encoding='utf-8'))
     elif args.command=='search':result=search_foods(kb,args.query)

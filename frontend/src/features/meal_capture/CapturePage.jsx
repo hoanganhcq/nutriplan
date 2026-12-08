@@ -9,6 +9,42 @@ import { service } from '../../services/nutriplan.js';
 import { runWithConsent } from '../../services/consent.js';
 import { useResource } from '../../hooks/useResource.js';
 import { ResourceState } from '../../components/Feedback.jsx';
+import { allergyLabels, conditionLabels } from '../family_profiles/conditions.js';
+
+function assessmentReason(reason) {
+  const messages = {
+    'Profile data is invalid': 'Thông tin trong hồ sơ không hợp lệ.',
+    'Condition-specific evaluation is not configured': 'Chưa có đánh giá theo bệnh lý.',
+    'Meal contains no dishes': 'Bữa ăn chưa có món.',
+    'Verified rules have different versions': 'Các quy tắc đã xác minh khác phiên bản.',
+    'Missing verified rule: general/nutrition': 'Chưa có quy tắc dinh dưỡng chung đã xác minh.',
+  };
+  if (messages[reason]) return messages[reason];
+  const rule = reason.match(/^Missing verified rule: (condition|allergy)\/(\w+)$/);
+  if (rule) {
+    const [, kind, code] = rule;
+    const label = (kind === 'allergy' ? allergyLabels : conditionLabels)[code] ?? code;
+    return `Chưa có quy tắc đã xác minh cho ${label.toLowerCase()}.`;
+  }
+  const allergen = reason.match(/^(Allergen|Reference allergen|Possible allergen|Unknown allergens) ([\w,]+) in (.+)$/);
+  if (allergen) {
+    const [, status, codes, dish] = allergen;
+    const labels = codes.split(',').map((code) => (allergyLabels[code] ?? code).toLowerCase()).join(', ');
+    if (status === 'Allergen') return `${dish} chứa ${labels}.`;
+    if (status === 'Reference allergen') return `Theo bản ghi tham chiếu, ${dish} có chứa ${labels}.`;
+    if (status === 'Possible allergen') return `${dish} có thể chứa ${labels}. Chưa xác minh công thức.`;
+    return `Chưa có dữ liệu về ${labels} trong ${dish}.`;
+  }
+  const prefixes = [
+    ['Missing verified rule: ', 'Chưa có quy tắc đã xác minh cho '],
+    ['Nutrition source incomplete for ', 'Chưa đủ dữ liệu dinh dưỡng cho '],
+    ['Allergen data unverified for ', 'Thông tin dị ứng chưa được xác minh cho '],
+    ['Allergen codes missing for ', 'Chưa có mã dị nguyên cho '],
+    ['Texture not verified for ', 'Kết cấu món ăn chưa được xác minh cho '],
+  ];
+  const matching = prefixes.find(([prefix]) => reason.startsWith(prefix));
+  return matching ? matching[1] + reason.slice(matching[0].length) : reason;
+}
 
 function DishForm({ dishes, grams, button, onSubmit }) {
   function submit(event) {
@@ -58,9 +94,7 @@ export default function CapturePage() {
   const [preview, setPreview] = useState('');
   const [vision, setVision] = useState(null);
   const [allowExternal, setAllowExternal] = useState(false);
-  const [allowLlm, setAllowLlm] = useState(false);
   const permissions = useResource(service.getSettings);
-  const explanationService = useResource(service.getExplanationService);
   const action = useRequest();
 
   useEffect(() => {
@@ -170,25 +204,11 @@ export default function CapturePage() {
 
   function explain() {
     action.run(async () => {
-      // Recheck capabilities at the point of use, just like the consent itself.
-      const { data: capability } = await service.getExplanationService();
-      explanationService.setData(capability);
-      const generate = async () => {
-        const result = await request(`/assessments/${assessment.assessmentId}/explain`, {
-          method: 'POST', body: { style: 'simple', maxWords: 120 },
-        });
-        setExplanation(result.data);
-      };
-      try {
-        if (capability.usesLlm) {
-          await runWithConsent('llm_explanation', allowLlm, generate);
-        } else {
-          await generate();
-        }
-      } finally {
-        setAllowLlm(false);
-        permissions.refresh();
-      }
+      setExplanation(null);
+      const result = await request(`/assessments/${assessment.assessmentId}/explain`, {
+        method: 'POST', body: { style: 'simple', maxWords: 120 },
+      });
+      setExplanation(result.data);
     });
   }
 
@@ -222,7 +242,7 @@ export default function CapturePage() {
     <ResourceState loading={false} error={permissions.error} onRetry={permissions.refresh} />
     {action.busy && <p role="status">Đang xử lý…</p>}
     {!action.busy && !members.length && <p>Hãy thêm thành viên ở <Link to="/gia-dinh">Gia đình</Link>.</p>}
-    <fieldset className="meal-flow__controls" disabled={action.busy || !members.length || confirmed}>
+    <fieldset className="meal-flow__controls" disabled={action.busy || (!members.length && !confirmed)}>
       <div className="capture-grid">
       <section className="panel meal-panel">
         <h2>{meal ? 'Thông tin bữa ăn' : 'Tải ảnh bữa ăn'}</h2>
@@ -263,7 +283,7 @@ export default function CapturePage() {
       </div>}
       </div>
       {recognitionEmpty && <p>Ảnh chưa có món nhận diện được. Bạn có thể thêm từ danh mục.</p>}
-      {suggestions.length > 0 && <section className="meal-panel">
+      {!confirmed && suggestions.length > 0 && <section className="meal-panel">
         <h2>Gợi ý từ ảnh</h2>
         <p>Kiểm tra các vùng trùng nhau, chọn đúng món và xác nhận gram trước khi thêm.</p>
         {suggestions.map((item) => <article key={item.index}>
@@ -292,9 +312,9 @@ export default function CapturePage() {
           <h3>{item.name}</h3>
           <form key={`${item.itemId}-${item.grams}-${item.isEstimate}`} className="meal-row" onSubmit={(event) => {
             event.preventDefault();
-            editItem(item.itemId, 'PATCH', { grams: Number(new FormData(event.currentTarget).get('grams')) });
+            if (!confirmed) editItem(item.itemId, 'PATCH', { grams: Number(new FormData(event.currentTarget).get('grams')) });
           }}>
-            <label>Gram của {item.name}<input type="number" name="grams" min="0.01" max="10000" step="0.01" required defaultValue={item.grams} /></label>
+            <label>Gram của {item.name}<input type="number" name="grams" min="0.01" max="10000" step="0.01" required readOnly={confirmed} defaultValue={item.grams} /></label>
             {!confirmed && <>
               <button type="submit">{item.isEstimate ? 'Xác nhận gram' : 'Cập nhật gram'}</button>
               <button type="button" onClick={() => editItem(item.itemId, 'DELETE')}>Bỏ món</button>
@@ -302,21 +322,25 @@ export default function CapturePage() {
           </form>
         </article>)}
         <h3>Tổng dinh dưỡng</h3>
-        <dl className="meal-totals">{Object.entries(nutrients).map(([key, name]) => <div key={key}>
-          <dt>{name}</dt><dd>{meal.totals[key] == null ? 'Thiếu dữ liệu' : `${meal.totals[key]} ${key === 'kcal' ? 'kcal' : 'g'}`}</dd>
-        </div>)}</dl>
+        <dl className="meal-totals">{Object.entries(nutrients).map(([key, name]) => {
+          const value = (meal.knownTotals ?? meal.totals)[key];
+          const unit = key === 'kcal' ? 'kcal' : 'g';
+          const marker = meal.missingNutrients?.includes(key) ? ' *' : '';
+          return <div key={key}><dt>{name}</dt><dd>{
+            value == null ? 'Chưa có số liệu' : `${value} ${unit}${marker}`
+          }</dd></div>;
+        })}</dl>
+        {meal.missingNutrients?.length > 0 && <p className="helper">* Tổng phần đã biết. Một số món chưa có số liệu cho chỉ số này.</p>}
         {!confirmed && <button type="button" onClick={evaluate} disabled={!meal.items.length || hasEstimates || Boolean(suggestions.length)}>
           Đánh giá theo hồ sơ
         </button>}
         {assessment && <div>
           <h3>{levels[assessment.level] || assessment.level}</h3>
+          {['INSUFFICIENT_DATA', 'RED'].includes(assessment.level) && assessment.reasons?.length > 0 && <ul>
+            {assessment.reasons.map((reason, index) => <li key={index}>{assessmentReason(reason)}</li>)}
+          </ul>}
           {assessment.level === 'RED' && <p role="alert">Cảnh báo RED vẫn còn hiệu lực khi ghi nhận bữa ăn. Việc lưu nhật ký không có nghĩa bữa ăn an toàn hoặc đạt yêu cầu dinh dưỡng.</p>}
-          <ResourceState loading={explanationService.loading} error={explanationService.error} onRetry={explanationService.refresh} />
-          {!explanation && explanationService.data?.usesLlm && <ConsentField kind="llm_explanation"
-            granted={permissions.data?.consents.llm_explanation === true} accepted={allowLlm} onChange={setAllowLlm}
-            disabled={permissions.loading || action.busy} />}
-          {!explanation && explanationService.data && !explanationService.data.usesLlm && <p className="helper">Giải thích hiện dùng nội dung mẫu, không gọi LLM và không cần cấp quyền LLM.</p>}
-          {!explanation && <button type="button" onClick={explain} disabled={explanationService.loading || !!explanationService.error || (explanationService.data?.usesLlm && (permissions.loading || !!permissions.error || (!permissions.data?.consents.llm_explanation && !allowLlm)))}>Xem giải thích</button>}
+          <button type="button" onClick={explain}>Nêu ý nghĩa</button>
           {explanation && <><p>{explanation.explanation}</p><p>{explanation.disclaimer}</p></>}
           {!confirmed && (assessment.level === 'INSUFFICIENT_DATA'
             ? <p>Bữa ăn được giữ ở bản nháp trong nhật ký.</p>

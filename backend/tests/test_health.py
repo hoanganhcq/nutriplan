@@ -12,14 +12,14 @@ from app.services.health_service import vision_status as probe_vision
 client = TestClient(app)
 
 
-def test_template_explanations_do_not_request_llm_consent():
+def test_explanation_status_reports_local_llm():
     response = client.get("/services/explanation")
     assert response.status_code == 200
     assert response.json() == {
         "status": "available",
-        "provider": "template",
+        "provider": "local_llama",
         "processing": "local",
-        "usesLlm": False,
+        "usesLlm": True,
     }
 
 
@@ -34,6 +34,7 @@ def health_dependencies(monkeypatch):
         health_service.health_repository, "probe", lambda db: ["2026.11.1"]
     )
     monkeypatch.setattr(health_service, "vision_status", lambda: "ok")
+    monkeypatch.setattr(health_service.local_explanation, "status", lambda: "ok")
 
 
 def test_health_endpoint_returns_ok_when_database_is_available():
@@ -44,7 +45,7 @@ def test_health_endpoint_returns_ok_when_database_is_available():
         "status": "ok",
         "version": "0.1.0",
         "rulesetVersion": "2026.11.1",
-        "services": {"db": "ok", "vision": "ok", "llm": "disabled"},
+        "services": {"db": "ok", "vision": "ok", "llm": "ok"},
     }
 
 

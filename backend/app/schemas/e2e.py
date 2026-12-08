@@ -260,6 +260,8 @@ class MealOutput(CamelModel):
     items: list[MealItemOutput]
     confidence: float | None
     totals: NutritionOutput
+    known_totals: NutritionOutput
+    missing_nutrients: list[str]
     member_ids: list[int]
     is_estimate: bool
     warnings: list[str]

@@ -30,6 +30,7 @@ class Settings(BaseSettings):
     vision_health_url: str | None = None
     vision_health_timeout_seconds: float = Field(default=1.0, gt=0, le=5)
     vision_timeout_seconds: float = Field(default=30, gt=0, le=60)
+    local_medical_llm_api_key: SecretStr | None = None
     max_request_bytes: int = Field(
         default=42 * 1024 * 1024, ge=1024, le=64 * 1024 * 1024
     )

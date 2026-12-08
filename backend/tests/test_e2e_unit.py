@@ -27,7 +27,10 @@ def test_nutrition_propagates_unknown_values():
     }
     item = {"nutrition": nutrition_service.portion(food, 50)}
     assert item["nutrition"]["kcal"] == 60
-    assert nutrition_service.totals([item])["proteinG"] is None
+    known_item = {"nutrition": nutrition_service.portion({**food, "protein_per_100g": 8}, 50)}
+    assert nutrition_service.totals([item, known_item])["proteinG"] is None
+    assert nutrition_service.totals([item, known_item], allow_partial=True)["proteinG"] == 4
+    assert nutrition_service.totals([item], allow_partial=True)["proteinG"] == 0
 
 
 def test_rule_engine_does_not_claim_safe_without_rules(monkeypatch):
@@ -93,6 +96,23 @@ def test_rule_engine_never_clears_condition_without_evaluator(monkeypatch):
         ],
     )
     assert result["level"] == "INSUFFICIENT_DATA"
+
+
+def test_catalog_reports_allergen_matches_and_gaps_even_without_clinical_rules(monkeypatch):
+    monkeypatch.setattr(rule_engine.rule_repository, "active_verified", lambda db: [])
+    profile = {"health_conditions": [], "allergies": ["peanut", "egg", "wheat"]}
+    foods = [
+        {"vietfood_food_id": "NIN_F_15071", "name": "Xôi lạc"},
+        {"vietfood_food_id": "NIN_F_1012", "name": "Bánh mì"},
+    ]
+    assessment = rule_engine.evaluate(None, profile, foods)
+    assert assessment["level"] == "INSUFFICIENT_DATA"
+    assert "Reference allergen peanut in Xôi lạc" in assessment["reasons"]
+    assert "Unknown allergens egg,wheat in Xôi lạc" in assessment["reasons"]
+    assert "Possible allergen wheat in Bánh mì" in assessment["reasons"]
+    assert "Món tham chiếu có chứa chất gây dị ứng của thành viên." in (
+        menu_plan_service._food_issues(profile, foods[0])
+    )
 
 
 def test_invalid_image_signature_rejected():
@@ -184,14 +204,24 @@ def test_undo_steps_default_and_bounds():
         UndoInput(steps=6)
 
 
-def test_assessment_explanation_uses_template(monkeypatch):
+@pytest.mark.parametrize("level", ["RED", "INSUFFICIENT_DATA"])
+def test_assessment_explanation_calls_llm_on_every_request(monkeypatch, level):
     monkeypatch.setattr(
         "app.repositories.assessment_repository.find_owned",
-        lambda *args: {"assessment_id": 4, "suitability_level": "RED"},
+        lambda *args: {"assessment_id": 4, "suitability_level": level},
     )
-    result = assessment_service.explain(None, 1, 4, 80)
-    assert result["generatedBy"] == "template"
-    assert "ràng buộc cứng" in result["explanation"]
+    calls = []
+
+    def select(received_level, options):
+        calls.append(received_level)
+        return options[0]
+
+    monkeypatch.setattr("app.services.local_explanation.select", select)
+    for _ in range(2):
+        result = assessment_service.explain(None, 1, 4, 80)
+        assert result["generatedBy"] == "llm"
+        assert result["explanation"]
+    assert calls == [level, level]
 
 
 def test_confirm_recalculates_missing_assessment(monkeypatch):

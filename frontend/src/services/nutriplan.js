@@ -116,13 +116,6 @@ export const service = {
     return { data: { items: meal.data.items, assessments: assessment.data.assessments } };
   },
   getSettings,
-  async getExplanationService() {
-    const result = await request('/services/explanation', { auth: false });
-    if (result.data?.status !== 'available' || typeof result.data.usesLlm !== 'boolean') {
-      throw new Error('Chưa xác định được cách xử lý dữ liệu của dịch vụ giải thích. Vui lòng thử lại.');
-    }
-    return result;
-  },
   async updateSettings(changes) {
     const { data } = await getSettings();
     return request('/consents', { method: 'PUT', body: {
