@@ -48,3 +48,7 @@ backend/.demo-session-token
 .DS_Store
 Thumbs.db
 .dev-logs/
+.vision-venv/
+# Tunnel credentials/config belong outside the repository.
+**/cert.pem
+**/*tunnel-credentials*.json

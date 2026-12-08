@@ -2,6 +2,8 @@
 export const MAX_BODY_BYTES = 64 * 1024;
 export const MAX_RESPONSE_BYTES = 2 * 1024 * 1024;
 export const TIMEOUT_MS = 15_000;
+export const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
+export const ANALYZE_TIMEOUT_MS = 50_000;
 
 const routes = [
   [/^\/auth\/(?:login|register)$/, ['POST']],
@@ -15,6 +17,7 @@ const routes = [
   [/^\/consents$/, ['GET', 'PUT']],
   [/^\/dishes(?:\/[1-9]\d*)?$/, ['GET']],
   [/^\/meals$/, ['GET', 'POST']],
+  [/^\/meals\/analyze$/, ['POST']],
   [/^\/meals\/[1-9]\d*$/, ['GET', 'DELETE']],
   [/^\/meals\/[1-9]\d*\/items$/, ['POST']],
   [/^\/meals\/[1-9]\d*\/items\/[1-9]\d*$/, ['PATCH', 'DELETE']],
@@ -70,7 +73,7 @@ async function readLimited(stream, limit, status, code, signal) {
 }
 
 export async function proxyRequest(request, {
-  env = process.env, fetchImpl = globalThis.fetch, timeoutMs = TIMEOUT_MS,
+  env = process.env, fetchImpl = globalThis.fetch, timeoutMs,
 } = {}) {
   let timer;
   const controller = new AbortController();
@@ -91,6 +94,13 @@ export async function proxyRequest(request, {
     if (!route[1].includes(request.method)) {
       return failure(405, 'PROXY_METHOD_DENIED', { Allow: route[1].join(', ') });
     }
+    const upload = path === '/meals/analyze';
+    const bodyLimit = upload ? MAX_UPLOAD_BYTES : MAX_BODY_BYTES;
+    const deadline = timeoutMs ?? (upload ? ANALYZE_TIMEOUT_MS : TIMEOUT_MS);
+    const contentType = request.headers.get('content-type') || '';
+    if (upload && !/^multipart\/form-data;\s*boundary=(?:[A-Za-z0-9'()+_,.\/:=?-]{1,70}|"[A-Za-z0-9'()+_,.\/:=?-]{1,70}")$/i.test(contentType)) {
+      return failure(415, 'PROXY_MULTIPART_REQUIRED');
+    }
 
     const origin = new URL(env.BACKEND_API_ORIGIN);
     const token = env.STAGING_ACCESS_TOKEN;
@@ -109,22 +119,22 @@ export async function proxyRequest(request, {
       headers.set('Authorization', authorization);
     }
     const length = request.headers.get('content-length');
-    if (length && (!/^\d+$/.test(length) || Number(length) > MAX_BODY_BYTES)) {
+    if (length && (!/^\d+$/.test(length) || Number(length) > bodyLimit)) {
       return failure(413, 'PROXY_BODY_TOO_LARGE');
     }
     if (request.headers.has('content-encoding')) return failure(415, 'PROXY_JSON_ONLY');
 
     // One deadline covers request read, fetch and upstream response body read.
     const work = async () => {
-      const body = await readLimited(request.body, MAX_BODY_BYTES, 413, 'PROXY_BODY_TOO_LARGE', controller.signal);
+      const body = await readLimited(request.body, bodyLimit, 413, 'PROXY_BODY_TOO_LARGE', controller.signal);
       if (controller.signal.aborted) throw new ProxyError(504, 'PROXY_TIMEOUT');
       if (body.length) {
-        if (!/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(request.headers.get('content-type') || '')) {
+        if (!upload && !/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(contentType)) {
           return failure(415, 'PROXY_JSON_ONLY');
         }
-        try { JSON.parse(body.toString('utf8')); }
+        try { if (!upload) JSON.parse(body.toString('utf8')); }
         catch { return failure(400, 'PROXY_INVALID_JSON'); }
-        headers.set('Content-Type', 'application/json');
+        headers.set('Content-Type', upload ? contentType : 'application/json');
       }
       const upstream = await fetchImpl(`${origin.origin}${path}${url.search}`, {
         method: request.method, headers, body: body.length ? body : undefined,
@@ -153,7 +163,7 @@ export async function proxyRequest(request, {
           controller.abort();
           void request.body?.cancel().catch(() => {});
           reject(new ProxyError(504, 'PROXY_TIMEOUT'));
-        }, timeoutMs);
+        }, deadline);
       }),
     ]);
   } catch (error) {

@@ -111,6 +111,10 @@ export default function CapturePage() {
 
   function upload(event) {
     event.preventDefault();
+    if (!file || file.size > 3 * 1024 * 1024) {
+      action.run(async () => { throw new Error('Ảnh tối đa 3 MiB. Hãy giảm dung lượng ảnh rồi thử lại.'); });
+      return;
+    }
     const body = new FormData(event.currentTarget);
     body.set('householdId', session.householdId);
     body.set('memberIds', JSON.stringify([Number(memberId)]));
@@ -130,6 +134,11 @@ export default function CapturePage() {
         } else {
           await analyze();
         }
+      } catch (error) {
+        if (error.code === 'VISION_UNAVAILABLE' || ['PROXY_TIMEOUT', 'PROXY_UNAVAILABLE'].includes(error.code)) {
+          setVision({ ...vision, status: 'unavailable' });
+        }
+        throw error;
       } finally {
         setAllowExternal(false);
         permissions.refresh();
@@ -241,7 +250,7 @@ export default function CapturePage() {
           <p role="status">{vision?.status === 'available'
             ? vision.processing === 'local' ? 'AI VietFood đã sẵn sàng · Ảnh được xử lý trên máy này.' : 'Dịch vụ nhận diện đã sẵn sàng.'
             : 'Nhận diện ảnh chưa sẵn sàng. Bạn vẫn có thể chọn món thủ công bên dưới.'}</p>
-          {vision?.processing === 'local' && <p className="helper">Model gợi ý món và khẩu phần. Hãy kiểm tra món, các vùng trùng nhau và gram trước khi thêm vào bữa ăn.</p>}
+          <p className="helper">Kết quả AI chỉ là gợi ý. Hãy kiểm tra món và gram trước khi thêm vào bữa ăn. Bạn luôn có thể chọn món thủ công bên dưới.</p>
           {vision?.provider === 'http' && <ConsentField kind="send_image_to_ai_provider"
             granted={permissions.data?.consents.send_image_to_ai_provider === true}
             accepted={allowExternal} onChange={setAllowExternal} disabled={permissions.loading || action.busy} required />}
@@ -251,7 +260,7 @@ export default function CapturePage() {
               onChange={(event) => { setFile(event.target.files[0] || null); }} />
             <span className="upload-icon"><Icon name="camera" size={32} /></span>
             <b>{file?.name || 'Chọn ảnh bữa ăn'}</b>
-            <small>JPEG, PNG hoặc WebP · Tối đa 8 MB</small>
+            <small>JPEG, PNG hoặc WebP · Một ảnh, tối đa 3 MiB</small>
           </label>
           <button className="button button--primary" type="submit" disabled={!file || vision?.status !== 'available' || (vision?.provider === 'http' && (permissions.loading || !!permissions.error))}>Nhận diện món ăn</button>
         </form>}

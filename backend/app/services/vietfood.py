@@ -145,6 +145,35 @@ def recognize(db, images):
                 "VISION_UNAVAILABLE", "VietFood inference failed", 503
             ) from exc
 
+    return suggestions_from_prediction(db, prediction)
+
+
+def http_suggestions(db, detections):
+    """Resolve model class IDs against our own KB, never remote dish/DB IDs."""
+    prediction = {
+        "schema_version": "1.0.0",
+        "warnings": [],
+        "detections": [
+            {
+                "detection_id": str(i),
+                "dataset_class_id": d["vietfoodClassId"],
+                "label": d["name"],
+                "confidence": d["confidence"],
+                "portion": {"estimated_mass_g": d.get("grams")},
+            }
+            for i, d in enumerate(detections)
+        ],
+    }
+    try:
+        return suggestions_from_prediction(db, prediction)[0]
+    except (ValueError, KeyError) as exc:
+        raise AppException(
+            "VISION_UNAVAILABLE", "Invalid VietFood mapping", 502
+        ) from exc
+
+
+def suggestions_from_prediction(db, prediction):
+    tools, kb, foods, sources = _catalog()
     labels = {
         entry["model_label"]: entry["name_vi"] for entry in kb["mapping"]["entries"]
     }
