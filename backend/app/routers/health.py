@@ -45,16 +45,19 @@ def health_check(response: Response):
 def vision_status():
     mode = health_service.vision_service.mode()
     status = "available" if health_service.vision_status() == "ok" else "unavailable"
+    vietfood_contract = (
+        mode == "vietfood" or health_service.vision_service.uses_vietfood_http()
+    )
     return {
         "status": status,
         "provider": mode,
         "processing": "local" if mode == "vietfood" else "external",
-        "maxImages": 1 if mode == "vietfood" else 5,
+        "maxImages": 1 if vietfood_contract else 5,
         "supports": {
-            "referenceObject": mode != "vietfood",
-            "portionConfidence": mode != "vietfood",
+            "referenceObject": not vietfood_contract,
+            "portionConfidence": not vietfood_contract,
             "entityTypes": ["DISH"]
-            if mode == "vietfood"
+            if vietfood_contract
             else ["DISH", "INGREDIENT", "NON_FOOD"],
         },
     }

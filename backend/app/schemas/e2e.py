@@ -64,6 +64,7 @@ class MealItemUpdate(CamelModel):
     grams: float | None = Field(default=None, gt=0, le=10000)
     seasoning: str | None = Field(default=None, max_length=500)
     confirm_weight: bool = False
+    recognition_id: int | None = Field(default=None, gt=0)
 
 
 class ManualMealItem(CamelModel):
@@ -244,6 +245,7 @@ class RecognitionDish(CamelModel):
 
 
 class RecognitionSuggestion(CamelModel):
+    recognition_id: int | None = None
     name: str
     confidence: float
     grams: float | None

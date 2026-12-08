@@ -1,0 +1,8 @@
+/incoming/**
+/reference/**
+/review-gold/**
+!/incoming/**/
+!/reference/**/
+!/review-gold/**/
+!**/.gitkeep
+!/review-gold/cases.example.json

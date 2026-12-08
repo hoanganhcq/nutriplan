@@ -90,8 +90,98 @@ HTTPS hoặc private networking, Bearer auth, rate/concurrency limits, giới h�
 timeout, readiness sau khi load model. Không để người dùng chọn endpoint URL.
 Base64 tăng payload khoảng 33%; theo dõi RAM và request timeout nền tảng.
 
-**BLOCKED cho AI:** chưa có HTTP wrapper/deployment, chưa chốt CPU/GPU/RAM/cold start,
-quota/chi phí, contract validation đầy đủ và kiểm thử checkpoint trên môi trường đích.
-Provider vietfood tích hợp trong process không phù hợp image API nhẹ hiện tại;
-chỉ dùng image ML riêng có dependencies và model được xác minh. Không tự chọn host
-có tính phí trong đợt chuẩn bị này.
+## Triển khai VietFood và tự phát hành checkpoint
+
+Backend hỗ trợ `VISION_HTTP_CONTRACT=vietfood-v1` để xác minh phản hồi gốc của
+adapter, dựng danh sách biến thể từ KB và giữ bước chọn món, xác nhận gram trong
+giao diện chụp bữa ăn hiện có. Quyền `send_image_to_ai_provider` vẫn có hiệu lực.
+Việc học và các lần phát hành chạy ở worker nội bộ. Ảnh tải lên bữa ăn chỉ dùng cho
+nhận diện, còn tác vụ huấn luyện nhận cặp ảnh và nhãn YOLO được nộp riêng vào `--incoming`.
+
+### Thiết lập một lần trên dịch vụ triển khai
+
+1. Tạo hai dịch vụ inference Railway riêng cho staging và production, dùng build
+   context gốc repo và config `/deploy/vision.railway.toml`. Mỗi dịch vụ khởi động
+   với checkpoint VietFood có sẵn khi chưa có bản mới trong kho. Health check
+   `/health/ready` chỉ thành công sau khi nạp trọng số và nhận ra bánh tráng, bún
+   riêu trong ảnh mẫu.
+   Cấu hình `YOLO_CHANNEL=staging` hoặc `YOLO_CHANNEL=production` tương ứng và đặt
+   `VISION_API_KEY` riêng cho từng môi trường. Đặt `UVICORN_HOST=::` nếu mạng riêng
+   của dự án chỉ hỗ trợ IPv6. [Railway Config as Code](https://docs.railway.com/config-as-code) · [Mạng riêng Railway](https://docs.railway.com/networking/private-networking/how-it-works).
+2. Trong backend từng môi trường, đặt `VISION_PROVIDER=http`,
+   `VISION_HTTP_CONTRACT=vietfood-v1`, và dùng địa chỉ riêng của dịch vụ tương ứng.
+   Ví dụ `VISION_URL=http://vietfood.railway.internal:8000/predict`,
+   `VISION_HEALTH_URL=http://vietfood.railway.internal:8000/health/ready`, `VISION_API_KEY`
+   giống dịch vụ inference. Dùng đúng `PORT` của dịch vụ. Kiểm thử trước ở staging
+   bằng ảnh mẫu và phiên có quyền. Xác nhận API trả gợi ý món để người dùng chọn.
+3. Đặt `ENABLE_VISION_UPLOAD=1` ở môi trường Vercel tương ứng khi sẵn sàng mở
+   đường tải ảnh. Proxy chỉ cho `POST /meals/analyze` dạng `multipart/form-data` có
+   bearer session và tối đa 4 MiB cho cả request. Gắn biến khi đã kiểm tra backend
+   staging. Vercel áp dụng giới hạn kích thước cho request của Functions. [Giới hạn Vercel Functions](https://vercel.com/docs/functions/limitations).
+4. Cấu hình một bucket checkpoint riêng tư dùng API S3 hỗ trợ conditional `PutObject`
+   với `If-Match` và `If-None-Match`, ví dụ S3 hoặc R2. Cấu hình trên worker và hai
+   dịch vụ bằng `YOLO_REGISTRY_BUCKET`, `YOLO_REGISTRY_ENDPOINT` (HTTPS),
+   `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` và `AWS_DEFAULT_REGION` nếu cần.
+   R2 dùng `AWS_DEFAULT_REGION=auto`. Có thể đặt `YOLO_REGISTRY_ADDRESSING=path`
+   nếu kho yêu cầu. Worker ghi `vietfood/checkpoints/` và `vietfood/channels/staging.json`.
+   Dịch vụ staging đọc các tệp đó, ghi `vietfood/staging-ready/` và `vietfood/channels/production.json`.
+   Production chỉ cần đọc. Giới hạn quyền theo tiền tố nếu kho hỗ trợ. Chỉ các
+   tiến trình phát hành tin cậy có quyền ghi vì checkpoint `.pt` được nạp bằng PyTorch.
+   Bucket chỉ nhận trọng số và số liệu phát hành. [Ghi có điều kiện trên R2](https://developers.cloudflare.com/r2/api/s3/conditional-operations/).
+
+### Chuẩn bị tập kiểm tra và chạy worker nền
+
+Thư mục mặc định của worker là [data/continuous_learning](../../data/continuous_learning/README.md).
+Giữ tập YOLO `images/{train,val,test}` và `labels/{train,val,test}` cố định.
+Tập kiểm tra người duyệt ảnh nằm riêng ở `review-gold`, với `cases.json` theo
+dạng sau. Dùng ảnh độc lập, mỗi ảnh xuất hiện một lần trong tập này, và bao gồm
+ít nhất 10 cặp đúng và 10 cặp sai.
+
+```json
+[
+  {"image": "images/anh-hop-le.jpg", "labels": "labels/anh-hop-le.txt", "expected": true},
+  {"image": "images/anh-sai-nhan.jpg", "labels": "labels/anh-sai-nhan.txt", "expected": false}
+]
+```
+
+Trong tập sai, dùng các trường hợp có định dạng nhãn YOLO hợp lệ nhưng sai lớp,
+khung sai, thiếu món hoặc có nội dung ngoài phạm vi. Worker chỉ chạy chế độ có
+kiểm định khi VLM chấp nhận ít nhất 80% cặp đúng và loại toàn bộ cặp sai trong
+tập kiểm tra. Lỗi kỹ thuật trì hoãn kiểm định cho tới lần thử tiếp theo.
+
+Trên Windows, cài `boto3>=1.39,<2` trong môi trường Python dành cho worker nếu
+muốn phát hành. Chạy thử bằng PowerShell từ gốc repo và dùng danh mục ảnh nội bộ.
+
+```powershell
+& backend/.venv/Scripts/python.exe -m pip install 'boto3>=1.39,<2'
+& .\scripts\run-yolo-learning.ps1 -Python backend/.venv/Scripts/python.exe `
+  -Server C:/models/llama-server.exe -Model C:/models/vision.gguf `
+  -Projector C:/models/mmproj.gguf -Reference C:/data/vietfood-reference `
+  -Incoming C:/data/vietfood-incoming -ReviewGold C:/data/vlm-review-gold -Publish
+```
+
+Launcher khởi động llama.cpp trên `127.0.0.1:8082`, kiểm tra đọc ảnh rồi chạy
+worker. Để chạy qua Windows Task Scheduler, dùng cùng lệnh với `powershell.exe`
+và đường dẫn tuyệt đối, kích hoạt khi máy khởi động hoặc tài khoản đăng nhập,
+bật tự khởi động lại khi lỗi, giới hạn một phiên và bỏ giới hạn dừng sau một
+khoảng thời gian cố định. Chạy dưới tài khoản có quyền đọc tập dữ liệu và truy
+cập bucket. Máy tắt hoặc sleep sẽ tạm dừng việc nhận mẫu và huấn luyện. Để huấn
+luyện liên tục cả khi laptop tắt, chạy worker và VLM trên một máy GPU hoạt động
+thường trực, dùng thư mục dữ liệu bền vững. Production tự phục vụ bằng phiên bản
+đã nạp và staging tự hoàn tất phát hành sau khi checkpoint đã được tải lên kho.
+
+### Theo dõi và quay lại bản cũ
+
+`python -m ai.training.continuous_yolo status` cho biết hàng đợi và số liệu vòng gần
+nhất. Launcher ghi log trong `%LOCALAPPDATA%/NutriPlan/yolo-learning`. Worker gửi
+checkpoint đạt yêu cầu lên staging theo SHA-256. Staging xác minh gói và chạy nhận
+diện mẫu trước khi ghi biên nhận và cập nhật kênh production. Production xác minh
+biên nhận đúng SHA-256, tải trọng số và chạy lại mẫu trước khi chuyển. Nếu tải hoặc
+kiểm tra lỗi, tiến trình tiếp tục phục vụ bản đang giữ trong bộ nhớ. Sau khi tiến
+trình khởi động lại, bản VietFood kèm image được dùng khi kho tạm thời không đọc
+được và chưa đặt pin. Xem `/health/ready` từ mạng riêng để đọc SHA-256 đang phục vụ.
+
+Đặt `YOLO_PIN_SHA` trên inference production để quay lại một phiên bản cụ thể,
+gồm SHA-256 của checkpoint có sẵn hoặc của một bản đã phát hành còn trong kho.
+Bỏ biến pin để trở về theo dõi tự động kênh production. Giữ các checkpoint đang
+phục vụ và bản dự phòng trong kho.

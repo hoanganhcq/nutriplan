@@ -48,6 +48,7 @@ export function createApiClient({ baseURL = apiUrl, getToken = () => currentSess
         VALIDATION_ERROR: 'Thông tin chưa hợp lệ. Vui lòng kiểm tra các ô đã nhập.',
         VISION_UNAVAILABLE: 'Chưa kết nối được model nhận diện. Bạn có thể nhập món thủ công.',
         INVALID_IMAGE: 'Ảnh không hợp lệ. Hãy thử một ảnh JPEG, PNG hoặc WebP khác.',
+        PROXY_BODY_TOO_LARGE: 'Ảnh tải lên quá lớn. Hãy chọn ảnh nhỏ hơn 4 MiB và thử lại.',
         CONSENT_REQUIRED: 'Chưa có quyền sử dụng dữ liệu cho thao tác này. Vui lòng cấp quyền ngay tại thao tác rồi thử lại.',
         PROFILE_INCOMPLETE: 'Hồ sơ thành viên chưa đủ thông tin. Kiểm tra mục tiêu năng lượng trong Gia đình.',
         CONSTRAINT_UNSATISFIABLE: 'Chưa tìm được thực đơn đáp ứng dữ liệu, khẩu phần và ràng buộc hiện có.',

@@ -133,6 +133,98 @@ có sẵn để chọn. Kiểm tra `/services/explanation` để xem model có s
 
 Model hiện là bản thử nghiệm: điểm nhận diện không phải xác suất đã hiệu chuẩn
 hay độ tin cậy của gram. Khẩu phần từ FoodCNN chưa được xác minh trên món Việt.
+
+## Học từ nhãn người dùng trong môi trường phát triển
+
+Bật `VISION_FEEDBACK_ENABLED=true` trong `backend/.env` sau khi chạy
+`python -m app.db.dev_db init` từ thư mục `backend`. Bật VietFood và chạy LLM
+cục bộ theo phần trên. Thiết lập này chỉ có hiệu lực trong môi trường phát triển
+và kiểm thử. Giao diện tiếp tục dùng thao tác **Xác nhận món và gram** hiện có.
+
+Backend nối mỗi lựa chọn với mã vùng nhận diện. Món được thêm thủ công mà
+không có mã nhận diện không đi vào luồng học. Sau khi phiên đăng xuất, hết hạn
+hoặc bị thay token, tác vụ nền đưa nhãn cuối cùng của từng vùng sang LLM.
+Với phiên ẩn danh cũ không có thời hạn, tác vụ xét nhãn sau 30 phút kể từ
+lần chọn hoặc sửa nhãn. LLM chỉ nhận tên lớp dự đoán, tên món đã chọn và các
+biến thể trong danh mục. Bữa ăn bị xóa sẽ xóa luôn phản hồi liên kết.
+
+Phản hồi nằm trong `VISION_LABEL_FEEDBACK`. `decision` trống là đang chờ,
+`accepted` là nhãn nhất quán với danh mục, và `needs_review` là nhãn cần xem lại.
+Khi LLM tạm thời không trả được kết quả, nhãn tiếp tục chờ và được thử lại.
+Có thể kiểm tra tổng số từ MySQL:
+
+```sql
+SELECT COALESCE(decision, 'pending') AS review_state, COUNT(*) AS total
+FROM VISION_LABEL_FEEDBACK
+WHERE selected_at IS NOT NULL
+GROUP BY decision;
+```
+
+Chỉ nhãn đã duyệt cho đúng phiên bản model, còn khớp với món hiện tại, mới
+được dùng để sắp thứ tự các biến thể trong lần nhận diện sau. Mỗi tài khoản
+chỉ góp một lượt cho từng cặp lớp và món. Thao tác chọn cuối cùng vẫn thuộc về
+người dùng. Thành phần này cập nhật thứ tự gợi ý trên lớp ánh xạ VietFood.
+Huấn luyện lại trọng số YOLO cần một tập ảnh và nhãn đã duyệt riêng.
+
+## Huấn luyện liên tục trọng số YOLO
+
+Tác vụ nội bộ dùng một hàng đợi ảnh–nhãn riêng trong
+`%LOCALAPPDATA%/NutriPlan/yolo-learning` trên Windows. Người đóng góp gửi cặp ảnh
+đã được phép sử dụng và tệp nhãn YOLO đi kèm. Mỗi dòng nhãn có cấu trúc
+`class_id x_center y_center width height`. Tọa độ chuẩn hóa từ 0 đến 1 theo ảnh
+đã xoay đúng hướng. Lấy mã lớp từ [classes.json](../ai/models/vietfood/classes.json).
+Tác vụ lưu bản sao ảnh đã bỏ metadata. Ảnh người dùng chỉ được nhận qua lệnh gửi
+tường minh này. Luồng chụp bữa ăn hiện tại tiếp tục dùng phản hồi mã món riêng.
+
+Từ thư mục gốc, gửi một cặp và xem trạng thái:
+
+```powershell
+& backend/.venv/Scripts/python.exe -m ai.training.continuous_yolo submit C:/data/mon.jpg C:/data/mon.txt
+& backend/.venv/Scripts/python.exe -m ai.training.continuous_yolo status
+```
+
+Dùng `submit-dir C:/data/incoming` để gửi cả thư mục có `images/` và `labels/`.
+Tên tệp và đường dẫn tương đối của ảnh và nhãn phải tương ứng.
+
+Chạy một phiên bản llama.cpp có hỗ trợ ảnh trên `127.0.0.1:8082` với alias
+`nutriplan-yolo-review`, ví dụ:
+
+```powershell
+$llama = Join-Path $env:LOCALAPPDATA 'NutriPlan/llm/b13043-vulkan/llama-server.exe'
+& $llama -hf ggml-org/Qwen2.5-VL-3B-Instruct-GGUF --alias nutriplan-yolo-review --host 127.0.0.1 --port 8082 -c 8192 --no-webui --no-cache-prompt --log-disable
+```
+
+Lệnh trên tải model đa phương thức nếu chưa có trong bộ nhớ đệm. Tác vụ gửi
+ảnh gốc đã bỏ metadata, ảnh có đánh số các vùng và nhãn cho LLM cục bộ. LLM phải
+xác nhận cả ba tiêu chí: ảnh phù hợp, tất cả lớp và vùng đúng, và không có món
+bị bỏ sót. Nếu bất kỳ tiêu chí nào sai, hàng đợi hủy toàn bộ bản sao ảnh và nhãn
+của mẫu đó. Tệp đầu vào của người đóng góp được giữ ở vị trí ban đầu.
+Có thể gửi lại cùng ảnh với nhãn đã sửa. Cùng một ảnh chỉ có một bản nhãn
+đang chờ hoặc đã duyệt trong tập.
+Khi LLM tạm thời lỗi, mẫu tiếp tục chờ và được thử lại.
+
+Chuẩn bị thư mục tham chiếu riêng theo cấu trúc YOLO
+`images/{train,val,test}` và `labels/{train,val,test}`. Tập `train` gồm dữ liệu
+cũ có nhãn để phát lại khi huấn luyện. Tập `val` dùng chọn checkpoint và tập
+`test` dùng so sánh checkpoint cũ với mới. Ba tập cần tách ảnh theo nguồn để
+tránh rò rỉ giữa các ảnh gần giống nhau. Tác vụ kiểm tra trùng ảnh chính xác
+sau chuẩn hóa và giữ cố định các tập tham chiếu giữa các vòng.
+
+```powershell
+& backend/.venv/Scripts/python.exe -m ai.training.continuous_yolo watch --reference C:/data/vietfood-reference
+```
+
+`watch` tự duyệt mẫu và tự khởi động một vòng khi có ít nhất **100 ảnh mới đã
+duyệt**, tối đa một vòng mỗi ngày theo giờ Việt Nam. Lệnh dùng `incoming` và
+`review-gold` trong [thư mục dữ liệu của nhóm](../data/continuous_learning/README.md)
+theo mặc định. Có thể chỉ định thư mục khác với `--incoming` và `--review-gold`.
+Vòng mặc định có 5 epoch trên CPU.
+Dùng `--device 0` nếu môi trường Python đã cài PyTorch hỗ trợ CUDA. Checkpoint
+chỉ trở thành điểm bắt đầu của vòng sau nếu mAP50–95 tăng ít nhất 0,002 và
+recall giảm không quá 0,01 trên tập kiểm định cuối. Dùng `once` để chạy một lượt
+hoặc `review` để chỉ chạy bước kiểm duyệt. Quy trình tự phát hành sang Railway và
+cách chạy worker nền có trong [hướng dẫn triển khai YOLO](deployment/storage-and-ai.md#triển-khai-vietfood-và-tự-phát-hành-checkpoint).
+Xem [báo cáo mô hình ngôn ngữ](reports/llm-nutriplan.md) để đối chiếu cấu hình, đầu vào và số đo.
 Đã quan sát nhận diện sai dù điểm cao trong lần kiểm tra ảnh; việc kết nối thành
 công không chứng minh độ chính xác. Không tự cộng các vùng trùng nhau hoặc tự
 chọn món dinh dưỡng thay người dùng. Các luật demo chưa xác minh vẫn bị tắt;

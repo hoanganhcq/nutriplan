@@ -129,6 +129,25 @@ CREATE TABLE IF NOT EXISTS MEAL_ITEM (
     FOREIGN KEY (food_id) REFERENCES FOOD_ITEM(food_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE IF NOT EXISTS VISION_LABEL_FEEDBACK (
+    recognition_id INT AUTO_INCREMENT PRIMARY KEY,
+    meal_id INT NOT NULL,
+    meal_item_id INT NULL UNIQUE,
+    session_id INT NOT NULL,
+    session_fingerprint CHAR(64) NULL,
+    model_version CHAR(64) NOT NULL,
+    class_id SMALLINT UNSIGNED NOT NULL,
+    selected_at DATETIME NULL,
+    review_after DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    reviewed_food_id INT NULL,
+    decision VARCHAR(20) NULL,
+    INDEX idx_vision_feedback_review (decision, review_after),
+    INDEX idx_vision_feedback_model (model_version, class_id, decision),
+    FOREIGN KEY (meal_id) REFERENCES MEAL(meal_id) ON DELETE CASCADE,
+    FOREIGN KEY (session_id) REFERENCES SESSION(session_id),
+    CHECK (decision IS NULL OR decision IN ('accepted', 'needs_review'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE IF NOT EXISTS ASSESSMENT (
     assessment_id INTEGER PRIMARY KEY AUTO_INCREMENT,
     meal_id INTEGER NOT NULL,

@@ -14,6 +14,7 @@ from app.services import (
     nutrition_service,
     ownership,
     rule_engine,
+    vision_feedback,
     vision_service,
 )
 
@@ -44,6 +45,23 @@ def test_rule_engine_does_not_claim_safe_without_rules(monkeypatch):
     )
     assert result["level"] == "INSUFFICIENT_DATA"
     assert not result["hardConstraintsPassed"]
+
+
+def test_feedback_review_validates_local_model_response(monkeypatch):
+    response = {"choices": [{"message": {"content": '{"decision":"accepted"}'}}]}
+
+    def call(path, *, payload, timeout):
+        assert path == "/v1/chat/completions"
+        assert timeout == 10
+        assert payload["messages"][1]["content"] == (
+            '{"class": "Fish", "humanLabel": "Tilapia", "variants": ["Tilapia"]}'
+        )
+        return response
+
+    monkeypatch.setattr(vision_feedback.local_explanation, "request", call)
+    assert vision_feedback._moderate("Fish", "Tilapia", ["Tilapia"]) == "accepted"
+    response["choices"][0]["message"]["content"] = '{"decision":"anything"}'
+    assert vision_feedback._moderate("Fish", "Tilapia", ["Tilapia"]) is None
 
 
 def test_rule_engine_rejects_verified_allergen(monkeypatch):

@@ -1,3 +1,4 @@
+import asyncio
 import logging
 from contextlib import asynccontextmanager
 
@@ -28,6 +29,7 @@ from app.routers.menu_plans import router as menu_plans_router
 from app.routers.profiles import router as profiles_router
 from app.routers.rules import router as rules_router
 from app.routers.sessions import router as sessions_router
+from app.services import vision_feedback
 
 logger = logging.getLogger(__name__)
 
@@ -38,7 +40,18 @@ async def lifespan(_app):
         from app.services import vietfood
 
         await run_in_threadpool(vietfood.initialize)
-    yield
+    stop = asyncio.Event()
+    worker = (
+        asyncio.create_task(vision_feedback.run_worker(stop))
+        if vision_feedback.enabled()
+        else None
+    )
+    try:
+        yield
+    finally:
+        if worker is not None:
+            stop.set()
+            await worker
 
 
 # 1. Khởi tạo FastAPI

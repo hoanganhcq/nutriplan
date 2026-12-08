@@ -1,0 +1,10 @@
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "deploy/vision.Dockerfile"
+watchPatterns = ["/ai/src/vision/**", "/ai/models/vietfood/**", "/ai/requirements.txt", "/data/knowledge_base/vietfood/data/model_mapping.json", "/deploy/vision.*", "/tests/fixtures/vietfood_demo.jpg", "/.dockerignore"]
+
+[deploy]
+healthcheckPath = "/health/ready"
+healthcheckTimeout = 180
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 5

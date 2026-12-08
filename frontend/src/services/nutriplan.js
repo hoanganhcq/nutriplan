@@ -66,7 +66,9 @@ export const service = {
     return { data: await authenticate('/auth/register', values) };
   },
   async logout() {
+    const token = currentSession()?.token;
     clearSession();
+    if (token) await request('/auth/logout', { method: 'POST', token, timeout: 2000 }).catch(() => {});
     return { data: null };
   },
   async getFamily() {

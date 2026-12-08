@@ -2,7 +2,8 @@ from fastapi import APIRouter, Depends, Response
 from fastapi.responses import JSONResponse
 
 from app.core.exceptions import AppException
-from app.dependencies import get_db
+from app.dependencies import get_current_session, get_db
+from app.repositories import session_repository
 from app.schemas.auth import AuthResponse, Credentials, RegisterInput
 from app.schemas.error import ErrorResponse
 from app.services import auth_service
@@ -37,3 +38,9 @@ def login(payload: Credentials, response: Response, db=Depends(get_db)):
         return JSONResponse(
             {"error": body}, status_code=error.status_code, headers=headers
         )
+
+
+@router.post("/logout", status_code=204)
+def logout(session=Depends(get_current_session), db=Depends(get_db)):
+    session_repository.expire(db, session["session_id"], session["token_hash"])
+    return Response(status_code=204, headers={"Cache-Control": "no-store"})

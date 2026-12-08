@@ -172,9 +172,10 @@ export default function CapturePage() {
   }
 
   function addDish(item, suggestionIndex) {
+    const recognitionId = suggestions.find((suggestion) => suggestion.index === suggestionIndex)?.recognitionId;
     action.run(async () => {
       const result = meal
-        ? await request(`/meals/${meal.mealId}/items`, { method: 'POST', body: { ...item, confirmWeight: true } })
+        ? await request(`/meals/${meal.mealId}/items`, { method: 'POST', body: { ...item, confirmWeight: true, recognitionId } })
         : await request('/meals', { method: 'POST', body: {
           householdId: session.householdId, mealType, memberIds: [Number(memberId)], items: [item],
         } });
@@ -271,7 +272,7 @@ export default function CapturePage() {
               onChange={(event) => { setFile(event.target.files[0] || null); }} />
             <span className="upload-icon"><Icon name="camera" size={32} /></span>
             <b>{file?.name || 'Chọn ảnh bữa ăn'}</b>
-            <small>JPEG, PNG hoặc WebP · Tối đa 8 MB</small>
+            <small>JPEG, PNG hoặc WebP · {vision?.provider === 'http' ? 'Dưới 4 MiB' : 'Tối đa 8 MB'}</small>
           </label>
           <button className="button button--primary" type="submit" disabled={!file || vision?.status !== 'available' || (vision?.provider === 'http' && (permissions.loading || !!permissions.error))}>Nhận diện món ăn</button>
         </form>}

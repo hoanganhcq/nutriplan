@@ -1,4 +1,4 @@
-# Allow-list: no env, VCS, models, tests, or node_modules in build context.
+# Include only API inputs and the versioned assets required by the vision image.
 **
 !backend/
 !backend/Dockerfile
@@ -9,6 +9,15 @@
 !ai/
 !ai/src/
 !ai/src/**
+!ai/requirements.txt
+!ai/models/
+!ai/models/vietfood/
+!ai/models/vietfood/**
+!deploy/
+!deploy/vision.Dockerfile
+!tests/
+!tests/fixtures/
+!tests/fixtures/vietfood_demo.jpg
 !data/
 !data/knowledge_base/
 !data/knowledge_base/vietfood/

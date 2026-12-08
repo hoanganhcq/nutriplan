@@ -3,7 +3,14 @@ from datetime import UTC, datetime
 
 from app.core.exceptions import AppException
 from app.repositories import assessment_repository, dish_repository, meal_repository
-from app.services import consent_service, nutrition_service, vietfood, vision_service
+from app.repositories import vision_feedback_repository as feedback_repository
+from app.services import (
+    consent_service,
+    nutrition_service,
+    vietfood,
+    vision_feedback,
+    vision_service,
+)
 from app.services.ownership import member
 
 MAGIC = {
@@ -152,6 +159,9 @@ def analyze(
     if vision_service.mode() == "vietfood":
         recognition, warnings = vietfood.recognize(db, images)
         detections = []
+    elif vision_service.uses_vietfood_http():
+        recognition, warnings = vietfood.recognize_remote(db, images)
+        detections = []
     else:
         detections, warnings = vision_service.recognize(
             images, reference_object, portion_method
@@ -167,6 +177,12 @@ def analyze(
     )
     for member_id in member_ids:
         meal_repository.add_member(db, meal_id, member_id)
+    if (
+        recognition
+        and vision_service.mode() == "vietfood"
+        and vision_feedback.enabled()
+    ):
+        vision_feedback.record_suggestions(db, session_id, meal_id, recognition)
     for detection in detections:
         if not isinstance(detection, dict) or not isinstance(
             detection.get("name"), str
@@ -244,6 +260,8 @@ def change_item(db, session_id, meal_id, item_id, payload):
         grams,
         payload.seasoning if payload.seasoning is not None else current["seasoning"],
     )
+    if vision_feedback.enabled() and food_id != current["food_id"]:
+        feedback_repository.corrected(db, meal_id, item_id)
     meal_repository.increment_revision(db, meal_id)
     return detail(db, session_id, meal_id)
 
@@ -264,6 +282,7 @@ def add_item(db, session_id, meal_id, payload):
         meal_repository.update_item(
             db, meal_id, item_id, payload.dish_id, payload.grams, payload.seasoning
         )
+    vision_feedback.attach(db, session_id, meal_id, payload.recognition_id, item_id)
     meal_repository.increment_revision(db, meal_id)
     return detail(db, session_id, meal_id)
 
@@ -343,7 +362,20 @@ def undo(db, session_id, meal_id, steps):
             meal_id,
         ),
     )
+    feedback_enabled = vision_feedback.enabled()
+    before = (
+        {
+            item["meal_item_id"]: item["food_id"]
+            for item in meal_repository.items(db, meal_id)
+        }
+        if feedback_enabled
+        else {}
+    )
     meal_repository.replace_items(db, meal_id, snapshot["items"])
+    if feedback_enabled:
+        for item in snapshot["items"]:
+            if before.get(item["meal_item_id"]) != item["food_id"]:
+                feedback_repository.corrected(db, meal_id, item["meal_item_id"])
     meal_repository.set_member_ids(db, meal_id, snapshot["memberIds"])
     assessment_repository.invalidate_for_meal(db, meal_id)
     meal_repository.delete_revisions_from(db, meal_id, target_revision)

@@ -25,12 +25,14 @@ class Settings(BaseSettings):
     database_ssl_ca: str | None = None
     vision_provider: Literal["unavailable", "http", "vietfood", "mock"] = "unavailable"
     vision_url: str | None = None
+    vision_http_contract: Literal["detections", "vietfood-v1"] = "detections"
     vision_api_key: str | None = None
     vision_mock_detections: str = "[]"
     vision_health_url: str | None = None
     vision_health_timeout_seconds: float = Field(default=1.0, gt=0, le=5)
     vision_timeout_seconds: float = Field(default=30, gt=0, le=60)
     local_medical_llm_api_key: SecretStr | None = None
+    vision_feedback_enabled: bool = False
     max_request_bytes: int = Field(
         default=42 * 1024 * 1024, ge=1024, le=64 * 1024 * 1024
     )

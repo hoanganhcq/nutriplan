@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import handler from '../api/index.js';
-import { proxyRequest, MAX_BODY_BYTES, MAX_RESPONSE_BYTES } from '../server/api-proxy.js';
+import { proxyRequest, MAX_BODY_BYTES, MAX_RESPONSE_BYTES, MAX_VISION_BODY_BYTES } from '../server/api-proxy.js';
 
 const token = 'isolated-test-gateway-token-not-a-real-secret-12345';
 const env = { BACKEND_API_ORIGIN: 'https://backend.example.invalid', STAGING_ACCESS_TOKEN: token };
@@ -106,6 +106,37 @@ test('rejects oversized declared and chunked bodies before contacting upstream',
     method: 'POST', body: stream, duplex: 'half', headers: { 'content-type': 'application/json' },
   }), { env, fetchImpl: failFetch });
   assert.equal(chunked.status, 413);
+});
+
+test('vision opt-in forwards an authenticated multipart image to the fixed API', async () => {
+  const visionEnv = { ...env, ENABLE_VISION_UPLOAD: '1' };
+  const form = new FormData();
+  form.append('images', new Blob(['fixture'], { type: 'image/jpeg' }), 'meal.jpg');
+  form.append('useExternalVision', 'true');
+  const response = await proxyRequest(req('/meals/analyze', {
+    method: 'POST', body: form, headers: { authorization: 'Bearer session-token' },
+  }), { env: visionEnv, fetchImpl: async (url, options) => {
+    assert.equal(url, `${env.BACKEND_API_ORIGIN}/meals/analyze`);
+    assert.equal(options.headers.get('authorization'), 'Bearer session-token');
+    const upstream = await new Request(url, options).formData();
+    assert.equal(await upstream.get('images').text(), 'fixture');
+    assert.equal(upstream.get('useExternalVision'), 'true');
+    return Response.json({ data: { mealId: 1 } }, { status: 201 });
+  } });
+  assert.equal(response.status, 201);
+  const noSession = await proxyRequest(req('/meals/analyze', { method: 'POST', body: form }), {
+    env: visionEnv, fetchImpl: failFetch,
+  });
+  assert.equal(noSession.status, 401);
+  const json = await proxyRequest(req('/meals/analyze', {
+    method: 'POST', body: '{}', headers: { authorization: 'Bearer session-token', 'content-type': 'application/json' },
+  }), { env: visionEnv, fetchImpl: failFetch });
+  assert.equal(json.status, 415);
+  const tooLarge = await proxyRequest(req('/meals/analyze', {
+    method: 'POST', body: form,
+    headers: { authorization: 'Bearer session-token', 'content-length': MAX_VISION_BODY_BYTES + 1 },
+  }), { env: visionEnv, fetchImpl: failFetch });
+  assert.equal(tooLarge.status, 413);
 });
 
 test('accepts JSON only, rejects malformed JSON and compressed bodies', async () => {

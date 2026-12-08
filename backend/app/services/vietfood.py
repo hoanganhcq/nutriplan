@@ -113,8 +113,31 @@ def _model():
     from ultralytics import settings as yolo_settings
 
     yolo_settings.update({"sync": False})
-    adapter = _load_module("vietfood_adapter", AI / "src/vision/vietfood_adapter.py")
-    return adapter.FoodAdapter(MODEL_DIR, device="cpu")
+    return _adapter().FoodAdapter(MODEL_DIR, device="cpu")
+
+
+@lru_cache(maxsize=1)
+def _adapter():
+    return _load_module("vietfood_adapter", AI / "src/vision/vietfood_adapter.py")
+
+
+def recognize_remote(db, images):
+    from jsonschema import ValidationError
+
+    from app.services import vision_service
+
+    if len(images) != 1:
+        raise AppException(
+            "VALIDATION_ERROR", "VietFood accepts one image per meal", 422
+        )
+    prediction = vision_service.request_prediction(images)
+    try:
+        _adapter().validate_output(prediction)
+        return _suggestions(db, prediction)
+    except (ValueError, ValidationError) as exc:
+        raise AppException(
+            "VISION_UNAVAILABLE", "Vision response is invalid", 502
+        ) from exc
 
 
 def recognize(db, images):
@@ -132,7 +155,6 @@ def recognize(db, images):
     with LOCK:
         try:
             model = _model()
-            tools, kb, foods, sources = _catalog()
         except Exception as exc:
             logger.exception("Could not initialize VietFood")
             raise AppException(
@@ -155,12 +177,15 @@ def recognize(db, images):
                 "VISION_UNAVAILABLE", "VietFood inference failed", 503
             ) from exc
 
+    return _suggestions(db, prediction)
+
+
+def _suggestions(db, prediction):
+    tools, kb, foods, sources = _catalog()
     labels = {
         entry["model_label"]: entry["name_vi"] for entry in kb["mapping"]["entries"]
     }
-    scores = {
-        row["detection_id"]: row["confidence"] for row in prediction["detections"]
-    }
+    detections = {row["detection_id"]: row for row in prediction["detections"]}
     candidates = tools.adapter_candidates(kb, prediction)
     food_ids = {food_id for row in candidates for food_id in row["candidate_food_ids"]}
     dish_ids = {
@@ -169,10 +194,12 @@ def recognize(db, images):
     }
     suggestions = []
     for row in candidates:
+        detection = detections[row["detection_id"]]
         suggestions.append(
             {
                 "name": labels[row["model_label"]],
-                "confidence": scores[row["detection_id"]],
+                "confidence": detection["confidence"],
+                "class_id": detection["dataset_class_id"],
                 "grams": row["suggested_mass_g"],
                 "dishes": [
                     {"dishId": dish_ids[food_id], "name": foods[food_id]["name_vi"]}

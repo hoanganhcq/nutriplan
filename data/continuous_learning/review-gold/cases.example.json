@@ -1,0 +1,18 @@
+[
+  {
+    "image": "images/nhom-a/anh-hop-le.jpg",
+    "labels": "labels/nhom-a/anh-hop-le.txt",
+    "expected": true,
+    "collected_by": "ma-thanh-vien-a",
+    "verified_by": "ma-thanh-vien-b",
+    "reason": "Tên lớp và vùng của mọi món đều đúng"
+  },
+  {
+    "image": "images/nhom-b/anh-sai-nhan.jpg",
+    "labels": "labels/nhom-b/anh-sai-nhan.txt",
+    "expected": false,
+    "collected_by": "ma-thanh-vien-b",
+    "verified_by": "ma-thanh-vien-a",
+    "reason": "Khung số 1 gán nhầm lớp món ăn"
+  }
+]
