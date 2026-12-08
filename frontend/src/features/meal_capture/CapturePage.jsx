@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { currentSession, levels, nutrients, request } from '../../services/api.js';
 import useRequest from '../../services/useRequest.js';
@@ -30,6 +30,24 @@ function DishForm({ dishes, grams, button, onSubmit }) {
   </form>;
 }
 
+function VisionStatus({ vision, onManualEntry }) {
+  const state = !vision ? 'checking' : vision.status === 'available' ? 'ready' : 'unavailable';
+  const content = {
+    checking: { icon: 'clock', title: 'Đang kiểm tra dịch vụ nhận diện…', description: 'Bạn vẫn có thể chọn món thủ công trong lúc chờ.' },
+    ready: { icon: 'check', title: 'Nhận diện ảnh đã sẵn sàng', description: 'Chọn ảnh bữa ăn để AI gợi ý món và khẩu phần.' },
+    unavailable: { icon: 'alert-circle', title: 'Nhận diện ảnh tạm thời chưa khả dụng', description: 'Bạn vẫn có thể ghi lại bữa ăn bằng cách chọn món từ danh mục.' },
+  }[state];
+  return <div className={`capture-status capture-status--${state}`}>
+    <div className="capture-status__message" role="status" aria-live="polite" aria-atomic="true">
+      <span className="capture-status__icon"><Icon name={content.icon} size={19} /></span>
+      <div><strong>{content.title}</strong><p>{content.description}</p></div>
+    </div>
+    {state !== 'ready' && <button className="capture-status__manual" type="button" onClick={onManualEntry}>
+      <Icon name="plus" size={16} />Chọn món thủ công
+    </button>}
+  </div>;
+}
+
 async function loadDishes() {
   const dishes = [];
   let cursor = 0;
@@ -57,20 +75,36 @@ export default function CapturePage() {
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState('');
   const [vision, setVision] = useState(null);
+  const manualHeading = useRef(null);
   const [allowExternal, setAllowExternal] = useState(false);
   const [allowLlm, setAllowLlm] = useState(false);
   const permissions = useResource(service.getSettings);
   const explanationService = useResource(service.getExplanationService);
   const action = useRequest();
 
+  function focusManualEntry() {
+    manualHeading.current?.focus();
+  }
+
   useEffect(() => {
     let active = true;
-    const refresh = () => request('/services/vision', { auth: false })
-      .then((result) => { if (active) setVision(result); })
-      .catch(() => { if (active) setVision({ status: 'unavailable' }); });
+    let pending = false;
+    const refresh = () => {
+      if (document.hidden || pending) return;
+      pending = true;
+      request('/services/vision', { auth: false })
+        .then((result) => { if (active) setVision(result); })
+        .catch(() => { if (active) setVision({ status: 'unavailable' }); })
+        .finally(() => { pending = false; });
+    };
     refresh();
-    const timer = setInterval(refresh, 30000);
-    return () => { active = false; clearInterval(timer); };
+    const timer = setInterval(refresh, 60000);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      active = false;
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', refresh);
+    };
   }, []);
 
   useEffect(() => {
@@ -246,23 +280,26 @@ export default function CapturePage() {
             <option value="dinner">Bữa tối</option><option value="snack">Bữa phụ</option>
           </select>
         </label>}
-        {!meal && !draftId && <form onSubmit={upload} className="stack-form">
-          <p role="status">{vision?.status === 'available'
-            ? vision.processing === 'local' ? 'AI VietFood đã sẵn sàng · Ảnh được xử lý trên máy này.' : 'Dịch vụ nhận diện đã sẵn sàng.'
-            : 'Nhận diện ảnh chưa sẵn sàng. Bạn vẫn có thể chọn món thủ công bên dưới.'}</p>
-          <p className="helper">Kết quả AI chỉ là gợi ý. Hãy kiểm tra món và gram trước khi thêm vào bữa ăn. Bạn luôn có thể chọn món thủ công bên dưới.</p>
-          {vision?.provider === 'http' && <ConsentField kind="send_image_to_ai_provider"
-            granted={permissions.data?.consents.send_image_to_ai_provider === true}
-            accepted={allowExternal} onChange={setAllowExternal} disabled={permissions.loading || action.busy} required />}
-          <label className="upload-zone">
+        {!meal && !draftId && <form onSubmit={upload} className="stack-form capture-form" aria-busy={action.busy}>
+          <VisionStatus vision={vision} onManualEntry={focusManualEntry} />
+          <label className={`upload-zone${vision?.status !== 'available' ? ' upload-zone--unavailable' : ''}`}>
             <input name="images" type="file" accept="image/jpeg,image/png,image/webp" required
               disabled={vision?.status !== 'available'}
+              aria-label="Chọn ảnh bữa ăn" aria-describedby="capture-file-hint capture-ai-note"
               onChange={(event) => { setFile(event.target.files[0] || null); }} />
             <span className="upload-icon"><Icon name="camera" size={32} /></span>
-            <b>{file?.name || 'Chọn ảnh bữa ăn'}</b>
-            <small>JPEG, PNG hoặc WebP · Một ảnh, tối đa 3 MiB</small>
+            <b>{file?.name || (vision?.status === 'available' ? 'Chọn ảnh bữa ăn' : vision ? 'Nhận diện ảnh đang tạm ngưng' : 'Đang kiểm tra kết nối…')}</b>
+            <small id="capture-file-hint">JPEG, PNG hoặc WebP · Một ảnh, tối đa 3 MiB</small>
           </label>
+          <div className="capture-note" id="capture-ai-note">
+            <Icon name="info" size={18} />
+            <p><strong>AI chỉ đưa ra gợi ý.</strong> Bạn cần kiểm tra món và điều chỉnh gram trước khi thêm vào bữa ăn.</p>
+          </div>
+          {vision?.provider === 'http' && <ConsentField kind="send_image_to_ai_provider" compact
+            granted={permissions.data?.consents.send_image_to_ai_provider === true}
+            accepted={allowExternal} onChange={setAllowExternal} disabled={permissions.loading || action.busy || vision?.status !== 'available'} required />}
           <button className="button button--primary" type="submit" disabled={!file || vision?.status !== 'available' || (vision?.provider === 'http' && (permissions.loading || !!permissions.error))}>Nhận diện món ăn</button>
+          {vision?.status === 'available' && !file && <p className="capture-action-hint">Chọn một ảnh để bật nút nhận diện.</p>}
         </form>}
       </section>
       {(!meal || file) && <div className={`preview-panel panel${file && preview ? '' : ' preview-panel--inspiration'}`}>
@@ -288,8 +325,8 @@ export default function CapturePage() {
           </button>
         </article>)}
       </section>}
-      {!confirmed && (!draftId || meal) && <section className="meal-panel">
-        <h2>Thêm món từ danh mục</h2>
+      {!confirmed && (!draftId || meal) && <section className="meal-panel" aria-labelledby="manual-food-heading">
+        <h2 id="manual-food-heading" className="capture-manual-heading" tabIndex={-1} ref={manualHeading}>Thêm món từ danh mục</h2>
         {dishes.length > 0
           ? <DishForm dishes={dishes} button="Thêm món" onSubmit={addDish} />
           : <p>Danh mục dinh dưỡng hiện chưa có món.</p>}

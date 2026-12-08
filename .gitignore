@@ -52,3 +52,6 @@ Thumbs.db
 # Tunnel credentials/config belong outside the repository.
 **/cert.pem
 **/*tunnel-credentials*.json
+*.dpapi
+**/ngrok.yml
+**/ngrok.yaml

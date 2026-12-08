@@ -1,3 +1,5 @@
+import time
+from threading import Lock
 from urllib.error import URLError
 from urllib.request import Request
 
@@ -9,6 +11,36 @@ from app.db.database import get_connection
 from app.repositories import health_repository
 from app.schemas.health import HealthResponse, ServiceHealth
 from app.services import vietfood, vision_service
+
+# On-demand, process-wide coalescing: at most one tunnel probe per five minutes
+# for a fixed provider configuration, regardless of tabs or /health callers.
+VISION_READINESS_TTL_SECONDS = 300
+_vision_readiness_lock = Lock()
+_vision_readiness_cache = None
+
+
+def cached_vision_status():
+    global _vision_readiness_cache
+    if vision_service.mode() != "http":
+        return vision_status()
+    fingerprint = (
+        settings.vision_url,
+        settings.vision_health_url,
+        settings.vision_api_key,
+        settings.vision_health_timeout_seconds,
+    )
+    with _vision_readiness_lock:
+        if _vision_readiness_cache is not None:
+            key, expires, result = _vision_readiness_cache
+            if key == fingerprint and time.monotonic() < expires:
+                return result
+        result = vision_status()
+        _vision_readiness_cache = (
+            fingerprint,
+            time.monotonic() + VISION_READINESS_TTL_SECONDS,
+            result,
+        )
+        return result
 
 
 def database_ready():
@@ -73,7 +105,7 @@ def health_check() -> HealthResponse:
             versions = health_repository.probe(db)
     except (MySQLError, ValueError, OSError):
         db_status = "down"
-    vision = vision_status()
+    vision = cached_vision_status()
     return HealthResponse(
         status=(
             "ok"
