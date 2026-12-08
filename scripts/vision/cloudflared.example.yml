@@ -1,0 +1,8 @@
+# Copy OUTSIDE the repository and replace all placeholders for a named tunnel.
+tunnel: REPLACE_WITH_TUNNEL_UUID
+credentials-file: C:/Users/YOUR_USER/.cloudflared/REPLACE_WITH_TUNNEL_UUID.json
+ingress:
+  - hostname: vision.example.com
+    path: ^/(health|ready|predict)$
+    service: http://127.0.0.1:8001
+  - service: http_status:404

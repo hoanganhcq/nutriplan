@@ -1,9 +1,10 @@
 from urllib.error import URLError
-from urllib.request import Request, urlopen
+from urllib.request import Request
 
 from mysql.connector import Error as MySQLError
 
 from app.core.config import settings
+from app.core.vision_http import urlopen
 from app.db.database import get_connection
 from app.repositories import health_repository
 from app.schemas.health import HealthResponse, ServiceHealth
@@ -26,7 +27,8 @@ def database_ready():
             present = {
                 (row["table_name"], row["column_name"])
                 for row in db.execute(
-                    "SELECT IF(@@lower_case_table_names = 0, TABLE_NAME, UPPER(TABLE_NAME)) "
+                    "SELECT IF(@@lower_case_table_names = 0, TABLE_NAME, "
+                    "UPPER(TABLE_NAME)) "
                     "AS table_name, COLUMN_NAME AS column_name "
                     "FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()"
                 ).fetchall()

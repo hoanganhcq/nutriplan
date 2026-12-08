@@ -153,6 +153,9 @@ def analyze(
         detections, warnings = vision_service.recognize(
             images, reference_object, portion_method
         )
+        if detections and all("vietfoodClassId" in d for d in detections):
+            recognition = vietfood.http_suggestions(db, detections)
+            detections = []
     meal_id = meal_repository.create(
         db,
         household_id,
