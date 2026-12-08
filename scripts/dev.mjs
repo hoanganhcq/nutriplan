@@ -75,7 +75,7 @@ try {
   launch(python, backendArgs, resolve(root, 'backend'), { PYTHONUTF8: '1' });
   await waitForBackend(`http://127.0.0.1:${backendPort}`);
   launch(process.execPath, [vite, '--host', '127.0.0.1', '--port', String(frontendPort), '--strictPort'], resolve(root, 'frontend'), {
-    NUTRIPLAN_BACKEND_URL: `http://127.0.0.1:${backendPort}`,
+    DEV_API_TARGET: `http://127.0.0.1:${backendPort}`,
     // Keep Vite running when the launcher is used without an interactive stdin.
     CI: process.env.CI || '1',
   });

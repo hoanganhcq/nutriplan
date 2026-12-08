@@ -130,7 +130,7 @@ def test_profile_update_and_delete_keep_session_ownership():
 
 
 @pytest.mark.parametrize(
-    "condition", ["diabetes", "kidney_disease", "cardiovascular_disease"]
+    "condition", ["diabetes", "kidney_disease", "cardiovascular_disease", "hypertension"]
 )
 def test_current_conditions_work_across_profile_and_member_endpoints(condition):
     with TestClient(app) as client:
@@ -154,7 +154,7 @@ def test_current_conditions_work_across_profile_and_member_endpoints(condition):
         assert updated.status_code == 200, updated.text
         assert updated.json()["conditions"] == [condition]
 
-        invalid = {**values, "conditions": ["hypertension"]}
+        invalid = {**values, "conditions": ["dyslipidemia"]}
         assert client.put(
             f"/profiles/{member_id}", headers=headers, json=invalid
         ).status_code == 422
@@ -173,11 +173,11 @@ def test_historical_conditions_do_not_break_existing_profile_reads():
         db = next(app.dependency_overrides[get_db]())
         db.execute(
             "UPDATE MEMBER SET health_conditions = %s WHERE member_id = %s",
-            ('["hypertension"]', member_id),
+            ('["dyslipidemia"]', member_id),
         )
         response = client.get(f"/profiles/{member_id}", headers=headers)
         assert response.status_code == 200, response.text
-        assert response.json()["conditions"] == ["hypertension"]
+        assert response.json()["conditions"] == ["dyslipidemia"]
         assert client.get("/profiles", headers=headers).status_code == 200
         assert client.get(
             f"/households/{household_id}", headers=headers

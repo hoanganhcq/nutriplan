@@ -9,7 +9,7 @@ from app.services.menu_plan_service import _condition_codes
 
 @pytest.mark.parametrize("schema", [MemberCreate, MemberUpdate, MemberInput])
 @pytest.mark.parametrize(
-    "condition", ["diabetes", "kidney_disease", "cardiovascular_disease"]
+    "condition", ["diabetes", "kidney_disease", "cardiovascular_disease", "hypertension"]
 )
 def test_profile_inputs_accept_supported_conditions(schema, condition):
     payload = schema(
@@ -20,7 +20,7 @@ def test_profile_inputs_accept_supported_conditions(schema, condition):
 
 @pytest.mark.parametrize("schema", [MemberCreate, MemberUpdate, MemberInput])
 @pytest.mark.parametrize(
-    "condition", ["hypertension", "dyslipidemia", "obesity", "gout", "celiac"]
+    "condition", ["dyslipidemia", "obesity", "gout", "celiac"]
 )
 def test_profile_inputs_reject_conditions_outside_current_scope(schema, condition):
     with pytest.raises(ValidationError):
@@ -40,9 +40,9 @@ def test_no_condition_and_multiple_supported_conditions(schema):
 
 def test_existing_profiles_keep_readable_historical_conditions():
     member = MemberResponse(
-        member_id=1, name="Existing member", age=30, conditions=["hypertension"]
+        member_id=1, name="Existing member", age=30, conditions=["dyslipidemia"]
     )
-    assert member.conditions == ["hypertension"]
+    assert member.conditions == ["dyslipidemia"]
 
 
 def test_cardiovascular_rules_have_their_own_condition_code():
