@@ -6,6 +6,8 @@ import MenuPage from './features/menu_planning/MenuPage.jsx';
 import DiaryPage from './features/meal_diary/DiaryPage.jsx';
 import FamilyPage from './features/family_profiles/FamilyPage.jsx';
 import LoginPage from './features/auth/LoginPage.jsx';
+import RegisterPage from './features/auth/RegisterPage.jsx';
+import TermsPage from './features/auth/TermsPage.jsx';
 import LandingPage from './features/auth/LandingPage.jsx';
 import SettingsPage from './features/privacy/SettingsPage.jsx';
 import ComponentsDemo from './features/dev/ComponentsDemo.jsx';
@@ -22,7 +24,9 @@ export default function App() {
   const { session } = useSession();
   return <Routes>
     <Route path="/welcome" element={session ? <Navigate to="/" replace /> : <LandingPage />} />
-    <Route path="/dang-nhap" element={session ? <Navigate to="/gia-dinh" replace /> : <LoginPage />} />
+    <Route path="/dang-nhap" element={session ? <Navigate to="/" replace /> : <LoginPage />} />
+    <Route path="/dang-ky" element={session ? <Navigate to="/" replace /> : <RegisterPage />} />
+    <Route path="/dieu-khoan" element={<TermsPage />} />
     <Route element={<Protected />}>
       <Route index element={<HomePage />} />
       <Route path="chup-bua-an" element={<CapturePage />} />

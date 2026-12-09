@@ -14,8 +14,8 @@ MAGIC = {
 
 
 async def validate_images(files):
-    if not 1 <= len(files) <= 3:
-        raise AppException("VALIDATION_ERROR", "Provide 1 to 3 images", 422)
+    if not 1 <= len(files) <= 5:
+        raise AppException("VALIDATION_ERROR", "Provide 1 to 5 images", 422)
     result = []
     for file in files:
         mime = file.content_type
@@ -36,7 +36,11 @@ async def validate_images(files):
 
 def _item(row):
     servings = row.get("reference_servings")
-    grams = None if servings else float(row["confirmed_weight_g"] or row["estimated_weight_g"] or 0)
+    grams = (
+        None
+        if servings
+        else float(row["confirmed_weight_g"] or row["estimated_weight_g"] or 0)
+    )
     confidence = float(row["confidence"]) if row.get("confidence") is not None else None
     return {
         "itemId": row["meal_item_id"],
@@ -53,7 +57,8 @@ def _item(row):
         else "DISH",
         "bbox": row.get("bbox") if isinstance(row.get("bbox"), dict) else None,
         "isEstimate": not nutrition_service.quantity_confirmed(row),
-        "isUnidentified": row.get("vietfood_food_id") == dish_repository.UNIDENTIFIED_SOUP_ID,
+        "isUnidentified": row.get("vietfood_food_id")
+        == dish_repository.UNIDENTIFIED_SOUP_ID,
         "nutrition": nutrition_service.portion(row, grams),
     }
 
@@ -74,7 +79,9 @@ def nutrition_inputs(db, session_id, meal_id, expected_revision):
 
 def full_nutrition(db, session_id, meal_id, expected_revision):
     row, items = nutrition_inputs(db, session_id, meal_id, expected_revision)
-    if not items or any(not nutrition_service.quantity_confirmed(item) for item in items):
+    if not items or any(
+        not nutrition_service.quantity_confirmed(item) for item in items
+    ):
         raise AppException(
             "VALIDATION_ERROR", "Confirm the weight of all dishes first", 422
         )
@@ -123,7 +130,9 @@ def _require_portion(db, dish_id, grams, servings):
         raise AppException("NOT_FOUND", "Dish not found", 404)
     reference_recipe = dish.get("entity_type") == "RECIPE"
     if reference_recipe and (servings is None or grams is not None):
-        raise AppException("VALIDATION_ERROR", "Choose a reference serving for this recipe", 422)
+        raise AppException(
+            "VALIDATION_ERROR", "Choose a reference serving for this recipe", 422
+        )
     if not reference_recipe and (grams is None or servings is not None):
         raise AppException("VALIDATION_ERROR", "Provide grams for this dish", 422)
 
@@ -148,7 +157,13 @@ def create_manual(db, session_id, payload):
     for item in payload.items:
         item_id = meal_repository.add_item(db, meal_id, item.dish_id, item.grams)
         meal_repository.update_item(
-            db, meal_id, item_id, item.dish_id, item.grams, None, item.reference_servings
+            db,
+            meal_id,
+            item_id,
+            item.dish_id,
+            item.grams,
+            None,
+            item.reference_servings,
         )
     return detail(db, session_id, meal_id)
 
@@ -187,6 +202,9 @@ def analyze(
         detections, warnings = vision_service.recognize(
             images, reference_object, portion_method
         )
+        if detections and all("vietfoodClassId" in d for d in detections):
+            recognition = vietfood.http_suggestions(db, detections)
+            detections = []
     meal_id = meal_repository.create(
         db,
         household_id,
@@ -294,7 +312,12 @@ def add_item(db, session_id, meal_id, payload):
     )
     if payload.confirm_weight or payload.reference_servings is not None:
         meal_repository.update_item(
-            db, meal_id, item_id, payload.dish_id, payload.grams, payload.seasoning,
+            db,
+            meal_id,
+            item_id,
+            payload.dish_id,
+            payload.grams,
+            payload.seasoning,
             payload.reference_servings,
         )
     meal_repository.increment_revision(db, meal_id)

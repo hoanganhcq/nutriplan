@@ -2,12 +2,8 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 ALLOWED_CONDITIONS = {
     "diabetes",
-    "hypertension",
-    "dyslipidemia",
-    "obesity",
     "kidney_disease",
-    "gout",
-    "celiac",
+    "cardiovascular_disease",
     "none",
 }
 ALLOWED_ALLERGIES = {
@@ -91,6 +87,12 @@ class MemberUpdate(MemberCreate):
 class MemberResponse(MemberCreate):
     model_config = ConfigDict(from_attributes=True)
     member_id: int
+
+    @field_validator("conditions")
+    @classmethod
+    def validate_conditions(cls, value: list[str]) -> list[str]:
+        # Preserve historical records on reads; writes use the current scope.
+        return value
 
 
 class ProfileResponse(BaseModel):

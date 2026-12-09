@@ -1,0 +1,36 @@
+# Reviewed runtime constraints for Linux x86_64 / Python 3.12 only.
+# Source: https://github.com/hoanganhcq/nutriplan/actions/runs/47171097137
+# PR head: 7da0f16ccfee5fb7d62fd4cb931afc3960d582e9
+# Tested merge: 0c63b733ea9bf48db91d1c731dfab518cb49f2ba
+# image-linux-evidence SHA256:
+# e51a41dddc4b9a4b701e7fee6f1d03aebe5d849f721e232a557694c636a59763
+# All 28 runtime versions matched the successful backend environment.
+# Excludes project, pip/build tooling, base image and neural inference packages.
+annotated-doc==0.0.7
+annotated-types==0.8.0
+anyio==4.16.0
+attrs==26.1.0
+click==8.5.1
+fastapi==0.165.1
+h11==0.16.0
+httptools==0.9.0
+idna==3.20
+jsonschema==4.26.0
+jsonschema-specifications==2025.9.1
+mysql-connector-python==26.10.0
+opentelemetry-api==1.45.3
+pydantic==2.14.4
+pydantic-settings==2.16.4
+pydantic_core==2.50.5
+python-dotenv==1.2.4
+python-multipart==0.0.34
+PyYAML==6.0.4
+referencing==0.37.0
+rpds-py==2026.9.1
+starlette==1.10.0
+typing-inspection==0.4.5
+typing_extensions==4.16.0
+uvicorn==0.55.0
+uvloop==0.23.0
+watchfiles==1.3.0
+websockets==17.4

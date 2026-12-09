@@ -43,7 +43,9 @@ def items(db, meal_id):
     ).fetchall()
 
 
-def update_item(db, meal_id, item_id, food_id, grams, seasoning, reference_servings=None):
+def update_item(
+    db, meal_id, item_id, food_id, grams, seasoning, reference_servings=None
+):
     db.execute(
         """UPDATE MEAL_ITEM SET food_id = %s, confirmed_weight_g = %s, seasoning = %s,
                reference_servings = %s

@@ -12,6 +12,17 @@ from app.services.health_service import vision_status as probe_vision
 client = TestClient(app)
 
 
+def test_template_explanations_do_not_request_llm_consent():
+    response = client.get("/services/explanation")
+    assert response.status_code == 200
+    assert response.json() == {
+        "status": "available",
+        "provider": "template",
+        "processing": "local",
+        "usesLlm": False,
+    }
+
+
 @pytest.fixture(autouse=True)
 def health_dependencies(monkeypatch):
     @contextmanager

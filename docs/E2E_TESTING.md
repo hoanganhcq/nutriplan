@@ -70,22 +70,11 @@ cd backend
 .\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider
 ```
 
-Mở thêm terminal tại thư mục gốc dự án để chạy frontend:
-
-```powershell
-npm.cmd --prefix frontend ci
-npm.cmd --prefix frontend test
-npm.cmd --prefix frontend run build
-npm.cmd --prefix frontend run dev -- --host 127.0.0.1 --port 5173 --strictPort
-```
-
-Mở `http://127.0.0.1:5173`. Frontend dùng API `http://127.0.0.1:8000` theo mặc định; có thể đặt `VITE_API_URL` khi dùng địa chỉ khác. Chạy test AI từ thư mục gốc bằng `& backend/.venv/Scripts/python.exe -m pytest -q ai/tests/evaluation`.
-
-Pytest dùng `DATABASE_URL` hiện tại và chỉ chấp nhận tên database `nutriplan` cho test tích hợp. Các test có dấu `pytest.mark.integration` dùng giao dịch rollback sau từng test; không chạy đồng thời chúng với thao tác reset hoặc thay đổi schema. Test `mysql_support` mặc định bị bỏ qua; chỉ bật `RUN_MYSQL_SUPPORT_TESTS=1` khi tài khoản MySQL có quyền tạo/xóa database tạm riêng. Không bật cờ đó trên tài khoản chỉ có quyền ứng dụng.
+Các test tích hợp development dùng `DATABASE_URL` hiện tại và chấp nhận tên database `nutriplan` hoặc `nutrition_ai`. Các test này có dấu `pytest.mark.integration`; fixture xác nhận `SELECT DATABASE()` trước khi ghi và thay dependency `get_db` bằng một kết nối dùng chung trong từng test. Mọi thao tác của test được rollback sau test, kể cả khi lỗi. Không chạy đồng thời các test tích hợp với thao tác reset hoặc thay đổi schema. Luồng test này không tự tạo schema hoặc seed và không phụ thuộc bản ghi từ test trước. Riêng bài nhóm H có dấu `mysql_support` dùng database tạm với cờ bật riêng; xem [API nhóm H](./SYSTEM_SUPPORT_API.md#kiểm-thử).
 
 ## Reset development khi chủ động yêu cầu
 
-Lệnh dưới đây xóa **toàn bộ dữ liệu** trong `nutriplan` nhưng giữ schema. Nó chỉ chấp nhận `ENVIRONMENT=development`, URL và DB thực tế tên `nutriplan`, cờ xác nhận, rồi yêu cầu nhập chính xác `RESET nutriplan`. Không có đường gọi reset từ pytest hoặc FastAPI.
+Lệnh dưới đây xóa **toàn bộ dữ liệu** trong `nutriplan` nhưng giữ schema. Nó chỉ chấp nhận `ENVIRONMENT=development`, URL và DB thực tế tên `nutriplan`, cờ xác nhận, rồi yêu cầu nhập chính xác `RESET nutriplan`. CLI reset không được gọi từ pytest hoặc FastAPI. API nhóm H `/dev/seed-demo` có reset riêng, chỉ dọn bộ dữ liệu demo do API quản lý.
 
 ```powershell
 .\.venv\Scripts\python.exe -m app.db.dev_db reset --confirm-reset-nutriplan
@@ -105,7 +94,7 @@ Sau reset, chạy lại `seed` nếu cần demo. Chỉ thực hiện lệnh khi 
 
 ## Quy trình thủ công UC2
 
-Đặt `energyGoalKcal` cho thành viên, bổ sung danh mục dinh dưỡng có nguồn thực và quy tắc đã xác minh. Gọi `POST /menu-plans/generate` với `days: 1`, rồi `GET /menu-plans/{planId}`. Nếu bằng chứng chưa đủ, API trả lỗi và không lưu thực đơn. Dữ liệu seed mô phỏng chỉ dùng để kiểm tra nhánh lỗi này.
+Gọi `POST /menu-plans/generate` với `days: 1`, `energyGoalKcal` riêng cho ngày và `planningMode: draft`, rồi `GET /menu-plans/{planId}`. Kiểm tra gram, dinh dưỡng từng món/bữa/ngày và mức calo được giữ nguyên sau khi sửa hồ sơ, tạo lại, đổi món hoặc hoàn tác. Kế hoạch thiếu căn cứ bệnh lý phải giữ `hardConstraintsPassed: false` và nhãn dự thảo, kể cả khi xuất PDF. Dữ liệu seed không có nguồn vẫn bị loại. `planningMode: verified` từ chối khi thiếu căn cứ xác minh. Kiểm thử UC2 dùng dữ liệu giả lập trong giao dịch rollback tại `backend/tests/test_daily_menus_api.py`.
 
 ## Kiểm tra thủ công trước khi PR
 

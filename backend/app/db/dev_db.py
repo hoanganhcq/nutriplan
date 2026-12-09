@@ -34,6 +34,7 @@ RESET_ORDER = (
     "CONSENT_HISTORY",
     "CONSENT",
     "MEMBER",
+    "ACCOUNT",
     "HOUSEHOLD",
     "SESSION",
     "FOOD_ITEM",

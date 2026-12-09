@@ -1,7 +1,7 @@
 [
   {
-    "ruleId": "rule_htn_sodium_meal",
-    "condition": "HTN",
+    "ruleId": "rule_cvd_sodium_meal",
+    "condition": "CVD",
     "nutrient": "sodium_mg",
     "scope": "meal",
     "operator": "lte",

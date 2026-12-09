@@ -3,6 +3,12 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { currentSession, levels, request } from '../../services/api.js';
 import useRequest from '../../services/useRequest.js';
 import Icon from '../../components/Icon.jsx';
+import ConsentField from '../../components/ConsentField.jsx';
+import { service } from '../../services/nutriplan.js';
+import { runWithConsent } from '../../services/consent.js';
+import { useResource } from '../../hooks/useResource.js';
+import { ResourceState } from '../../components/Feedback.jsx';
+import { FoodPhoto } from '../../components/FoodPhotography.jsx';
 import MedicalAdvicePanel from './MedicalAdvicePanel.jsx';
 
 const alphabet = new Intl.Collator('vi');
@@ -128,8 +134,26 @@ function DishForm({ dishes, grams, button, onSubmit, searchable = false }) {
         required min="0.01" max="20" step="0.01" defaultValue={1} /></label>
       : <label>Khối lượng (g)<input ref={gramInput} name="grams" type="number" required min="0.01" max="10000" step="0.01"
         defaultValue={grams} onChange={() => { editedGrams.current = true; }} /></label>}
-    <button type="submit" disabled={!selected}>{button}</button>
+    <button type="submit">{button}</button>
   </form>;
+}
+
+function VisionStatus({ vision, onManualEntry }) {
+  const state = !vision ? 'checking' : vision.status === 'available' ? 'ready' : 'unavailable';
+  const content = {
+    checking: { icon: 'clock', title: 'Đang kiểm tra dịch vụ nhận diện…', description: 'Bạn vẫn có thể chọn món thủ công trong lúc chờ.' },
+    ready: { icon: 'check', title: 'Nhận diện ảnh đã sẵn sàng', description: 'Chọn ảnh bữa ăn để AI gợi ý món và khẩu phần.' },
+    unavailable: { icon: 'alert-circle', title: 'Nhận diện ảnh tạm thời chưa khả dụng', description: 'Bạn vẫn có thể ghi lại bữa ăn bằng cách chọn món từ danh mục.' },
+  }[state];
+  return <div className={`capture-status capture-status--${state}`}>
+    <div className="capture-status__message" role="status" aria-live="polite" aria-atomic="true">
+      <span className="capture-status__icon"><Icon name={content.icon} size={19} /></span>
+      <div><strong>{content.title}</strong><p>{content.description}</p></div>
+    </div>
+    {state !== 'ready' && <button className="capture-status__manual" type="button" onClick={onManualEntry}>
+      <Icon name="plus" size={16} />Chọn món thủ công
+    </button>}
+  </div>;
 }
 
 async function loadDishes() {
@@ -328,6 +352,8 @@ export default function CapturePage() {
   const [regions, setRegions] = useState([]);
   const [manual, setManual] = useState(false);
   const [assessment, setAssessment] = useState(null);
+  const [explanation, setExplanation] = useState(null);
+  const explanationService = useResource(service.getExplanationService);
   const [nutrition, setNutrition] = useState(null);
   const [advice, setAdvice] = useState(null);
   const [selectedRegion, setSelectedRegion] = useState(null);
@@ -338,7 +364,35 @@ export default function CapturePage() {
   const nutritionPanel = useRef(null);
   const captureHeading = useRef(null);
   const noticeTimer = useRef(null);
+  const [vision, setVision] = useState(null);
+  const [allowExternal, setAllowExternal] = useState(false);
+  const [allowLlm, setAllowLlm] = useState(false);
+  const permissions = useResource(service.getSettings);
+  const manualHeading = useRef(null);
+  function focusManualEntry() { setManual(true); setTimeout(() => manualHeading.current?.focus(), 0); }
   const action = useRequest();
+  useEffect(() => {
+    let active = true;
+    let pending = false;
+    const refresh = () => {
+      if (document.hidden || pending) return;
+      pending = true;
+      request('/services/vision', { auth: false })
+        .then((result) => { if (active) setVision(result); })
+        .catch(() => { if (active) setVision({ status: 'unavailable' }); })
+        .finally(() => { pending = false; });
+    };
+    refresh();
+    const timer = setInterval(refresh, 60000);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      active = false;
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, []);
+
+
 
   const notify = useCallback((message) => {
     clearTimeout(noticeTimer.current);
@@ -362,10 +416,11 @@ export default function CapturePage() {
     if (!session || (draftId && String(meal?.mealId) === draftId)) return;
     let cancelled = false;
     action.run(async () => {
-      const [profiles, catalog, draft] = await Promise.all([
+      const [profiles, catalog, draft, savedAssessments] = await Promise.all([
         request('/members?householdId=' + session.householdId),
         loadDishes(),
         draftId ? request('/meals/' + draftId) : null,
+        draftId ? request('/meals/' + draftId + '/assessments') : null,
       ]);
       if (cancelled) return;
       setMembers(profiles.data);
@@ -376,7 +431,8 @@ export default function CapturePage() {
       setRegions([]);
       setSuggestions([]);
       setManual(false);
-      setAssessment(null);
+      const selectedMember = (draft ? draft.data.memberIds[0] : profiles.data[0]?.memberId) ?? '';
+      setAssessment(savedAssessments?.data.assessments.find((item) => item.memberId === Number(selectedMember)) ?? null);
       setNutrition(null);
       setAdvice(null);
       setSelectedRegion(null);
@@ -385,6 +441,7 @@ export default function CapturePage() {
   }, [session, draftId]);
 
   function updateMeal(next) {
+    setExplanation(null);
     setMeal(next);
     setNutrition(null);
     setAssessment(null);
@@ -397,23 +454,26 @@ export default function CapturePage() {
     event.target.value = '';
     if (!selected.length) return;
     if (files.length + selected.length > maxImages) return setFileError('Chỉ chọn tối đa 3 ảnh cho mỗi bữa.');
-    if (selected.some((file) => !imageTypes.includes(file.type) || file.size > 8 * 1024 * 1024)) {
-      return setFileError('Chọn ảnh JPEG, PNG hoặc WebP, tối đa 8 MB mỗi ảnh.');
+    if (selected.some((file) => !imageTypes.includes(file.type) || file.size > 3 * 1024 * 1024)) {
+      return setFileError('Ảnh tối đa 3 MiB. Chọn JPEG, PNG hoặc WebP.');
     }
     const names = [...files, ...selected].map((file) => [file.name, file.size, file.lastModified].join('|'));
     if (new Set(names).size !== names.length) return setFileError('Ảnh này đã được chọn.');
+    if ([...files, ...selected].reduce((sum, file) => sum + file.size, 0) > 3 * 1024 * 1024) return setFileError('Tổng ảnh tối đa 3 MiB để gửi qua proxy.');
     setFileError('');
     setFiles([...files, ...selected]);
   }
 
   function upload(event) {
     event.preventDefault();
+    if (!files.length || !visionAvailable) return;
     const body = new FormData();
     files.forEach((file) => body.append('images', file));
     body.set('householdId', session.householdId);
     body.set('memberIds', JSON.stringify([Number(memberId)]));
     body.set('mealType', mealType);
-    action.run(async () => {
+    if (vision?.provider === 'http') body.set('useExternalVision', 'true');
+    const analyze = async () => {
       const result = await request('/meals/analyze', { method: 'POST', body });
       const found = (result.data.recognition ?? []).map((item, index) => ({ ...item, index }));
       updateMeal(result.data);
@@ -422,6 +482,15 @@ export default function CapturePage() {
         ...region, id: item.index + '-' + index, name: item.name,
       }))));
       setDishes(await loadDishes());
+    };
+    action.run(async () => {
+      try {
+        if (vision?.provider === 'http') await runWithConsent('send_image_to_ai_provider', allowExternal, analyze);
+        else await analyze();
+      } catch (error) {
+        if (['VISION_UNAVAILABLE', 'PROXY_TIMEOUT', 'PROXY_UNAVAILABLE'].includes(error.code)) setVision({ ...vision, status: 'unavailable' });
+        throw error;
+      } finally { setAllowExternal(false); permissions.refresh(); }
     });
   }
 
@@ -491,17 +560,19 @@ export default function CapturePage() {
     const pending = { key: adviceKey, loading: true };
     setAdvice(pending);
     try {
-      const { data } = await request('/meals/' + meal.mealId + '/medical-advice', {
+      const generate = () => request('/meals/' + meal.mealId + '/medical-advice', {
         method: 'POST',
         body: { memberId: Number(memberId), revision: nutrition.revision, explainWithLlm: true },
       });
+      const { data } = await runWithConsent('llm_explanation', allowLlm, generate);
       setAdvice((current) => current === pending ? { key: adviceKey, data } : current);
     } catch (error) {
       setAdvice((current) => current === pending ? { key: adviceKey, error: error.message } : current);
-    }
+    } finally { setAllowLlm(false); permissions.refresh(); }
   }
 
   function evaluate() {
+    setExplanation(null);
     action.run(async () => {
       const result = await request('/meals/' + meal.mealId + '/assessments', {
         method: 'POST', body: { memberIds: [Number(memberId)] },
@@ -510,16 +581,43 @@ export default function CapturePage() {
     });
   }
 
+  function explain() {
+    action.run(async () => {
+      // Recheck capabilities at the point of use, just like the consent itself.
+      const { data: capability } = await service.getExplanationService();
+      explanationService.setData(capability);
+      const generate = async () => {
+        const result = await request(`/assessments/${assessment.assessmentId}/explain`, {
+          method: 'POST', body: { style: 'simple', maxWords: 120 },
+        });
+        setExplanation(result.data);
+      };
+      try {
+        if (capability.usesLlm) {
+          await runWithConsent('llm_explanation', allowLlm, generate);
+        } else {
+          await generate();
+        }
+      } finally {
+        setAllowLlm(false);
+        permissions.refresh();
+      }
+    });
+  }
+
   function confirm() {
     action.run(async () => {
-      await request('/meals/' + meal.mealId + '/confirm', {
+      const result = await request('/meals/' + meal.mealId + '/confirm', {
         method: 'POST', body: { eatenBy: [Number(memberId)] },
       });
+      const savedLevel = result.data.journalEntries.find((item) => item.memberId === Number(memberId))?.level;
+      if (savedLevel) setAssessment((previous) => ({ ...previous, level: savedLevel }));
       setMeal({ ...meal, status: 'confirmed' });
     });
   }
 
   function captureAnotherMeal() {
+    setExplanation(null);
     setMeal(null);
     setFiles([]);
     setFileError('');
@@ -548,6 +646,7 @@ export default function CapturePage() {
   const showResults = nutrition && nutrition.revision === meal?.revision;
   const adviceKey = showResults ? [meal.mealId, nutrition.revision, memberId].join(':') : null;
   const currentAdvice = advice?.key === adviceKey ? advice : null;
+  const visionAvailable = vision?.status === 'available';
   const step = showResults || confirmed ? 2 : meal || manual ? 1 : 0;
 
   return <section className="page capture-page meal-flow">
@@ -580,11 +679,12 @@ export default function CapturePage() {
             </select>
           </label>
           {!draftId && <form onSubmit={upload} className="stack-form">
+            <VisionStatus vision={vision} onManualEntry={focusManualEntry} />
             {files.length < maxImages && <label className="upload-zone">
-              <input name="images" type="file" accept={imageTypes.join(',')} multiple onChange={selectFiles} />
+              <input aria-label="Chọn ảnh bữa ăn" disabled={!visionAvailable} name="images" type="file" accept={imageTypes.join(',')} multiple onChange={selectFiles} />
               <span className="upload-icon"><Icon name="camera" size={32} /></span>
               <b>{files.length ? 'Thêm ảnh bữa ăn' : 'Chọn ảnh bữa ăn'}</b>
-              <small>JPEG, PNG hoặc WebP · Tối đa 8 MB mỗi ảnh</small>
+              <small>JPEG, PNG hoặc WebP · Tổng tối đa 3 MiB</small>
             </label>}
             <small>Đã chọn {files.length}/{maxImages} ảnh. Chụp các phần khác nhau của bữa để tránh tính trùng món.</small>
             {fileError && <p className="meal-error" role="alert">{fileError}</p>}
@@ -595,17 +695,23 @@ export default function CapturePage() {
                 setFileError('');
               }}>Bỏ</button>
             </li>)}</ul>}
-            <button className="button button--primary" type="submit" disabled={!files.length || !memberId}>Nhận diện món ăn</button>
-            {!manual && <button type="button" onClick={() => setManual(true)} disabled={!memberId}>Nhập món không dùng ảnh</button>}
+            {vision?.provider === 'http' && <ConsentField kind="send_image_to_ai_provider"
+              granted={permissions.data?.consents.send_image_to_ai_provider === true} accepted={allowExternal} onChange={setAllowExternal}
+              disabled={permissions.loading || action.busy} required />}
+            <button className="button button--primary" type="submit" disabled={!visionAvailable || !files.length || !memberId}>Nhận diện món ăn</button>
+            {visionAvailable && !files.length && <p>Chọn một ảnh để bật nút nhận diện.</p>}
+            <p><strong>AI chỉ đưa ra gợi ý.</strong> Bạn cần kiểm tra món và điều chỉnh gram trước khi thêm vào bữa ăn.</p>
+            {visionAvailable && !manual && <button type="button" onClick={focusManualEntry} disabled={!memberId}>Chọn món thủ công</button>}
           </form>}
         </section>
         <PhotoPreview urls={previews} regions={regions} />
       </div>}
-      {(meal || manual) && <div className={meal && previews.length ? 'capture-grid capture-grid--review' : undefined}>
+      {(meal || manual || !visionAvailable) && <div className={meal && previews.length ? 'capture-grid capture-grid--review' : undefined}>
       <section className="meal-panel" aria-labelledby="meal-review-title">
-        <h2 id="meal-review-title">{confirmed ? 'Bữa ăn đã lưu' : 'Các món trong bữa ăn'}</h2>
+        <h2 id="meal-review-title">{confirmed ? 'Bữa ăn đã ghi nhận' : 'Các món trong bữa ăn'}</h2>
         {meal && memberName && <p className="helper">Thành viên · {memberName}</p>}
         {meal && !meal.items.length && !suggestions.length && <p>Chưa có món trong bữa. Bạn có thể thêm từ danh mục bên dưới.</p>}
+        {suggestions.length > 0 && <h3>Gợi ý từ ảnh</h3>}
         {suggestions.length > 0 && <p>Kiểm tra tên món và tổng khối lượng ước lượng trước khi xác nhận.</p>}
         {suggestions.map((item) => <article key={item.index}>
           <h3>{item.name}</h3>
@@ -613,7 +719,7 @@ export default function CapturePage() {
             {item.detectionCount > 1 && ' · ' + item.estimatedCount + '/' + item.detectionCount + ' vùng có số gram'}
           </p>}
           {item.dishes.length > 0
-            ? <DishForm dishes={item.dishes} grams={item.grams?.toFixed(2)} button="Xác nhận món"
+            ? <DishForm dishes={item.dishes} grams={item.grams?.toFixed(2)} button="Xác nhận món và gram"
               onSubmit={(dish) => addDish(dish, item.index)} />
             : dishes.length > 0 && <DishForm dishes={dishes} grams={item.grams?.toFixed(2)}
               button="Xác nhận món từ danh mục" onSubmit={(dish) => addDish(dish, item.index)} searchable />}
@@ -652,10 +758,11 @@ export default function CapturePage() {
               onSubmit={(dish) => editItem(item.itemId, 'PATCH', dish)} />
           </details>}
         </article>)}
-        {!confirmed && <details className="meal-add">
+        {!confirmed && <details className="meal-add" open={manual || !visionAvailable}>
           <summary>Thêm món</summary>
+          <h3 ref={manualHeading} tabIndex={-1}>Thêm món từ danh mục</h3>
           {dishes.length > 0
-            ? <DishForm dishes={dishes} button="Thêm vào bữa" onSubmit={addDish} searchable />
+            ? <DishForm dishes={dishes} button="Thêm món" onSubmit={addDish} searchable />
             : <p>Danh mục dinh dưỡng hiện chưa có món.</p>}
         </details>}
         {selectedRegion && <RegionDishForm key={selectedRegion.imageIndex + ':' + selectedRegion.bbox.join(',')}
@@ -670,22 +777,37 @@ export default function CapturePage() {
         selectedRegion={selectedRegion} onChooseRegion={confirmed ? undefined : chooseRegion} />}
       </div>}
     </fieldset>
+    {assessment && !showResults && <section className="meal-panel">
+      <h3>{levels[assessment.level] || assessment.level}</h3>
+      {assessment.level === 'RED' && <p role="alert">Cảnh báo RED vẫn còn hiệu lực khi ghi nhận bữa ăn. Việc lưu nhật ký không có nghĩa bữa ăn an toàn hoặc đạt yêu cầu dinh dưỡng.</p>}
+      <p>Ghi nhận bữa ăn là lưu bữa đã ăn vào nhật ký, không chứng nhận an toàn sức khỏe hay đạt yêu cầu dinh dưỡng.</p>
+      {!confirmed && assessment.level !== 'INSUFFICIENT_DATA' && <button type="button" onClick={confirm} disabled={action.busy}>Ghi nhận bữa ăn vào nhật ký</button>}
+    </section>}
     {showResults && <>
       <section className="meal-panel" aria-labelledby="meal-nutrition-title" tabIndex={-1} ref={nutritionPanel}>
         <h2 id="meal-nutrition-title">Dinh dưỡng của bữa ăn</h2>
         <NutritionValues metrics={nutrition.metrics} />
+        <ResourceState loading={permissions.loading} error={permissions.error} onRetry={permissions.refresh} />
+        {memberId && <ConsentField kind="llm_explanation" granted={permissions.data?.consents.llm_explanation === true}
+          accepted={allowLlm} onChange={setAllowLlm} disabled={permissions.loading || Boolean(currentAdvice?.loading)} />}
         {memberId ? <button className="button button--outline" type="button" aria-expanded={Boolean(currentAdvice)}
-          aria-controls={currentAdvice ? 'meal-advice' : undefined} onClick={requestAdvice} disabled={Boolean(currentAdvice?.loading)}>
+          aria-controls={currentAdvice ? 'meal-advice' : undefined} onClick={requestAdvice} disabled={Boolean(currentAdvice?.loading) || permissions.loading || !!permissions.error || (!permissions.data?.consents.llm_explanation && !allowLlm)}>
           Nêu ý nghĩa
         </button> : <p className="helper">Bữa này chưa gắn với hồ sơ thành viên.</p>}
       </section>
       {currentAdvice && memberId && <MedicalAdvicePanel key={adviceKey} state={currentAdvice} />}
-      {!confirmed && memberId && assessment && <div>
+      {memberId && assessment && <div>
           <h3>{levels[assessment.level] || assessment.level}</h3>
+          {assessment.level === 'RED' && <p role="alert">Cảnh báo RED vẫn còn hiệu lực khi ghi nhận bữa ăn. Việc lưu nhật ký không có nghĩa bữa ăn an toàn hoặc đạt yêu cầu dinh dưỡng.</p>}
           <ul>{assessment.reasons.map((reason, index) => <li key={index}>{reason}</li>)}</ul>
+          <ResourceState loading={explanationService.loading} error={explanationService.error} onRetry={explanationService.refresh} />
+          {!explanation && <button type="button" onClick={explain}
+            disabled={action.busy || explanationService.loading || !!explanationService.error}>Xem giải thích</button>}
+          {explanation && <><p>{explanation.explanation}</p><p>{explanation.disclaimer}</p></>}
           {assessment.level === 'INSUFFICIENT_DATA' && <p>Bữa ăn được giữ ở bản nháp trong nhật ký.</p>}
       </div>}
       <div className="meal-save">
+        <p>Ghi nhận bữa ăn là lưu bữa đã ăn vào nhật ký, không chứng nhận an toàn sức khỏe hay đạt yêu cầu dinh dưỡng.</p>
         {!confirmed && memberId && (assessment && assessment.level !== 'INSUFFICIENT_DATA'
           ? <button type="button" disabled={action.busy} onClick={confirm}>Xác nhận và lưu nhật ký</button>
           : <button type="button" onClick={evaluate} disabled={action.busy}>Kiểm tra điều kiện lưu bữa</button>)}

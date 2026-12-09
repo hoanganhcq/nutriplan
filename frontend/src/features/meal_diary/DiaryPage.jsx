@@ -32,6 +32,7 @@ export default function DiaryPage() {
   }
   return <div className="page">
     <div className="page-top"><div><span className="eyebrow">THEO DÕI HẰNG NGÀY</span><h1>Nhật ký bữa ăn</h1><p>Nhìn lại những bữa ăn đã ghi nhận cho gia đình.</p></div></div>
+    <p>Đã ghi nhận chỉ có nghĩa bữa ăn đã được lưu vào nhật ký, không chứng nhận an toàn sức khỏe hay đạt yêu cầu dinh dưỡng.</p>
     <div className="section-head"><h2>Các bữa ăn</h2><Link className="button button--primary" to="/chup-bua-an"><Icon name="plus" size={18} /> Ghi bữa ăn</Link></div>
     <Notice message={action.notice} onClose={() => action.setNotice('')} />{action.error && <p className="form-error" role="alert">{action.error}</p>}
     <div className="filter-bar"><label>Thành viên<select value={member} onChange={(event) => setMember(event.target.value)}><option value="all">Tất cả thành viên</option>{family.data?.map((person) => <option key={person.id} value={person.id}>{person.name}</option>)}</select></label><label>Ngày<input type="date" value={date} onChange={(event) => setDate(event.target.value)} /></label>{(member !== 'all' || date) && <button className="text-button" onClick={() => { setMember('all'); setDate(''); }}>Xóa bộ lọc</button>}</div>
@@ -41,7 +42,8 @@ export default function DiaryPage() {
       <div className="diary-card__body">
         <span className="diary-meta">{[entry.date, entry.meal, ...entry.memberIds.map(nameOf)].join(' · ')}</span>
         <h2>{entry.name}</h2>
-        <p>{entry.score} · {entry.status === 'confirmed' ? 'Đã xác nhận' : 'Bản nháp'}</p>
+        <p>{entry.score} · {entry.status === 'confirmed' ? 'Đã ghi nhận' : 'Bản nháp'}</p>
+        {entry.levels.some((item) => item.level === 'RED') && <p role="alert">Cảnh báo RED vẫn còn hiệu lực; ghi nhận bữa ăn không làm mất cảnh báo dinh dưỡng.</p>}
         {selected === entry.id && <div className="diary-detail">
           {details && <ul>{details.items.map((item) => <li key={item.itemId}>
             {item.name} · {item.referenceServings != null ? item.referenceServings + ' phần theo công thức' : item.grams + ' g'}

@@ -192,6 +192,46 @@
 .nutrition-estimates li + li { margin-top: .3rem; }
 .meal-error { color: #942123; }
 
+/* Capture guidance: status is conveyed by text + shape, never by color alone. */
+.meal-flow .capture-form { width: 100%; gap: 14px; }
+.capture-status { width: 100%; border: 1px solid; border-radius: 12px; padding: 14px 16px; }
+.capture-status--ready { color: #1d6a3a; border-color: #bbd9c3; background: #edf7ef; }
+.capture-status--unavailable { color: #962d25; border-color: #ecc4bf; background: #fff3f1; }
+.capture-status--checking { color: #425b49; border-color: #d5dfd8; background: #f3f6f3; }
+.capture-status__message { display: flex; align-items: flex-start; gap: 11px; }
+.capture-status__message > div { min-width: 0; }
+.capture-status__icon { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border: 1px solid currentColor; border-radius: 50%; }
+.capture-status strong { display: block; font-size: .94rem; line-height: 1.5; }
+.meal-panel .capture-status p { margin-top: 3px; font-size: .875rem; line-height: 1.6; color: inherit; }
+.meal-flow button.capture-status__manual { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: 8px 0 -4px 39px; padding: 6px 0; border: 0; background: transparent; color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.capture-status__manual:hover { text-decoration-thickness: 2px; }
+.meal-flow .capture-form .upload-zone { margin: 0; min-height: 180px; gap: 10px; }
+.meal-flow .upload-zone--unavailable, .meal-flow .upload-zone--unavailable:hover { background: #f6f7f6; border-color: #cbd4cd; cursor: not-allowed; }
+.meal-flow .upload-zone--unavailable :is(b, .upload-icon) { color: #617067; }
+.capture-note { display: flex; align-items: flex-start; gap: 9px; color: #52665a; }
+.capture-note > .icon { margin-top: 2px; }
+.meal-panel .capture-note p { color: inherit; font-size: .875rem; line-height: 1.6; }
+.capture-note strong { font-weight: 650; }
+.capture-form .context-consent--compact { background: #f8faf8; padding: 13px 15px; }
+.context-consent__heading { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; color: var(--color-ink); font-size: .875rem; }
+.context-consent__badge { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; padding: 3px 8px; border-radius: 99px; color: #245d40; background: #e3f0e6; font-size: .75rem; font-weight: 700; }
+.capture-form .context-consent--compact p { margin: 7px 0 0; font-size: .8125rem; line-height: 1.6; }
+.capture-form .context-consent--compact label { margin-top: 10px; font-size: .875rem; }
+.capture-form .context-consent--compact small { margin-top: 7px; font-size: .8125rem; color: #4d6454; }
+.capture-form .button:disabled { cursor: not-allowed; }
+.meal-panel .capture-action-hint { margin-top: -7px; color: #52665a; text-align: center; font-size: .8125rem; }
+.capture-manual-heading { scroll-margin-top: 110px; }
+.capture-manual-heading:focus { outline: 3px solid var(--color-focus); outline-offset: 5px; border-radius: 3px; }
+@media (max-width: 480px) {
+  .capture-status { padding: 12px; }
+  .capture-status__message { gap: 9px; }
+  .meal-flow button.capture-status__manual { margin-left: 0; }
+  .context-consent__badge { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.capture-page) { scroll-behavior: auto; }
+}
+
 .menu-panel { margin-bottom: 1.25rem; }
 .menu-form { display: flex; align-items: end; gap: 1rem; flex-wrap: wrap; }
 .menu-form label { display: grid; gap: .4rem; }

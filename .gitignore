@@ -21,8 +21,14 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
+build/
+*.egg-info/
 .coverage
 htmlcov/
+playwright-report/
+test-results/
+tests/reports/*.xml
+/.deployment-evidence/
 
 # Local database and session
 backend/meal_analysis.db
@@ -41,3 +47,11 @@ backend/.demo-session-token
 # OS generated files
 .DS_Store
 Thumbs.db
+.dev-logs/
+.vision-venv/
+# Tunnel credentials/config belong outside the repository.
+**/cert.pem
+**/*tunnel-credentials*.json
+*.dpapi
+**/ngrok.yml
+**/ngrok.yaml

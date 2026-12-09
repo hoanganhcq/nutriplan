@@ -39,22 +39,41 @@ def import_vietfood(db, food, source):
            ) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
            ON DUPLICATE KEY UPDATE food_id = LAST_INSERT_ID(food_id)""",
         (
-            food["food_id"], food["name_vi"], food["category"],
-            values["energy_kcal"], values["protein_g"], values["carb_g"],
-            values["fat_g"], values["sugar_g"], values["fiber_g"],
-            values["sodium_mg"], values["potassium_mg"], values["phosphorus_mg"],
-            food["reference_serving"]["grams"], ",".join(food["aliases"]),
-            source["organization"], nutrition["record_url"],
+            food["food_id"],
+            food["name_vi"],
+            food["category"],
+            values["energy_kcal"],
+            values["protein_g"],
+            values["carb_g"],
+            values["fat_g"],
+            values["sugar_g"],
+            values["fiber_g"],
+            values["sodium_mg"],
+            values["potassium_mg"],
+            values["phosphorus_mg"],
+            food["reference_serving"]["grams"],
+            ",".join(food["aliases"]),
+            source["organization"],
+            nutrition["record_url"],
         ),
     ).lastrowid
 
 
 def import_reference_recipe(db, food_id, recipe):
     return db.execute(
-        """INSERT INTO FOOD_ITEM (vietfood_food_id, name, category, aliases, source_name, source_url, entity_type)
+        """INSERT INTO FOOD_ITEM
+           (vietfood_food_id, name, category, aliases,
+            source_name, source_url, entity_type)
            VALUES (%s, %s, %s, %s, %s, %s, 'RECIPE')
            ON DUPLICATE KEY UPDATE food_id = LAST_INSERT_ID(food_id)""",
-        (food_id, recipe["name"], "Canh", recipe["aliases"], recipe["sourceName"], recipe["sourceUrl"]),
+        (
+            food_id,
+            recipe["name"],
+            "Canh",
+            recipe["aliases"],
+            recipe["sourceName"],
+            recipe["sourceUrl"],
+        ),
     ).lastrowid
 
 

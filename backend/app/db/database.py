@@ -1,5 +1,5 @@
 from collections.abc import Sequence
-from urllib.parse import unquote, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 
 import mysql.connector
 from mysql.connector import Error as MySQLError
@@ -16,7 +16,23 @@ class DatabaseConnection:
             raise ValueError(
                 "DATABASE_URL must include a host, username, and database name."
             )
+        if url.fragment or parse_qs(url.query, keep_blank_values=True) not in (
+            {},
+            {"charset": ["utf8mb4"]},
+        ):
+            raise ValueError(
+                "Unsupported DATABASE_URL options; configure TLS with DATABASE_SSL_CA"
+            )
 
+        tls = (
+            {
+                "ssl_ca": settings.database_ssl_ca,
+                "ssl_verify_cert": True,
+                "ssl_verify_identity": True,
+            }
+            if settings.database_ssl_ca
+            else {}
+        )
         self._connection = mysql.connector.connect(
             host=url.hostname,
             port=url.port or 3306,
@@ -25,6 +41,8 @@ class DatabaseConnection:
             database=unquote(url.path.lstrip("/")),
             charset="utf8mb4",
             autocommit=False,
+            connection_timeout=settings.database_connect_timeout_seconds,
+            **tls,
         )
 
     def execute(

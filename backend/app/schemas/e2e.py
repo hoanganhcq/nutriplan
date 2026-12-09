@@ -62,7 +62,9 @@ class MemberInput(CamelModel):
 class MealItemUpdate(CamelModel):
     dish_id: int | None = Field(default=None, gt=0)
     grams: float | None = Field(default=None, gt=0, le=10000)
-    reference_servings: float | None = Field(default=None, ge=0.01, le=20, allow_inf_nan=False)
+    reference_servings: float | None = Field(
+        default=None, ge=0.01, le=20, allow_inf_nan=False
+    )
     seasoning: str | None = Field(default=None, max_length=500)
     confirm_weight: bool = False
 
@@ -70,7 +72,9 @@ class MealItemUpdate(CamelModel):
 class ManualMealItem(CamelModel):
     dish_id: int = Field(gt=0)
     grams: float | None = Field(default=None, gt=0, le=10000, allow_inf_nan=False)
-    reference_servings: float | None = Field(default=None, ge=0.01, le=20, allow_inf_nan=False)
+    reference_servings: float | None = Field(
+        default=None, ge=0.01, le=20, allow_inf_nan=False
+    )
 
 
 class ManualMealInput(CamelModel):
@@ -106,10 +110,19 @@ class ExplainInput(CamelModel):
     max_words: int = Field(default=80, ge=1, le=200)
 
 
+class MenuPreviewInput(CamelModel):
+    start_date: Date
+    energy_goal_kcal: float = Field(gt=0, le=10000, allow_inf_nan=False)
+
+
 class MenuGenerateInput(CamelModel):
     member_id: int = Field(gt=0)
-    days: int = Field(default=1, ge=1, le=3)
+    days: Literal[1] = 1
     start_date: Date
+    energy_goal_kcal: float | None = Field(
+        default=None, gt=0, le=10000, allow_inf_nan=False
+    )
+    planning_mode: Literal["draft", "verified"] = "draft"
     meals_per_day: (
         list[Literal["breakfast", "lunch", "dinner", "snack", "snack2", "snack3"]] | int
     ) = Field(default_factory=lambda: ["breakfast", "lunch", "dinner"])
@@ -241,7 +254,7 @@ class RecognitionDish(CamelModel):
 
 
 class RecognitionRegion(CamelModel):
-    image_index: int = Field(ge=0, lt=3)
+    image_index: int = Field(ge=0, lt=5)
     bbox: tuple[float, float, float, float]
 
 
@@ -250,7 +263,6 @@ class RecognitionSuggestion(CamelModel):
     confidence: float
     grams: float | None
     dishes: list[RecognitionDish]
-    unverified_dish_id: int | None = None
     detection_count: int = 1
     estimated_count: int = 1
     regions: list[RecognitionRegion] = Field(default_factory=list)
@@ -276,7 +288,9 @@ class NutritionEstimate(CamelModel):
     dish_name: str
     value: float
     method: Literal[
-        "similar_food_mean", "dish_energy_ratio_mean", "plain_food_assumption",
+        "similar_food_mean",
+        "dish_energy_ratio_mean",
+        "plain_food_assumption",
         "same_cut_fat_ratio",
         "related_dish_portion",
         "reference_recipe",

@@ -19,7 +19,12 @@ Nutrient = Literal["carbG", "sodiumMg", "potassiumMg", "phosphorusMg"]
 Condition = Literal["diabetes", "hypertension", "kidney_disease"]
 Level = Literal["no_impact", "moderate", "caution", "danger", "extreme"]
 LEVELS: tuple[Level | None, ...] = (
-    None, "no_impact", "moderate", "caution", "danger", "extreme",
+    None,
+    "no_impact",
+    "moderate",
+    "caution",
+    "danger",
+    "extreme",
 )
 
 
@@ -215,13 +220,20 @@ def evaluate(profile, items, *, nutrition=None):
     if incomplete:
         result["message"] = (
             "Bạn vẫn xem được ý nghĩa của từng chỉ số. "
-            "Với những món chưa có số liệu, phần bên dưới cho biết món nào cần kiểm tra thêm."
+            "Với những món chưa có số liệu, phần bên dưới cho biết "
+            "món nào cần kiểm tra thêm."
         )
     return result
 
 
 def for_meal(
-    db, session_id, meal_id, member_id, expected_revision=None, *, explain_with_llm=False
+    db,
+    session_id,
+    meal_id,
+    member_id,
+    expected_revision=None,
+    *,
+    explain_with_llm=False,
 ):
     meal, items = meal_service.nutrition_inputs(
         db, session_id, meal_id, expected_revision
@@ -237,7 +249,9 @@ def for_meal(
             "CONSENT_REQUIRED", "Consent required: store_health_profile", 403
         )
     nutrition = nutrition_service.calculate(items, include_estimates=True)
-    result = evaluate(profile, items, nutrition=nutrition) | {"revision": meal["revision"]}
+    result = evaluate(profile, items, nutrition=nutrition) | {
+        "revision": meal["revision"]
+    }
     if not result["advice"] or not explain_with_llm or expected_revision is None:
         return result
     simulated = bool(profile.get("is_simulated"))
@@ -248,7 +262,9 @@ def for_meal(
     if not consents["llm_explanation"]:
         return result | {"llmStatus": "consent_required"}
 
-    eligible = [entry for entry in result["advice"] if entry["kind"] != "insufficient_data"]
+    eligible = [
+        entry for entry in result["advice"] if entry["kind"] != "insufficient_data"
+    ]
     if not eligible:
         return result | {"llmStatus": "incomplete_nutrition"}
 

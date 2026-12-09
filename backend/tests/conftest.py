@@ -16,6 +16,9 @@ def pytest_configure(config):
         )
     from app.core.config import settings
 
+    if settings.environment == "production":
+        raise pytest.UsageError("Never run pytest with production settings")
+
     parsed = urlsplit(settings.database_url)
     if unquote(parsed.path.lstrip("/")) not in DEVELOPMENT_DATABASES:
         raise pytest.UsageError(
@@ -26,14 +29,42 @@ def pytest_configure(config):
 
 
 @pytest.fixture(autouse=True)
+def isolate_llm_configuration(monkeypatch):
+    """Never inherit real LLM endpoints or credentials from the developer .env."""
+    from app.core.config import settings
+
+    for field in (
+        "llm_provider",
+        "medical_llm_url",
+        "medical_llm_model",
+        "medical_llm_api_key",
+        "local_medical_llm_api_key",
+        "tryflama_demo_api_key",
+        "tryflama_demo_url",
+        "tryflama_demo_model",
+        "openai_base_url",
+        "openai_model",
+        "openai_api_key",
+        "openai_api_key_backup",
+        "openai_api_keys",
+    ):
+        monkeypatch.setattr(settings, field, None)
+
+
+@pytest.fixture(autouse=True)
 def rollback_integration_data(request):
     if not request.node.get_closest_marker("integration"):
         yield
         return
 
+    from app.core.config import settings
     from app.db.database import get_connection
     from app.dependencies import get_db
     from app.main import app
+
+    parsed = urlsplit(settings.database_url)
+    if parsed.hostname not in {"localhost", "127.0.0.1", "::1", "mysql"}:
+        raise pytest.UsageError("Integration tests require an isolated local MySQL")
 
     db = get_connection()
     try:

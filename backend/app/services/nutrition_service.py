@@ -57,13 +57,16 @@ def calculate(items, *, include_estimates=False):
                     if per_serving is None:
                         missing_names.append(recipe["name"])
                     else:
-                        estimated.append({
-                            "dishName": recipe["name"],
-                            "value": per_serving * float(item["reference_servings"]),
-                            "method": "reference_recipe",
-                            "sampleCount": 1,
-                            "sourceUrl": recipe["sourceUrl"],
-                        })
+                        estimated.append(
+                            {
+                                "dishName": recipe["name"],
+                                "value": per_serving
+                                * float(item["reference_servings"]),
+                                "method": "reference_recipe",
+                                "sampleCount": 1,
+                                "sourceUrl": recipe["sourceUrl"],
+                            }
+                        )
                 continue
             if not item.get("confirmed_weight_g"):
                 if include_estimates and name:
@@ -84,7 +87,11 @@ def calculate(items, *, include_estimates=False):
                     contributors.append({"dishName": name, "value": amount})
                 continue
             if include_estimates:
-                entry = estimates.get("foods", {}).get(item.get("vietfood_food_id"), {}).get(kb_key)
+                entry = (
+                    estimates.get("foods", {})
+                    .get(item.get("vietfood_food_id"), {})
+                    .get(kb_key)
+                )
                 if entry:
                     estimated.append(
                         {
@@ -94,7 +101,9 @@ def calculate(items, *, include_estimates=False):
                             / estimates["basis_g"],
                             "method": entry["method"],
                             "sampleCount": len(entry["samples"]),
-                            "sourceUrl": entry.get("sourceUrl", estimates["sources"][entry["sourceId"]]),
+                            "sourceUrl": entry.get(
+                                "sourceUrl", estimates["sources"][entry["sourceId"]]
+                            ),
                         }
                     )
                 elif name:
@@ -134,8 +143,10 @@ def portion(food, grams):
         values = vietfood.reference_recipes()[food["vietfood_food_id"]]["values"]
         return {
             key: round(values[nutrient] * float(food["reference_servings"]), 2)
-            if nutrient in values else None
-            for key, (nutrient, _, _, _) in METRICS.items() if key in KEYS
+            if nutrient in values
+            else None
+            for key, (nutrient, _, _, _) in METRICS.items()
+            if key in KEYS
         }
     result = {}
     for output, column in KEYS.items():

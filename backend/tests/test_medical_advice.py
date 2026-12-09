@@ -158,6 +158,8 @@ def test_openai_compatible_tries_backup_after_invalid_key(monkeypatch):
 
 
 def test_tryflama_demo_uses_separate_key_and_sends_only_kb_wording(monkeypatch):
+    monkeypatch.setattr(settings, "tryflama_demo_url", "https://demo.example.com/v1/chat/completions")
+    monkeypatch.setattr(settings, "tryflama_demo_model", "demo-model")
     monkeypatch.setattr(settings, "llm_provider", "tryflama_demo")
     monkeypatch.setattr(settings, "openai_api_key", SecretStr("unused-test-key"))
     monkeypatch.setattr(settings, "tryflama_demo_api_key", None)
@@ -176,10 +178,10 @@ def test_tryflama_demo_uses_separate_key_and_sends_only_kb_wording(monkeypatch):
 
     class StubModel:
         def open(self, request, timeout):
-            assert request.full_url == "https://ai.tryflama.com/v1/chat/completions"
+            assert request.full_url == "https://demo.example.com/v1/chat/completions"
             assert request.get_header("Authorization") == "Bearer synthetic-demo-key"
             payload = json.loads(request.data)
-            assert payload["model"] == "gpt-oss-120b"
+            assert payload["model"] == "demo-model"
             assert payload["response_format"] == {"type": "json_object"}
             calls.extend(json.loads(payload["messages"][-1]["content"]))
             return self
@@ -344,12 +346,19 @@ def test_ten_local_profiles_and_llm_fallback(monkeypatch):
                     "householdId": household_id,
                     "name": f"Synthetic profile {index + 1:02}",
                     "age": age,
-                    "conditions": conditions,
+                    "conditions": [code for code in conditions if code != HTN],
                     "isSimulated": True,
                 },
             )
             assert created.status_code == 201, created.text
             member = {"memberId": created.json()["data"]["memberId"]}
+            if HTN in conditions:
+                # main accepts only its current three disease groups. Historical
+                # hypertension profiles remain readable, not newly selectable.
+                db.execute(
+                    "UPDATE MEMBER SET health_conditions = %s WHERE member_id = %s",
+                    (json.dumps(conditions), member["memberId"]),
+                )
             created = client.post(
                 "/meals",
                 headers=headers,

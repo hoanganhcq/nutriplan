@@ -42,7 +42,7 @@ MEMBERS = (
         "name": "Bà Trung",
         "age": 66,
         "sex": "female",
-        "conditions": ["diabetes", "hypertension"],
+        "conditions": ["diabetes", "cardiovascular_disease"],
     },
     {"name": "Ông Thanh", "age": 70, "sex": "male", "conditions": ["kidney_disease"]},
 )
@@ -59,7 +59,7 @@ RULES = tuple(
         "threshold": threshold,
         "unit": unit,
     }
-    for condition in ("T2D", "HTN", "CKD")
+    for condition in ("T2D", "CVD", "CKD")
     for nutrient, scope, operator, threshold, unit in (
         ("sodium_mg", "meal", "lte", 800, "mg"),
         ("sodium_mg", "day", "lte", 2400, "mg"),

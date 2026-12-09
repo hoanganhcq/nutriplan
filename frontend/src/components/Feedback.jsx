@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef } from 'react';
+import { createPortal } from 'react-dom';
 
 export function Notice({ message, onClose }) {
   useEffect(() => {
@@ -16,31 +17,31 @@ export function ResourceState({ loading, error, empty, onRetry }) {
   return null;
 }
 
-export function Modal({ title, children, onClose }) {
+export function Modal({ title, children, onClose, className = '' }) {
   const modalRef = useRef(null);
   const closeRef = useRef(onClose);
   const titleId = useId();
   closeRef.current = onClose;
   useEffect(() => {
     const previousFocus = document.activeElement;
-    (modalRef.current?.querySelector('input, select, textarea') || modalRef.current?.querySelector('button'))?.focus();
+    (modalRef.current?.querySelector('input:not(:disabled), select:not(:disabled), textarea:not(:disabled)') || modalRef.current)?.focus({ preventScroll: true });
     const onKey = (event) => {
       if (event.key === 'Escape') closeRef.current();
       if (event.key !== 'Tab') return;
       const focusable = [...modalRef.current.querySelectorAll('button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href]')];
-      if (!focusable.length) return;
+      if (!focusable.length) { event.preventDefault(); modalRef.current.focus(); return; }
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
       if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
       else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
     };
     document.addEventListener('keydown', onKey);
-    return () => { document.removeEventListener('keydown', onKey); previousFocus?.focus(); };
+    return () => { document.removeEventListener('keydown', onKey); if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true }); };
   }, []);
-  return <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-    <section ref={modalRef} className="modal" role="dialog" aria-modal="true" aria-labelledby={titleId}>
+  return createPortal(<div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+    <section ref={modalRef} className={`modal ${className}`} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}>
       <div className="modal__head"><h2 id={titleId}>{title}</h2><button type="button" className="icon-button" onClick={onClose} aria-label="Đóng">×</button></div>
-      {children}
+      <div className="modal__body">{children}</div>
     </section>
-  </div>;
+  </div>, document.body);
 }

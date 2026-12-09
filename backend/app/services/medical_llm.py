@@ -5,10 +5,15 @@ from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_ope
 
 from app.core.config import settings
 
-LOCAL_HOST = "127.0.0.1"
-LOCAL_PORT = 8081
-LOCAL_URL = f"http://{LOCAL_HOST}:{LOCAL_PORT}/v1/chat/completions"
-LOCAL_MODEL = "nutriplan-local"
+LOCAL_HOST = settings.local_llm_host
+LOCAL_PORT = settings.local_llm_port
+LOCAL_MODEL = settings.local_llm_model
+
+
+def local_url():
+    host = settings.local_llm_host
+    host = f"[{host}]" if ":" in host else host
+    return f"http://{host}:{settings.local_llm_port}/v1/chat/completions"
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -24,10 +29,10 @@ def _connection():
     if settings.llm_provider == "local_llama":
         key = settings.local_medical_llm_api_key
         secret = key.get_secret_value().strip() if key else ""
-        return (LOCAL_URL, LOCAL_MODEL, (secret,)) if secret else None
+        return (local_url(), settings.local_llm_model, (secret,)) if secret else None
     if demo_only():
-        url = "https://ai.tryflama.com/v1/chat/completions"
-        model = "gpt-oss-120b"
+        url = settings.tryflama_demo_url or ""
+        model = settings.tryflama_demo_model
         keys = (settings.tryflama_demo_api_key,)
     elif settings.llm_provider == "openai_compatible":
         base_url = (settings.openai_base_url or "").rstrip("/")
@@ -42,19 +47,27 @@ def _connection():
         url = settings.medical_llm_url or ""
         model = settings.medical_llm_model
         keys = (settings.medical_llm_api_key,)
-    secrets = tuple(dict.fromkeys(
-        key.strip()
-        for value in keys if value
-        for key in value.get_secret_value().split(",")
-        if key.strip()
-    ))
+    secrets = tuple(
+        dict.fromkeys(
+            key.strip()
+            for value in keys
+            if value
+            for key in value.get_secret_value().split(",")
+            if key.strip()
+        )
+    )
     try:
         parsed = urlsplit(url)
     except ValueError:
         return None
     if (
-        secrets and model and parsed.scheme == "https" and parsed.hostname
-        and parsed.username is None and not parsed.query and not parsed.fragment
+        secrets
+        and model
+        and parsed.scheme == "https"
+        and parsed.hostname
+        and parsed.username is None
+        and not parsed.query
+        and not parsed.fragment
     ):
         return url, model, secrets
     return None
@@ -65,7 +78,7 @@ def configured():
 
 
 def explain(evidence, *, simulated=False):
-    """Compose per-rule reasons and actions from wording supported by retrieved evidence."""
+    """Compose reasons and actions supported by retrieved evidence."""
     if demo_only():
         if not simulated:
             return None
@@ -77,7 +90,7 @@ def explain(evidence, *, simulated=False):
     if connection is None:
         return None
     url, model, secrets = connection
-    local = url == LOCAL_URL
+    local = settings.llm_provider == "local_llama"
     instructions = (
         "Explain these adult meal results in Vietnamese. Use the clinical "
         "excerpts, any backend comparisons, and the permitted sentences. "
@@ -89,7 +102,8 @@ def explain(evidence, *, simulated=False):
     response_format = {"type": "json_object"}
     if local:
         instructions = (
-            "Select the best reason and action for each rule using the comparison, nutrition "
+            "Select the best reason and action for each rule using "
+            "the comparison, nutrition "
             "and clinical excerpt. The lists reasons and actions start at index 0. "
             "Return one JSON object keyed by rule ID. Each value contains the integer "
             "indices reason and action. Only select from the provided options."
@@ -109,7 +123,11 @@ def explain(evidence, *, simulated=False):
     if local:
         payload.update(max_tokens=256, temperature=0)
     body = json.dumps(payload).encode("utf-8")
-    opener = build_opener(NoRedirect(), ProxyHandler({})) if local else build_opener(NoRedirect())
+    opener = (
+        build_opener(NoRedirect(), ProxyHandler({}))
+        if local
+        else build_opener(NoRedirect())
+    )
     for secret in secrets:
         request = Request(
             url,
@@ -162,7 +180,9 @@ def _local_response_format(evidence):
 
 
 def _local_explanations(selection, evidence):
-    if not isinstance(selection, dict) or set(selection) != {rule["id"] for rule in evidence}:
+    if not isinstance(selection, dict) or set(selection) != {
+        rule["id"] for rule in evidence
+    }:
         return None
     result = {}
     for rule in evidence:
