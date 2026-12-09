@@ -106,4 +106,3 @@ export function AppProvider({ children }) {
     newSession: () => { localStorage.removeItem(SESSION_KEY); localStorage.removeItem('nutriplan.lastMeal'); setActiveId(null); bootstrap(); },
   }}>{children}</AppContext.Provider>;
 }
-

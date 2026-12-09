@@ -23,5 +23,8 @@ const body = await response.json();
 assert.equal(response.status, 201, JSON.stringify(body));
 assert.equal(body.data.status, 'draft');
 assert.equal(body.data.items.length, 0);
-assert.deepEqual(body.data.recognition, JSON.parse(process.env.TEST_EXPECTED_RECOGNITION));
+const expected = JSON.parse(process.env.TEST_EXPECTED_RECOGNITION).map(item => ({
+  ...item, dishes: item.dishes.map(dish => ({ referencePortion: false, ...dish })),
+}));
+assert.deepEqual(body.data.recognition, expected);
 console.log('LOCAL_PROXY_BACKEND_VISION_E2E_OK');

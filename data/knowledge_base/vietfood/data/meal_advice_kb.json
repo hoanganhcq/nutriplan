@@ -1,0 +1,119 @@
+{
+  "version": "1.2.0",
+  "scope": "adult_meal_education",
+  "sources": {
+    "NIN_BP": {
+      "publisher": "Viện Dinh dưỡng",
+      "title": "Thực đơn tham khảo cho người tăng huyết áp",
+      "url": "https://viendinhduong.vn/vi/nutritional-issues/benh-khong-lay-nhiem/69ba84d64bf37fcbdd0230a3",
+      "section": "Nguyên tắc dinh dưỡng cho người tăng huyết áp",
+      "checked_on": "2026-11-27"
+    },
+    "NIN_DM": {
+      "publisher": "Viện Dinh dưỡng",
+      "title": "Chất bột đường có phải là 'kẻ thù' của cân nặng?",
+      "url": "https://viendinhduong.vn/vi/article/tin-tuc/6acb2fd7315608b1750d7302",
+      "section": "Theo dõi tổng carbohydrate ở người bệnh đái tháo đường",
+      "checked_on": "2026-11-27"
+    },
+    "BM_CKD": {
+      "publisher": "Bệnh viện Bạch Mai",
+      "title": "Khuyến cáo về liệu pháp dinh dưỡng cho người mắc bệnh thận",
+      "url": "https://bachmai.gov.vn/bai-viet/khuyen-cao-ve-lieu-phap-dinh-duong-cho-nguoi-mac-benh-than?id=062f64b7-ce17-4043-bd60-db884b3a550f",
+      "section": "Dinh dưỡng theo giai đoạn bệnh thận mạn",
+      "checked_on": "2026-11-27"
+    },
+    "ADA_2026_MEALS": {
+      "publisher": "American Diabetes Association",
+      "title": "Standards of Care in Diabetes 2026",
+      "url": "https://doi.org/10.2337/dc26-S005",
+      "section": "Meal Planning, recommendations 5.13 and 5.24",
+      "checked_on": "2026-12-06"
+    },
+    "KDIGO_2024_DIET": {
+      "publisher": "KDIGO",
+      "title": "2024 Clinical Practice Guideline for the Evaluation and Management of Chronic Kidney Disease",
+      "url": "https://kdigo.org/wp-content/uploads/2024/03/KDIGO-2024-CKD-Guideline.pdf#page=92",
+      "section": "Practice Point 3.3.2, individual dietary adaptations",
+      "checked_on": "2026-12-06"
+    },
+    "AHA_SODIUM": {
+      "publisher": "American Heart Association",
+      "title": "How to Reduce Sodium in Your Diet",
+      "url": "https://www.heart.org/en/healthy-living/healthy-eating/eat-smart/sodium/how-to-reduce-sodium",
+      "section": "Preparing food at home and eating out",
+      "checked_on": "2026-12-06"
+    },
+    "BM_K": {
+      "publisher": "Bệnh viện Bạch Mai",
+      "title": "Dinh dưỡng cho người bệnh thận mạn tính điều trị bảo tồn",
+      "url": "https://bachmai.gov.vn/bai-viet/dinh-duong-cho-nguoi-benh-than-man-tinh-dieu-tri-bao-ton?id=ed4c4f1b-2b0d-56bb-1b4c-0ea5737276c5",
+      "section": "Hạn chế kali theo kết quả xét nghiệm",
+      "checked_on": "2026-11-27"
+    }
+  },
+  "rules": [
+    {
+      "id": "HTN_SODIUM",
+      "condition": "hypertension",
+      "title": "Natri và tăng huyết áp",
+      "tags": ["natri", "muối", "nước chấm"],
+      "nutrients": ["sodiumMg"],
+      "source_ids": ["NIN_BP", "AHA_SODIUM"],
+      "review_status": "source_checked",
+      "content": "Ăn nhiều natri có thể làm tăng huyết áp. Khi xem lượng natri cả ngày, cần tính cả gia vị, nước chấm và món đã chế biến.",
+      "reason_alternative": "Natri đáng theo dõi khi có tăng huyết áp vì ăn nhiều natri có thể làm tăng huyết áp. Lượng trong bữa này chỉ là một phần của tổng cả ngày.",
+      "advice": "Xem lại nước chấm, món muối và gia vị đã dùng để ghi đủ natri, rồi đối chiếu tổng cả ngày với mục tiêu đã được hướng dẫn.",
+      "short_advice": "Ghi cả phần nước chấm đã dùng và đối chiếu tổng natri trong ngày với mục tiêu đã được hướng dẫn.",
+      "action_at_reference": "Nếu cần bớt natri, thử để riêng nước chấm và dùng ít hơn ở bữa tương tự. Kiểm tra món muối và gia vị mặn trước khi quyết định đổi món.",
+      "reference": {
+        "nutrient": "sodiumMg",
+        "limit": 2000,
+        "unit": "mg",
+        "period": "day",
+        "severity_if_reached": "caution",
+        "message": "Riêng natri ước tính trong bữa này đã chạm hoặc vượt mốc tham khảo cho cả ngày ở người trưởng thành.",
+        "excluded_conditions": ["kidney_disease"]
+      }
+    },
+    {
+      "id": "DM_CARB",
+      "condition": "diabetes",
+      "title": "Carbohydrate trong khẩu phần",
+      "tags": ["carbohydrate", "đái tháo đường", "bột đường"],
+      "nutrients": ["carbG"],
+      "source_ids": ["NIN_DM", "ADA_2026_MEALS"],
+      "review_status": "source_checked",
+      "content": "Chất bột đường có thể làm đường huyết thay đổi sau ăn. Số gram của bữa này giúp bạn xem lại khẩu phần, còn mức phù hợp tùy vào kế hoạch ăn uống của từng người.",
+      "reason_alternative": "Bạn có thể dùng số gram chất bột đường để xem bữa này có phù hợp với kế hoạch ăn uống của mình. Kế hoạch đó phụ thuộc vào cách điều trị và mục tiêu cá nhân.",
+      "advice": "Nếu đã có mục tiêu cho mỗi bữa, hãy so sánh với số gram bên dưới. Khi trao đổi với đội chăm sóc, bạn có thể hỏi món nào nên giữ và nguồn chất bột đường nào nên đổi.",
+      "short_advice": "Đối chiếu số gram bên dưới với kế hoạch ăn uống của bạn. Nếu cần đổi món, hãy hỏi nguồn chất bột đường nào phù hợp với cả các bệnh đang điều trị."
+    },
+    {
+      "id": "CKD_K",
+      "condition": "kidney_disease",
+      "title": "Kali và chức năng thận",
+      "tags": ["kali", "bệnh thận mạn", "xét nghiệm"],
+      "nutrients": ["potassiumMg"],
+      "source_ids": ["BM_K", "BM_CKD", "KDIGO_2024_DIET"],
+      "review_status": "source_checked",
+      "content": "Lượng kali trong bữa là thông tin về món ăn. Việc có cần điều chỉnh kali khi có bệnh thận mạn còn tùy kết quả xét nghiệm và cách điều trị.",
+      "reason_alternative": "Lượng kali trong món ăn giúp trao đổi về khẩu phần. Để biết cần duy trì hay giảm kali khi có bệnh thận mạn, đội điều trị cần xem cả xét nghiệm và phương pháp điều trị.",
+      "advice": "Dùng số liệu kali của bữa ăn khi trao đổi với đội điều trị. Việc cần giảm hay giữ lượng kali phụ thuộc kết quả xét nghiệm và kế hoạch dinh dưỡng của bạn.",
+      "short_advice": "Trao đổi về số liệu kali cùng kết quả xét nghiệm và kế hoạch dinh dưỡng."
+    },
+    {
+      "id": "CKD_P",
+      "condition": "kidney_disease",
+      "title": "Phốt pho trong bữa ăn",
+      "tags": ["phốt pho", "bệnh thận mạn", "phụ gia"],
+      "nutrients": ["phosphorusMg"],
+      "source_ids": ["BM_CKD", "KDIGO_2024_DIET"],
+      "review_status": "source_checked",
+      "content": "Số phốt pho của bữa này giúp bạn theo dõi những gì đã ăn. Việc cần điều chỉnh bao nhiêu còn tùy giai đoạn bệnh thận và kế hoạch chăm sóc.",
+      "reason_alternative": "Phốt pho trong bữa giúp theo dõi khẩu phần khi có bệnh thận mạn. Mục tiêu phù hợp còn tùy giai đoạn bệnh và kế hoạch điều trị.",
+      "advice": "Nếu có dùng món đóng gói, xem nhãn thành phần và ghi lại phụ gia phốt phát nếu có. Mang thông tin này cùng khẩu phần đến buổi trao đổi với chuyên gia dinh dưỡng.",
+      "short_advice": "Ghi thêm phụ gia phốt phát trên nhãn món đóng gói, nếu có."
+    }
+  ]
+}

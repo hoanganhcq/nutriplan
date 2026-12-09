@@ -8,6 +8,40 @@ const env = { BACKEND_API_ORIGIN: 'https://backend.example.invalid', STAGING_ACC
 const req = (path, options = {}) => new Request(`https://frontend.example.invalid/api${path}`, options);
 const failFetch = () => { throw new Error('Unexpected upstream request'); };
 
+test('LLM nutrition and medical advice routes pass through the same-origin boundary', async () => {
+  for (const [path, method, body] of [
+    ['/meals/42/nutrition?revision=3', 'GET', undefined],
+    ['/meals/42/medical-advice', 'POST', JSON.stringify({ memberId: 2, revision: 3, explainWithLlm: true })],
+  ]) {
+    const response = await proxyRequest(req(path, { method, body,
+      headers: { authorization: 'Bearer session-token', ...(body ? { 'content-type': 'application/json' } : {}) },
+    }), { env, fetchImpl: async (url, options) => {
+      assert.equal(url, env.BACKEND_API_ORIGIN + path);
+      assert.equal(options.headers.get('authorization'), 'Bearer session-token');
+      return Response.json({ data: { revision: 3 } });
+    } });
+    assert.equal(response.status, 200);
+  }
+});
+
+test('portion region accepts multipart only and preserves its boundary', async () => {
+  const form = new FormData();
+  form.set('image', new Blob(['fixture'], { type: 'image/png' }), 'meal.png');
+  form.set('bbox', '[0,0,1,1]');
+  const result = await proxyRequest(req('/meals/42/portion-estimate', { method: 'POST', body: form }), {
+    env, fetchImpl: async (_url, options) => {
+      assert.match(options.headers.get('content-type'), /^multipart\/form-data; boundary=/);
+      assert.match(options.body.toString(), /name="bbox"/);
+      return Response.json({ data: { grams: 120 } });
+    },
+  });
+  assert.equal(result.status, 200);
+  const invalid = await proxyRequest(req('/meals/42/portion-estimate', {
+    method: 'POST', body: '{}', headers: { 'content-type': 'application/json' },
+  }), { env, fetchImpl: failFetch });
+  assert.equal(invalid.status, 415);
+});
+
 for (const [endpoint, status, payload] of [
   ['register', 201, { data: { account: { accountId: 7 }, householdId: 8 } }],
   ['login', 200, { data: { account: { accountId: 7 }, householdId: 8 } }],

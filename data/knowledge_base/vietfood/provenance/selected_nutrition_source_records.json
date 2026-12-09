@@ -53182,5 +53182,1972 @@
         "description": "Fast Foods"
       }
     }
+  },
+  {
+    "source_id": "NIN_FOOD",
+    "record": {
+      "_id": "6877a6b660d6c84e9bd5cd3f",
+      "code": "15004",
+      "name_vi": "Bánh chay",
+      "name_en": "Stuffed sticky rice balls, large",
+      "category": "Thức ăn truyền thống",
+      "categoryEn": "Traditional food",
+      "nutrition": [
+        {
+          "name": "Chất đạm",
+          "name_en": "Protein",
+          "value": 3.3,
+          "unit": "g",
+          "key": "protein"
+        },
+        {
+          "name": "Chất béo (Fat)",
+          "name_en": "Total lipid (Fat)",
+          "value": 3.1,
+          "unit": "g",
+          "key": "total-lipid-fat"
+        },
+        {
+          "name": "Chất bột đường",
+          "name_en": "Carbohydrate by difference",
+          "value": 28.71,
+          "unit": "g",
+          "key": "carbohydrate-by-difference"
+        },
+        {
+          "name": "Chất xơ",
+          "name_en": "Fibre, total dietary",
+          "value": 0.4,
+          "unit": "g",
+          "key": "fibre-total-dietary"
+        },
+        {
+          "name": "Canxi",
+          "name_en": "Ca",
+          "value": 12.2,
+          "unit": "mg",
+          "key": "ca"
+        },
+        {
+          "name": "Sắt",
+          "name_en": "Fe",
+          "value": 0.78,
+          "unit": "mg",
+          "key": "fe"
+        },
+        {
+          "name": "Kẽm",
+          "name_en": "Zn",
+          "value": 0.32,
+          "unit": "mg",
+          "key": "zn"
+        },
+        {
+          "name": "Nước",
+          "name_en": "Water",
+          "value": 64.7,
+          "unit": "g",
+          "key": "water"
+        },
+        {
+          "name": "Ash",
+          "name_en": "Ash",
+          "value": 0.19,
+          "unit": "g",
+          "key": "ash"
+        },
+        {
+          "name": "Photpho",
+          "name_en": "P",
+          "value": 26.4,
+          "unit": "mg",
+          "key": "p"
+        }
+      ],
+      "energy": 156
+    }
+  },
+  {
+    "source_id": "NIN_FOOD",
+    "record": {
+      "_id": "6877a6b660d6c84e9bd5cd4d",
+      "code": "15018",
+      "name_vi": "Bánh khoai",
+      "name_en": "Cake made of sweet potato meal (mixed with rice flour",
+      "category": "Thức ăn truyền thống",
+      "categoryEn": "Traditional food",
+      "nutrition": [
+        {
+          "name": "Chất đạm",
+          "name_en": "Protein",
+          "value": 4.1,
+          "unit": "g",
+          "key": "protein"
+        },
+        {
+          "name": "Chất béo (Fat)",
+          "name_en": "Total lipid (Fat)",
+          "value": 1.6,
+          "unit": "g",
+          "key": "total-lipid-fat"
+        },
+        {
+          "name": "Chất bột đường",
+          "name_en": "Carbohydrate by difference",
+          "value": 27.64,
+          "unit": "g",
+          "key": "carbohydrate-by-difference"
+        },
+        {
+          "name": "Chất xơ",
+          "name_en": "Fibre, total dietary",
+          "value": 0.5,
+          "unit": "g",
+          "key": "fibre-total-dietary"
+        },
+        {
+          "name": "Canxi",
+          "name_en": "Ca",
+          "value": 4.7,
+          "unit": "mg",
+          "key": "ca"
+        },
+        {
+          "name": "Sắt",
+          "name_en": "Fe",
+          "value": 1.05,
+          "unit": "mg",
+          "key": "fe"
+        },
+        {
+          "name": "Kẽm",
+          "name_en": "Zn",
+          "value": 0.57,
+          "unit": "mg",
+          "key": "zn"
+        },
+        {
+          "name": "Nước",
+          "name_en": "Water",
+          "value": 65.5,
+          "unit": "g",
+          "key": "water"
+        },
+        {
+          "name": "Ash",
+          "name_en": "Ash",
+          "value": 1.16,
+          "unit": "g",
+          "key": "ash"
+        },
+        {
+          "name": "Photpho",
+          "name_en": "P",
+          "value": 69.5,
+          "unit": "mg",
+          "key": "p"
+        }
+      ],
+      "energy": 141
+    }
+  },
+  {
+    "source_id": "NIN_FOOD",
+    "record": {
+      "_id": "6877a6b660d6c84e9bd5cd4e",
+      "code": "15019",
+      "name_vi": "Bánh khoái",
+      "name_en": "Plain rice flan",
+      "category": "Thức ăn truyền thống",
+      "categoryEn": "Traditional food",
+      "nutrition": [
+        {
+          "name": "Chất đạm",
+          "name_en": "Protein",
+          "value": 0.6,
+          "unit": "g",
+          "key": "protein"
+        },
+        {
+          "name": "Chất béo (Fat)",
+          "name_en": "Total lipid (Fat)",
+          "value": 10.2,
+          "unit": "g",
+          "key": "total-lipid-fat"
+        },
+        {
+          "name": "Chất bột đường",
+          "name_en": "Carbohydrate by difference",
+          "value": 16.26,
+          "unit": "g",
+          "key": "carbohydrate-by-difference"
+        },
+        {
+          "name": "Chất xơ",
+          "name_en": "Fibre, total dietary",
+          "value": 3,
+          "unit": "g",
+          "key": "fibre-total-dietary"
+        },
+        {
+          "name": "Canxi",
+          "name_en": "Ca",
+          "value": 82.3,
+          "unit": "mg",
+          "key": "ca"
+        },
+        {
+          "name": "Sắt",
+          "name_en": "Fe",
+          "value": 1.48,
+          "unit": "mg",
+          "key": "fe"
+        },
+        {
+          "name": "Kẽm",
+          "name_en": "Zn",
+          "value": 0.22,
+          "unit": "mg",
+          "key": "zn"
+        },
+        {
+          "name": "Nước",
+          "name_en": "Water",
+          "value": 72.1,
+          "unit": "g",
+          "key": "water"
+        },
+        {
+          "name": "Ash",
+          "name_en": "Ash",
+          "value": 0.84,
+          "unit": "g",
+          "key": "ash"
+        },
+        {
+          "name": "Photpho",
+          "name_en": "P",
+          "value": 38.6,
+          "unit": "mg",
+          "key": "p"
+        }
+      ],
+      "energy": 159
+    }
+  },
+  {
+    "source_id": "NIN_FOOD",
+    "record": {
+      "_id": "6877a6b660d6c84e9bd5cd57",
+      "code": "15028",
+      "name_vi": "Bánh phu thê (su sê, xu xuê)",
+      "name_en": "Yellow-coloured wedding pastry",
+      "category": "Thức ăn truyền thống",
+      "categoryEn": "Traditional food",
+      "nutrition": [
+        {
+          "name": "Chất đạm",
+          "name_en": "Protein",
+          "value": 2.1,
+          "unit": "g",
+          "key": "protein"
+        },
+        {
+          "name": "Chất béo (Fat)",
+          "name_en": "Total lipid (Fat)",
+          "value": 1.3,
+          "unit": "g",
+          "key": "total-lipid-fat"
+        },
+        {
+          "name": "Chất bột đường",
+          "name_en": "Carbohydrate by difference",
+          "value": 41.1,
+          "unit": "g",
+          "key": "carbohydrate-by-difference"
+        },
+        {
+          "name": "Chất xơ",
+          "name_en": "Fibre, total dietary",
+          "value": 1,
+          "unit": "g",
+          "key": "fibre-total-dietary"
+        },
+        {
+          "name": "Canxi",
+          "name_en": "Ca",
+          "value": 12.8,
+          "unit": "mg",
+          "key": "ca"
+        },
+        {
+          "name": "Sắt",
+          "name_en": "Fe",
+          "value": 1.21,
+          "unit": "mg",
+          "key": "fe"
+        },
+        {
+          "name": "Kẽm",
+          "name_en": "Zn",
+          "value": 0.2,
+          "unit": "mg",
+          "key": "zn"
+        },
+        {
+          "name": "Nước",
+          "name_en": "Water",
+          "value": 54.8,
+          "unit": "g",
+          "key": "water"
+        },
+        {
+          "name": "Ash",
+          "name_en": "Ash",
+          "value": 0.7,
+          "unit": "g",
+          "key": "ash"
+        },
+        {
+          "name": "Photpho",
+          "name_en": "P",
+          "value": 20.4,
+          "unit": "mg",
+          "key": "p"
+        }
+      ],
+      "energy": 185
+    }
+  },
+  {
+    "source_id": "NIN_FOOD",
+    "record": {
+      "_id": "6877a6b660d6c84e9bd5cd6a",
+      "code": "15047",
+      "name_vi": "Chè cốm",
+      "name_en": "Sweets gruel with young rice",
+      "category": "Thức ăn truyền thống",
+      "categoryEn": "Traditional food",
+      "nutrition": [
+        {
+          "name": "Chất đạm",
+          "name_en": "Protein",
+          "value": 0.23,
+          "unit": "g",
+          "key": "protein"
+        },
+        {
+          "name": "Chất béo (Fat)",
+          "name_en": "Total lipid (Fat)",
+          "value": 0.32,
+          "unit": "g",
+          "key": "total-lipid-fat"
+        },
+        {
+          "name": "Chất bột đường",
+          "name_en": "Carbohydrate by difference",
+          "value": 19.04,
+          "unit": "g",
+          "key": "carbohydrate-by-difference"
+        },
+        {
+          "name": "Chất xơ",
+          "name_en": "Fibre, total dietary",
+          "value": 0,
+          "unit": "g",
+          "key": "fibre-total-dietary"
+        },
+        {
+          "name": "Canxi",
+          "name_en": "Ca",
+          "value": 54.2,
+          "unit": "mg",
+          "key": "ca"
+        },
+        {
+          "name": "Sắt",
+          "name_en": "Fe",
+          "value": 0.34,
+          "unit": "mg",
+          "key": "fe"
+        },
+        {
+          "name": "Kẽm",
+          "name_en": "Zn",
+          "value": 0.13,
+          "unit": "mg",
+          "key": "zn"
+        },
+        {
+          "name": "Nước",
+          "name_en": "Water",
+          "value": 80.4,
+          "unit": "g",
+          "key": "water"
+        },
+        {
+          "name": "Ash",
+          "name_en": "Ash",
+          "value": 0.01,
+          "unit": "g",
+          "key": "ash"
+        },
+        {
+          "name": "Photpho",
+          "name_en": "P",
+          "value": 6.1,
+          "unit": "mg",
+          "key": "p"
+        }
+      ],
+      "energy": 80
+    }
+  },
+  {
+    "source_id": "NIN_FOOD",
+    "record": {
+      "_id": "6877a6b660d6c84e9bd5cd6f",
+      "code": "15052",
+      "name_vi": "Chè khoai sọ",
+      "name_en": "Sweets gruel with taro",
+      "category": "Thức ăn truyền thống",
+      "categoryEn": "Traditional food",
+      "nutrition": [
+        {
+          "name": "Chất đạm",
+          "name_en": "Protein",
+          "value": 0.78,
+          "unit": "g",
+          "key": "protein"
+        },
+        {
+          "name": "Chất béo (Fat)",
+          "name_en": "Total lipid (Fat)",
+          "value": 0.42,
+          "unit": "g",
+          "key": "total-lipid-fat"
+        },
+        {
+          "name": "Chất bột đường",
+          "name_en": "Carbohydrate by difference",
+          "value": 19.05,
+          "unit": "g",
+          "key": "carbohydrate-by-difference"
+        },
+        {
+          "name": "Chất xơ",
+          "name_en": "Fibre, total dietary",
+          "value": 0.1,
+          "unit": "g",
+          "key": "fibre-total-dietary"
+        },
+        {
+          "name": "Canxi",
+          "name_en": "Ca",
+          "value": 63.8,
+          "unit": "mg",
+          "key": "ca"
+        },
+        {
+          "name": "Sắt",
+          "name_en": "Fe",
+          "value": 0.76,
+          "unit": "mg",
+          "key": "fe"
+        },
+        {
+          "name": "Kẽm",
+          "name_en": "Zn",
+          "value": 0.39,
+          "unit": "mg",
+          "key": "zn"
+        },
+        {
+          "name": "Nước",
+          "name_en": "Water",
+          "value": 79.3,
+          "unit": "g",
+          "key": "water"
+        },
+        {
+          "name": "Ash",
+          "name_en": "Ash",
+          "value": 0.45,
+          "unit": "g",
+          "key": "ash"
+        },
+        {
+          "name": "Photpho",
+          "name_en": "P",
+          "value": 13.8,
+          "unit": "mg",
+          "key": "p"
+        }
+      ],
+      "energy": 83
+    }
+  },
+  {
+    "source_id": "NIN_FOOD",
+    "record": {
+      "_id": "6877a6b660d6c84e9bd5cd71",
+      "code": "15054",
+      "name_vi": "Chè sắn",
+      "name_en": "Sweets gruel with Kudzu root",
+      "category": "Thức ăn truyền thống",
+      "categoryEn": "Traditional food",
+      "nutrition": [
+        {
+          "name": "Chất đạm",
+          "name_en": "Protein",
+          "value": 0.57,
+          "unit": "g",
+          "key": "protein"
+        },
+        {
+          "name": "Chất béo (Fat)",
+          "name_en": "Total lipid (Fat)",
+          "value": 0.73,
+          "unit": "g",
+          "key": "total-lipid-fat"
+        },
+        {
+          "name": "Chất bột đường",
+          "name_en": "Carbohydrate by difference",
+          "value": 19.24,
+          "unit": "g",
+          "key": "carbohydrate-by-difference"
+        },
+        {
+          "name": "Chất xơ",
+          "name_en": "Fibre, total dietary",
+          "value": 0.1,
+          "unit": "g",
+          "key": "fibre-total-dietary"
+        },
+        {
+          "name": "Canxi",
+          "name_en": "Ca",
+          "value": 32.3,
+          "unit": "mg",
+          "key": "ca"
+        },
+        {
+          "name": "Sắt",
+          "name_en": "Fe",
+          "value": 1.41,
+          "unit": "mg",
+          "key": "fe"
+        },
+        {
+          "name": "Kẽm",
+          "name_en": "Zn",
+          "value": 0.24,
+          "unit": "mg",
+          "key": "zn"
+        },
+        {
+          "name": "Nước",
+          "name_en": "Water",
+          "value": 79.2,
+          "unit": "g",
+          "key": "water"
+        },
+        {
+          "name": "Ash",
+          "name_en": "Ash",
+          "value": 0.26,
+          "unit": "g",
+          "key": "ash"
+        },
+        {
+          "name": "Photpho",
+          "name_en": "P",
+          "value": 6.7,
+          "unit": "mg",
+          "key": "p"
+        }
+      ],
+      "energy": 86
+    }
+  },
+  {
+    "source_id": "NIN_FOOD",
+    "record": {
+      "_id": "6877a6b660d6c84e9bd5cb99",
+      "code": "4127",
+      "name_vi": "Nấm hương, tươi",
+      "name_en": "Mushroom, shiitake, raw",
+      "category": "Rau, quả, củ dùng làm rau",
+      "categoryEn": "Vegetables, fruits, tubers used as vegetables",
+      "nutrition": [
+        {
+          "name": "Chất đạm",
+          "name_en": "Protein",
+          "value": 5.5,
+          "unit": "g",
+          "key": "protein"
+        },
+        {
+          "name": "Chất béo (Fat)",
+          "name_en": "Total lipid (Fat)",
+          "value": 0.5,
+          "unit": "g",
+          "key": "total-lipid-fat"
+        },
+        {
+          "name": "Chất bột đường",
+          "name_en": "Carbohydrate by difference",
+          "value": 6.1,
+          "unit": "g",
+          "key": "carbohydrate-by-difference"
+        },
+        {
+          "name": "Chất xơ",
+          "name_en": "Fibre, total dietary",
+          "value": 3,
+          "unit": "g",
+          "key": "fibre-total-dietary"
+        },
+        {
+          "name": "Canxi",
+          "name_en": "Ca",
+          "value": 27,
+          "unit": "mg",
+          "key": "ca"
+        },
+        {
+          "name": "Sắt",
+          "name_en": "Fe",
+          "value": 5.2,
+          "unit": "mg",
+          "key": "fe"
+        },
+        {
+          "name": "Nước",
+          "name_en": "Water",
+          "value": 87,
+          "unit": "g",
+          "key": "water"
+        },
+        {
+          "name": "Ash",
+          "name_en": "Ash",
+          "value": 0.9,
+          "unit": "g",
+          "key": "ash"
+        },
+        {
+          "name": "Photpho",
+          "name_en": "P",
+          "value": 89,
+          "unit": "mg",
+          "key": "p"
+        }
+      ],
+      "energy": 51
+    }
+  },
+  {
+    "source_id": "NIN_FOOD",
+    "record": {
+      "_id": "6877a6b660d6c84e9bd5cb9a",
+      "code": "4128",
+      "name_vi": "Nấm mỡ (Nấm tây), tươi",
+      "name_en": "Common mushroom, table mushroom, raw",
+      "category": "Rau, quả, củ dùng làm rau",
+      "categoryEn": "Vegetables, fruits, tubers used as vegetables",
+      "nutrition": [
+        {
+          "name": "Chất đạm",
+          "name_en": "Protein",
+          "value": 4,
+          "unit": "g",
+          "key": "protein"
+        },
+        {
+          "name": "Chất béo (Fat)",
+          "name_en": "Total lipid (Fat)",
+          "value": 0.3,
+          "unit": "g",
+          "key": "total-lipid-fat"
+        },
+        {
+          "name": "Chất bột đường",
+          "name_en": "Carbohydrate by difference",
+          "value": 4.5,
+          "unit": "g",
+          "key": "carbohydrate-by-difference"
+        },
+        {
+          "name": "Chất xơ",
+          "name_en": "Fibre, total dietary",
+          "value": 1.1,
+          "unit": "g",
+          "key": "fibre-total-dietary"
+        },
+        {
+          "name": "Vit A-RAE",
+          "name_en": "Vit A-RAE",
+          "value": 0.83,
+          "unit": "mcg",
+          "key": "vit-a-rae"
+        },
+        {
+          "name": "ß-carotene",
+          "name_en": "ß-carotene",
+          "value": 10,
+          "unit": "mcg",
+          "key": "carotene"
+        },
+        {
+          "name": "Vit C",
+          "name_en": "Vit C",
+          "value": 4,
+          "unit": "mg",
+          "key": "vit-c"
+        },
+        {
+          "name": "Canxi",
+          "name_en": "Ca",
+          "value": 28,
+          "unit": "mg",
+          "key": "ca"
+        },
+        {
+          "name": "Sắt",
+          "name_en": "Fe",
+          "value": 1.3,
+          "unit": "mg",
+          "key": "fe"
+        },
+        {
+          "name": "Natri",
+          "name_en": "Na",
+          "value": 12,
+          "unit": "mg",
+          "key": "na"
+        },
+        {
+          "name": "Kali",
+          "name_en": "K",
+          "value": 322,
+          "unit": "mg",
+          "key": "k"
+        },
+        {
+          "name": "Kẽm",
+          "name_en": "Zn",
+          "value": 0.3,
+          "unit": "mg",
+          "key": "zn"
+        },
+        {
+          "name": "Nước",
+          "name_en": "Water",
+          "value": 90.4,
+          "unit": "g",
+          "key": "water"
+        },
+        {
+          "name": "Tryptophan",
+          "name_en": "Tryptophan",
+          "value": 25,
+          "unit": "mg",
+          "key": "tryptophan"
+        },
+        {
+          "name": "Threonine",
+          "name_en": "Threonine",
+          "value": 90,
+          "unit": "mg",
+          "key": "threonine"
+        },
+        {
+          "name": "Isoleucine",
+          "name_en": "Isoleucine",
+          "value": 95,
+          "unit": "mg",
+          "key": "isoleucine"
+        },
+        {
+          "name": "Leucine",
+          "name_en": "Leucine",
+          "value": 206,
+          "unit": "mg",
+          "key": "leucine"
+        },
+        {
+          "name": "Lysine",
+          "name_en": "Lysine",
+          "value": 259,
+          "unit": "mg",
+          "key": "lysine"
+        },
+        {
+          "name": "Methionine",
+          "name_en": "Methionine",
+          "value": 62,
+          "unit": "mg",
+          "key": "methionine"
+        },
+        {
+          "name": "Cystine",
+          "name_en": "Cystine",
+          "value": 105,
+          "unit": "mg",
+          "key": "cystine"
+        },
+        {
+          "name": "Phenylalanine",
+          "name_en": "Phenylalanine",
+          "value": 92,
+          "unit": "mg",
+          "key": "phenylalanine"
+        },
+        {
+          "name": "Tyrosine",
+          "name_en": "Tyrosine",
+          "value": 90,
+          "unit": "mg",
+          "key": "tyrosine"
+        },
+        {
+          "name": "Valine",
+          "name_en": "Valine",
+          "value": 71,
+          "unit": "mg",
+          "key": "valine"
+        },
+        {
+          "name": "Arginine",
+          "name_en": "Arginine",
+          "value": 112,
+          "unit": "mg",
+          "key": "arginine"
+        },
+        {
+          "name": "Histidine",
+          "name_en": "Histidine",
+          "value": 121,
+          "unit": "mg",
+          "key": "histidine"
+        },
+        {
+          "name": "Alanine",
+          "name_en": "Alanine",
+          "value": 121,
+          "unit": "mg",
+          "key": "alanine"
+        },
+        {
+          "name": "Axit Aspartic",
+          "name_en": "Aspartic acid",
+          "value": 228,
+          "unit": "mg",
+          "key": "aspartic-acid"
+        },
+        {
+          "name": "Axit Glutamic",
+          "name_en": "Glutamic acid",
+          "value": 342,
+          "unit": "mg",
+          "key": "glutamic-acid"
+        },
+        {
+          "name": "Glycine",
+          "name_en": "Glycine",
+          "value": 91,
+          "unit": "mg",
+          "key": "glycine"
+        },
+        {
+          "name": "Proline",
+          "name_en": "Proline",
+          "value": 115,
+          "unit": "mg",
+          "key": "proline"
+        },
+        {
+          "name": "Serine",
+          "name_en": "Serine",
+          "value": 100,
+          "unit": "mg",
+          "key": "serine"
+        },
+        {
+          "name": "Ash",
+          "name_en": "Ash",
+          "value": 0.8,
+          "unit": "g",
+          "key": "ash"
+        },
+        {
+          "name": "Magie",
+          "name_en": "Mg",
+          "value": 14,
+          "unit": "mg",
+          "key": "mg"
+        },
+        {
+          "name": "Photpho",
+          "name_en": "P",
+          "value": 80,
+          "unit": "mg",
+          "key": "p"
+        },
+        {
+          "name": "Đồng",
+          "name_en": "Cu",
+          "value": 1.79,
+          "unit": "mg",
+          "key": "cu"
+        },
+        {
+          "name": "Mangan",
+          "name_en": "Mn",
+          "value": 0.1,
+          "unit": "mg",
+          "key": "mn"
+        },
+        {
+          "name": "Selen",
+          "name_en": "Se",
+          "value": 13,
+          "unit": "mcg",
+          "key": "se"
+        },
+        {
+          "name": "Vitamin B1 (Thiamin)",
+          "name_en": "Thiamin",
+          "value": 0.11,
+          "unit": "mg",
+          "key": "thiamin"
+        },
+        {
+          "name": "Vitamin B2 (Riboflavin)",
+          "name_en": "Riboflavin",
+          "value": 0.16,
+          "unit": "mg",
+          "key": "riboflavin"
+        },
+        {
+          "name": "Vitamin B3 (Niacin)",
+          "name_en": "Niacin",
+          "value": 3.3,
+          "unit": "mg",
+          "key": "niacin"
+        }
+      ],
+      "energy": 37
+    }
+  },
+  {
+    "source_id": "NIN_FOOD",
+    "record": {
+      "_id": "6877a6b660d6c84e9bd5cb9b",
+      "code": "4129",
+      "name_vi": "Nấm rơm, tươi",
+      "name_en": "Straw mushroom, raw",
+      "category": "Rau, quả, củ dùng làm rau",
+      "categoryEn": "Vegetables, fruits, tubers used as vegetables",
+      "nutrition": [
+        {
+          "name": "Chất đạm",
+          "name_en": "Protein",
+          "value": 3.6,
+          "unit": "g",
+          "key": "protein"
+        },
+        {
+          "name": "Chất béo (Fat)",
+          "name_en": "Total lipid (Fat)",
+          "value": 3.2,
+          "unit": "g",
+          "key": "total-lipid-fat"
+        },
+        {
+          "name": "Chất bột đường",
+          "name_en": "Carbohydrate by difference",
+          "value": 4.5,
+          "unit": "g",
+          "key": "carbohydrate-by-difference"
+        },
+        {
+          "name": "Chất xơ",
+          "name_en": "Fibre, total dietary",
+          "value": 1.1,
+          "unit": "g",
+          "key": "fibre-total-dietary"
+        },
+        {
+          "name": "Vit C",
+          "name_en": "Vit C",
+          "value": 2,
+          "unit": "mg",
+          "key": "vit-c"
+        },
+        {
+          "name": "Canxi",
+          "name_en": "Ca",
+          "value": 28,
+          "unit": "mg",
+          "key": "ca"
+        },
+        {
+          "name": "Sắt",
+          "name_en": "Fe",
+          "value": 1.2,
+          "unit": "mg",
+          "key": "fe"
+        },
+        {
+          "name": "Nước",
+          "name_en": "Water",
+          "value": 87.9,
+          "unit": "g",
+          "key": "water"
+        },
+        {
+          "name": "Ash",
+          "name_en": "Ash",
+          "value": 0.8,
+          "unit": "g",
+          "key": "ash"
+        },
+        {
+          "name": "Photpho",
+          "name_en": "P",
+          "value": 80,
+          "unit": "mg",
+          "key": "p"
+        },
+        {
+          "name": "Vitamin B1 (Thiamin)",
+          "name_en": "Thiamin",
+          "value": 0.12,
+          "unit": "mg",
+          "key": "thiamin"
+        },
+        {
+          "name": "Vitamin B2 (Riboflavin)",
+          "name_en": "Riboflavin",
+          "value": 0.33,
+          "unit": "mg",
+          "key": "riboflavin"
+        },
+        {
+          "name": "Vitamin B3 (Niacin)",
+          "name_en": "Niacin",
+          "value": 9.1,
+          "unit": "mg",
+          "key": "niacin"
+        }
+      ],
+      "energy": 61
+    }
+  },
+  {
+    "source_id": "NIN_FOOD",
+    "record": {
+      "_id": "6877a6b660d6c84e9bd5cb9c",
+      "code": "4130",
+      "name_vi": "Nấm thường, tươi",
+      "name_en": "Gilled mushroom, meadow mushroom, raw",
+      "category": "Rau, quả, củ dùng làm rau",
+      "categoryEn": "Vegetables, fruits, tubers used as vegetables",
+      "nutrition": [
+        {
+          "name": "Chất đạm",
+          "name_en": "Protein",
+          "value": 4.6,
+          "unit": "g",
+          "key": "protein"
+        },
+        {
+          "name": "Chất béo (Fat)",
+          "name_en": "Total lipid (Fat)",
+          "value": 0.8,
+          "unit": "g",
+          "key": "total-lipid-fat"
+        },
+        {
+          "name": "Chất bột đường",
+          "name_en": "Carbohydrate by difference",
+          "value": 5.7,
+          "unit": "g",
+          "key": "carbohydrate-by-difference"
+        },
+        {
+          "name": "Chất xơ",
+          "name_en": "Fibre, total dietary",
+          "value": 3.5,
+          "unit": "g",
+          "key": "fibre-total-dietary"
+        },
+        {
+          "name": "Vit A-RAE",
+          "name_en": "Vit A-RAE",
+          "value": 0.83,
+          "unit": "mcg",
+          "key": "vit-a-rae"
+        },
+        {
+          "name": "ß-carotene",
+          "name_en": "ß-carotene",
+          "value": 10,
+          "unit": "mcg",
+          "key": "carotene"
+        },
+        {
+          "name": "Vit C",
+          "name_en": "Vit C",
+          "value": 6,
+          "unit": "mg",
+          "key": "vit-c"
+        },
+        {
+          "name": "Canxi",
+          "name_en": "Ca",
+          "value": 2.3,
+          "unit": "mg",
+          "key": "ca"
+        },
+        {
+          "name": "Sắt",
+          "name_en": "Fe",
+          "value": 0.7,
+          "unit": "mg",
+          "key": "fe"
+        },
+        {
+          "name": "Natri",
+          "name_en": "Na",
+          "value": 5,
+          "unit": "mg",
+          "key": "na"
+        },
+        {
+          "name": "Kali",
+          "name_en": "K",
+          "value": 318,
+          "unit": "mg",
+          "key": "k"
+        },
+        {
+          "name": "Kẽm",
+          "name_en": "Zn",
+          "value": 0.52,
+          "unit": "mg",
+          "key": "zn"
+        },
+        {
+          "name": "Nước",
+          "name_en": "Water",
+          "value": 88,
+          "unit": "g",
+          "key": "water"
+        },
+        {
+          "name": "Tryptophan",
+          "name_en": "Tryptophan",
+          "value": 35,
+          "unit": "mg",
+          "key": "tryptophan"
+        },
+        {
+          "name": "Threonine",
+          "name_en": "Threonine",
+          "value": 107,
+          "unit": "mg",
+          "key": "threonine"
+        },
+        {
+          "name": "Isoleucine",
+          "name_en": "Isoleucine",
+          "value": 76,
+          "unit": "mg",
+          "key": "isoleucine"
+        },
+        {
+          "name": "Leucine",
+          "name_en": "Leucine",
+          "value": 120,
+          "unit": "mg",
+          "key": "leucine"
+        },
+        {
+          "name": "Lysine",
+          "name_en": "Lysine",
+          "value": 107,
+          "unit": "mg",
+          "key": "lysine"
+        },
+        {
+          "name": "Methionine",
+          "name_en": "Methionine",
+          "value": 31,
+          "unit": "mg",
+          "key": "methionine"
+        },
+        {
+          "name": "Cystine",
+          "name_en": "Cystine",
+          "value": 12,
+          "unit": "mg",
+          "key": "cystine"
+        },
+        {
+          "name": "Phenylalanine",
+          "name_en": "Phenylalanine",
+          "value": 85,
+          "unit": "mg",
+          "key": "phenylalanine"
+        },
+        {
+          "name": "Tyrosine",
+          "name_en": "Tyrosine",
+          "value": 44,
+          "unit": "mg",
+          "key": "tyrosine"
+        },
+        {
+          "name": "Valine",
+          "name_en": "Valine",
+          "value": 232,
+          "unit": "mg",
+          "key": "valine"
+        },
+        {
+          "name": "Arginine",
+          "name_en": "Arginine",
+          "value": 78,
+          "unit": "mg",
+          "key": "arginine"
+        },
+        {
+          "name": "Histidine",
+          "name_en": "Histidine",
+          "value": 57,
+          "unit": "mg",
+          "key": "histidine"
+        },
+        {
+          "name": "Alanine",
+          "name_en": "Alanine",
+          "value": 199,
+          "unit": "mg",
+          "key": "alanine"
+        },
+        {
+          "name": "Axit Aspartic",
+          "name_en": "Aspartic acid",
+          "value": 195,
+          "unit": "mg",
+          "key": "aspartic-acid"
+        },
+        {
+          "name": "Axit Glutamic",
+          "name_en": "Glutamic acid",
+          "value": 343,
+          "unit": "mg",
+          "key": "glutamic-acid"
+        },
+        {
+          "name": "Glycine",
+          "name_en": "Glycine",
+          "value": 92,
+          "unit": "mg",
+          "key": "glycine"
+        },
+        {
+          "name": "Proline",
+          "name_en": "Proline",
+          "value": 76,
+          "unit": "mg",
+          "key": "proline"
+        },
+        {
+          "name": "Serine",
+          "name_en": "Serine",
+          "value": 94,
+          "unit": "mg",
+          "key": "serine"
+        },
+        {
+          "name": "Axit béo bão hòa tổng số",
+          "name_en": "Fatty acids, total saturated",
+          "value": 0.05,
+          "unit": "g",
+          "key": "fatty-acids-total-saturated"
+        },
+        {
+          "name": "C16:0",
+          "name_en": "C16:0",
+          "value": 0.04,
+          "unit": "g",
+          "key": "c16-0"
+        },
+        {
+          "name": "C18:0",
+          "name_en": "C18:0",
+          "value": 0.01,
+          "unit": "g",
+          "key": "c18-0"
+        },
+        {
+          "name": "Axit béo không bão hòa đa tổng số",
+          "name_en": "Fatty acids, total polyunsaturated",
+          "value": 0.16,
+          "unit": "g",
+          "key": "fatty-acids-total-polyunsaturated"
+        },
+        {
+          "name": "C 18:2, cis, n-6 (Linoleic Acid)",
+          "name_en": "C 18:2, cis, n-6 (Linoleic Acid)",
+          "value": 0.16,
+          "unit": "g",
+          "key": "c-18-2-cis-n-6-linoleic-acid"
+        },
+        {
+          "name": "Sugars, total",
+          "name_en": "Sugars, total",
+          "value": 1.65,
+          "unit": "g",
+          "key": "sugars-total"
+        },
+        {
+          "name": "Ash",
+          "name_en": "Ash",
+          "value": 0.9,
+          "unit": "g",
+          "key": "ash"
+        },
+        {
+          "name": "Magie",
+          "name_en": "Mg",
+          "value": 9,
+          "unit": "mg",
+          "key": "mg"
+        },
+        {
+          "name": "Photpho",
+          "name_en": "P",
+          "value": 59,
+          "unit": "mg",
+          "key": "p"
+        },
+        {
+          "name": "Đồng",
+          "name_en": "Cu",
+          "value": 0.32,
+          "unit": "mg",
+          "key": "cu"
+        },
+        {
+          "name": "Mangan",
+          "name_en": "Mn",
+          "value": 0.05,
+          "unit": "mg",
+          "key": "mn"
+        },
+        {
+          "name": "Selen",
+          "name_en": "Se",
+          "value": 9.3,
+          "unit": "mcg",
+          "key": "se"
+        },
+        {
+          "name": "Vit D (D2 +D3)",
+          "name_en": "Vit D (D2 +D3)",
+          "value": 1.9,
+          "unit": "mcg",
+          "key": "vit-d-d2-d3"
+        },
+        {
+          "name": "Vit E",
+          "name_en": "Vit E",
+          "value": 0.01,
+          "unit": "mg",
+          "key": "vit-e"
+        },
+        {
+          "name": "Vitamin B1 (Thiamin)",
+          "name_en": "Thiamin",
+          "value": 0.25,
+          "unit": "mg",
+          "key": "thiamin"
+        },
+        {
+          "name": "Vitamin B2 (Riboflavin)",
+          "name_en": "Riboflavin",
+          "value": 0.3,
+          "unit": "mg",
+          "key": "riboflavin"
+        },
+        {
+          "name": "Vitamin B3 (Niacin)",
+          "name_en": "Niacin",
+          "value": 5.2,
+          "unit": "mg",
+          "key": "niacin"
+        },
+        {
+          "name": "Vitamin B5 (axit pantothenic)",
+          "name_en": "Pantothenic acid",
+          "value": 1.5,
+          "unit": "mg",
+          "key": "pantothenic-acid"
+        },
+        {
+          "name": "Vit B6",
+          "name_en": "Vit B6",
+          "value": 0.1,
+          "unit": "mg",
+          "key": "vit-b6"
+        },
+        {
+          "name": "Folate tổng số",
+          "name_en": "Folate, total",
+          "value": 16,
+          "unit": "mcg",
+          "key": "folate-total"
+        },
+        {
+          "name": "Folate, food",
+          "name_en": "Folate, food",
+          "value": 16,
+          "unit": "mcg",
+          "key": "folate-food"
+        }
+      ],
+      "energy": 48
+    }
+  },
+  {
+    "source_id": "NIN_FOOD",
+    "record": {
+      "_id": "6877a6b660d6c84e9bd5cb9e",
+      "code": "4133",
+      "name_vi": "Nấm kim châm",
+      "name_en": "Mushroom, small and tall, raw",
+      "category": "Rau, quả, củ dùng làm rau",
+      "categoryEn": "Vegetables, fruits, tubers used as vegetables",
+      "nutrition": [
+        {
+          "name": "Chất đạm",
+          "name_en": "Protein",
+          "value": 2.66,
+          "unit": "g",
+          "key": "protein"
+        },
+        {
+          "name": "Chất béo (Fat)",
+          "name_en": "Total lipid (Fat)",
+          "value": 0.29,
+          "unit": "g",
+          "key": "total-lipid-fat"
+        },
+        {
+          "name": "Chất bột đường",
+          "name_en": "Carbohydrate by difference",
+          "value": 7.81,
+          "unit": "g",
+          "key": "carbohydrate-by-difference"
+        },
+        {
+          "name": "Chất xơ",
+          "name_en": "Fibre, total dietary",
+          "value": 2.7,
+          "unit": "g",
+          "key": "fibre-total-dietary"
+        },
+        {
+          "name": "Sắt",
+          "name_en": "Fe",
+          "value": 1.15,
+          "unit": "mg",
+          "key": "fe"
+        },
+        {
+          "name": "Natri",
+          "name_en": "Na",
+          "value": 3,
+          "unit": "mg",
+          "key": "na"
+        },
+        {
+          "name": "Kali",
+          "name_en": "K",
+          "value": 359,
+          "unit": "mg",
+          "key": "k"
+        },
+        {
+          "name": "Kẽm",
+          "name_en": "Zn",
+          "value": 0.65,
+          "unit": "mg",
+          "key": "zn"
+        },
+        {
+          "name": "Nước",
+          "name_en": "Water",
+          "value": 88.34,
+          "unit": "g",
+          "key": "water"
+        },
+        {
+          "name": "Tryptophan",
+          "name_en": "Tryptophan",
+          "value": 0.04,
+          "unit": "mg",
+          "key": "tryptophan"
+        },
+        {
+          "name": "Threonine",
+          "name_en": "Threonine",
+          "value": 0.11,
+          "unit": "mg",
+          "key": "threonine"
+        },
+        {
+          "name": "Isoleucine",
+          "name_en": "Isoleucine",
+          "value": 0.09,
+          "unit": "mg",
+          "key": "isoleucine"
+        },
+        {
+          "name": "Leucine",
+          "name_en": "Leucine",
+          "value": 0.13,
+          "unit": "mg",
+          "key": "leucine"
+        },
+        {
+          "name": "Lysine",
+          "name_en": "Lysine",
+          "value": 0.13,
+          "unit": "mg",
+          "key": "lysine"
+        },
+        {
+          "name": "Methionine",
+          "name_en": "Methionine",
+          "value": 0.03,
+          "unit": "mg",
+          "key": "methionine"
+        },
+        {
+          "name": "Cystine",
+          "name_en": "Cystine",
+          "value": 0.02,
+          "unit": "mg",
+          "key": "cystine"
+        },
+        {
+          "name": "Phenylalanine",
+          "name_en": "Phenylalanine",
+          "value": 0.15,
+          "unit": "mg",
+          "key": "phenylalanine"
+        },
+        {
+          "name": "Tyrosine",
+          "name_en": "Tyrosine",
+          "value": 0.14,
+          "unit": "mg",
+          "key": "tyrosine"
+        },
+        {
+          "name": "Valine",
+          "name_en": "Valine",
+          "value": 0.23,
+          "unit": "mg",
+          "key": "valine"
+        },
+        {
+          "name": "Arginine",
+          "name_en": "Arginine",
+          "value": 0.11,
+          "unit": "mg",
+          "key": "arginine"
+        },
+        {
+          "name": "Histidine",
+          "name_en": "Histidine",
+          "value": 0.07,
+          "unit": "mg",
+          "key": "histidine"
+        },
+        {
+          "name": "Alanine",
+          "name_en": "Alanine",
+          "value": 0.19,
+          "unit": "mg",
+          "key": "alanine"
+        },
+        {
+          "name": "Axit Aspartic",
+          "name_en": "Aspartic acid",
+          "value": 0.19,
+          "unit": "mg",
+          "key": "aspartic-acid"
+        },
+        {
+          "name": "Axit Glutamic",
+          "name_en": "Glutamic acid",
+          "value": 0.38,
+          "unit": "mg",
+          "key": "glutamic-acid"
+        },
+        {
+          "name": "Glycine",
+          "name_en": "Glycine",
+          "value": 0.11,
+          "unit": "mg",
+          "key": "glycine"
+        },
+        {
+          "name": "Proline",
+          "name_en": "Proline",
+          "value": 0.06,
+          "unit": "mg",
+          "key": "proline"
+        },
+        {
+          "name": "Serine",
+          "name_en": "Serine",
+          "value": 0.09,
+          "unit": "mg",
+          "key": "serine"
+        },
+        {
+          "name": "Axit béo bão hòa tổng số",
+          "name_en": "Fatty acids, total saturated",
+          "value": 0.03,
+          "unit": "g",
+          "key": "fatty-acids-total-saturated"
+        },
+        {
+          "name": "C16:0",
+          "name_en": "C16:0",
+          "value": 0.03,
+          "unit": "g",
+          "key": "c16-0"
+        },
+        {
+          "name": "Axit béo không bão hòa đa tổng số",
+          "name_en": "Fatty acids, total polyunsaturated",
+          "value": 0.12,
+          "unit": "g",
+          "key": "fatty-acids-total-polyunsaturated"
+        },
+        {
+          "name": "C18:2 undifferentiated",
+          "name_en": "C18:2 undifferentiated",
+          "value": 0.08,
+          "unit": "g",
+          "key": "c18-2-undifferentiated"
+        },
+        {
+          "name": "C18:3 undifferentiated",
+          "name_en": "C18:3 undifferentiated",
+          "value": 0.04,
+          "unit": "g",
+          "key": "c18-3-undifferentiated"
+        },
+        {
+          "name": "Sugars, total",
+          "name_en": "Sugars, total",
+          "value": 0.22,
+          "unit": "g",
+          "key": "sugars-total"
+        },
+        {
+          "name": "Glucose (Dextrose)",
+          "name_en": "Glucose (Dextrose)",
+          "value": 0.22,
+          "unit": "g",
+          "key": "glucose-dextrose"
+        },
+        {
+          "name": "Ash",
+          "name_en": "Ash",
+          "value": 0.91,
+          "unit": "g",
+          "key": "ash"
+        },
+        {
+          "name": "Magie",
+          "name_en": "Mg",
+          "value": 16,
+          "unit": "mg",
+          "key": "mg"
+        },
+        {
+          "name": "Photpho",
+          "name_en": "P",
+          "value": 105,
+          "unit": "mg",
+          "key": "p"
+        },
+        {
+          "name": "Đồng",
+          "name_en": "Cu",
+          "value": 0.11,
+          "unit": "mg",
+          "key": "cu"
+        },
+        {
+          "name": "Mangan",
+          "name_en": "Mn",
+          "value": 0.08,
+          "unit": "mg",
+          "key": "mn"
+        },
+        {
+          "name": "Selen",
+          "name_en": "Se",
+          "value": 2.2,
+          "unit": "mcg",
+          "key": "se"
+        },
+        {
+          "name": "Vitamin B1 (Thiamin)",
+          "name_en": "Thiamin",
+          "value": 0.23,
+          "unit": "mg",
+          "key": "thiamin"
+        },
+        {
+          "name": "Vitamin B2 (Riboflavin)",
+          "name_en": "Riboflavin",
+          "value": 0.2,
+          "unit": "mg",
+          "key": "riboflavin"
+        },
+        {
+          "name": "Vitamin B3 (Niacin)",
+          "name_en": "Niacin",
+          "value": 7.03,
+          "unit": "mg",
+          "key": "niacin"
+        },
+        {
+          "name": "Vitamin B5 (axit pantothenic)",
+          "name_en": "Pantothenic acid",
+          "value": 1.35,
+          "unit": "mg",
+          "key": "pantothenic-acid"
+        },
+        {
+          "name": "Vit B6",
+          "name_en": "Vit B6",
+          "value": 0.1,
+          "unit": "mg",
+          "key": "vit-b6"
+        },
+        {
+          "name": "Folate tổng số",
+          "name_en": "Folate, total",
+          "value": 48,
+          "unit": "mcg",
+          "key": "folate-total"
+        },
+        {
+          "name": "Folate, food",
+          "name_en": "Folate, food",
+          "value": 48,
+          "unit": "mcg",
+          "key": "folate-food"
+        },
+        {
+          "name": "Folate, DFE",
+          "name_en": "Folate, DFE",
+          "value": 48,
+          "unit": "mcg",
+          "key": "folate-dfe"
+        },
+        {
+          "name": "Choline, total",
+          "name_en": "Choline, total",
+          "value": 47.7,
+          "unit": "mg",
+          "key": "choline-total"
+        }
+      ],
+      "energy": 44
+    }
+  },
+  {
+    "source_id": "NIN_FOOD",
+    "record": {
+      "_id": "6877a6b660d6c84e9bd5ce09",
+      "code": "8074002",
+      "name_vi": "Ốc móng tay, luộc",
+      "name_en": "Snail, Razor shells, boiled",
+      "category": "Thủy sản và sản phẩm chế biến",
+      "categoryEn": "Seafood and processed products",
+      "nutrition": [
+        {
+          "name": "Chất đạm",
+          "name_en": "Protein",
+          "value": 15.89,
+          "unit": "g",
+          "key": "protein"
+        },
+        {
+          "name": "Chất béo (Fat)",
+          "name_en": "Total lipid (Fat)",
+          "value": 5.65,
+          "unit": "g",
+          "key": "total-lipid-fat"
+        },
+        {
+          "name": "Chất bột đường",
+          "name_en": "Carbohydrate by difference",
+          "value": 2.05,
+          "unit": "g",
+          "key": "carbohydrate-by-difference"
+        },
+        {
+          "name": "Tryptophan",
+          "name_en": "Tryptophan",
+          "value": null,
+          "unit": "mg",
+          "key": "tryptophan"
+        },
+        {
+          "name": "Threonine",
+          "name_en": "Threonine",
+          "value": null,
+          "unit": "mg",
+          "key": "threonine"
+        },
+        {
+          "name": "Isoleucine",
+          "name_en": "Isoleucine",
+          "value": null,
+          "unit": "mg",
+          "key": "isoleucine"
+        },
+        {
+          "name": "Leucine",
+          "name_en": "Leucine",
+          "value": null,
+          "unit": "mg",
+          "key": "leucine"
+        },
+        {
+          "name": "Lysine",
+          "name_en": "Lysine",
+          "value": null,
+          "unit": "mg",
+          "key": "lysine"
+        },
+        {
+          "name": "Methionine",
+          "name_en": "Methionine",
+          "value": null,
+          "unit": "mg",
+          "key": "methionine"
+        },
+        {
+          "name": "Cystine",
+          "name_en": "Cystine",
+          "value": null,
+          "unit": "mg",
+          "key": "cystine"
+        },
+        {
+          "name": "Phenylalanine",
+          "name_en": "Phenylalanine",
+          "value": null,
+          "unit": "mg",
+          "key": "phenylalanine"
+        },
+        {
+          "name": "Tyrosine",
+          "name_en": "Tyrosine",
+          "value": null,
+          "unit": "mg",
+          "key": "tyrosine"
+        },
+        {
+          "name": "Valine",
+          "name_en": "Valine",
+          "value": null,
+          "unit": "mg",
+          "key": "valine"
+        },
+        {
+          "name": "Arginine",
+          "name_en": "Arginine",
+          "value": null,
+          "unit": "mg",
+          "key": "arginine"
+        },
+        {
+          "name": "Histidine",
+          "name_en": "Histidine",
+          "value": null,
+          "unit": "mg",
+          "key": "histidine"
+        },
+        {
+          "name": "Alanine",
+          "name_en": "Alanine",
+          "value": null,
+          "unit": "mg",
+          "key": "alanine"
+        },
+        {
+          "name": "Axit Aspartic",
+          "name_en": "Aspartic acid",
+          "value": null,
+          "unit": "mg",
+          "key": "aspartic-acid"
+        },
+        {
+          "name": "Axit Glutamic",
+          "name_en": "Glutamic acid",
+          "value": null,
+          "unit": "mg",
+          "key": "glutamic-acid"
+        },
+        {
+          "name": "Glycine",
+          "name_en": "Glycine",
+          "value": null,
+          "unit": "mg",
+          "key": "glycine"
+        },
+        {
+          "name": "Proline",
+          "name_en": "Proline",
+          "value": null,
+          "unit": "mg",
+          "key": "proline"
+        },
+        {
+          "name": "Serine",
+          "name_en": "Serine",
+          "value": null,
+          "unit": "mg",
+          "key": "serine"
+        },
+        {
+          "name": "Đồng",
+          "name_en": "Cu",
+          "value": null,
+          "unit": "mg",
+          "key": "cu"
+        }
+      ],
+      "energy": 123
+    }
   }
 ]

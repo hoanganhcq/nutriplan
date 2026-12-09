@@ -29,6 +29,22 @@ class Settings(BaseSettings):
     vision_mock_detections: str = "[]"
     vision_health_url: str | None = None
     vision_health_timeout_seconds: float = Field(default=1.0, gt=0, le=5)
+    medical_llm_url: str | None = None
+    medical_llm_model: str | None = None
+    medical_llm_api_key: SecretStr | None = None
+    llm_provider: str | None = None
+    local_medical_llm_api_key: SecretStr | None = None
+    local_llm_host: str = "127.0.0.1"
+    local_llm_port: int = Field(default=8081, ge=1, le=65535)
+    local_llm_model: str = "nutriplan-local"
+    tryflama_demo_url: str | None = None
+    tryflama_demo_model: str | None = None
+    tryflama_demo_api_key: SecretStr | None = None
+    openai_base_url: str | None = None
+    openai_model: str | None = None
+    openai_api_key: SecretStr | None = None
+    openai_api_key_backup: SecretStr | None = None
+    openai_api_keys: SecretStr | None = None
     vision_timeout_seconds: float = Field(default=30, gt=0, le=60)
     max_request_bytes: int = Field(
         default=42 * 1024 * 1024, ge=1024, le=64 * 1024 * 1024
@@ -40,6 +56,10 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def validate_production(self):
+        if self.local_llm_host not in {"127.0.0.1", "localhost", "::1"}:
+            raise ValueError(
+                "Local LLM host must be loopback; use HTTPS provider for remote LLM"
+            )
         token = self.staging_access_token
         if self.staging_access_enabled:
             if token is None or not re.fullmatch(

@@ -94,9 +94,9 @@ def test_installed_package_data_is_required_and_must_match_runtime(tmp_path):
 
 
 def test_repository_relative_kb_remains_valid_and_catalog_size_is_enforced(monkeypatch):
-    assert verify_catalog() == 150
+    assert verify_catalog() == 163
     monkeypatch.setattr("check_ci_image_assets._catalog", lambda: (None, None, {}))
-    with pytest.raises(RuntimeError, match="expected 150 foods, got 0"):
+    with pytest.raises(RuntimeError, match="expected 163 foods, got 0"):
         verify_catalog()
 
 

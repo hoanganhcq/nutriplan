@@ -1,5 +1,7 @@
+import json
 import logging
 import os
+from collections import defaultdict
 from functools import lru_cache
 from importlib.util import find_spec, module_from_spec, spec_from_file_location
 from pathlib import Path
@@ -39,11 +41,20 @@ def _import_food(db, food, sources):
     return dish_repository.import_vietfood(db, food, source)
 
 
+@lru_cache(maxsize=1)
+def reference_recipes():
+    return json.loads(
+        (KB_DIR / "data/reference_recipes.json").read_text(encoding="utf-8")
+    )
+
+
 def import_catalog(db):
     _, _, foods, sources = _catalog()
     for food in foods.values():
         _import_food(db, food, sources)
-    return len(foods)
+    for food_id, recipe in reference_recipes().items():
+        dish_repository.import_reference_recipe(db, food_id, recipe)
+    return len(foods) + len(reference_recipes())
 
 
 def _assets_present():
@@ -107,11 +118,76 @@ def _model():
     return adapter.FoodAdapter(MODEL_DIR, device="cpu")
 
 
-def recognize(db, images):
-    if len(images) != 1:
-        raise AppException(
-            "VALIDATION_ERROR", "VietFood accepts one image per meal", 422
+def estimate_region(content, bbox):
+    with LOCK:
+        try:
+            model = _model()
+        except Exception as exc:
+            logger.exception("Could not initialize VietFood for portion estimation")
+            raise AppException(
+                "VISION_UNAVAILABLE", "Portion model unavailable", 503
+            ) from exc
+
+        from PIL import Image, UnidentifiedImageError
+
+        try:
+            grams = model.estimate_region(content, bbox)
+        except (
+            UnidentifiedImageError,
+            Image.DecompressionBombError,
+            OSError,
+            ValueError,
+        ) as exc:
+            raise AppException(
+                "INVALID_IMAGE", "Invalid image for VietFood", 422
+            ) from exc
+        except RuntimeError as exc:
+            logger.exception("VietFood portion estimation failed")
+            raise AppException(
+                "VISION_UNAVAILABLE", "Portion model unavailable", 503
+            ) from exc
+
+    return round(grams, 2) if grams is not None and 0.01 <= grams <= 10000 else None
+
+
+def group_suggestions(candidates, scores, labels, foods, dish_ids, regions=None):
+    groups = defaultdict(list)
+    for row in candidates:
+        groups[row["model_label"]].append(row)
+    suggestions = []
+    for label, rows in groups.items():
+        masses = [
+            row["suggested_mass_g"]
+            for row in rows
+            if row["suggested_mass_g"] is not None
+        ]
+        food_ids = dict.fromkeys(
+            food_id for row in rows for food_id in row["candidate_food_ids"]
         )
+        suggestions.append(
+            {
+                "name": labels[label],
+                "confidence": max(scores[row["detection_id"]] for row in rows),
+                "grams": round(sum(masses), 2) if masses else None,
+                "detectionCount": len(rows),
+                "estimatedCount": len(masses),
+                "regions": [
+                    regions[row["detection_id"]]
+                    for row in rows
+                    if row["detection_id"] in regions
+                ]
+                if regions is not None
+                else [],
+                "dishes": [
+                    {"dishId": dish_ids[key], "name": foods[key]["name_vi"]}
+                    for key in food_ids
+                ],
+            }
+        )
+    return suggestions
+
+
+def recognize(db, images):
     if not available() and not initialize():
         raise AppException(
             "VISION_UNAVAILABLE", "VietFood assets or libraries missing", 503
@@ -129,7 +205,7 @@ def recognize(db, images):
                 "VISION_UNAVAILABLE", "Could not initialize VietFood", 503
             ) from exc
         try:
-            prediction = model.predict(images[0][1])
+            predictions = [model.predict(content) for _, content in images]
         except (
             UnidentifiedImageError,
             Image.DecompressionBombError,
@@ -145,7 +221,7 @@ def recognize(db, images):
                 "VISION_UNAVAILABLE", "VietFood inference failed", 503
             ) from exc
 
-    return suggestions_from_prediction(db, prediction)
+    return suggestions_from_prediction(db, predictions)
 
 
 def http_suggestions(db, detections):
@@ -173,30 +249,51 @@ def http_suggestions(db, detections):
 
 
 def suggestions_from_prediction(db, prediction):
+    predictions = prediction if isinstance(prediction, list) else [prediction]
     tools, kb, foods, sources = _catalog()
     labels = {
         entry["model_label"]: entry["name_vi"] for entry in kb["mapping"]["entries"]
     }
-    scores = {
-        row["detection_id"]: row["confidence"] for row in prediction["detections"]
-    }
-    candidates = tools.adapter_candidates(kb, prediction)
+    candidates, scores, regions = [], {}, {}
+    warnings = set()
+    seen_images = set()
+    for index, prediction in enumerate(predictions):
+        image = prediction.get("image", {})
+        width, height = image.get("width"), image.get("height")
+        image_hash = image.get("sha256_rgb")
+        if image_hash is not None and image_hash in seen_images:
+            raise AppException(
+                "DUPLICATE_IMAGE", "Do not upload the same image twice", 422
+            )
+        seen_images.add(image_hash)
+        warnings.update(prediction["warnings"])
+        for detection in prediction["detections"]:
+            key = (index, detection["detection_id"])
+            scores[key] = detection["confidence"]
+            if width and height and detection.get("bbox_xyxy"):
+                x1, y1, x2, y2 = detection["bbox_xyxy"]
+                regions[key] = {
+                    "imageIndex": index,
+                    "bbox": (x1 / width, y1 / height, x2 / width, y2 / height),
+                }
+        for row in tools.adapter_candidates(kb, prediction):
+            candidates.append(row | {"detection_id": (index, row["detection_id"])})
     food_ids = {food_id for row in candidates for food_id in row["candidate_food_ids"]}
     dish_ids = {
         food_id: _import_food(db, foods[food_id], sources)
         for food_id in sorted(food_ids)
     }
-    suggestions = []
-    for row in candidates:
-        suggestions.append(
-            {
-                "name": labels[row["model_label"]],
-                "confidence": scores[row["detection_id"]],
-                "grams": row["suggested_mass_g"],
-                "dishes": [
-                    {"dishId": dish_ids[food_id], "name": foods[food_id]["name_vi"]}
-                    for food_id in row["candidate_food_ids"]
-                ],
-            }
-        )
-    return suggestions, prediction["warnings"]
+    suggestions = group_suggestions(
+        candidates, scores, labels, foods, dish_ids, regions
+    )
+    for suggestion in suggestions:
+        if suggestion["name"] == "Canh" and not suggestion["dishes"]:
+            suggestion["dishes"] = [
+                {
+                    "dishId": dish_repository.import_reference_recipe(db, key, recipe),
+                    "name": recipe["name"],
+                    "referencePortion": True,
+                }
+                for key, recipe in reference_recipes().items()
+            ]
+    return suggestions, sorted(warnings)

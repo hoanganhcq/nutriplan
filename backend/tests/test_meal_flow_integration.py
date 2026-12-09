@@ -6,6 +6,7 @@ from fastapi.testclient import TestClient
 from app.core.config import settings
 from app.dependencies import get_db
 from app.main import app
+from app.services import vietfood
 
 pytestmark = pytest.mark.integration
 
@@ -58,6 +59,36 @@ def test_upload_review_assess_and_keep_unverified_meal_as_draft(monkeypatch):
         assert uploaded.status_code == 201, uploaded.text
         meal_id = uploaded.json()["data"]["mealId"]
         assert uploaded.json()["data"]["status"] == "draft"
+        portion_path = f"/meals/{meal_id}/portion-estimate"
+        image_bytes = b"\x89PNG\r\n\x1a\nmock"
+        files = {"image": ("meal.png", image_bytes, "image/png")}
+        invalid = client.post(
+            portion_path,
+            headers=headers,
+            files=files,
+            data={"bbox": "[0.5, 0.1, 0.2, 0.8]"},
+        )
+        assert invalid.status_code == 422
+
+        def estimate(content, bbox):
+            assert content == image_bytes
+            assert bbox == [0.1, 0.2, 0.5, 0.8]
+            return 125
+
+        monkeypatch.setattr(vietfood, "estimate_region", estimate)
+        region = {"bbox": "[0.1, 0.2, 0.5, 0.8]"}
+        suggested = client.post(portion_path, headers=headers, files=files, data=region)
+        assert suggested.status_code == 200, suggested.text
+        assert suggested.json()["data"]["grams"] == 125
+        monkeypatch.setattr(vietfood, "estimate_region", lambda *_: None)
+        unavailable = client.post(portion_path, headers=headers, files=files, data=region)
+        assert unavailable.json()["data"]["grams"] is None
+        unchanged = client.get(f"/meals/{meal_id}", headers=headers).json()["data"]
+        assert unchanged["items"] == []
+        assert unchanged["revision"] == uploaded.json()["data"]["revision"]
+
+        nutrition_path = f"/meals/{meal_id}/nutrition"
+        assert client.get(nutrition_path, headers=headers).status_code == 422
 
         added = client.post(
             f"/meals/{meal_id}/items",
@@ -65,7 +96,35 @@ def test_upload_review_assess_and_keep_unverified_meal_as_draft(monkeypatch):
             json={"dishId": dish_id, "grams": 125, "confirmWeight": True},
         )
         assert added.status_code == 201, added.text
-        assert added.json()["data"]["items"][0]["isEstimate"] is False
+        draft = added.json()["data"]
+        assert draft["items"][0]["isEstimate"] is False
+        nutrition = client.get(
+            nutrition_path, headers=headers, params={"revision": draft["revision"]}
+        )
+        assert nutrition.status_code == 200
+        metrics = {
+            metric["key"]: metric for metric in nutrition.json()["data"]["metrics"]
+        }
+        assert len(metrics) == 11
+        assert metrics["kcal"]["value"] == 125
+        assert metrics["sodiumMg"]["value"] is None
+        assert metrics["sodiumMg"]["knownItems"] == 0
+        assert (
+            client.get(
+                nutrition_path,
+                headers=headers,
+                params={"revision": draft["revision"] - 1},
+            ).status_code
+            == 409
+        )
+        assert (
+            client.post(
+                f"/meals/{meal_id}/medical-advice",
+                headers=headers,
+                json={"memberId": member_id, "revision": draft["revision"] - 1},
+            ).status_code
+            == 409
+        )
         assessed = client.post(
             f"/meals/{meal_id}/assessments",
             headers=headers,
@@ -85,3 +144,57 @@ def test_upload_review_assess_and_keep_unverified_meal_as_draft(monkeypatch):
             row["mealId"] == meal_id and row["status"] == "draft"
             for row in journal.json()["data"]
         )
+
+        class SoupDetector:
+            def predict(self, _image):
+                return {
+                    "schema_version": "1.0.0",
+                    "image": {"width": 100, "height": 100, "sha256_rgb": "synthetic"},
+                    "warnings": [],
+                    "detections": [{
+                        "dataset_class_id": 21, "detection_id": 1, "label": "Canh",
+                        "bbox_xyxy": [10, 10, 80, 80], "confidence": 0.9,
+                        "portion": {"estimated_mass_g": 180},
+                    }],
+                }
+
+        monkeypatch.setattr(settings, "vision_provider", "vietfood")
+        monkeypatch.setattr(vietfood, "available", lambda: True)
+        monkeypatch.setattr(vietfood, "_model", SoupDetector)
+        uploaded = client.post(
+            "/meals/analyze", headers=headers,
+            data={"householdId": str(household_id), "memberIds": f"[{member_id}]"},
+            files={"images": ("meal.png", image_bytes, "image/png")},
+        )
+        assert uploaded.status_code == 201, uploaded.text
+        soup_draft = uploaded.json()["data"]
+        suggestion = soup_draft["recognition"][0]
+        assert suggestion["name"] == "Canh"
+        recipe = suggestion["dishes"][0]
+        assert recipe["name"] == "Canh khổ qua nhồi thịt" and recipe["referencePortion"]
+
+        item_path = f"/meals/{soup_draft['mealId']}/items"
+        assert client.post(
+            item_path, headers=headers,
+            json={"dishId": recipe["dishId"], "grams": 180, "confirmWeight": True},
+        ).status_code == 422
+        soup = client.post(
+            item_path, headers=headers,
+            json={"dishId": recipe["dishId"], "referenceServings": 0.5},
+        ).json()["data"]["items"][0]
+        assert soup["referenceServings"] == 0.5 and soup["grams"] is None
+        assert soup["nutrition"]["kcal"] == 63.5
+        nutrition = client.get(f"/meals/{soup_draft['mealId']}/nutrition", headers=headers)
+        metrics = {metric["key"]: metric for metric in nutrition.json()["data"]["metrics"]}
+        assert metrics["sodiumMg"]["value"] == 209.8
+        assert metrics["sodiumMg"]["estimates"][0]["method"] == "reference_recipe"
+        assert metrics["potassiumMg"]["value"] is None
+        assert metrics["potassiumMg"]["missingDishNames"] == [soup["name"]]
+        updated = client.patch(
+            f"{item_path}/{soup['itemId']}", headers=headers, json={"dishId": dish_id, "grams": 125}
+        )
+        assert updated.json()["data"]["items"][0]["grams"] == 125
+        undone = client.post(
+            f"/meals/{soup_draft['mealId']}/undo", headers=headers, json={"steps": 1}
+        )
+        assert undone.json()["data"]["meal"]["items"][0]["referenceServings"] == 0.5

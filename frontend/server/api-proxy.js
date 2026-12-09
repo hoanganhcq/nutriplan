@@ -18,6 +18,8 @@ const routes = [
   [/^\/dishes(?:\/[1-9]\d*)?$/, ['GET']],
   [/^\/meals$/, ['GET', 'POST']],
   [/^\/meals\/analyze$/, ['POST']],
+  [/^\/meals\/[1-9]\d*\/nutrition$/, ['GET']],
+  [/^\/meals\/[1-9]\d*\/(?:medical-advice|portion-estimate)$/, ['POST']],
   [/^\/meals\/[1-9]\d*$/, ['GET', 'DELETE']],
   [/^\/meals\/[1-9]\d*\/items$/, ['POST']],
   [/^\/meals\/[1-9]\d*\/items\/[1-9]\d*$/, ['PATCH', 'DELETE']],
@@ -94,9 +96,9 @@ export async function proxyRequest(request, {
     if (!route[1].includes(request.method)) {
       return failure(405, 'PROXY_METHOD_DENIED', { Allow: route[1].join(', ') });
     }
-    const upload = path === '/meals/analyze';
+    const upload = path === '/meals/analyze' || /^\/meals\/[1-9]\d*\/portion-estimate$/.test(path);
     const bodyLimit = upload ? MAX_UPLOAD_BYTES : MAX_BODY_BYTES;
-    const deadline = timeoutMs ?? (upload ? ANALYZE_TIMEOUT_MS : TIMEOUT_MS);
+    const deadline = timeoutMs ?? (upload || path.endsWith('/medical-advice') ? ANALYZE_TIMEOUT_MS : TIMEOUT_MS);
     const contentType = request.headers.get('content-type') || '';
     if (upload && !/^multipart\/form-data;\s*boundary=(?:[A-Za-z0-9'()+_,.\/:=?-]{1,70}|"[A-Za-z0-9'()+_,.\/:=?-]{1,70}")$/i.test(contentType)) {
       return failure(415, 'PROXY_MULTIPART_REQUIRED');

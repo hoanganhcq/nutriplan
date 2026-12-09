@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Meal Analysis API",
+    "title": "NutriPlan Backend",
     "description": "Backend API for AI Meal Analysis System",
     "version": "0.1.0"
   },
@@ -1938,6 +1938,267 @@
         }
       }
     },
+    "/meals/{meal_id}/nutrition": {
+      "get": {
+        "tags": [
+          "Meals"
+        ],
+        "summary": "Get Nutrition",
+        "operationId": "get_nutrition_meals__meal_id__nutrition_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "meal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Meal Id"
+            }
+          },
+          {
+            "name": "revision",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Revision"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MealNutritionResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/meals/{meal_id}/portion-estimate": {
+      "post": {
+        "tags": [
+          "Meals"
+        ],
+        "summary": "Estimate Portion",
+        "operationId": "estimate_portion_meals__meal_id__portion_estimate_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "meal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Meal Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_estimate_portion_meals__meal_id__portion_estimate_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortionEstimateResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/meals/{meal_id}/items/{item_id}": {
       "patch": {
         "tags": [
@@ -2583,6 +2844,131 @@
         }
       }
     },
+    "/meals/{meal_id}/medical-advice": {
+      "post": {
+        "tags": [
+          "Meals"
+        ],
+        "summary": "Get Medical Advice",
+        "operationId": "get_medical_advice_meals__meal_id__medical_advice_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "meal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Meal Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MealAdviceInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/meals/{meal_id}/undo": {
       "post": {
         "tags": [
@@ -3001,6 +3387,90 @@
         },
         "responses": {
           "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/menu-plans/preview": {
+      "post": {
+        "tags": [
+          "Menu plans"
+        ],
+        "summary": "Preview",
+        "operationId": "preview_menu_plans_preview_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MenuPreviewInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
@@ -4658,6 +5128,26 @@
         ],
         "title": "Body_analyze_meal_meals_analyze_post"
       },
+      "Body_estimate_portion_meals__meal_id__portion_estimate_post": {
+        "properties": {
+          "image": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "Image"
+          },
+          "bbox": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Bbox"
+          }
+        },
+        "type": "object",
+        "required": [
+          "image",
+          "bbox"
+        ],
+        "title": "Body_estimate_portion_meals__meal_id__portion_estimate_post"
+      },
       "ClarificationAnswer": {
         "properties": {
           "answer": {
@@ -4935,6 +5425,11 @@
               }
             ],
             "title": "Defaultportiong"
+          },
+          "referencePortion": {
+            "type": "boolean",
+            "title": "Referenceportion",
+            "default": false
           },
           "per100g": {
             "$ref": "#/components/schemas/NutritionOutput"
@@ -5348,18 +5843,68 @@
             "title": "Dishid"
           },
           "grams": {
-            "type": "number",
-            "maximum": 10000.0,
-            "exclusiveMinimum": 0.0,
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 10000.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Grams"
+          },
+          "referenceServings": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 20.0,
+                "minimum": 0.01
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Referenceservings"
           }
         },
         "type": "object",
         "required": [
-          "dishId",
-          "grams"
+          "dishId"
         ],
         "title": "ManualMealItem"
+      },
+      "MealAdviceInput": {
+        "properties": {
+          "memberId": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Memberid"
+          },
+          "revision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision"
+          },
+          "explainWithLlm": {
+            "type": "boolean",
+            "title": "Explainwithllm",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "memberId"
+        ],
+        "title": "MealAdviceInput"
       },
       "MealItemOutput": {
         "properties": {
@@ -5376,8 +5921,26 @@
             "title": "Name"
           },
           "grams": {
-            "type": "number",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Grams"
+          },
+          "referenceServings": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Referenceservings"
           },
           "seasoning": {
             "anyOf": [
@@ -5444,6 +6007,11 @@
             "type": "boolean",
             "title": "Isestimate"
           },
+          "isUnidentified": {
+            "type": "boolean",
+            "title": "Isunidentified",
+            "default": false
+          },
           "nutrition": {
             "$ref": "#/components/schemas/NutritionOutput"
           }
@@ -5488,6 +6056,19 @@
             ],
             "title": "Grams"
           },
+          "referenceServings": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 20.0,
+                "minimum": 0.01
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Referenceservings"
+          },
           "seasoning": {
             "anyOf": [
               {
@@ -5528,6 +6109,39 @@
           "meta"
         ],
         "title": "MealListResponse"
+      },
+      "MealNutrition": {
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "title": "Revision"
+          },
+          "metrics": {
+            "items": {
+              "$ref": "#/components/schemas/NutritionMetric"
+            },
+            "type": "array",
+            "title": "Metrics"
+          }
+        },
+        "type": "object",
+        "required": [
+          "revision",
+          "metrics"
+        ],
+        "title": "MealNutrition"
+      },
+      "MealNutritionResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/MealNutrition"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "MealNutritionResponse"
       },
       "MealOutput": {
         "properties": {
@@ -6438,6 +7052,27 @@
         ],
         "title": "MenuItemUpdate"
       },
+      "MenuPreviewInput": {
+        "properties": {
+          "startDate": {
+            "type": "string",
+            "format": "date",
+            "title": "Startdate"
+          },
+          "energyGoalKcal": {
+            "type": "number",
+            "maximum": 10000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Energygoalkcal"
+          }
+        },
+        "type": "object",
+        "required": [
+          "startDate",
+          "energyGoalKcal"
+        ],
+        "title": "MenuPreviewInput"
+      },
       "MenuRegenerateInput": {
         "properties": {
           "scope": {
@@ -6508,6 +7143,130 @@
         },
         "type": "object",
         "title": "MenuRegenerateInput"
+      },
+      "NutritionEstimate": {
+        "properties": {
+          "dishName": {
+            "type": "string",
+            "title": "Dishname"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "similar_food_mean",
+              "dish_energy_ratio_mean",
+              "plain_food_assumption",
+              "same_cut_fat_ratio",
+              "related_dish_portion",
+              "reference_recipe"
+            ],
+            "title": "Method"
+          },
+          "sampleCount": {
+            "type": "integer",
+            "title": "Samplecount"
+          },
+          "sourceUrl": {
+            "type": "string",
+            "title": "Sourceurl"
+          }
+        },
+        "type": "object",
+        "required": [
+          "dishName",
+          "value",
+          "method",
+          "sampleCount",
+          "sourceUrl"
+        ],
+        "title": "NutritionEstimate"
+      },
+      "NutritionMetric": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "kcal",
+              "g",
+              "mg"
+            ],
+            "title": "Unit"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "knownItems": {
+            "type": "integer",
+            "title": "Knownitems"
+          },
+          "totalItems": {
+            "type": "integer",
+            "title": "Totalitems"
+          },
+          "estimatedItems": {
+            "type": "integer",
+            "title": "Estimateditems"
+          },
+          "availableSubtotal": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Availablesubtotal"
+          },
+          "missingDishNames": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missingdishnames"
+          },
+          "estimates": {
+            "items": {
+              "$ref": "#/components/schemas/NutritionEstimate"
+            },
+            "type": "array",
+            "title": "Estimates"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "unit",
+          "value",
+          "knownItems",
+          "totalItems",
+          "estimatedItems",
+          "availableSubtotal",
+          "missingDishNames",
+          "estimates"
+        ],
+        "title": "NutritionMetric"
       },
       "NutritionOutput": {
         "properties": {
@@ -6581,6 +7340,38 @@
         },
         "type": "object",
         "title": "PageMeta"
+      },
+      "PortionEstimate": {
+        "properties": {
+          "grams": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grams"
+          }
+        },
+        "type": "object",
+        "required": [
+          "grams"
+        ],
+        "title": "PortionEstimate"
+      },
+      "PortionEstimateResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/PortionEstimate"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "PortionEstimateResponse"
       },
       "ProfileCreateRequest": {
         "properties": {
@@ -6662,6 +7453,11 @@
           "name": {
             "type": "string",
             "title": "Name"
+          },
+          "referencePortion": {
+            "type": "boolean",
+            "title": "Referenceportion",
+            "default": false
           }
         },
         "type": "object",
@@ -6670,6 +7466,42 @@
           "name"
         ],
         "title": "RecognitionDish"
+      },
+      "RecognitionRegion": {
+        "properties": {
+          "imageIndex": {
+            "type": "integer",
+            "exclusiveMaximum": 5.0,
+            "minimum": 0.0,
+            "title": "Imageindex"
+          },
+          "bbox": {
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array",
+            "maxItems": 4,
+            "minItems": 4,
+            "title": "Bbox"
+          }
+        },
+        "type": "object",
+        "required": [
+          "imageIndex",
+          "bbox"
+        ],
+        "title": "RecognitionRegion"
       },
       "RecognitionSuggestion": {
         "properties": {
@@ -6698,6 +7530,23 @@
             },
             "type": "array",
             "title": "Dishes"
+          },
+          "detectionCount": {
+            "type": "integer",
+            "title": "Detectioncount",
+            "default": 1
+          },
+          "estimatedCount": {
+            "type": "integer",
+            "title": "Estimatedcount",
+            "default": 1
+          },
+          "regions": {
+            "items": {
+              "$ref": "#/components/schemas/RecognitionRegion"
+            },
+            "type": "array",
+            "title": "Regions"
           }
         },
         "type": "object",
@@ -6895,7 +7744,10 @@
           },
           "llm": {
             "type": "string",
-            "const": "disabled",
+            "enum": [
+              "disabled",
+              "configured"
+            ],
             "title": "Llm",
             "default": "disabled"
           }

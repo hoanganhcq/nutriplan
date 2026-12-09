@@ -80,7 +80,7 @@ test('PC offline during upload enables manual fallback with clear error', async 
 test('oversized image is rejected before API upload', async ({ page }) => {
   const analyzed = await setup(page);
   await page.locator('input[type=file]').setInputFiles({ name: 'big.png', mimeType: 'image/png', buffer: Buffer.alloc(3 * 1024 * 1024 + 1) });
-  await page.getByRole('button', { name: 'Nhận diện món ăn' }).click();
+  await expect(page.getByRole('button', { name: 'Nhận diện món ăn' })).toBeDisabled();
   await expect(page.getByRole('alert')).toContainText('Ảnh tối đa 3 MiB');
   expect(analyzed).toHaveLength(0);
 });

@@ -12,6 +12,7 @@ def serialize(row):
         "defaultPortionG": float(row["default_portion_g"])
         if row.get("default_portion_g") is not None
         else None,
+        "referencePortion": row.get("entity_type") == "RECIPE",
         "per100g": {
             "kcal": _number(row.get("kcal_per_100g")),
             "proteinG": _number(row.get("protein_per_100g")),

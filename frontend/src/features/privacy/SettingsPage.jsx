@@ -27,7 +27,7 @@ export default function SettingsPage() {
       <h2>Quyền sử dụng dữ liệu</h2>
       <p>NutriPlan xin quyền ngay tại thao tác cần sử dụng dữ liệu. Bạn có thể xem và thu hồi các quyền đã cấp tại đây.</p>
       {Object.entries(consentDetails).map(([key, details]) => <div className="setting-row" key={key}>
-        <div><strong>{details.label}</strong><p><Link to={consentLocations[key].to}>{consentLocations[key].label}</Link></p></div>
+        <div><strong>{details.label}</strong><p>{details.description}</p><p><Link to={consentLocations[key].to}>{consentLocations[key].label}</Link></p></div>
         <div className="privacy-status"><small>{settings.data.consents[key] ? 'Đã cấp quyền' : 'Chưa cấp quyền'}</small>
           {settings.data.consents[key] && <button className="text-button text-button--danger" disabled={action.busy} onClick={() => change(key, false)} aria-label={`Thu hồi quyền: ${details.label}`}>Thu hồi quyền</button>}
         </div>

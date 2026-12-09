@@ -45,7 +45,10 @@ export default function DiaryPage() {
         <p>{entry.score} · {entry.status === 'confirmed' ? 'Đã ghi nhận' : 'Bản nháp'}</p>
         {entry.levels.some((item) => item.level === 'RED') && <p role="alert">Cảnh báo RED vẫn còn hiệu lực; ghi nhận bữa ăn không làm mất cảnh báo dinh dưỡng.</p>}
         {selected === entry.id && <div className="diary-detail">
-          {details && <ul>{details.items.map((item) => <li key={item.itemId}>{item.name} · {item.grams} g{item.isEstimate ? ' (ước lượng)' : ''}</li>)}</ul>}
+          {details && <ul>{details.items.map((item) => <li key={item.itemId}>
+            {item.name} · {item.referenceServings != null ? item.referenceServings + ' phần theo công thức' : item.grams + ' g'}
+            {item.isEstimate ? ' (ước lượng)' : ''}
+          </li>)}</ul>}
           {action.busy && <p role="status">Đang tải đánh giá…</p>}
           {details?.assessments.map((item) => <p key={item.assessmentId}>{nameOf(String(item.memberId))} · {assessmentLabels[item.level] || item.level}</p>)}
         </div>}
