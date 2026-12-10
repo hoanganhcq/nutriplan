@@ -1,6 +1,28 @@
 # Kiểm kê API E2E và kế hoạch triển khai NutriPlan
 
-Ứng dụng hiện dùng các đường dẫn gốc (`/sessions`, `/households`, `/profiles`, `/health`). Tệp `backend/openapi.yaml` riêng đề xuất tiền tố `/api/v1` nhưng không mô tả ứng dụng đang chạy. Các API mới giữ đường dẫn gốc để tương thích. Phản hồi của phiên và hộ gia đình vẫn dùng tên trường snake_case như trước.
+Ứng dụng dùng đường dẫn gốc ở backend. Trình duyệt gọi qua proxy cùng nguồn tại
+`/api`. [Hợp đồng OpenAPI xuất từ ứng dụng](../backend/openapi.yaml) mô tả
+các endpoint đang chạy. Các phần kiểm kê bên dưới ghi lại trạng thái ở đợt đầu.
+
+## Tính dinh dưỡng và gợi ý một bữa
+
+- `GET /meals/{mealId}` trả gợi ý còn lại trong `recognition` khi bữa là bản
+  nháp. Thêm món từ ảnh bằng `POST /meals/{mealId}/items` với `suggestionId`,
+  `dishId`, `grams` và `confirmWeight: true`. Bỏ qua gợi ý bằng
+  `POST /meals/{mealId}/recognition/dismiss` với mảng `suggestionIds`.
+  `totals` tính từ các món đã xác nhận gram. `extraNutrients` gồm mã chỉ số,
+  giá trị, đơn vị và nhãn.
+- `POST /meals/{mealId}/explain` nhận `{"memberId":3,"mealRevision":2,"maxWords":120}`.
+  Phản hồi gồm `advice` với `adviceId`, nội dung, mức lưu ý và nguồn có vị trí
+  tham chiếu. `generatedBy` là `llm` hoặc `template`. Nếu bản nháp đã đổi
+  revision, tải lại bữa trước khi gửi yêu cầu mới.
+- `POST /menu-plans/suggest-meal` nhận
+  `{"householdId":1,"mealType":"lunch","members":[{"memberId":3,"tastes":["sour","spicy"]}]}`.
+  Loại bữa nhận `breakfast`, `lunch`, `dinner` hoặc `snack`. Vị nhận
+  `sour`, `spicy`, `sweet`, `salty` và `bitter`. Kết quả có `date`
+  theo giờ Việt Nam, các món và tổng theo thành viên, `totals` của nhóm,
+  trạng thái `shared`, `individual`, `partial` hoặc `unavailable`, và
+  lý do cụ thể nếu một thành viên chưa có phương án.
 
 ## Các tệp đã thay đổi
 
@@ -47,7 +69,7 @@
 
 Cần đối chiếu migration với schema của cơ sở dữ liệu đích trước khi áp dụng. Migration không xóa hay ghi đè bản ghi hiện có.
 
-## Trạng thái API sau triển khai
+## Bảng kiểm kê API của đợt trước
 
 Tất cả đường dẫn dưới đây là đường dẫn gốc. `POST /sessions` và `POST /households` giữ cấu trúc phản hồi cũ. `GET /health` dùng cấu trúc nhóm H với `services`, `version`, `rulesetVersion`. Phản hồi thành công của API mới dùng `{"data": ...}`; danh sách món ăn và nhật ký có `meta.nextCursor`. Các trường JSON mới dùng camelCase.
 
@@ -97,13 +119,13 @@ API bổ sung `POST /meals/{mealId}/items` cho phép thêm món thủ công khi 
 {"data":{"mealId":12,"householdId":1,"mealType":"lunch","eatenAt":"2026-11-18T12:00:00","status":"draft","revision":1,"items":[],"confidence":null,"totals":{"kcal":null,"proteinG":null,"carbG":null,"fatG":null},"memberIds":[3],"isEstimate":true,"warnings":["No dishes recognized; add items manually"]}}
 ```
 
-`PATCH /meals/12/items/4` và `POST /meals/12/items` nhận `{"dishId":7,"grams":150,"seasoning":"light"}`. `POST /meals/12/assessments` nhận `{"memberIds":[3]}`; có thể bỏ `memberIds` để dùng thành viên đã gắn với bữa ăn, hoặc toàn bộ thành viên trong hộ gia đình nếu chưa gắn ai. Phản hồi có `mealId`, `assessments` và `warnings`; mỗi assessment gồm `assessmentId`, `memberId`, `level`, `reasons`, `keyMetrics`, `profileVersion`, `rulesetVersion`, `hardConstraintsPassed` và `stale`. Khi thiếu bằng chứng, API trả `INSUFFICIENT_DATA`. Bộ luật hiện tại chưa hỗ trợ đầy đủ ngưỡng bệnh lý, nguồn chi tiết hay đề xuất món thay thế.
+`PATCH /meals/12/items/4` và `POST /meals/12/items` nhận `{"dishId":7,"grams":150,"seasoning":"light"}`. `POST /meals/12/assessments` nhận `{"memberIds":[3]}`. Có thể bỏ `memberIds` để dùng thành viên đã gắn với bữa ăn hoặc các thành viên trong hộ gia đình. Mức `NUTRITION_SUMMARY` biểu thị phép tính từ danh mục `nutrition.csv` đã nhập, với `keyMetrics` là các tổng tính đủ và `null` cho tổng thiếu số liệu. Trường `knownTotals` của bữa ăn bổ sung các tổng tính được một phần. Các trường `rulesetVersion` và `hardConstraintsPassed` của phản hồi cũ được giữ để tương thích, với giá trị `null` và `false` cho phép tính này.
 
 `POST /meals/12/undo` nhận `{"steps":1}` (mặc định 1, tối đa 5). Các thay đổi món lưu snapshot trước chỉnh sửa, giới hạn 20 revision; phản hồi gồm `revision`, `canUndo` và bữa ăn đã khôi phục. Đánh giá cũ được đánh dấu stale. Bảng snapshot cần được tạo bằng migration E2E.
 
-`GET /meals/12/assessments?memberId=3` chỉ đọc assessment đã lưu, không chạy lại Rule Engine; response có cùng cấu trúc với API đánh giá. `POST /assessments/4/explain` nhận `{"style":"simple","maxWords":80}`. Do chưa có LLM service, endpoint luôn trả `generatedBy: "template"` và không gửi dữ liệu ra dịch vụ ngoài.
+`GET /meals/12/assessments?memberId=3` đọc kết quả cùng cấu trúc trên. `POST /assessments/4/explain` nhận `{"style":"simple","maxWords":80}`. Mỗi yêu cầu dùng bệnh lý đã khai, số liệu bữa ăn và trích đoạn KB y khoa để LLM cục bộ ưu tiên gợi ý dinh dưỡng. API trả nguồn trong `sources` và ghi phương thức phản hồi qua `generatedBy`.
 
-`POST /meals/12/confirm` chấp nhận body tùy chọn `{"eatenBy":[3],"note":"Ăn hết cơm"}`; nếu bỏ `eatenBy`, dùng thành viên đã gắn hoặc thành viên có assessment. API yêu cầu assessment hiện hành và trả `confirmedAt`, `status` cùng `journalEntries`. `GET /meals` trả nhật ký gọn; `thumbnailUrl` hiện là `null` vì ảnh chỉ xử lý trong bộ nhớ, không lưu tệp. `DELETE /meals/12` xóa bữa ăn, món, assessment, thành viên liên quan và snapshot; response `204`.
+`POST /meals/12/confirm` chấp nhận body tùy chọn `{"eatenBy":[3],"note":"Ăn hết cơm"}`. Nếu bỏ `eatenBy`, API dùng thành viên đã gắn hoặc thành viên có kết quả đánh giá. Bữa ăn cần có ít nhất một món và khối lượng đã xác nhận. API ghi nhận bữa đã ăn và trả `confirmedAt`, `status` cùng `journalEntries`. `GET /meals` trả nhật ký gọn với `thumbnailUrl: null` vì ảnh chỉ xử lý trong bộ nhớ. `DELETE /meals/12` xóa bữa ăn, món, kết quả, thành viên liên quan và snapshot, rồi trả `204`.
 
 `POST /menu-plans/generate`:
 
@@ -124,7 +146,7 @@ Lỗi có dạng `{"error":{"code":"...","message":"..."}}`. Lỗi xác thực r
 ### Bằng chứng và giới hạn còn lại
 
 - `FOOD_ITEM` là danh mục món ăn và dinh dưỡng. `NUTRITION_RULE` chứa quy tắc có phiên bản, nguồn và trạng thái xác minh. Lệnh seed development tạo dữ liệu mô phỏng, ghi rõ chưa xác thực và không dùng làm bằng chứng y khoa.
-- Kiểm tra dị ứng yêu cầu JSON `allergen_codes` đã xác minh cùng quy tắc dị ứng đã xác minh. Chưa cấu hình bộ đánh giá riêng cho từng bệnh lý, nên các hồ sơ đó nhận `INSUFFICIENT_DATA`. Yêu cầu kết cấu được đối chiếu với trường kết cấu của món. Thiếu nguồn dinh dưỡng cũng khiến hệ thống từ chối đánh giá chắc chắn.
+- Luồng tính dinh dưỡng bữa ăn dùng dữ liệu thành phần và gram. Các cấu hình quy tắc của chức năng thực đơn phục vụ riêng cho chức năng đó.
 - API nhận `referenceObject` nhưng chưa dùng để ước lượng khẩu phần. Hệ thống dùng số gram do nhận diện trả về hoặc khẩu phần mặc định có nguồn. Ảnh được xử lý trong bộ nhớ; chỉ lưu số lượng ảnh, chưa lưu tệp ảnh.
 - Dịch vụ nhận diện HTTP nhận `{"images":[{"mimeType":"image/jpeg","base64":"..."}]}` và trả `detections` gồm `name`, `grams` tùy chọn và `confidence` tùy chọn. Cần chốt nhà cung cấp và cách tích hợp Qwen.
 - Chưa áp dụng migration E2E lên cơ sở dữ liệu hiện tại. Tài khoản không có quyền DDL, danh mục món ăn trống, nên chưa kiểm chứng các API phụ thuộc DB trên môi trường này. Tệp `backend/openapi.yaml` cũ hơn schema `/openapi.json` được sinh từ ứng dụng; dùng schema được sinh cho bản triển khai này.

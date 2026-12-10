@@ -34,6 +34,7 @@ COLUMNS = {
         "image_count": "INTEGER NOT NULL DEFAULT 0",
         "is_estimate": "BOOLEAN NOT NULL DEFAULT TRUE",
         "warnings": "TEXT",
+        "recognition_json": "JSON",
         "confirmed_at": "DATETIME",
         "note": "TEXT",
     },

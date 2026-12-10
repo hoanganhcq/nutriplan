@@ -77,14 +77,49 @@ def test_real_local_model_to_meal_and_nutrition(monkeypatch):
     added = client.post(
         f"/meals/{meal['mealId']}/items",
         headers=headers,
-        json={"dishId": dish["dishId"], "grams": 100, "confirmWeight": True},
+        json={
+            "dishId": dish["dishId"],
+            "grams": 100,
+            "confirmWeight": True,
+            "suggestionId": suggestion["suggestionId"],
+        },
     )
     assert added.status_code == 201, added.text
     saved = client.get(f"/meals/{meal['mealId']}", headers=headers).json()["data"]
     assert saved["items"][0]["grams"] == 100
     assert saved["items"][0]["isEstimate"] is False
     assert saved["totals"]["kcal"] > 0
-    assert len(client.get("/meals?status=all", headers=headers).json()["data"]) == 1
+    assessed = client.post(
+        f"/meals/{meal['mealId']}/assessments",
+        headers=headers,
+        json={"memberIds": [member]},
+    )
+    assert assessed.status_code == 200, assessed.text
+    assessment = assessed.json()["data"]["assessments"][0]
+    assert assessment["keyMetrics"]["kcal"] == saved["totals"]["kcal"]
+    explained = client.post(
+        f"/meals/{meal['mealId']}/explain",
+        headers=headers,
+        json={"memberId": member, "mealRevision": saved["revision"], "maxWords": 120},
+    )
+    assert explained.status_code == 200, explained.text
+    explanation = explained.json()["data"]
+    assert explanation["explanation"]
+    assert all(
+        advice["adviceId"] and advice["source"]["url"]
+        for advice in explanation["advice"]
+    )
+    print(f"Assessment {assessment['level']}; explanation {explanation['generatedBy']}")
+    recorded = client.post(
+        f"/meals/{meal['mealId']}/confirm", headers=headers, json={"eatenBy": [member]}
+    )
+    assert recorded.status_code == 200, recorded.text
+    assert recorded.json()["data"]["journalEntries"] == [
+        {"memberId": member, "level": assessment["level"]}
+    ]
+    diary = client.get("/meals", headers=headers).json()["data"]
+    assert len(diary) == 1 and diary[0]["status"] == "confirmed"
+    assert diary[0]["mealId"] == meal["mealId"]
     invalid = client.post(
         "/meals/analyze",
         headers=headers,

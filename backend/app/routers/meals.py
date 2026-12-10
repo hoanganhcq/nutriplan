@@ -14,7 +14,10 @@ from app.schemas.e2e import (
     AssessmentResponse,
     ConfirmInput,
     ConfirmResponse,
+    DismissRecognitionInput,
     ManualMealInput,
+    MealExplainInput,
+    MealExplainResponse,
     MealItemUpdate,
     MealListResponse,
     MealResponse,
@@ -138,6 +141,34 @@ def post_item(
     db=Depends(get_db),
 ):
     return {"data": meal_service.add_item(db, session["session_id"], meal_id, payload)}
+
+
+@router.post("/{meal_id}/recognition/dismiss", response_model=MealResponse)
+def dismiss_recognition(
+    meal_id: int,
+    payload: DismissRecognitionInput,
+    session=Depends(get_current_session),
+    db=Depends(get_db),
+):
+    return {
+        "data": meal_service.dismiss_recognition(
+            db, session["session_id"], meal_id, payload.suggestion_ids
+        )
+    }
+
+
+@router.post("/{meal_id}/explain", response_model=MealExplainResponse)
+def explain_meal(
+    meal_id: int,
+    payload: MealExplainInput,
+    session=Depends(get_current_session),
+    db=Depends(get_db),
+):
+    return {
+        "data": assessment_service.explain_meal(
+            db, session["session_id"], meal_id, payload
+        )
+    }
 
 
 @router.delete("/{meal_id}/items/{item_id}", response_model=MealResponse)

@@ -305,7 +305,7 @@ def test_release_requires_consent_for_profile_update_after_revoke(audit_context)
     assert health_storage_snapshot(db) == before
 
 
-def test_manual_draft_survives_commit_and_insufficient_confirm_is_denied(audit_context):
+def test_manual_meal_with_insufficient_evidence_survives_commit(audit_context):
     client, db, (owner, _), dish = audit_context
     meal = manual(client, owner, dish)
     mid = meal["mealId"]
@@ -316,29 +316,26 @@ def test_manual_draft_survives_commit_and_insufficient_confirm_is_denied(audit_c
         headers=owner["headers"],
         json={"memberIds": [owner["mid"]]},
     )
-    assert result.json()["data"]["assessments"][0]["level"] == "INSUFFICIENT_DATA"
-    assert (
-        client.post(
-            f"/meals/{mid}/confirm",
-            headers=owner["headers"],
-            json={"eatenBy": [owner["mid"]]},
-        ).status_code
-        == 409
+    assert result.json()["data"]["assessments"][0]["level"] == "NUTRITION_SUMMARY"
+    confirmed = client.post(
+        f"/meals/{mid}/confirm", headers=owner["headers"], json={"eatenBy": [owner["mid"]]}
     )
+    assert confirmed.status_code == 200, confirmed.text
+    assert confirmed.json()["data"]["journalEntries"][0]["level"] == "NUTRITION_SUMMARY"
     db._connection.commit()  # isolated instance, demonstrates actual persistence
     assert (
         client.get(f"/meals/{mid}", headers=owner["headers"]).json()["data"]["status"]
-        == "draft"
+        == "confirmed"
     )
     assert any(
         row["mealId"] == mid
-        for row in client.get("/meals?status=all", headers=owner["headers"]).json()[
+        for row in client.get("/meals", headers=owner["headers"]).json()[
             "data"
         ]
     )
 
 
-def test_synthetic_green_confirms_and_locks_edits(audit_context):
+def test_recorded_nutrition_locks_meal_edits(audit_context):
     client, db, (owner, _), dish = audit_context
     # Test fixture only; does NOT establish valid clinical rules for deployed catalog.
     db.execute("DELETE FROM NUTRITION_RULE")
@@ -354,7 +351,7 @@ def test_synthetic_green_confirms_and_locks_edits(audit_context):
         headers=owner["headers"],
         json={"memberIds": [owner["mid"]]},
     )
-    assert assessed.json()["data"]["assessments"][0]["level"] == "GREEN"
+    assert assessed.json()["data"]["assessments"][0]["level"] == "NUTRITION_SUMMARY"
     confirmed = client.post(
         f"/meals/{mid}/confirm",
         headers=owner["headers"],
@@ -439,7 +436,7 @@ def test_regrant_restores_valid_legacy_writes(audit_context):
     assert row == {"full_name": "Consented update", "age": 32}
 
 
-def test_synthetic_red_can_be_recorded_without_removing_warning(audit_context):
+def test_logged_nutrition_ignores_legacy_hard_rules(audit_context):
     client, db, (owner, _), dish = audit_context
     # State-machine fixtures only; never import these rules/allergen claims to cloud.
     db.execute("DELETE FROM NUTRITION_RULE")
@@ -468,22 +465,22 @@ def test_synthetic_red_can_be_recorded_without_removing_warning(audit_context):
         json={"memberIds": [owner["mid"]]},
     )
     assert assessed.status_code == 200
-    warning = assessed.json()["data"]["assessments"][0]
-    assert warning["level"] == "RED"
-    assert warning["hardConstraintsPassed"] is False
-    assert warning["reasons"]
+    summary = assessed.json()["data"]["assessments"][0]
+    assert summary["level"] == "NUTRITION_SUMMARY"
+    assert summary["hardConstraintsPassed"] is False
+    assert summary["reasons"] == []
     confirmed = client.post(
         path + "/confirm", headers=owner["headers"], json={"eatenBy": [owner["mid"]]}
     )
     assert confirmed.status_code == 200, confirmed.text
     assert confirmed.json()["data"]["status"] == "confirmed"
-    assert confirmed.json()["data"]["journalEntries"][0]["level"] == "RED"
+    assert confirmed.json()["data"]["journalEntries"][0]["level"] == "NUTRITION_SUMMARY"
     persisted = client.get(path + "/assessments", headers=owner["headers"]).json()[
         "data"
     ]["assessments"][0]
-    assert persisted["level"] == "RED"
+    assert persisted["level"] == "NUTRITION_SUMMARY"
     assert persisted["hardConstraintsPassed"] is False
-    assert persisted["reasons"] == warning["reasons"]
+    assert persisted["reasons"] == []
     entry = next(
         row
         for row in client.get("/meals?status=all", headers=owner["headers"]).json()[
@@ -492,4 +489,4 @@ def test_synthetic_red_can_be_recorded_without_removing_warning(audit_context):
         if row["mealId"] == meal["mealId"]
     )
     assert entry["status"] == "confirmed"
-    assert entry["levels"][0]["level"] == "RED"
+    assert entry["levels"][0]["level"] == "NUTRITION_SUMMARY"

@@ -341,15 +341,14 @@ def test_manual_meal_is_saved_without_vision_and_visible_in_draft_journal(mysql_
         headers=headers,
         json={"memberIds": [member_id]},
     )
-    assert assessed.json()["data"]["assessments"][0]["level"] == "INSUFFICIENT_DATA"
-    assert (
-        client.post(
-            f"/meals/{meal['mealId']}/confirm",
-            headers=headers,
-            json={"eatenBy": [member_id]},
-        ).status_code
-        == 409
+    assert assessed.json()["data"]["assessments"][0]["level"] == "NUTRITION_SUMMARY"
+    confirmed = client.post(
+        f"/meals/{meal['mealId']}/confirm",
+        headers=headers,
+        json={"eatenBy": [member_id]},
     )
+    assert confirmed.status_code == 200, confirmed.text
+    assert confirmed.json()["data"]["journalEntries"][0]["level"] == "NUTRITION_SUMMARY"
 
 
 def test_manual_meal_requires_ownership_consent_and_known_dishes(mysql_client):

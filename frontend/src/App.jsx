@@ -3,6 +3,7 @@ import AppLayout from './layouts/AppLayout.jsx';
 import HomePage from './features/home/HomePage.jsx';
 import CapturePage from './features/meal_capture/CapturePage.jsx';
 import MenuPage from './features/menu_planning/MenuPage.jsx';
+import HouseholdMealPage from './features/menu_planning/HouseholdMealPage.jsx';
 import DiaryPage from './features/meal_diary/DiaryPage.jsx';
 import FamilyPage from './features/family_profiles/FamilyPage.jsx';
 import LoginPage from './features/auth/LoginPage.jsx';
@@ -31,6 +32,7 @@ export default function App() {
       <Route index element={<HomePage />} />
       <Route path="chup-bua-an" element={<CapturePage />} />
       <Route path="thuc-don" element={<MenuPage />} />
+      <Route path="thuc-don/hom-nay" element={<HouseholdMealPage />} />
       <Route path="nhat-ky" element={<DiaryPage />} />
       <Route path="gia-dinh" element={<FamilyPage />} />
       <Route path="gia-dinh/:memberId" element={<FamilyPage />} />

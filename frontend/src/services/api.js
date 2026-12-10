@@ -81,6 +81,7 @@ export async function createSession(name) {
 }
 
 export const levels = {
+  NUTRITION_SUMMARY: 'Đã tính dinh dưỡng',
   INSUFFICIENT_DATA: 'Chưa đủ căn cứ đánh giá',
   RED: 'Có cảnh báo theo bộ quy tắc',
   YELLOW: 'Cần lưu ý theo bộ quy tắc',

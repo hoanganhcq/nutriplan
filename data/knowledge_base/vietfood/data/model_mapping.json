@@ -8,8 +8,13 @@
       "model_label": "Banh canh",
       "name_vi": "Bánh canh",
       "supported_output": true,
-      "candidate_food_ids": [],
-      "status": "no_verified_nutrition_variant",
+      "candidate_food_ids": [
+        "CALOBEE_banh_canh_cua",
+        "NIN_DISH_VPF_000216",
+        "NIN_DISH_VPF_000215",
+        "NIN_DISH_HAN_113064"
+      ],
+      "status": "requires_user_variant_selection",
       "automatic_mapping": false
     },
     {
@@ -40,8 +45,10 @@
       "model_label": "Banh khot",
       "name_vi": "Bánh khọt",
       "supported_output": true,
-      "candidate_food_ids": [],
-      "status": "no_verified_nutrition_variant",
+      "candidate_food_ids": [
+        "DD2598_banh_khot"
+      ],
+      "status": "requires_user_variant_selection",
       "automatic_mapping": false
     },
     {
@@ -52,7 +59,8 @@
       "candidate_food_ids": [
         "NIN_F_1012",
         "NIN_F_15023",
-        "NIN_F_15024"
+        "NIN_F_15024",
+        "NIN_FOOD_1032"
       ],
       "status": "requires_user_variant_selection",
       "automatic_mapping": false
@@ -73,8 +81,10 @@
       "model_label": "Banh trang tron",
       "name_vi": "Bánh tráng trộn",
       "supported_output": true,
-      "candidate_food_ids": [],
-      "status": "no_verified_nutrition_variant",
+      "candidate_food_ids": [
+        "NIN_DISH_HAN_121045"
+      ],
+      "status": "requires_user_variant_selection",
       "automatic_mapping": false
     },
     {
@@ -82,8 +92,10 @@
       "model_label": "Banh xeo",
       "name_vi": "Bánh xèo",
       "supported_output": true,
-      "candidate_food_ids": [],
-      "status": "no_verified_nutrition_variant",
+      "candidate_food_ids": [
+        "NIN_DISH_VPF_000336"
+      ],
+      "status": "requires_user_variant_selection",
       "automatic_mapping": false
     },
     {
@@ -91,8 +103,11 @@
       "model_label": "Bo kho",
       "name_vi": "Bò kho",
       "supported_output": true,
-      "candidate_food_ids": [],
-      "status": "no_verified_nutrition_variant",
+      "candidate_food_ids": [
+        "CALOBEE_banh_mi_bo_kho",
+        "NIN_DISH_VPF_000053"
+      ],
+      "status": "requires_user_variant_selection",
       "automatic_mapping": false
     },
     {
@@ -100,8 +115,10 @@
       "model_label": "Bo la lot",
       "name_vi": "Bò lá lốt",
       "supported_output": true,
-      "candidate_food_ids": [],
-      "status": "no_verified_nutrition_variant",
+      "candidate_food_ids": [
+        "DD2598_bo_la_lot"
+      ],
+      "status": "requires_user_variant_selection",
       "automatic_mapping": false
     },
     {
@@ -131,8 +148,10 @@
       "model_label": "Bun bo Hue",
       "name_vi": "Bún bò Huế",
       "supported_output": true,
-      "candidate_food_ids": [],
-      "status": "no_verified_nutrition_variant",
+      "candidate_food_ids": [
+        "DD2598_bun_bo_hue"
+      ],
+      "status": "requires_user_variant_selection",
       "automatic_mapping": false
     },
     {
@@ -162,8 +181,10 @@
       "model_label": "Bun mam",
       "name_vi": "Bún mắm",
       "supported_output": true,
-      "candidate_food_ids": [],
-      "status": "no_verified_nutrition_variant",
+      "candidate_food_ids": [
+        "NIN_DISH_SFF_213019"
+      ],
+      "status": "requires_user_variant_selection",
       "automatic_mapping": false
     },
     {
@@ -171,8 +192,11 @@
       "model_label": "Bun rieu",
       "name_vi": "Bún riêu",
       "supported_output": true,
-      "candidate_food_ids": [],
-      "status": "no_verified_nutrition_variant",
+      "candidate_food_ids": [
+        "NIN_DISH_VPF_000233",
+        "NIN_DISH_VPF_000234"
+      ],
+      "status": "requires_user_variant_selection",
       "automatic_mapping": false
     },
     {
@@ -182,7 +206,13 @@
       "supported_output": true,
       "candidate_food_ids": [
         "NIN_F_8020002",
-        "NIN_F_8024008"
+        "NIN_F_8024008",
+        "NIN_F_4007002",
+        "NIN_FOOD_4004002",
+        "NIN_FOOD_4009002",
+        "NIN_FOOD_8013002",
+        "NIN_FOOD_8013008",
+        "NIN_FOOD_8020014"
       ],
       "status": "requires_user_variant_selection",
       "automatic_mapping": false
@@ -223,8 +253,17 @@
       "model_label": "Canh",
       "name_vi": "Canh",
       "supported_output": true,
-      "candidate_food_ids": [],
-      "status": "no_verified_nutrition_variant",
+      "candidate_food_ids": [
+        "CALOBEE_canh_cai_thit_bam",
+        "CALOBEE_canh_bi_dao_tom",
+        "CALOBEE_canh_chua_ca",
+        "NIN_DISH_VPF_000035",
+        "NIN_DISH_VPF_000021",
+        "NIN_DISH_VPF_000033",
+        "NIN_DISH_VPF_000036",
+        "NIN_DISH_VPF_000037"
+      ],
+      "status": "requires_user_variant_selection",
       "automatic_mapping": false
     },
     {
@@ -234,7 +273,9 @@
       "supported_output": true,
       "candidate_food_ids": [
         "NIN_F_7069",
-        "NIN_F_15041"
+        "NIN_F_15041",
+        "NIN_F_8064008",
+        "NIN_FOOD_7064"
       ],
       "status": "requires_user_variant_selection",
       "automatic_mapping": false
@@ -267,6 +308,7 @@
       "name_vi": "Cơm",
       "supported_output": true,
       "candidate_food_ids": [
+        "USDA_FDC_2708953",
         "USDA_FDC_168878"
       ],
       "status": "requires_user_variant_selection",
@@ -277,8 +319,10 @@
       "model_label": "Com tam",
       "name_vi": "Cơm tấm",
       "supported_output": true,
-      "candidate_food_ids": [],
-      "status": "no_verified_nutrition_variant",
+      "candidate_food_ids": [
+        "DD2598_com_tam_suon_nuong"
+      ],
+      "status": "requires_user_variant_selection",
       "automatic_mapping": false
     },
     {
@@ -319,7 +363,7 @@
         "NIN_F_3025002",
         "NIN_F_3027"
       ],
-      "status": "excluded_model_output",
+      "status": "requires_user_variant_selection",
       "automatic_mapping": false
     },
     {
@@ -341,7 +385,7 @@
       "candidate_food_ids": [
         "NIN_F_4027"
       ],
-      "status": "excluded_model_output",
+      "status": "requires_user_variant_selection",
       "automatic_mapping": false
     },
     {
@@ -349,8 +393,10 @@
       "model_label": "Goi cuon",
       "name_vi": "Gỏi cuốn",
       "supported_output": true,
-      "candidate_food_ids": [],
-      "status": "no_verified_nutrition_variant",
+      "candidate_food_ids": [
+        "DD2598_goi_cuon_tom_thit"
+      ],
+      "status": "requires_user_variant_selection",
       "automatic_mapping": false
     },
     {
@@ -369,8 +415,10 @@
       "model_label": "Heo quay",
       "name_vi": "Heo quay",
       "supported_output": true,
-      "candidate_food_ids": [],
-      "status": "no_verified_nutrition_variant",
+      "candidate_food_ids": [
+        "DD2598_heo_quay"
+      ],
+      "status": "requires_user_variant_selection",
       "automatic_mapping": false
     },
     {
@@ -378,8 +426,11 @@
       "model_label": "Hu tieu",
       "name_vi": "Hủ tiếu",
       "supported_output": true,
-      "candidate_food_ids": [],
-      "status": "no_verified_nutrition_variant",
+      "candidate_food_ids": [
+        "NIN_DISH_HAN_112014",
+        "NIN_DISH_SFF_112032"
+      ],
+      "status": "requires_user_variant_selection",
       "automatic_mapping": false
     },
     {
@@ -387,8 +438,10 @@
       "model_label": "Kho qua thit",
       "name_vi": "Khổ qua thịt",
       "supported_output": true,
-      "candidate_food_ids": [],
-      "status": "no_verified_nutrition_variant",
+      "candidate_food_ids": [
+        "DD2598_canh_kho_qua_nhoi_thit"
+      ],
+      "status": "requires_user_variant_selection",
       "automatic_mapping": false
     },
     {
@@ -407,8 +460,12 @@
       "model_label": "Lau",
       "name_vi": "Lẩu",
       "supported_output": true,
-      "candidate_food_ids": [],
-      "status": "no_verified_nutrition_variant",
+      "candidate_food_ids": [
+        "CALOBEE_canh_ga_la_giang",
+        "NIN_DISH_VPF_000283",
+        "NIN_DISH_VPF_000284"
+      ],
+      "status": "requires_user_variant_selection",
       "automatic_mapping": false
     },
     {
@@ -441,7 +498,7 @@
       "candidate_food_ids": [
         "NIN_F_8040003"
       ],
-      "status": "excluded_model_output",
+      "status": "requires_user_variant_selection",
       "automatic_mapping": false
     },
     {
@@ -449,8 +506,12 @@
       "model_label": "Nam",
       "name_vi": "Nấm",
       "supported_output": true,
-      "candidate_food_ids": [],
-      "status": "no_verified_nutrition_variant",
+      "candidate_food_ids": [
+        "CALOBEE_nam_xao_rau_cu",
+        "DD2598_nam_rom_xao",
+        "NIN_DISH_VPF_000253"
+      ],
+      "status": "requires_user_variant_selection",
       "automatic_mapping": false
     },
     {
@@ -458,8 +519,17 @@
       "model_label": "Oc",
       "name_vi": "Ốc",
       "supported_output": true,
-      "candidate_food_ids": [],
-      "status": "no_verified_nutrition_variant",
+      "candidate_food_ids": [
+        "DD2598_oc_buou_hap_sa",
+        "NIN_FOOD_7049002",
+        "NIN_FOOD_7050002",
+        "NIN_FOOD_8041002",
+        "NIN_FOOD_8043003",
+        "NIN_FOOD_8044002",
+        "NIN_FOOD_8044003",
+        "NIN_FOOD_8074002"
+      ],
+      "status": "requires_user_variant_selection",
       "automatic_mapping": false
     },
     {
@@ -505,7 +575,12 @@
       "candidate_food_ids": [
         "NIN_F_4083002",
         "NIN_F_4100002",
-        "NIN_F_4010002"
+        "NIN_F_4010002",
+        "NIN_F_4015002",
+        "NIN_F_4016002",
+        "NIN_F_4080002",
+        "NIN_F_4108002",
+        "NIN_FOOD_4011002"
       ],
       "status": "requires_user_variant_selection",
       "automatic_mapping": false
@@ -534,7 +609,12 @@
       "name_vi": "Thịt gà",
       "supported_output": true,
       "candidate_food_ids": [
-        "NIN_F_7106002"
+        "NIN_F_7106002",
+        "NIN_F_15057",
+        "NIN_FOOD_7087002",
+        "NIN_FOOD_7088002",
+        "NIN_FOOD_7105002",
+        "NIN_FOOD_7107002"
       ],
       "status": "requires_user_variant_selection",
       "automatic_mapping": false
@@ -548,7 +628,7 @@
         "NIN_F_7085002",
         "NIN_F_7018002"
       ],
-      "status": "excluded_model_output",
+      "status": "requires_user_variant_selection",
       "automatic_mapping": false
     },
     {
@@ -556,8 +636,12 @@
       "model_label": "Thit kho",
       "name_vi": "Thịt kho",
       "supported_output": true,
-      "candidate_food_ids": [],
-      "status": "no_verified_nutrition_variant",
+      "candidate_food_ids": [
+        "DD2598_thit_kho_trung",
+        "NIN_FOOD_7043006",
+        "NIN_DISH_VPF_000053"
+      ],
+      "status": "requires_user_variant_selection",
       "automatic_mapping": false
     },
     {
@@ -580,7 +664,7 @@
       "candidate_food_ids": [
         "NIN_F_8051002"
       ],
-      "status": "excluded_model_output",
+      "status": "requires_user_variant_selection",
       "automatic_mapping": false
     },
     {
@@ -624,8 +708,10 @@
       "model_label": "Cao lau",
       "name_vi": "Cao lầu",
       "supported_output": true,
-      "candidate_food_ids": [],
-      "status": "no_verified_nutrition_variant",
+      "candidate_food_ids": [
+        "DD2598_cao_lau"
+      ],
+      "status": "requires_user_variant_selection",
       "automatic_mapping": false
     },
     {
@@ -633,8 +719,10 @@
       "model_label": "Mi Quang",
       "name_vi": "Mì Quảng",
       "supported_output": true,
-      "candidate_food_ids": [],
-      "status": "no_verified_nutrition_variant",
+      "candidate_food_ids": [
+        "DD2598_mi_quang_tom_thit"
+      ],
+      "status": "requires_user_variant_selection",
       "automatic_mapping": false
     },
     {
@@ -653,8 +741,10 @@
       "model_label": "Bun cha ca",
       "name_vi": "Bún chả cá",
       "supported_output": true,
-      "candidate_food_ids": [],
-      "status": "no_verified_nutrition_variant",
+      "candidate_food_ids": [
+        "NIN_DISH_VPF_000222"
+      ],
+      "status": "requires_user_variant_selection",
       "automatic_mapping": false
     },
     {
@@ -662,8 +752,10 @@
       "model_label": "Com chien ga",
       "name_vi": "Cơm chiên gà",
       "supported_output": true,
-      "candidate_food_ids": [],
-      "status": "no_verified_nutrition_variant",
+      "candidate_food_ids": [
+        "USDA_FDC_2708953"
+      ],
+      "status": "requires_user_variant_selection",
       "automatic_mapping": false
     },
     {
@@ -682,8 +774,10 @@
       "model_label": "Nom hoa chuoi",
       "name_vi": "Nộm hoa chuối",
       "supported_output": true,
-      "candidate_food_ids": [],
-      "status": "no_verified_nutrition_variant",
+      "candidate_food_ids": [
+        "NIN_DISH_VPF_000210"
+      ],
+      "status": "requires_user_variant_selection",
       "automatic_mapping": false
     },
     {
@@ -691,8 +785,10 @@
       "model_label": "Nui xao bo",
       "name_vi": "Nui xào bò",
       "supported_output": true,
-      "candidate_food_ids": [],
-      "status": "no_verified_nutrition_variant",
+      "candidate_food_ids": [
+        "DD2598_nui_xao_bo"
+      ],
+      "status": "requires_user_variant_selection",
       "automatic_mapping": false
     },
     {
@@ -700,8 +796,10 @@
       "model_label": "Sup cua",
       "name_vi": "Súp cua",
       "supported_output": true,
-      "candidate_food_ids": [],
-      "status": "no_verified_nutrition_variant",
+      "candidate_food_ids": [
+        "DD2598_sup_cua"
+      ],
+      "status": "requires_user_variant_selection",
       "automatic_mapping": false
     }
   ]

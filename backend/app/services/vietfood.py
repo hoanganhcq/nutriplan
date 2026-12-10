@@ -37,7 +37,11 @@ def _catalog():
 def _import_food(db, food, sources, *, refresh_nutrition=False):
     source = sources[food["nutrition"]["source_id"]]
     return dish_repository.import_vietfood(
-        db, food, source, refresh_nutrition=refresh_nutrition
+        db,
+        food,
+        source,
+        refresh_nutrition=refresh_nutrition,
+        attributes=food_attributes(food["food_id"]),
     )
 
 
@@ -55,24 +59,50 @@ def allergen_statuses(food_id):
     return kb["allergens"].get(food_id, {})
 
 
+def nutrition_values(food_id):
+    if not food_id:
+        return None
+    _, _, foods, _ = _catalog()
+    food = foods.get(food_id)
+    return food["nutrition"]["values"] if food else None
+
+
+def catalog_record(food_id):
+    if not food_id:
+        return None, {}
+    _, kb, foods, _ = _catalog()
+    return foods.get(food_id), kb["nutrients"]
+
+
+def food_attributes(food_id):
+    if not food_id:
+        return {}
+    return _catalog()[1]["attributes"].get(food_id, {})
+
+
 def _assets_present():
-    return all(
-        find_spec(name) is not None
-        for name in (
-            "torch",
-            "torchvision",
-            "ultralytics",
-            "PIL",
-            "jsonschema",
+    return (
+        all(
+            find_spec(name) is not None
+            for name in (
+                "torch",
+                "torchvision",
+                "ultralytics",
+                "PIL",
+                "jsonschema",
+            )
         )
-    ) and all(
-        path.is_file()
-        for path in (
-            MODEL_DIR / "models/food_detector.pt",
-            MODEL_DIR / "models/portion_foodcnn_v2.pt",
+        and all(
+            path.is_file()
+            for path in (
+                MODEL_DIR / "models/food_detector.pt",
+                MODEL_DIR / "models/portion_foodcnn_v2.pt",
+            )
         )
-    ) and any(
-        (KB_DIR / "data" / name).is_file() for name in ("nutrition.csv", "food_kb.json")
+        and any(
+            (KB_DIR / "data" / name).is_file()
+            for name in ("nutrition.csv", "food_kb.json")
+        )
     )
 
 
@@ -195,6 +225,12 @@ def _suggestions(db, prediction):
     suggestions = []
     for row in candidates:
         detection = detections[row["detection_id"]]
+        variants = sorted(
+            row["candidate_food_ids"],
+            key=lambda food_id: (
+                foods[food_id]["nutrition"]["values"]["energy_kcal"] is None
+            ),
+        )
         suggestions.append(
             {
                 "name": labels[row["model_label"]],
@@ -203,8 +239,14 @@ def _suggestions(db, prediction):
                 "grams": row["suggested_mass_g"],
                 "dishes": [
                     {"dishId": dish_ids[food_id], "name": foods[food_id]["name_vi"]}
-                    for food_id in row["candidate_food_ids"]
+                    for food_id in variants
                 ],
             }
         )
-    return suggestions, prediction["warnings"]
+    warnings = [
+        warning
+        for warning in prediction["warnings"]
+        if warning != "KB_MAPPING_UNRESOLVED"
+        or any(not item["dishes"] for item in suggestions)
+    ]
+    return suggestions, warnings

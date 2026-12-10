@@ -19,6 +19,7 @@ NUTRITION_FIELDS = (
     *SOURCE_FIELDS, 'quality_flags', *(f'serving_{key}' for key in SERVING_FIELDS),
     'catalog_updated_on',
 )
+NUTRITION_EXTENDED_FIELDS = (*NUTRITION_FIELDS, 'extra_nutrients', 'nutrient_sources')
 ALLERGEN_CODES = ('milk', 'egg', 'peanut', 'tree_nut', 'soy', 'wheat', 'fish', 'shellfish')
 ALLERGEN_FIELDS = (
     'food_id', 'name_vi', 'allergen_code', 'allergen_flag', 'status',
@@ -28,13 +29,14 @@ ALLERGEN_EVIDENCE = {
     'contains': {'reference_name_vi', 'reference_name_en', 'ingredient_list', 'product_label'},
     'possible': {'reference_food_standard', 'reference_recipe', 'serving_suggestion'},
     'unknown': {'composition_record_only'},
+    'absent_in_recipe': {'ingredient_list', 'plain_preparation'},
 }
 
 
-def csv_rows(path, fields):
+def csv_rows(path, fields, *alternatives):
     with path.open(encoding='utf-8-sig', newline='') as stream:
         rows = csv.DictReader(stream)
-        if rows.fieldnames != list(fields):
+        if rows.fieldnames not in [list(choice) for choice in (fields, *alternatives)]:
             raise ValueError(f'Unexpected CSV columns: {path}')
         for row in rows:
             if None in row or None in row.values():
@@ -45,14 +47,21 @@ def csv_rows(path, fields):
 def load_nutrition_csv(path):
     foods = []
     dates = set()
-    for row in csv_rows(path, NUTRITION_FIELDS):
+    for row in csv_rows(path, NUTRITION_FIELDS, NUTRITION_EXTENDED_FIELDS):
         missing = set(filter(None, row['missing_nutrients'].split('|')))
         values = {key: float(row[key]) for key in NUTRIENT_UNITS}
+        extra = json.loads(row.get('extra_nutrients') or '{}')
+        provenance = json.loads(row.get('nutrient_sources') or '{}')
         if float(row['basis_g']) != 100 or not missing.issubset(NUTRIENT_UNITS) or any(
             not math.isfinite(value) or value < 0 or (key in missing and value != 0)
             for key, value in values.items()
         ):
             raise ValueError(f"Invalid nutrition values: {row['food_id']}")
+        if not isinstance(extra, dict) or any(
+            key in NUTRIENT_UNITS or type(value) not in (float, int)
+            or not math.isfinite(value) or value < 0 for key, value in extra.items()
+        ) or not isinstance(provenance, dict):
+            raise ValueError(f"Invalid extended nutrition: {row['food_id']}")
         serving = {key: row[f'serving_{key}'] for key in SERVING_FIELDS}
         serving['grams'] = float(serving['grams'])
         serving['requires_confirmation'] = True
@@ -66,6 +75,8 @@ def load_nutrition_csv(path):
                 **{key: row[key] for key in SOURCE_FIELDS},
                 'quality_flags': list(filter(None, row['quality_flags'].split('|'))),
                 'status': 'source_retrieved_not_independently_measured',
+                'extra_values': extra,
+                'nutrient_sources': provenance,
             },
             'reference_serving': serving,
         })
@@ -92,7 +103,7 @@ def load_allergen_csv(path, food_names):
             or row['evidence_type'] not in ALLERGEN_EVIDENCE.get(status, ())
             or not row['evidence'].strip()
             or not row['source_url'].startswith('https://')
-            or row['allergen_flag'] != ('0' if status == 'unknown' else '1')
+            or row['allergen_flag'] != ('1' if status in {'possible', 'contains'} else '0')
         ):
             raise ValueError(f'Invalid status or evidence for allergen mapping: {key}')
         mappings[key[0]][key[1]] = status
@@ -149,6 +160,13 @@ def load_kb(folder=HERE):
         if allergen_path.is_file() else {}
     )
     kb['schema']=json.loads((root/'schemas/kb_schema.json').read_text(encoding='utf-8'))
+    for key, filename in (
+        ('nutrients', 'nutrient_definitions.json'),
+        ('attributes', 'food_attributes.json'),
+        ('advice', 'nutrition_advice.json'),
+    ):
+        path = data / filename
+        kb[key] = json.loads(path.read_text(encoding='utf-8')) if path.is_file() else {}
     return kb
 
 def validate_document(kb,document,definition):
@@ -168,6 +186,12 @@ def validate(kb):
     for f in foods:
         assert f['nutrition']['source_id'] in sids
         assert f['reference_serving']['source_id'] in sids
+        assert f['nutrition'].get('extra_values', {}).keys() <= kb['nutrients'].keys()
+        for ref in f['nutrition'].get('nutrient_sources', {}).values():
+            assert ref['source_id'] in sids and ref['url'].startswith('https://')
+    assert kb['attributes'].keys() <= set(fids)
+    for advice in kb['advice'].values():
+        assert advice['source_id'] in sids and advice['locator'] and advice['text_vi']
     for c in chunks: assert c['source_id'] in sids
     for t in kb['clinical']['reference_thresholds']: assert t['basis_chunk_id'] in cids
     entries=kb['mapping']['entries']

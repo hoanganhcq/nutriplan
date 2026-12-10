@@ -1,3 +1,4 @@
+import json
 from types import SimpleNamespace
 from unittest.mock import Mock
 
@@ -30,7 +31,12 @@ def test_local_model_suggestions_are_not_added_as_confirmed_foods(monkeypatch):
     monkeypatch.setattr(meal_service.meal_repository, "create", lambda *args: 42)
     add_item = Mock()
     monkeypatch.setattr(meal_service.meal_repository, "add_item", add_item)
-    monkeypatch.setattr(meal_service, "detail", lambda *args: {"items": []})
+    persisted = {}
+    monkeypatch.setattr(
+        meal_service.meal_repository, "set_recognition",
+        lambda db, meal_id, value: persisted.update(recognition=json.loads(value)),
+    )
+    monkeypatch.setattr(meal_service, "detail", lambda *args: {"items": [], **persisted})
     result = meal_service.analyze(
         Mock(), 1, 1, [("image/png", b"image")], "lunch", None, [], False
     )

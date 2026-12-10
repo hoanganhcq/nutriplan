@@ -7,3 +7,19 @@
 .menu-evidence p{margin:8px 0 0;color:inherit}
 .menu-portion{margin:8px 0}
 @media(max-width:900px){.menu-form{grid-template-columns:1fr}}
+.household-menu-form fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.household-menu-form > fieldset { display: grid; gap: 1rem; }
+.household-menu-form legend { font-weight: 700; margin-bottom: .5rem; }
+.household-diner { padding: .8rem 0; border-top: 1px solid var(--line, #e1e7e0); }
+.household-tastes { display: flex; flex-wrap: wrap; gap: .65rem 1rem; margin-top: .45rem; }
+.household-diner input[type="checkbox"] { width: auto; accent-color: #466447; }
+.household-results { display: grid; gap: 1rem; margin-top: 1.5rem; }
+.nutrition-advice { list-style: none; padding: 0; display: grid; gap: .75rem; }
+.nutrition-advice li { padding: .9rem; border: 1px solid var(--line, #e1e7e0); border-radius: .75rem; }
+.nutrition-advice li p { margin: .35rem 0; }
+.nutrition-advice__tag { display: inline-block; border-radius: 1rem; padding: .15rem .55rem; font-size: .85rem; font-weight: 700; }
+.nutrition-advice__tag--avoid { color: #7b2621; background: #f9dcd8; }
+.nutrition-advice__tag--caution { color: #684713; background: #ffedc0; }
+.nutrition-advice__tag--info { color: #294c44; background: #e1ede8; }
+.nutrition-extra { margin-block: .5rem; }
+.dish-nutrition { flex-basis: 100%; grid-column: 1 / -1; min-width: 0; }

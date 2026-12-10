@@ -138,9 +138,8 @@ danh mục, review khác biệt trước import; import không phải công cụ
    Origin/CORS không xác thực người gọi. Deploy chỉ sau phê duyệt, đối chiếu CORS BE.
    Thử truy cập thẳng và reload `/dang-nhap`, `/chup-bua-an`, `/gia-dinh`.
 5. Kiểm tra trên desktop/mobile: tạo phiên, consent, member, thêm món thủ công, đọc
-   bản nháp, quyền riêng tư. Không kỳ vọng xác nhận GREEN nếu rules/data chưa đủ nguồn.
-   Confirm chỉ ghi nhận bữa đã ăn: RED vẫn được ghi nhật ký với cảnh báo giữ nguyên;
-   không coi confirmed là an toàn sức khỏe. INSUFFICIENT_DATA vẫn giữ nháp/409.
+   bản nháp, quyền riêng tư. Kiểm tra `NUTRITION_SUMMARY` khớp số liệu danh mục.
+   Ghi nhận bữa đã ăn sau khi xác nhận món và gram rồi đọc lại từ nhật ký.
 6. Kiểm tra quy định sử dụng Vercel Hobby hiện hành trong tài khoản, đặc biệt mục
    đích thương mại; nếu không phù hợp cần đổi gói sau quyết định của chủ dự án.
    Tài liệu không xác nhận điều kiện/quota/giá tại thời điểm đăng ký.

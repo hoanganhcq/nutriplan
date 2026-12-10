@@ -4,7 +4,8 @@ import { Notice, ResourceState } from '../../components/Feedback.jsx';
 import Icon from '../../components/Icon.jsx';
 import { useResource } from '../../hooks/useResource.js';
 import { useAction } from '../../hooks/useAction.js';
-import { assessmentLabels, service } from '../../services/nutriplan.js';
+import { service } from '../../services/nutriplan.js';
+import { NutritionFacts } from '../../components/NutritionFacts.jsx';
 
 export default function DiaryPage() {
   const family = useResource(service.getFamily);
@@ -43,11 +44,10 @@ export default function DiaryPage() {
         <span className="diary-meta">{[entry.date, entry.meal, ...entry.memberIds.map(nameOf)].join(' · ')}</span>
         <h2>{entry.name}</h2>
         <p>{entry.score} · {entry.status === 'confirmed' ? 'Đã ghi nhận' : 'Bản nháp'}</p>
-        {entry.levels.some((item) => item.level === 'RED') && <p role="alert">Cảnh báo RED vẫn còn hiệu lực; ghi nhận bữa ăn không làm mất cảnh báo dinh dưỡng.</p>}
         {selected === entry.id && <div className="diary-detail">
           {details && <ul>{details.items.map((item) => <li key={item.itemId}>{item.name} · {item.grams} g{item.isEstimate ? ' (ước lượng)' : ''}</li>)}</ul>}
-          {action.busy && <p role="status">Đang tải đánh giá…</p>}
-          {details?.assessments.map((item) => <p key={item.assessmentId}>{nameOf(String(item.memberId))} · {assessmentLabels[item.level] || item.level}</p>)}
+          {action.busy && <p role="status">Đang tải bữa ăn…</p>}
+          {details?.items?.some((item) => !item.isEstimate) && <NutritionFacts nutrition={details.totals} />}
         </div>}
       </div>
       <div className="diary-card__actions">

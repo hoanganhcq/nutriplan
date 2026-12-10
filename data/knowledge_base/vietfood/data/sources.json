@@ -66,7 +66,7 @@
     {
       "source_id": "ADA_2026_S5",
       "title": "Standards of Care in Diabetes 2026, Section 5",
-      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12690188/",
+      "url": "https://doi.org/10.2337/dc26-S005",
       "organization": "American Diabetes Association",
       "kind": "clinical_guidance",
       "retrieved_on": "2026-11-18",
@@ -112,6 +112,76 @@
       "retrieved_on": "2026-11-18",
       "locator": "Protein, sodium, potassium, phosphorus and fluids",
       "verification": "primary_organization_read"
+    },
+    {
+      "source_id": "NHLBI_DASH",
+      "title": "DASH Living with DASH",
+      "url": "https://www.nhlbi.nih.gov/health/dash/living-with-dash",
+      "organization": "NHLBI / NIH",
+      "kind": "clinical_guidance",
+      "retrieved_on": "2026-12-10",
+      "locator": "Controlling Daily Sodium and Calories",
+      "verification": "source_read"
+    },
+    {
+      "source_id": "CDC_DIABETES_MEAL",
+      "title": "Diabetes Meal Planning",
+      "url": "https://www.cdc.gov/diabetes/healthy-eating/diabetes-meal-planning.html",
+      "organization": "CDC",
+      "kind": "clinical_guidance",
+      "retrieved_on": "2026-12-10",
+      "locator": "Carbs and meal planning",
+      "verification": "source_read"
+    },
+    {
+      "source_id": "CDC_DIABETES_CKD",
+      "title": "Diabetes and Kidney Disease: What to Eat?",
+      "url": "https://www.cdc.gov/diabetes/healthy-eating/diabetes-and-kidney-disease-food.html",
+      "organization": "CDC",
+      "kind": "clinical_guidance",
+      "retrieved_on": "2026-12-10",
+      "locator": "Kidney diet; Foods to limit",
+      "verification": "source_read"
+    },
+    {
+      "source_id": "FDA_ALLERGY",
+      "title": "Food Allergies",
+      "url": "https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/food-allergies",
+      "organization": "FDA",
+      "kind": "clinical_guidance",
+      "retrieved_on": "2026-12-10",
+      "locator": "Food labels; Cross-contact",
+      "verification": "source_read"
+    },
+    {
+      "source_id": "WHO_SODIUM",
+      "title": "Sodium reduction",
+      "url": "https://www.who.int/news-room/fact-sheets/detail/sodium-reduction",
+      "organization": "WHO",
+      "kind": "clinical_guidance",
+      "retrieved_on": "2026-12-10",
+      "locator": "Recommendations for reducing sodium",
+      "verification": "source_read"
+    },
+    {
+      "source_id": "DD2598",
+      "title": "Dinh dưỡng 2598 — bảng theo món",
+      "url": "https://dinhduong2598.food/mon-an/",
+      "organization": "Dinh dưỡng 2598",
+      "kind": "composition",
+      "retrieved_on": "2026-12-10",
+      "locator": "Khẩu phần có gam công bố hoặc mục tính trên 100 g",
+      "verification": "source_read"
+    },
+    {
+      "source_id": "CALOBEE_RECIPE",
+      "title": "CaloBee — dinh dưỡng theo khối lượng nguyên liệu khi ăn",
+      "url": "https://calobee.app/sources-en.html",
+      "organization": "CaloBee (công thức tham chiếu)",
+      "kind": "composition",
+      "retrieved_on": "2026-12-10",
+      "locator": "Bảng khẩu phần và nguyên liệu đã nấu trên trang từng món",
+      "verification": "source_read"
     }
   ]
 }

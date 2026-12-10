@@ -50,18 +50,17 @@ Một số tài nguyên này đang được Git bỏ qua. Chuyển sang máy kh�
 riêng. Adapter kiểm tra SHA-256 theo manifest trước khi sử dụng checkpoint.
 Chế độ local tắt tải model tự động, tự cài thư viện và đồng bộ Ultralytics.
 
-Máy hiện tại đã cài PyTorch 2.11.0 CPU, torchvision 0.26.0 và Ultralytics 8.3.253
-trong `.venv` ở gốc; đã nhập 150 món VietFood vào database `nutrition_ai` và bổ
-sung cột `FOOD_ITEM.vietfood_food_id`. Lệnh nhập danh mục có thể chạy lại mà giữ
-ID món theo KB. Không reset dữ liệu khi khởi động.
+Danh mục VietFood gồm 300 món và 33 nguyên liệu. Lệnh nhập đồng bộ theo
+`FOOD_ITEM.vietfood_food_id` và giữ ID các món đã có. Chạy migration trước khi
+nhập danh mục để tạo cột lưu gợi ý nhận diện trong bản nháp.
 
 ## Danh mục dinh dưỡng và dị nguyên
 
-- [nutrition.csv](../data/knowledge_base/vietfood/data/nutrition.csv) là nguồn danh mục
-  cho backend. Mỗi hàng có một `food_id`, các chỉ số trên 100 g phần ăn được và
-  thông tin bản ghi nguồn. Giá trị `0` có tên cột trong `missing_nutrients` biểu thị
-  chỉ số chưa có số liệu. Khi tìm được nguồn, cập nhật giá trị và bỏ tên chỉ số
-  khỏi danh sách này.
+- [nutrition.csv](../data/knowledge_base/vietfood/data/nutrition.csv) lưu các chỉ số
+  trên 100 g phần ăn được. `extra_nutrients` lưu các chỉ số mở rộng có số liệu,
+  với tên và đơn vị trong `nutrient_definitions.json`. `nutrient_sources` ghi
+  nguồn quy đổi từ khẩu phần đã công bố hoặc công thức tham chiếu.
+  `missing_nutrients` phân biệt số 0 thay thế với số 0 được công bố.
 - [food_allergens.csv](../data/knowledge_base/vietfood/data/food_allergens.csv)
   dùng cùng `food_id`. Mỗi món có một hàng cho từng nhóm dị nguyên trong hồ sơ.
   Điền `contains` khi bản ghi xác định được thành phần, `possible` khi nguồn chỉ
@@ -72,11 +71,19 @@ ID món theo KB. Không reset dữ liệu khi khởi động.
   hoặc nước chấm tùy cách phục vụ, dùng `possible`. Mã `shellfish` của
   NutriPlan bao gồm cả giáp xác và nhuyễn thể. Không dùng hàng `unknown` để suy ra
   công thức hoặc tình trạng tiếp xúc chéo.
+- `absent_in_recipe` áp dụng cho công thức tham chiếu có thành phần rõ ràng,
+  gồm cả món một nguyên liệu chế biến nguyên vị. Khi gợi ý cho người dị ứng,
+  NutriPlan dùng trạng thái này để lọc món và nhắc kiểm tra tiếp xúc chéo.
+- Bữa ăn dùng 11 chỉ số chính và các chỉ số mở rộng theo khẩu phần. Danh
+  sách dị nguyên của từng món hiển thị các dòng có cờ `1`, phân biệt thành phần
+  ghi nhận và thành phần có thể có. Dị nguyên trùng hồ sơ được đánh dấu trong
+  bữa ăn và đưa vào ngữ cảnh của phần Nêu ý nghĩa.
 - Chạy `python ai/src/rag/vietfood_kb.py validate` ở thư mục gốc để kiểm tra hai bảng.
   Sau khi sửa dinh dưỡng, chạy `python -m app.db.vietfood_catalog` trong thư mục
   `backend` để đồng bộ MySQL. Khởi động lại backend để nạp bảng dị nguyên mới.
-- Tài liệu y khoa trong `clinical_kb.json` lưu căn cứ tham khảo. Luồng đánh giá bữa
-  ăn dùng CSV để tra dị nguyên và đọc các quy tắc đã xác minh từ MySQL.
+- `nutrition_advice.json` là kho lời khuyên dùng chung cho **Nêu ý nghĩa** và
+  **Hôm nay ăn gì?**. Mỗi lời khuyên có mã và mục trích dẫn trong `sources.json`.
+  `clinical_kb.json` giữ các trích đoạn chuyên khoa dùng trong kiểm tra RAG.
 
 ## Cài trên máy mới
 
@@ -106,7 +113,7 @@ Pop-Location
 npm.cmd run dev
 ```
 
-## Giải thích đánh giá bằng LLM cục bộ
+## Lời khuyên và thực đơn với LLM cục bộ
 
 Tại thư mục `backend`, dùng Python của dự án để khởi động llama.cpp với model GGUF đã cài:
 
@@ -116,8 +123,9 @@ $assets = Join-Path $env:LOCALAPPDATA 'NutriPlan/llm'
 ```
 
 Giữ tiến trình này cùng backend và frontend. **Nêu ý nghĩa** gọi model tại
-`127.0.0.1:8081` mỗi lần bấm. Yêu cầu chỉ chứa trạng thái đánh giá và câu giải thích
-có sẵn để chọn. Kiểm tra `/services/explanation` để xem model có sẵn sàng hay không.
+`127.0.0.1:8081` mỗi lần bấm để ưu tiên các gợi ý tham khảo từ KB y khoa. Dữ liệu
+gửi gồm mã bệnh lý đã khai, tổng dinh dưỡng và các chỉ số còn thiếu. Danh tính và
+ảnh bữa ăn ở ngoài yêu cầu. Giao diện hiển thị nguồn của các gợi ý đã chọn.
 
 ## Nhận diện một bữa ăn
 
@@ -126,9 +134,23 @@ có sẵn để chọn. Kiểm tra `/services/explanation` để xem model có s
 3. Vào **Chụp bữa ăn**, chọn thành viên, loại bữa và một ảnh JPEG/PNG/WebP tối đa 8 MB.
 4. Khi hiện **AI VietFood đã sẵn sàng**, nhấn **Nhận diện món ăn**.
 5. Kiểm tra tên món, chọn biến thể dinh dưỡng phù hợp và sửa gram rồi nhấn
-   **Xác nhận món và gram**. Có thể bỏ gợi ý sai và thêm từ danh mục.
-6. Bản nháp được lưu vào MySQL; có thể mở lại từ **Nhật ký**. Đánh giá và xác nhận
-   chỉ khả dụng khi dữ liệu hồ sơ, dinh dưỡng và bộ quy tắc đáp ứng yêu cầu.
+   **Xác nhận món và gram**. Có thể bỏ gợi ý sai và thêm từ danh mục. Các gợi ý
+   chưa xác nhận chỉ hiển thị để tham khảo khi đánh giá và ghi nhận bữa.
+6. Xem **Tổng dinh dưỡng** rồi bấm **Nêu ý nghĩa**. Dịch vụ gọi LLM để chọn
+   mã lời khuyên và hiển thị cùng nguồn. Nếu dịch vụ gián đoạn, màn hình dùng
+   lời khuyên dự phòng từ cùng kho.
+7. Chọn **Ghi nhận bữa ăn vào nhật ký** sau khi xác nhận món và gram. Có thể mở lại bữa
+   trong **Nhật ký** để xem kết quả và giải thích.
+
+Tổng dùng số trên 100 g từ danh mục và gram đã xác nhận. Gợi ý từ ảnh được
+lưu theo bản nháp để có thể tiếp tục sau khi tải lại trang. Nếu ảnh không có
+gợi ý phù hợp, tìm món trong danh mục và nhập gram.
+
+Trên trang chủ, mở **Hôm nay ăn gì?**, chọn bữa, người ăn và khẩu vị từng người.
+Backend đọc hồ sơ, lọc món theo dị nguyên và kết cấu, rồi gửi một danh sách phương
+án ngắn cho LLM chọn. Kết quả có khẩu phần riêng, tổng theo người và theo bữa.
+Các cảnh báo đi cùng mã và nguồn của lời khuyên. Chế độ thực đơn cả ngày nằm tại
+**Thực đơn**.
 
 Ảnh được xử lý tại máy chạy backend. Quyền gửi ảnh ra bên ngoài chỉ cần khi dùng
 `VISION_PROVIDER=http`; chế độ đó cần thêm URL inference, URL health và quyền

@@ -1,0 +1,406 @@
+{
+  "alanine": {
+    "label": "Alanine",
+    "unit": "mg"
+  },
+  "arginine": {
+    "label": "Arginine",
+    "unit": "mg"
+  },
+  "ash": {
+    "label": "Ash",
+    "unit": "g"
+  },
+  "aspartic_acid": {
+    "label": "Axit Aspartic",
+    "unit": "mg"
+  },
+  "beta_carotene": {
+    "label": "Beta-caroten",
+    "unit": "µg"
+  },
+  "beta_sitosterol": {
+    "label": "Beta-sitosterol",
+    "unit": "mg"
+  },
+  "c12_0": {
+    "label": "C12:0",
+    "unit": "g"
+  },
+  "c14_0": {
+    "label": "C14:0",
+    "unit": "g"
+  },
+  "c14_1": {
+    "label": "C14:1",
+    "unit": "g"
+  },
+  "c16_0": {
+    "label": "C16:0",
+    "unit": "g"
+  },
+  "c16_1_c": {
+    "label": "C16:1 c",
+    "unit": "g"
+  },
+  "c16_1_t": {
+    "label": "C16:1 t",
+    "unit": "g"
+  },
+  "c16_1_undifferentiated": {
+    "label": "C16:1 undifferentiated",
+    "unit": "g"
+  },
+  "c17_0": {
+    "label": "C17:0",
+    "unit": "g"
+  },
+  "c17_1": {
+    "label": "C17:1",
+    "unit": "g"
+  },
+  "c18_0": {
+    "label": "C18:0",
+    "unit": "g"
+  },
+  "c18_1_c": {
+    "label": "C18:1 c",
+    "unit": "g"
+  },
+  "c18_1_t": {
+    "label": "C18:1 t",
+    "unit": "g"
+  },
+  "c18_1_undifferentiated": {
+    "label": "C18:1 undifferentiated",
+    "unit": "g"
+  },
+  "c18_2_clas": {
+    "label": "C18:2 CLAs",
+    "unit": "g"
+  },
+  "c18_2_t_t": {
+    "label": "C18:2 t,t",
+    "unit": "g"
+  },
+  "c18_2_undifferentiated": {
+    "label": "C18:2 undifferentiated",
+    "unit": "g"
+  },
+  "c18_3_undifferentiated": {
+    "label": "C18:3 undifferentiated",
+    "unit": "g"
+  },
+  "c18_4": {
+    "label": "C18:4",
+    "unit": "g"
+  },
+  "c20_0": {
+    "label": "C20:0",
+    "unit": "g"
+  },
+  "c20_1": {
+    "label": "C20:1",
+    "unit": "g"
+  },
+  "c20_2_n_6_c_c": {
+    "label": "C20:2 n-6 c,c",
+    "unit": "g"
+  },
+  "c20_3_undifferentiated": {
+    "label": "C20:3 undifferentiated",
+    "unit": "g"
+  },
+  "c20_4_n_6": {
+    "label": "C20:4 n-6",
+    "unit": "g"
+  },
+  "c20_4_undifferentiated": {
+    "label": "C20:4 undifferentiated",
+    "unit": "g"
+  },
+  "c20_5_n_3_epa": {
+    "label": "C20:5 n-3 (EPA)",
+    "unit": "g"
+  },
+  "c22_0": {
+    "label": "C22:0",
+    "unit": "g"
+  },
+  "c22_1_c": {
+    "label": "C22:1 c",
+    "unit": "g"
+  },
+  "c22_1_undifferentiated": {
+    "label": "C22:1 undifferentiated",
+    "unit": "g"
+  },
+  "c22_5_n_3_dpa": {
+    "label": "C22:5 n-3 (DPA)",
+    "unit": "g"
+  },
+  "c22_6_n_3_dha": {
+    "label": "C22:6 n-3 (DHA)",
+    "unit": "g"
+  },
+  "c24_0": {
+    "label": "C24:0",
+    "unit": "g"
+  },
+  "c24_1_c": {
+    "label": "C24:1 c",
+    "unit": "g"
+  },
+  "c_18_2_cis_n_6_linoleic_acid": {
+    "label": "C 18:2, cis, n-6 (Linoleic Acid)",
+    "unit": "g"
+  },
+  "c_18_3_cis_n_3_alpha_linolenic_acid": {
+    "label": "C 18:3, cis, n-3 (Alpha-Linolenic Acid)",
+    "unit": "g"
+  },
+  "calcium": {
+    "label": "Canxi",
+    "unit": "mg"
+  },
+  "campesterol": {
+    "label": "Campesterol",
+    "unit": "mg"
+  },
+  "carotene_alpha": {
+    "label": "Carotene, alpha",
+    "unit": "µg"
+  },
+  "cholesterol": {
+    "label": "Cholesterol",
+    "unit": "mg"
+  },
+  "choline_total": {
+    "label": "Choline, total",
+    "unit": "mg"
+  },
+  "cryptoxanthin_beta": {
+    "label": "Cryptoxanthin, beta",
+    "unit": "µg"
+  },
+  "cu": {
+    "label": "Đồng",
+    "unit": "mg"
+  },
+  "cystine": {
+    "label": "Cystine",
+    "unit": "mg"
+  },
+  "fatty_acids_total_monounsaturated": {
+    "label": "Axit béo không bão hòa đơn tổng số",
+    "unit": "g"
+  },
+  "fatty_acids_total_polyunsaturated": {
+    "label": "Axit béo không bão hòa đa tổng số",
+    "unit": "g"
+  },
+  "fatty_acids_total_trans_monoenoic": {
+    "label": "Fatty acids, total trans-monoenoic",
+    "unit": "g"
+  },
+  "folate_dfe": {
+    "label": "Folate, DFE",
+    "unit": "µg"
+  },
+  "folate_food": {
+    "label": "Folate, food",
+    "unit": "µg"
+  },
+  "folate_total": {
+    "label": "Folate tổng số",
+    "unit": "µg"
+  },
+  "fructose": {
+    "label": "Fructose",
+    "unit": "g"
+  },
+  "glucose_dextrose": {
+    "label": "Glucose (Dextrose)",
+    "unit": "g"
+  },
+  "glutamic_acid": {
+    "label": "Axit Glutamic",
+    "unit": "mg"
+  },
+  "glycine": {
+    "label": "Glycine",
+    "unit": "mg"
+  },
+  "histidine": {
+    "label": "Histidine",
+    "unit": "mg"
+  },
+  "iron": {
+    "label": "Sắt",
+    "unit": "mg"
+  },
+  "isoleucine": {
+    "label": "Isoleucine",
+    "unit": "mg"
+  },
+  "leucine": {
+    "label": "Leucine",
+    "unit": "mg"
+  },
+  "lutein_zeaxanthin": {
+    "label": "Lutein + zeaxanthin",
+    "unit": "µg"
+  },
+  "lycopene": {
+    "label": "Lycopene",
+    "unit": "µg"
+  },
+  "lysine": {
+    "label": "Lysine",
+    "unit": "mg"
+  },
+  "magnesium": {
+    "label": "Magie",
+    "unit": "mg"
+  },
+  "methionine": {
+    "label": "Methionine",
+    "unit": "mg"
+  },
+  "mn": {
+    "label": "Mangan",
+    "unit": "mg"
+  },
+  "niacin": {
+    "label": "Vitamin B3 (Niacin)",
+    "unit": "mg"
+  },
+  "pantothenic_acid": {
+    "label": "Vitamin B5 (axit pantothenic)",
+    "unit": "mg"
+  },
+  "phenylalanine": {
+    "label": "Phenylalanine",
+    "unit": "mg"
+  },
+  "phytosterols": {
+    "label": "Phytosterols",
+    "unit": "mg"
+  },
+  "proline": {
+    "label": "Proline",
+    "unit": "mg"
+  },
+  "retinol": {
+    "label": "Retinol",
+    "unit": "µg"
+  },
+  "riboflavin": {
+    "label": "Vitamin B2 (Riboflavin)",
+    "unit": "mg"
+  },
+  "se": {
+    "label": "Selen",
+    "unit": "µg"
+  },
+  "serine": {
+    "label": "Serine",
+    "unit": "mg"
+  },
+  "starch": {
+    "label": "Starch",
+    "unit": "g"
+  },
+  "thiamin": {
+    "label": "Vitamin B1 (Thiamin)",
+    "unit": "mg"
+  },
+  "threonine": {
+    "label": "Threonine",
+    "unit": "mg"
+  },
+  "tocopherol_alpha": {
+    "label": "Tocopherol, alpha",
+    "unit": "mg"
+  },
+  "tocopherol_beta": {
+    "label": "Tocopherol, beta",
+    "unit": "mg"
+  },
+  "tocopherol_delta": {
+    "label": "Tocopherol, delta",
+    "unit": "mg"
+  },
+  "tocopherol_gamma": {
+    "label": "Tocopherol, gamma",
+    "unit": "mg"
+  },
+  "trans_fat": {
+    "label": "Chất béo trans",
+    "unit": "g"
+  },
+  "tryptophan": {
+    "label": "Tryptophan",
+    "unit": "mg"
+  },
+  "tyrosine": {
+    "label": "Tyrosine",
+    "unit": "mg"
+  },
+  "valine": {
+    "label": "Valine",
+    "unit": "mg"
+  },
+  "vit_b12": {
+    "label": "Vit B12",
+    "unit": "µg"
+  },
+  "vit_b6": {
+    "label": "Vit B6",
+    "unit": "mg"
+  },
+  "vit_d2_ergocalciferol": {
+    "label": "Vit D2 (ergocalciferol)",
+    "unit": "µg"
+  },
+  "vit_d3_cholecalciferol": {
+    "label": "Vit D3 (cholecalciferol)",
+    "unit": "µg"
+  },
+  "vit_d_d2_d3": {
+    "label": "Vit D (D2 +D3)",
+    "unit": "µg"
+  },
+  "vit_e": {
+    "label": "Vit E",
+    "unit": "mg"
+  },
+  "vit_k_phylloquinone": {
+    "label": "Vit K (phylloquinone)",
+    "unit": "µg"
+  },
+  "vitamin_a": {
+    "label": "Vitamin A (nguồn món ăn)",
+    "unit": "µg"
+  },
+  "vitamin_a_rae": {
+    "label": "Vitamin A (RAE)",
+    "unit": "µg"
+  },
+  "vitamin_a_re": {
+    "label": "Vitamin A (RE)",
+    "unit": "µg"
+  },
+  "vitamin_c": {
+    "label": "Vitamin C",
+    "unit": "mg"
+  },
+  "water": {
+    "label": "Nước",
+    "unit": "g"
+  },
+  "zinc": {
+    "label": "Kẽm",
+    "unit": "mg"
+  }
+}

@@ -4,6 +4,8 @@ from fastapi import APIRouter, Depends, Path, Query, Response
 
 from app.dependencies import get_current_session, get_db
 from app.schemas.e2e import (
+    HouseholdMealInput,
+    HouseholdMealResponse,
     MenuGenerateInput,
     MenuItemLock,
     MenuItemUpdate,
@@ -12,7 +14,7 @@ from app.schemas.e2e import (
     UndoInput,
 )
 from app.schemas.error import ErrorResponse
-from app.services import menu_plan_service
+from app.services import household_meal_service, menu_plan_service
 
 router = APIRouter(
     prefix="/menu-plans",
@@ -37,6 +39,15 @@ def preview(
     db=Depends(get_db),
 ):
     return menu_plan_service.preview(db, payload)
+
+
+@router.post("/suggest-meal", response_model=HouseholdMealResponse)
+def suggest_meal(
+    payload: HouseholdMealInput,
+    session=Depends(get_current_session),
+    db=Depends(get_db),
+):
+    return {"data": household_meal_service.suggest(db, session["session_id"], payload)}
 
 
 @router.get("")

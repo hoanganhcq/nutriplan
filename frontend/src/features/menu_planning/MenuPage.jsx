@@ -83,6 +83,7 @@ export default function MenuPage() {
   return <div className="page menu-page">
     <header className="page-top">
       <div><h1>Thực đơn trong ngày</h1><p>Bữa sáng 1–2 món, bữa trưa và tối mỗi bữa 3–5 món. Bữa sáng và trưa có nhiều calo hơn bữa tối.</p></div>
+      <Link className="text-link" to="/thuc-don/hom-nay">Hôm nay ăn gì?</Link>
     </header>
     <Notice message={action.notice} onClose={() => action.setNotice('')} />
     {action.error && !editing && <p className="form-error" role="alert">{action.error}</p>}

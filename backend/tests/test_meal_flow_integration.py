@@ -4,14 +4,20 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.core.config import settings
+from app.core.exceptions import AppException
 from app.dependencies import get_db
 from app.main import app
 
 pytestmark = pytest.mark.integration
 
 
-def test_upload_review_assess_and_keep_unverified_meal_as_draft(monkeypatch):
+def test_upload_review_explain_and_record_without_nutrition_rules(monkeypatch):
     monkeypatch.setattr(settings, "vision_mock_detections", "[]")
+
+    def unavailable(*args):
+        raise AppException("LLM_UNAVAILABLE", "Test outage", 503)
+
+    monkeypatch.setattr("app.services.local_explanation.select", unavailable)
     # The integration fixture supplies one transaction for all API calls.
     db = next(app.dependency_overrides[get_db]())
     dish_id = db.execute(
@@ -58,6 +64,13 @@ def test_upload_review_assess_and_keep_unverified_meal_as_draft(monkeypatch):
         assert uploaded.status_code == 201, uploaded.text
         meal_id = uploaded.json()["data"]["mealId"]
         assert uploaded.json()["data"]["status"] == "draft"
+        empty = client.post(
+            f"/meals/{meal_id}/explain",
+            headers=headers,
+            json={"memberId": member_id, "mealRevision": 1},
+        )
+        assert empty.status_code == 422
+        assert empty.json()["error"]["code"] == "MEAL_NOT_READY"
 
         added = client.post(
             f"/meals/{meal_id}/items",
@@ -66,22 +79,49 @@ def test_upload_review_assess_and_keep_unverified_meal_as_draft(monkeypatch):
         )
         assert added.status_code == 201, added.text
         assert added.json()["data"]["items"][0]["isEstimate"] is False
+        stale = client.post(
+            f"/meals/{meal_id}/explain",
+            headers=headers,
+            json={"memberId": member_id, "mealRevision": 1},
+        )
+        assert stale.status_code == 409
+        assert stale.json()["error"]["code"] == "MEAL_CHANGED"
         assessed = client.post(
             f"/meals/{meal_id}/assessments",
             headers=headers,
             json={"memberIds": [member_id]},
         )
         assert assessed.status_code == 200, assessed.text
-        assert assessed.json()["data"]["assessments"][0]["level"] == "INSUFFICIENT_DATA"
+        assessment = assessed.json()["data"]["assessments"][0]
+        assert assessment["level"] == "NUTRITION_SUMMARY"
+        assert assessment["reasons"] == []
+        assert not assessment["hardConstraintsPassed"]
+        assert assessment["keyMetrics"]["kcal"] == 125
+        explanation = client.post(
+            f"/meals/{meal_id}/explain",
+            headers=headers,
+            json={
+                "memberId": member_id,
+                "mealRevision": added.json()["data"]["revision"],
+            },
+        )
+        assert explanation.status_code == 200, explanation.text
+        assert explanation.json()["data"]["generatedBy"] == "template"
+        fallback = explanation.json()["data"]["advice"][0]
+        assert fallback["adviceId"] == "GENERAL_BALANCE"
+        assert fallback["source"]["url"].startswith("https://professional.heart.org/")
         confirmed = client.post(
             f"/meals/{meal_id}/confirm",
             headers=headers,
             json={"eatenBy": [member_id]},
         )
-        assert confirmed.status_code == 409
-        journal = client.get("/meals?status=all", headers=headers)
+        assert confirmed.status_code == 200, confirmed.text
+        journal = client.get("/meals", headers=headers)
         assert journal.status_code == 200
-        assert any(
-            row["mealId"] == meal_id and row["status"] == "draft"
-            for row in journal.json()["data"]
+        recorded = next(
+            row for row in journal.json()["data"] if row["mealId"] == meal_id
         )
+        assert recorded["status"] == "confirmed"
+        assert recorded["levels"] == [
+            {"memberId": member_id, "level": "NUTRITION_SUMMARY"}
+        ]

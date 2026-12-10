@@ -36,10 +36,14 @@ def verify_schema_assets():
 
 def verify_catalog():
     # _catalog validates JSON schemas, IDs, mappings and source references.
-    foods = _catalog()[2]
-    if len(foods) != 150:
+    _, kb, foods, _ = _catalog()
+    dishes = sum(
+        kb["attributes"].get(food_id, {}).get("entity_type") == "DISH"
+        for food_id in foods
+    )
+    if dishes != 300:
         raise RuntimeError(
-            f"Repository-relative KB: expected 150 foods, got {len(foods)}"
+            f"Repository-relative KB: expected 300 dishes, got {dishes}"
         )
     return len(foods)
 

@@ -42,8 +42,15 @@ async def validate_images(files):
 
 
 def _item(row):
-    grams = float(row["confirmed_weight_g"] or row["estimated_weight_g"] or 0)
+    grams = float(row["confirmed_weight_g"] or row.get("estimated_weight_g") or 0)
     confidence = float(row["confidence"]) if row.get("confidence") is not None else None
+    food_id = row.get("vietfood_food_id")
+    record, definitions = vietfood.catalog_record(food_id)
+    known = (
+        nutrition_service.catalog_portion(record["nutrition"], definitions, grams)
+        if record
+        else nutrition_service.portion(row, grams, keys=nutrition_service.LEGACY_KEYS)
+    )
     return {
         "itemId": row["meal_item_id"],
         "dishId": row["food_id"],
@@ -53,12 +60,16 @@ def _item(row):
         "confidence": confidence,
         "portionConfidence": confidence,
         "portionMethod": "reference_object" if confidence is not None else "unknown",
-        "entityType": "INGREDIENT"
-        if str(row.get("category") or "").casefold() == "ingredient"
-        else "DISH",
+        "entityType": row.get("entity_type") or "DISH",
         "bbox": row.get("bbox") if isinstance(row.get("bbox"), dict) else None,
         "isEstimate": row["confirmed_weight_g"] is None,
-        "nutrition": nutrition_service.portion(row, grams),
+        "nutrition": nutrition_service.display_portion(known),
+        "_knownNutrition": known,
+        "allergens": [
+            {"code": code, "status": status}
+            for code, status in vietfood.allergen_statuses(food_id).items()
+            if status in {"contains", "possible"}
+        ],
     }
 
 
@@ -72,7 +83,11 @@ def owned(db, session_id, meal_id, lock=False):
 def detail(db, session_id, meal_id):
     row = owned(db, session_id, meal_id)
     items = [_item(item) for item in meal_repository.items(db, meal_id)]
-    totals = nutrition_service.totals(items)
+    keys = nutrition_service.CATALOG_KEYS
+    confirmed = [item for item in items if not item["isEstimate"]]
+    totals = nutrition_service.meal_totals(confirmed)
+    known_items = [{"nutrition": item["_knownNutrition"]} for item in confirmed]
+    complete = nutrition_service.totals(known_items, keys=keys)
     return {
         "mealId": meal_id,
         "householdId": row["household_id"],
@@ -95,13 +110,16 @@ def detail(db, session_id, meal_id):
             else None
         ),
         "totals": totals,
-        "knownTotals": nutrition_service.totals(items, allow_partial=True),
+        "knownTotals": nutrition_service.totals(
+            known_items, allow_partial=True, keys=keys
+        ),
         "missingNutrients": [
-            key for key, value in totals.items() if items and value is None
+            key for key, value in complete.items() if confirmed and value is None
         ],
         "memberIds": meal_repository.member_ids(db, meal_id),
-        "isEstimate": bool(row["is_estimate"]),
+        "isEstimate": any(item["isEstimate"] for item in items),
         "warnings": json.loads(row.get("warnings") or "[]"),
+        "recognition": _recognition(row) if row["status"] == "draft" else [],
     }
 
 
@@ -185,6 +203,10 @@ def analyze(
         and vision_feedback.enabled()
     ):
         vision_feedback.record_suggestions(db, session_id, meal_id, recognition)
+    if recognition:
+        for suggestion_id, suggestion in enumerate(recognition, 1):
+            suggestion["suggestionId"] = suggestion_id
+        meal_repository.set_recognition(db, meal_id, json.dumps(recognition))
     for detection in detections:
         if not isinstance(detection, dict) or not isinstance(
             detection.get("name"), str
@@ -230,7 +252,7 @@ def analyze(
         "UPDATE MEAL SET warnings = %s WHERE meal_id = %s",
         (json.dumps(warnings), meal_id),
     )
-    return detail(db, session_id, meal_id) | {"recognition": recognition}
+    return detail(db, session_id, meal_id)
 
 
 def change_item(db, session_id, meal_id, item_id, payload):
@@ -250,9 +272,12 @@ def change_item(db, session_id, meal_id, item_id, payload):
     food_id = payload.dish_id or current["food_id"]
     if not dish_repository.find(db, food_id):
         raise AppException("NOT_FOUND", "Dish not found", 404)
-    grams = (
-        payload.grams or current["confirmed_weight_g"] or current["estimated_weight_g"]
-    )
+    changed_dish = food_id != current["food_id"]
+    grams = payload.grams
+    if grams is None and not changed_dish:
+        grams = current["confirmed_weight_g"]
+    if payload.confirm_weight and grams is None:
+        raise AppException("VALIDATION_ERROR", "Nhập khối lượng để xác nhận món.", 422)
     _save_revision(db, meal_id, row, "update_item")
     meal_repository.update_item(
         db,
@@ -262,6 +287,12 @@ def change_item(db, session_id, meal_id, item_id, payload):
         grams,
         payload.seasoning if payload.seasoning is not None else current["seasoning"],
     )
+    if changed_dish:
+        db.execute(
+            """UPDATE MEAL_ITEM SET estimated_weight_g = NULL, confidence = NULL
+               WHERE meal_id = %s AND meal_item_id = %s""",
+            (meal_id, item_id),
+        )
     if vision_feedback.enabled() and food_id != current["food_id"]:
         feedback_repository.corrected(db, meal_id, item_id)
     meal_repository.increment_revision(db, meal_id)
@@ -276,6 +307,25 @@ def add_item(db, session_id, meal_id, payload):
         raise AppException("VALIDATION_ERROR", "dishId and grams required", 422)
     if not dish_repository.find(db, payload.dish_id):
         raise AppException("NOT_FOUND", "Dish not found", 404)
+    suggestions = _recognition(row)
+    suggestion = None
+    if payload.suggestion_id:
+        suggestion = next(
+            (
+                item
+                for item in suggestions
+                if item["suggestionId"] == payload.suggestion_id
+            ),
+            None,
+        )
+        if suggestion is None:
+            raise AppException("CONFLICT", "Gợi ý này đã được xử lý.", 409)
+        if not payload.confirm_weight or payload.dish_id not in {
+            item["dishId"] for item in suggestion["dishes"]
+        }:
+            raise AppException(
+                "VALIDATION_ERROR", "Chọn biến thể và xác nhận gram.", 422
+            )
     _save_revision(db, meal_id, row, "add_item")
     item_id = meal_repository.add_item(
         db, meal_id, payload.dish_id, payload.grams, payload.seasoning
@@ -284,8 +334,35 @@ def add_item(db, session_id, meal_id, payload):
         meal_repository.update_item(
             db, meal_id, item_id, payload.dish_id, payload.grams, payload.seasoning
         )
-    vision_feedback.attach(db, session_id, meal_id, payload.recognition_id, item_id)
+    recognition_id = (
+        suggestion.get("recognitionId") if suggestion else payload.recognition_id
+    )
+    vision_feedback.attach(db, session_id, meal_id, recognition_id, item_id)
+    if suggestion:
+        meal_repository.set_recognition(
+            db,
+            meal_id,
+            json.dumps([item for item in suggestions if item != suggestion]),
+        )
     meal_repository.increment_revision(db, meal_id)
+    return detail(db, session_id, meal_id)
+
+
+def _recognition(row):
+    return json.loads(row.get("recognition_json") or "[]")
+
+
+def dismiss_recognition(db, session_id, meal_id, suggestion_ids):
+    row = owned(db, session_id, meal_id, lock=True)
+    if row["status"] != "draft":
+        raise AppException("MEAL_LOCKED", "Bữa ăn đã ghi nhận.", 409)
+    selected = set(suggestion_ids)
+    current = _recognition(row)
+    remaining = [item for item in current if item["suggestionId"] not in selected]
+    if len(remaining) != len(current):
+        _save_revision(db, meal_id, row, "dismiss_recognition")
+        meal_repository.set_recognition(db, meal_id, json.dumps(remaining))
+        meal_repository.increment_revision(db, meal_id)
     return detail(db, session_id, meal_id)
 
 
@@ -316,6 +393,7 @@ def _save_revision(db, meal_id, meal, action):
         "imageCount": meal.get("image_count", 0),
         "isEstimate": bool(meal.get("is_estimate", True)),
         "warnings": meal.get("warnings") or "[]",
+        "recognition": _recognition(meal),
         "items": [
             {
                 key: item.get(key)
@@ -374,6 +452,9 @@ def undo(db, session_id, meal_id, steps):
         else {}
     )
     meal_repository.replace_items(db, meal_id, snapshot["items"])
+    meal_repository.set_recognition(
+        db, meal_id, json.dumps(snapshot.get("recognition", []))
+    )
     if feedback_enabled:
         for item in snapshot["items"]:
             if before.get(item["meal_item_id"]) != item["food_id"]:
@@ -413,7 +494,13 @@ def journal(
                 "mealType": row.get("meal_type"),
                 "thumbnailUrl": None,
                 "itemNames": [item["name"] for item in items],
-                "totals": nutrition_service.totals([_item(item) for item in items]),
+                "totals": nutrition_service.totals(
+                    [
+                        _item(item)
+                        for item in items
+                        if item["confirmed_weight_g"] is not None
+                    ]
+                ),
                 "levels": [
                     {
                         "memberId": assessment["member_id"],

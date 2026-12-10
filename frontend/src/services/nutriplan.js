@@ -33,7 +33,7 @@ function mapMeal(meal) {
     date: meal.eatenAt.slice(0, 10),
     meal: mealLabels[meal.mealType] || 'Bữa ăn',
     name: meal.itemNames.join(', ') || 'Bữa ăn',
-    score: meal.totals.kcal != null ? `${meal.totals.kcal} kcal` : 'Chưa đủ dữ liệu năng lượng',
+    score: meal.totals.kcal != null ? `${meal.totals.kcal} kcal` : 'Thêm món để tính dinh dưỡng',
     icon: 'plate',
   };
 }
@@ -112,10 +112,7 @@ export const service = {
     return { data: true };
   },
   async getDiaryDetails(id) {
-    const [meal, assessment] = await Promise.all([
-      request(`/meals/${id}`), request(`/meals/${id}/assessments`),
-    ]);
-    return { data: { items: meal.data.items, assessments: assessment.data.assessments } };
+    return request(`/meals/${id}`);
   },
   getSettings,
   async updateSettings(changes) {
@@ -128,6 +125,9 @@ export const service = {
   getPlan: (planId) => request(`/menu-plans/${planId}`),
   previewMenu: (startDate, energyGoalKcal) => request('/menu-plans/preview', {
     method: 'POST', body: { startDate, energyGoalKcal: Number(energyGoalKcal) },
+  }),
+  suggestMeal: (mealType, members) => request('/menu-plans/suggest-meal', {
+    method: 'POST', body: { householdId: householdId(), mealType, members },
   }),
   generateMenu: (memberId, startDate, energyGoalKcal) => request('/menu-plans/generate', {
     method: 'POST', body: {

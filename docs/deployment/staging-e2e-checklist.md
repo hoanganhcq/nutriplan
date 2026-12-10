@@ -39,7 +39,7 @@ redact. Lưu response status/IDs không nhạy cảm, ảnh UI đã che thông t
 - [ ] API dùng MySQL qua private networking, Volume `/var/lib/mysql` được gắn,
   app user không DDL; public TCP Proxy chỉ dùng theo quy trình quản trị đã duyệt.
 - [ ] Đủ bảng uppercase từ schema hiện hành (20 bảng sau Account, gồm ACCOUNT),
-  schema_admin check không pending; catalog 150 IDs thật. Xem
+  schema_admin check không pending; danh mục có 300 món và 33 nguyên liệu. Xem
   [nâng cấp Account](./account-schema-upgrade.md).
 - [ ] `/health/live` và `/health/ready` 200; AI provider/status unavailable.
 - [ ] Health tổng có thể degraded vì AI tắt; DB phải ok, không diễn giải degraded thành lỗi cần bật mock.
@@ -72,9 +72,8 @@ redact. Lưu response status/IDs không nhạy cảm, ảnh UI đã che thông t
 3. [ ] Thêm món thứ hai, sửa khối lượng, xóa một món; tổng chất thay đổi theo dữ liệu API.
 4. [ ] Reload URL `?draft=<mealId>` vẫn đọc đúng món/khối lượng đã lưu.
 5. [ ] Tới `/nhat-ky`, mở lại bữa và quay lại trang ghi nhận; không mất dữ liệu.
-6. [ ] Yêu cầu đánh giá: UI hiển thị đúng kết quả API; `INSUFFICIENT_DATA` hoặc
-   xác nhận bị chặn vì thiếu rules/provenance là kết quả cần ghi nhận, không seed
-   giả để biến GREEN. Nếu tiêu chí nghiệp vụ yêu cầu confirm thành công, mục đó BLOCKED.
+6. [ ] Xác nhận món và gram, kiểm tra **Tổng dinh dưỡng** và mở các chỉ số mở rộng.
+   Bấm **Nêu ý nghĩa** để kiểm tra mã lời khuyên và nguồn, rồi ghi vào nhật ký.
 7. [ ] Không gọi inference ngoài, không upload/lưu ảnh lên R2. AI unavailable không
    chặn thêm/sửa/đọc draft thủ công. Không gọi ảnh demo là inference đã triển khai.
 

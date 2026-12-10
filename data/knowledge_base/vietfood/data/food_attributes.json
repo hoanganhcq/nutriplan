@@ -1,0 +1,3531 @@
+{
+  "NIN_F_15001": {
+    "entity_type": "DISH",
+    "role": "whole",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_F_15002": {
+    "entity_type": "DISH",
+    "role": "whole",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_F_15003": {
+    "entity_type": "DISH",
+    "role": "whole",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_F_4114": {
+    "entity_type": "DISH",
+    "role": "vegetable",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [
+      "sour",
+      "salty"
+    ]
+  },
+  "NIN_F_15006": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": []
+  },
+  "NIN_F_15007": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": []
+  },
+  "NIN_F_15008": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": []
+  },
+  "NIN_F_15009": {
+    "entity_type": "DISH",
+    "role": "whole",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_F_15010": {
+    "entity_type": "DISH",
+    "role": "whole",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_F_15013": {
+    "entity_type": "DISH",
+    "role": "whole",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_F_15014": {
+    "entity_type": "DISH",
+    "role": "whole",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_F_15015": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": []
+  },
+  "NIN_F_15016": {
+    "entity_type": "DISH",
+    "role": "whole",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_F_15017": {
+    "entity_type": "DISH",
+    "role": "whole",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_F_4116": {
+    "entity_type": "DISH",
+    "role": "vegetable",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_F_4121": {
+    "entity_type": "DISH",
+    "role": "vegetable",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [
+      "salty"
+    ]
+  },
+  "NIN_F_15021": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": []
+  },
+  "NIN_F_15023": {
+    "entity_type": "DISH",
+    "role": "whole",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_F_15024": {
+    "entity_type": "DISH",
+    "role": "whole",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_F_15025": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": []
+  },
+  "NIN_F_15026": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": []
+  },
+  "NIN_F_15027": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": []
+  },
+  "NIN_F_15029": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": [
+      "sweet"
+    ]
+  },
+  "NIN_F_15030": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": []
+  },
+  "NIN_F_15031": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": []
+  },
+  "NIN_F_15032": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": []
+  },
+  "NIN_F_15033": {
+    "entity_type": "DISH",
+    "role": "whole",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_F_15034": {
+    "entity_type": "DISH",
+    "role": "whole",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_F_15035": {
+    "entity_type": "DISH",
+    "role": "whole",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_F_15036": {
+    "entity_type": "DISH",
+    "role": "whole",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_F_15038": {
+    "entity_type": "DISH",
+    "role": "whole",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_F_15039": {
+    "entity_type": "DISH",
+    "role": "whole",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_F_15040": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": []
+  },
+  "NIN_F_15041": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_F_15042": {
+    "entity_type": "DISH",
+    "role": "whole",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_F_15043": {
+    "entity_type": "DISH",
+    "role": "whole",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_F_15044": {
+    "entity_type": "DISH",
+    "role": "whole",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_F_15045": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": [
+      "sweet"
+    ]
+  },
+  "NIN_F_15046": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": [
+      "sweet"
+    ]
+  },
+  "NIN_F_15048": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": [
+      "sweet"
+    ]
+  },
+  "NIN_F_15049": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": [
+      "sweet"
+    ]
+  },
+  "NIN_F_15050": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": [
+      "sweet"
+    ]
+  },
+  "NIN_F_15051": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": [
+      "sweet"
+    ]
+  },
+  "NIN_F_15053": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": [
+      "sweet"
+    ]
+  },
+  "NIN_F_15055": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": [
+      "sweet"
+    ]
+  },
+  "NIN_F_15056": {
+    "entity_type": "DISH",
+    "role": "whole",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_F_15057": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_F_15058": {
+    "entity_type": "DISH",
+    "role": "whole",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_F_15059": {
+    "entity_type": "DISH",
+    "role": "whole",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_F_15060": {
+    "entity_type": "DISH",
+    "role": "whole",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_F_15061": {
+    "entity_type": "DISH",
+    "role": "whole",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_F_15062": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_F_15063": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_F_15064": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": []
+  },
+  "NIN_F_15065": {
+    "entity_type": "DISH",
+    "role": "whole",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_F_15066": {
+    "entity_type": "DISH",
+    "role": "whole",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_F_15067": {
+    "entity_type": "DISH",
+    "role": "whole",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_F_15068": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_F_15069": {
+    "entity_type": "DISH",
+    "role": "staple",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner",
+      "snack"
+    ],
+    "tastes": []
+  },
+  "NIN_F_15070": {
+    "entity_type": "DISH",
+    "role": "staple",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner",
+      "snack"
+    ],
+    "tastes": []
+  },
+  "NIN_F_15071": {
+    "entity_type": "DISH",
+    "role": "staple",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner",
+      "snack"
+    ],
+    "tastes": []
+  },
+  "NIN_F_15072": {
+    "entity_type": "DISH",
+    "role": "staple",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner",
+      "snack"
+    ],
+    "tastes": []
+  },
+  "NIN_F_15073": {
+    "entity_type": "DISH",
+    "role": "staple",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner",
+      "snack"
+    ],
+    "tastes": []
+  },
+  "NIN_F_1009": {
+    "entity_type": "DISH",
+    "role": "whole",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_F_1010": {
+    "entity_type": "INGREDIENT",
+    "role": "ingredient",
+    "meal_types": [],
+    "tastes": []
+  },
+  "NIN_F_1012": {
+    "entity_type": "DISH",
+    "role": "staple",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner",
+      "snack"
+    ],
+    "tastes": []
+  },
+  "NIN_F_1013": {
+    "entity_type": "INGREDIENT",
+    "role": "ingredient",
+    "meal_types": [],
+    "tastes": []
+  },
+  "NIN_F_1020": {
+    "entity_type": "INGREDIENT",
+    "role": "ingredient",
+    "meal_types": [],
+    "tastes": []
+  },
+  "NIN_F_1023": {
+    "entity_type": "DISH",
+    "role": "staple",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner",
+      "snack"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Ngô"
+    ]
+  },
+  "NIN_F_1038": {
+    "entity_type": "DISH",
+    "role": "whole",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_F_1024002": {
+    "entity_type": "DISH",
+    "role": "staple",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner",
+      "snack"
+    ],
+    "tastes": []
+  },
+  "NIN_F_4002002": {
+    "entity_type": "DISH",
+    "role": "vegetable",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Bí đao (bí xanh)"
+    ]
+  },
+  "NIN_F_4003002": {
+    "entity_type": "DISH",
+    "role": "vegetable",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Bí ngô"
+    ],
+    "texture": "soft"
+  },
+  "NIN_F_4007002": {
+    "entity_type": "DISH",
+    "role": "vegetable",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Cà rốt (củ đỏ"
+    ],
+    "texture": "soft"
+  },
+  "NIN_F_4010002": {
+    "entity_type": "DISH",
+    "role": "vegetable",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Cải bắp"
+    ]
+  },
+  "NIN_F_4015002": {
+    "entity_type": "DISH",
+    "role": "vegetable",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Cải thìa (cải trắng)"
+    ]
+  },
+  "NIN_F_4016002": {
+    "entity_type": "DISH",
+    "role": "vegetable",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Cải xanh"
+    ]
+  },
+  "NIN_F_4021002": {
+    "entity_type": "DISH",
+    "role": "vegetable",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Củ cải trắng"
+    ]
+  },
+  "NIN_F_4029002": {
+    "entity_type": "DISH",
+    "role": "vegetable",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Đậu cô ve"
+    ]
+  },
+  "NIN_F_4036002": {
+    "entity_type": "DISH",
+    "role": "vegetable",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Giá đậu xanh"
+    ]
+  },
+  "NIN_F_4055002": {
+    "entity_type": "DISH",
+    "role": "vegetable",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [
+      "bitter"
+    ],
+    "ingredients": [
+      "Mướp đắng"
+    ]
+  },
+  "NIN_F_4080002": {
+    "entity_type": "DISH",
+    "role": "vegetable",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Rau mồng tơi"
+    ]
+  },
+  "NIN_F_4083002": {
+    "entity_type": "DISH",
+    "role": "vegetable",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Rau muống"
+    ]
+  },
+  "NIN_F_4100002": {
+    "entity_type": "DISH",
+    "role": "vegetable",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Súp lơ xanh"
+    ]
+  },
+  "NIN_F_4108002": {
+    "entity_type": "DISH",
+    "role": "vegetable",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [
+      "sweet"
+    ],
+    "ingredients": [
+      "Cải ngọt"
+    ]
+  },
+  "NIN_F_7085002": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Thịt lợn nạc thăn"
+    ]
+  },
+  "NIN_F_7018002": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Thịt lợn nửa nạc"
+    ]
+  },
+  "NIN_F_7106002": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Thịt gà"
+    ]
+  },
+  "NIN_F_7028002": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Thịt vịt"
+    ]
+  },
+  "NIN_F_7113002": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Thịt vịt"
+    ]
+  },
+  "NIN_F_7047002": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Lòng lợn (ruột non)"
+    ]
+  },
+  "NIN_F_7069": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_F_7086": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_F_8020002": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Cá nục"
+    ]
+  },
+  "NIN_F_8024008": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_F_8051002": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Tôm biển"
+    ]
+  },
+  "NIN_F_8040003": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Mực tươi"
+    ]
+  },
+  "NIN_F_8064008": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_F_3017011": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": []
+  },
+  "NIN_F_3030": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": []
+  },
+  "NIN_F_3041011": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": []
+  },
+  "NIN_F_3042011": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": []
+  },
+  "NIN_F_3043011": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": []
+  },
+  "NIN_F_3025002": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_F_3027": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_F_3032": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": [],
+    "texture": "liquid"
+  },
+  "NIN_F_3033": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": []
+  },
+  "NIN_F_10001": {
+    "entity_type": "INGREDIENT",
+    "role": "ingredient",
+    "meal_types": [],
+    "tastes": []
+  },
+  "NIN_F_10004": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": [
+      "sour"
+    ]
+  },
+  "NIN_F_10005": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": [
+      "sour"
+    ]
+  },
+  "NIN_F_10009": {
+    "entity_type": "INGREDIENT",
+    "role": "ingredient",
+    "meal_types": [],
+    "tastes": []
+  },
+  "NIN_F_10036": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": [
+      "sour"
+    ]
+  },
+  "NIN_F_5001": {
+    "entity_type": "INGREDIENT",
+    "role": "ingredient",
+    "meal_types": [],
+    "tastes": []
+  },
+  "NIN_F_5002": {
+    "entity_type": "INGREDIENT",
+    "role": "ingredient",
+    "meal_types": [],
+    "tastes": []
+  },
+  "NIN_F_5003": {
+    "entity_type": "INGREDIENT",
+    "role": "ingredient",
+    "meal_types": [],
+    "tastes": []
+  },
+  "NIN_F_5006": {
+    "entity_type": "INGREDIENT",
+    "role": "ingredient",
+    "meal_types": [],
+    "tastes": []
+  },
+  "NIN_F_5007": {
+    "entity_type": "INGREDIENT",
+    "role": "ingredient",
+    "meal_types": [],
+    "tastes": []
+  },
+  "NIN_F_5009": {
+    "entity_type": "INGREDIENT",
+    "role": "ingredient",
+    "meal_types": [],
+    "tastes": []
+  },
+  "NIN_F_5011": {
+    "entity_type": "INGREDIENT",
+    "role": "ingredient",
+    "meal_types": [],
+    "tastes": []
+  },
+  "NIN_F_5014": {
+    "entity_type": "INGREDIENT",
+    "role": "ingredient",
+    "meal_types": [],
+    "tastes": []
+  },
+  "NIN_F_5017": {
+    "entity_type": "INGREDIENT",
+    "role": "ingredient",
+    "meal_types": [],
+    "tastes": []
+  },
+  "NIN_F_5023": {
+    "entity_type": "INGREDIENT",
+    "role": "ingredient",
+    "meal_types": [],
+    "tastes": []
+  },
+  "NIN_F_5028": {
+    "entity_type": "INGREDIENT",
+    "role": "ingredient",
+    "meal_types": [],
+    "tastes": []
+  },
+  "NIN_F_5034": {
+    "entity_type": "INGREDIENT",
+    "role": "ingredient",
+    "meal_types": [],
+    "tastes": []
+  },
+  "NIN_F_5035": {
+    "entity_type": "INGREDIENT",
+    "role": "ingredient",
+    "meal_types": [],
+    "tastes": []
+  },
+  "NIN_F_5037": {
+    "entity_type": "INGREDIENT",
+    "role": "ingredient",
+    "meal_types": [],
+    "tastes": []
+  },
+  "NIN_F_5040": {
+    "entity_type": "INGREDIENT",
+    "role": "ingredient",
+    "meal_types": [],
+    "tastes": []
+  },
+  "NIN_F_5041": {
+    "entity_type": "INGREDIENT",
+    "role": "ingredient",
+    "meal_types": [],
+    "tastes": []
+  },
+  "NIN_F_5044": {
+    "entity_type": "INGREDIENT",
+    "role": "ingredient",
+    "meal_types": [],
+    "tastes": []
+  },
+  "NIN_F_5047": {
+    "entity_type": "INGREDIENT",
+    "role": "ingredient",
+    "meal_types": [],
+    "tastes": []
+  },
+  "NIN_F_5048": {
+    "entity_type": "INGREDIENT",
+    "role": "ingredient",
+    "meal_types": [],
+    "tastes": []
+  },
+  "NIN_F_5051": {
+    "entity_type": "INGREDIENT",
+    "role": "ingredient",
+    "meal_types": [],
+    "tastes": []
+  },
+  "NIN_F_5052": {
+    "entity_type": "INGREDIENT",
+    "role": "ingredient",
+    "meal_types": [],
+    "tastes": []
+  },
+  "NIN_F_5055": {
+    "entity_type": "INGREDIENT",
+    "role": "ingredient",
+    "meal_types": [],
+    "tastes": []
+  },
+  "NIN_F_5060": {
+    "entity_type": "INGREDIENT",
+    "role": "ingredient",
+    "meal_types": [],
+    "tastes": []
+  },
+  "NIN_F_14004": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": []
+  },
+  "NIN_F_14005": {
+    "entity_type": "INGREDIENT",
+    "role": "ingredient",
+    "meal_types": [],
+    "tastes": []
+  },
+  "NIN_F_14006": {
+    "entity_type": "INGREDIENT",
+    "role": "ingredient",
+    "meal_types": [],
+    "tastes": []
+  },
+  "NIN_F_14040": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": [
+      "sweet"
+    ],
+    "texture": "liquid"
+  },
+  "NIN_F_4005": {
+    "entity_type": "INGREDIENT",
+    "role": "ingredient",
+    "meal_types": [],
+    "tastes": []
+  },
+  "NIN_F_4027": {
+    "entity_type": "INGREDIENT",
+    "role": "ingredient",
+    "meal_types": [],
+    "tastes": []
+  },
+  "NIN_F_4063": {
+    "entity_type": "INGREDIENT",
+    "role": "ingredient",
+    "meal_types": [],
+    "tastes": []
+  },
+  "NIN_F_12005": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": []
+  },
+  "NIN_F_12084": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": []
+  },
+  "NIN_F_12090": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": []
+  },
+  "NIN_F_12091": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": []
+  },
+  "NIN_F_15077": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": []
+  },
+  "USDA_FDC_168878": {
+    "entity_type": "DISH",
+    "role": "staple",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner",
+      "snack"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Cơm trắng chín"
+    ],
+    "texture": "soft"
+  },
+  "USDA_FDC_170693": {
+    "entity_type": "DISH",
+    "role": "whole",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "USDA_FDC_170698": {
+    "entity_type": "DISH",
+    "role": "staple",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner",
+      "snack"
+    ],
+    "tastes": []
+  },
+  "NIN_FOOD_1007014": {
+    "entity_type": "DISH",
+    "role": "staple",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner",
+      "snack"
+    ],
+    "tastes": []
+  },
+  "NIN_FOOD_1027014": {
+    "entity_type": "DISH",
+    "role": "staple",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner",
+      "snack"
+    ],
+    "tastes": []
+  },
+  "NIN_FOOD_1041002": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Bánh đa (đỏ"
+    ]
+  },
+  "NIN_FOOD_1043002": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Mỳ ăn liền"
+    ]
+  },
+  "NIN_FOOD_1046002": {
+    "entity_type": "DISH",
+    "role": "staple",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner",
+      "snack"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Nui"
+    ]
+  },
+  "NIN_FOOD_15004": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": []
+  },
+  "NIN_FOOD_15005": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": []
+  },
+  "NIN_FOOD_15011": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": []
+  },
+  "NIN_FOOD_15012": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": []
+  },
+  "NIN_FOOD_15018": {
+    "entity_type": "DISH",
+    "role": "whole",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_FOOD_15020": {
+    "entity_type": "DISH",
+    "role": "whole",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_FOOD_15022": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": []
+  },
+  "NIN_FOOD_15028": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": []
+  },
+  "NIN_FOOD_15037": {
+    "entity_type": "DISH",
+    "role": "whole",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_FOOD_15047": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": [
+      "sweet"
+    ]
+  },
+  "NIN_FOOD_15052": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": [
+      "sweet"
+    ]
+  },
+  "NIN_FOOD_15054": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": [
+      "sweet"
+    ]
+  },
+  "NIN_FOOD_15075": {
+    "entity_type": "DISH",
+    "role": "whole",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_FOOD_15076": {
+    "entity_type": "DISH",
+    "role": "whole",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_FOOD_15078": {
+    "entity_type": "DISH",
+    "role": "staple",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner",
+      "snack"
+    ],
+    "tastes": []
+  },
+  "NIN_FOOD_2003002": {
+    "entity_type": "DISH",
+    "role": "staple",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner",
+      "snack"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Củ dong luộc"
+    ]
+  },
+  "NIN_FOOD_2004014": {
+    "entity_type": "DISH",
+    "role": "staple",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner",
+      "snack"
+    ],
+    "tastes": []
+  },
+  "NIN_FOOD_2005002": {
+    "entity_type": "DISH",
+    "role": "staple",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner",
+      "snack"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Củ sắn dây"
+    ]
+  },
+  "NIN_FOOD_2007002": {
+    "entity_type": "DISH",
+    "role": "staple",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner",
+      "snack"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Củ từ luộc"
+    ]
+  },
+  "NIN_FOOD_2008002": {
+    "entity_type": "DISH",
+    "role": "staple",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner",
+      "snack"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Khoai lang"
+    ],
+    "texture": "soft"
+  },
+  "NIN_FOOD_2008014": {
+    "entity_type": "DISH",
+    "role": "staple",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner",
+      "snack"
+    ],
+    "tastes": []
+  },
+  "NIN_FOOD_2012002": {
+    "entity_type": "DISH",
+    "role": "staple",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner",
+      "snack"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Khoai riềng luộc"
+    ]
+  },
+  "NIN_FOOD_2013002": {
+    "entity_type": "DISH",
+    "role": "staple",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner",
+      "snack"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Khoai sọ"
+    ]
+  },
+  "NIN_FOOD_2014002": {
+    "entity_type": "DISH",
+    "role": "staple",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner",
+      "snack"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Khoai tây"
+    ]
+  },
+  "NIN_FOOD_3020011": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": []
+  },
+  "NIN_FOOD_3036002": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": []
+  },
+  "NIN_FOOD_3037002": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": []
+  },
+  "NIN_FOOD_3039002": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": []
+  },
+  "NIN_FOOD_3044011": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": []
+  },
+  "NIN_FOOD_3046011": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": []
+  },
+  "NIN_FOOD_4001002": {
+    "entity_type": "DISH",
+    "role": "vegetable",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Bầu"
+    ]
+  },
+  "NIN_FOOD_4004002": {
+    "entity_type": "DISH",
+    "role": "vegetable",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Cà bát"
+    ]
+  },
+  "NIN_FOOD_4009002": {
+    "entity_type": "DISH",
+    "role": "vegetable",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Cà tím"
+    ]
+  },
+  "NIN_FOOD_4011002": {
+    "entity_type": "DISH",
+    "role": "vegetable",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Cải bắp đỏ"
+    ]
+  },
+  "NIN_FOOD_4019002": {
+    "entity_type": "DISH",
+    "role": "vegetable",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Chuối xanh"
+    ]
+  },
+  "NIN_FOOD_4020002": {
+    "entity_type": "DISH",
+    "role": "vegetable",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Củ cải đỏ"
+    ]
+  },
+  "NIN_FOOD_4030002": {
+    "entity_type": "DISH",
+    "role": "vegetable",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Đậu đũa"
+    ]
+  },
+  "NIN_FOOD_4054002": {
+    "entity_type": "DISH",
+    "role": "vegetable",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Mướp"
+    ]
+  },
+  "NIN_FOOD_4066002": {
+    "entity_type": "DISH",
+    "role": "vegetable",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Rau bí"
+    ]
+  },
+  "NIN_FOOD_4072002": {
+    "entity_type": "DISH",
+    "role": "vegetable",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Rau giền cơm"
+    ]
+  },
+  "NIN_FOOD_4073002": {
+    "entity_type": "DISH",
+    "role": "vegetable",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Rau giền đỏ"
+    ]
+  },
+  "NIN_FOOD_4074002": {
+    "entity_type": "DISH",
+    "role": "vegetable",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Rau giền trắng"
+    ]
+  },
+  "NIN_FOOD_4076002": {
+    "entity_type": "DISH",
+    "role": "vegetable",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Rau khoai lang"
+    ],
+    "texture": "soft"
+  },
+  "NIN_FOOD_4096002": {
+    "entity_type": "DISH",
+    "role": "vegetable",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Su hào"
+    ]
+  },
+  "NIN_FOOD_4098002": {
+    "entity_type": "DISH",
+    "role": "vegetable",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Su su"
+    ]
+  },
+  "NIN_FOOD_4099002": {
+    "entity_type": "DISH",
+    "role": "vegetable",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Súp lơ trắng"
+    ]
+  },
+  "NIN_FOOD_4109002": {
+    "entity_type": "DISH",
+    "role": "vegetable",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Cải thảo"
+    ]
+  },
+  "NIN_FOOD_4110002": {
+    "entity_type": "DISH",
+    "role": "vegetable",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Ngọn su su"
+    ]
+  },
+  "NIN_FOOD_4134002": {
+    "entity_type": "DISH",
+    "role": "vegetable",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Cải ngồng"
+    ]
+  },
+  "NIN_FOOD_4135002": {
+    "entity_type": "DISH",
+    "role": "vegetable",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Rau cải chíp luộc"
+    ]
+  },
+  "NIN_FOOD_7005018": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Thịt bò"
+    ]
+  },
+  "NIN_FOOD_7006018": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Thịt bò"
+    ]
+  },
+  "NIN_FOOD_7011003": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Thịt dê"
+    ]
+  },
+  "NIN_FOOD_7019002": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Thịt ngỗng"
+    ]
+  },
+  "NIN_FOOD_7024002": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Thịt trâu bắp"
+    ]
+  },
+  "NIN_FOOD_7024018": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Thịt trâu bắp"
+    ]
+  },
+  "NIN_FOOD_7027002": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Thịt trâu thăn"
+    ]
+  },
+  "NIN_FOOD_7027018": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Thịt trâu thăn"
+    ]
+  },
+  "NIN_FOOD_7029002": {
+    "entity_type": "DISH",
+    "role": "vegetable",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Bầu dục bò"
+    ]
+  },
+  "NIN_FOOD_7030002": {
+    "entity_type": "DISH",
+    "role": "vegetable",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Bầu dục lợn"
+    ]
+  },
+  "NIN_FOOD_7032002": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Thịt chân giò lợn"
+    ]
+  },
+  "NIN_FOOD_7034002": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Dạ dày lợn"
+    ]
+  },
+  "NIN_FOOD_7040002": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Gan gà"
+    ]
+  },
+  "NIN_FOOD_7041002": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Gan lợn"
+    ]
+  },
+  "NIN_FOOD_7042002": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Gan vịt"
+    ]
+  },
+  "NIN_FOOD_7043006": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [
+      "salty"
+    ]
+  },
+  "NIN_FOOD_7044002": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Lưỡi bò"
+    ]
+  },
+  "NIN_FOOD_7045002": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Lưỡi lợn"
+    ]
+  },
+  "NIN_FOOD_7048002": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Mề gà"
+    ]
+  },
+  "NIN_FOOD_7049002": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Óc bò"
+    ]
+  },
+  "NIN_FOOD_7050002": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Óc lợn"
+    ]
+  },
+  "NIN_FOOD_7054002": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Tai lợn"
+    ]
+  },
+  "NIN_FOOD_7055002": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Tim bò"
+    ]
+  },
+  "NIN_FOOD_7056002": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Tim gà"
+    ]
+  },
+  "NIN_FOOD_7057002": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Tim lợn"
+    ]
+  },
+  "NIN_FOOD_7083002": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Thịt lợn nạc vai"
+    ]
+  },
+  "NIN_FOOD_7084002": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Thịt lợn nạc mông"
+    ]
+  },
+  "NIN_FOOD_7087002": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Thịt gà công nghiệp"
+    ]
+  },
+  "NIN_FOOD_7088002": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Thịt gà công nghiệp"
+    ]
+  },
+  "NIN_FOOD_7090002": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Thịt ngan"
+    ]
+  },
+  "NIN_FOOD_7094003": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Thịt bò"
+    ]
+  },
+  "NIN_FOOD_7095003": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Thịt bò"
+    ]
+  },
+  "NIN_FOOD_7105002": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Thịt gà"
+    ]
+  },
+  "NIN_FOOD_7107002": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Thịt gà"
+    ]
+  },
+  "NIN_FOOD_7113003": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Thịt vịt"
+    ]
+  },
+  "NIN_FOOD_7114002": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Thịt vịt"
+    ]
+  },
+  "NIN_FOOD_7115003": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Thịt vịt"
+    ]
+  },
+  "NIN_FOOD_7118002": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": []
+  },
+  "NIN_FOOD_8013002": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Cá lác"
+    ]
+  },
+  "NIN_FOOD_8013008": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_FOOD_8020014": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_FOOD_8040014": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_FOOD_8041002": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Ốc bươu"
+    ]
+  },
+  "NIN_FOOD_8043003": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Ốc nhồi"
+    ]
+  },
+  "NIN_FOOD_8044002": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Ốc vặn"
+    ]
+  },
+  "NIN_FOOD_8044003": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Ốc vặn"
+    ]
+  },
+  "NIN_FOOD_8044014": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_FOOD_8051014": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_FOOD_8052002": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Tôm đồng"
+    ]
+  },
+  "NIN_FOOD_8052014": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_FOOD_8070002": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Sò huyết"
+    ]
+  },
+  "NIN_FOOD_8074002": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Ốc móng tay"
+    ]
+  },
+  "NIN_FOOD_8074014": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_FOOD_8075002": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Ốc hương"
+    ]
+  },
+  "NIN_FOOD_8075003": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Ốc hương"
+    ]
+  },
+  "NIN_FOOD_8075014": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_FOOD_8076003": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Ốc len"
+    ]
+  },
+  "NIN_FOOD_8076014": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_FOOD_8079002": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Sò dương"
+    ]
+  },
+  "NIN_FOOD_8079003": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Sò dương"
+    ]
+  },
+  "NIN_FOOD_8079014": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_FOOD_8080002": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Sò điệp"
+    ]
+  },
+  "NIN_FOOD_8080003": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Sò điệp"
+    ]
+  },
+  "NIN_FOOD_8080014": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_FOOD_8081003": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Sò lông"
+    ]
+  },
+  "NIN_FOOD_8081014": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_DISH_VPF_000216": {
+    "entity_type": "DISH",
+    "role": "whole",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_DISH_VPF_000215": {
+    "entity_type": "DISH",
+    "role": "whole",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_DISH_HAN_113064": {
+    "entity_type": "DISH",
+    "role": "whole",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "DD2598_banh_khot": {
+    "entity_type": "DISH",
+    "role": "whole",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Bột gạo",
+      "Dầu ăn",
+      "Tôm",
+      "Nước cốt dừa",
+      "Đường",
+      "Xà lách",
+      "Nước mắm",
+      "Rau thơm",
+      "Hành lá"
+    ]
+  },
+  "NIN_DISH_HAN_121045": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Bánh tráng",
+      "Đậu phộng rang",
+      "Dầu ăn",
+      "Trứng cút",
+      "Đường",
+      "Thịt bò nạc",
+      "Đu đủ xanh",
+      "Tương ớt",
+      "Nước mắm",
+      "Rau thơm",
+      "Nước cốt chanh"
+    ]
+  },
+  "NIN_DISH_VPF_000336": {
+    "entity_type": "DISH",
+    "role": "whole",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Bột gạo",
+      "Dầu ăn",
+      "Thịt ba chỉ",
+      "Nước cốt dừa",
+      "Tôm",
+      "Đường",
+      "Đậu xanh (nấu chín)",
+      "Giá đỗ",
+      "Xà lách",
+      "Nước mắm",
+      "Rau thơm"
+    ]
+  },
+  "NIN_DISH_VPF_000053": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "DD2598_bo_la_lot": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "DD2598_bun_bo_hue": {
+    "entity_type": "DISH",
+    "role": "whole",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [
+      "spicy"
+    ],
+    "ingredients": [
+      "Bún",
+      "Bắp bò",
+      "Giò heo (móng)",
+      "Nước dùng bò",
+      "Dầu ăn",
+      "Chả lụa (giò lụa)*",
+      "Sả",
+      "Giá đỗ",
+      "Tương ớt",
+      "Mắm tôm*",
+      "Hành lá",
+      "Nước mắm",
+      "Rau thơm"
+    ]
+  },
+  "NIN_DISH_SFF_213019": {
+    "entity_type": "DISH",
+    "role": "whole",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [
+      "salty"
+    ],
+    "ingredients": [
+      "Bún",
+      "Thịt ba chỉ",
+      "Cá basa / cá tra",
+      "Nước dùng cá",
+      "Tôm",
+      "Mực",
+      "Cà tím",
+      "Giá đỗ",
+      "Sả",
+      "Rau muống",
+      "Nước mắm"
+    ]
+  },
+  "NIN_DISH_VPF_000233": {
+    "entity_type": "DISH",
+    "role": "whole",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Bún",
+      "Cua / ghẹ",
+      "Nước dùng xương heo*",
+      "Cà chua",
+      "Giá đỗ",
+      "Mắm tôm*",
+      "Rau thơm",
+      "Nước mắm"
+    ]
+  },
+  "NIN_DISH_VPF_000234": {
+    "entity_type": "DISH",
+    "role": "whole",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_DISH_VPF_000035": {
+    "entity_type": "DISH",
+    "role": "vegetable",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_DISH_VPF_000021": {
+    "entity_type": "DISH",
+    "role": "vegetable",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [
+      "sour"
+    ]
+  },
+  "NIN_DISH_VPF_000033": {
+    "entity_type": "DISH",
+    "role": "vegetable",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [
+      "sweet"
+    ]
+  },
+  "NIN_DISH_VPF_000036": {
+    "entity_type": "DISH",
+    "role": "vegetable",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_DISH_VPF_000037": {
+    "entity_type": "DISH",
+    "role": "vegetable",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [
+      "sour"
+    ]
+  },
+  "DD2598_com_tam_suon_nuong": {
+    "entity_type": "DISH",
+    "role": "whole",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "DD2598_goi_cuon_tom_thit": {
+    "entity_type": "DISH",
+    "role": "whole",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Bánh tráng",
+      "Thịt heo nạc",
+      "Bún",
+      "Tôm",
+      "Đậu phộng rang",
+      "Tương đen",
+      "Xà lách",
+      "Rau thơm"
+    ]
+  },
+  "DD2598_heo_quay": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_DISH_HAN_112014": {
+    "entity_type": "DISH",
+    "role": "whole",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Hủ tiếu",
+      "Thịt heo xay",
+      "Thịt heo nạc",
+      "Gan heo",
+      "Trứng cút",
+      "Tôm",
+      "Nước dùng xương heo*",
+      "Giá đỗ",
+      "Tỏi",
+      "Nước mắm"
+    ]
+  },
+  "NIN_DISH_SFF_112032": {
+    "entity_type": "DISH",
+    "role": "whole",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "DD2598_canh_kho_qua_nhoi_thit": {
+    "entity_type": "DISH",
+    "role": "vegetable",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [
+      "bitter"
+    ],
+    "ingredients": [
+      "Thịt heo xay",
+      "Khổ qua",
+      "Miến (khô)",
+      "Nước dùng xương heo*",
+      "Nước mắm",
+      "Nấm"
+    ]
+  },
+  "NIN_DISH_VPF_000283": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_DISH_VPF_000284": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "DD2598_nam_rom_xao": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": []
+  },
+  "NIN_DISH_VPF_000253": {
+    "entity_type": "DISH",
+    "role": "vegetable",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "DD2598_oc_buou_hap_sa": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_DISH_VPF_000377": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner",
+      "snack"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Trứng gà"
+    ],
+    "texture": "soft"
+  },
+  "NIN_DISH_VPF_000380": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "DD2598_thit_kho_trung": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [
+      "salty"
+    ],
+    "ingredients": [
+      "Thịt ba chỉ",
+      "Trứng vịt",
+      "Thịt heo nạc",
+      "Đường",
+      "Nước dừa",
+      "Nước mắm"
+    ]
+  },
+  "DD2598_cao_lau": {
+    "entity_type": "DISH",
+    "role": "whole",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "DD2598_mi_quang_tom_thit": {
+    "entity_type": "DISH",
+    "role": "whole",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_DISH_VPF_000222": {
+    "entity_type": "DISH",
+    "role": "whole",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_DISH_VPF_000210": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": []
+  },
+  "DD2598_nui_xao_bo": {
+    "entity_type": "DISH",
+    "role": "whole",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "DD2598_sup_cua": {
+    "entity_type": "DISH",
+    "role": "vegetable",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [],
+    "ingredients": [
+      "Trứng gà",
+      "Cua / ghẹ",
+      "Trứng cút",
+      "Bột năng / bột báng",
+      "Bắp (ngô)",
+      "Nước dùng gà",
+      "Nấm",
+      "Nước mắm"
+    ]
+  },
+  "NIN_FOOD_1011": {
+    "entity_type": "DISH",
+    "role": "whole",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_FOOD_1014": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": []
+  },
+  "NIN_FOOD_1015": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": []
+  },
+  "NIN_FOOD_1032": {
+    "entity_type": "DISH",
+    "role": "whole",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [
+      "sweet"
+    ]
+  },
+  "NIN_FOOD_2024": {
+    "entity_type": "DISH",
+    "role": "staple",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner",
+      "snack"
+    ],
+    "tastes": []
+  },
+  "NIN_FOOD_3038": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_FOOD_4113": {
+    "entity_type": "DISH",
+    "role": "vegetable",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [
+      "sour",
+      "salty"
+    ]
+  },
+  "NIN_FOOD_4115": {
+    "entity_type": "DISH",
+    "role": "vegetable",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_FOOD_4117": {
+    "entity_type": "DISH",
+    "role": "vegetable",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_FOOD_4118": {
+    "entity_type": "DISH",
+    "role": "vegetable",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [
+      "salty"
+    ]
+  },
+  "NIN_FOOD_4119": {
+    "entity_type": "DISH",
+    "role": "vegetable",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_FOOD_4122": {
+    "entity_type": "DISH",
+    "role": "vegetable",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [
+      "salty"
+    ]
+  },
+  "NIN_FOOD_7064": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_FOOD_7068": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_FOOD_7070": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": []
+  },
+  "NIN_FOOD_7071": {
+    "entity_type": "DISH",
+    "role": "snack",
+    "meal_types": [
+      "snack"
+    ],
+    "tastes": []
+  },
+  "NIN_FOOD_7073": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "tastes": [
+      "sour"
+    ]
+  },
+  "CALOBEE_canh_chua_ca": {
+    "entity_type": "DISH",
+    "role": "vegetable",
+    "tastes": [
+      "sour"
+    ],
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "ingredients": [
+      "Cá hồng / diêu hồng",
+      "Nước dùng cá",
+      "Thơm (dứa)",
+      "Đường",
+      "Giá đỗ",
+      "Cà chua",
+      "Đậu bắp",
+      "Nước mắm",
+      "Rau thơm"
+    ]
+  },
+  "CALOBEE_canh_bi_dao_tom": {
+    "entity_type": "DISH",
+    "role": "vegetable",
+    "tastes": [],
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "ingredients": [
+      "Tôm",
+      "Bí xanh / bầu",
+      "Nước dùng xương heo*",
+      "Nước mắm",
+      "Hành lá"
+    ]
+  },
+  "CALOBEE_canh_cai_thit_bam": {
+    "entity_type": "DISH",
+    "role": "vegetable",
+    "tastes": [],
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "ingredients": [
+      "Thịt heo xay",
+      "Cải bẹ xanh",
+      "Nước dùng xương heo*",
+      "Gừng",
+      "Nước mắm"
+    ]
+  },
+  "CALOBEE_banh_canh_cua": {
+    "entity_type": "DISH",
+    "role": "whole",
+    "tastes": [],
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "ingredients": [
+      "Bánh canh*",
+      "Cua / ghẹ",
+      "Dầu ăn",
+      "Trứng cút",
+      "Tôm",
+      "Bột năng / bột báng",
+      "Nước dùng xương heo*",
+      "Nước mắm",
+      "Hành lá"
+    ]
+  },
+  "CALOBEE_canh_ga_la_giang": {
+    "entity_type": "DISH",
+    "role": "protein",
+    "tastes": [
+      "sour"
+    ],
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "ingredients": [
+      "Thịt gà (cả da)",
+      "Nước dùng gà",
+      "Cà chua",
+      "Sả",
+      "Rau thơm",
+      "Nước mắm"
+    ]
+  },
+  "CALOBEE_banh_mi_bo_kho": {
+    "entity_type": "DISH",
+    "role": "whole",
+    "tastes": [],
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ],
+    "ingredients": [
+      "Bánh mì ổ",
+      "Thịt bò kho (nạc vai)",
+      "Dầu ăn",
+      "Nước dùng bò",
+      "Cà rốt",
+      "Đường",
+      "Sả",
+      "Nước mắm",
+      "Rau thơm"
+    ]
+  },
+  "CALOBEE_nam_xao_rau_cu": {
+    "entity_type": "DISH",
+    "role": "vegetable",
+    "tastes": [],
+    "meal_types": [
+      "lunch",
+      "dinner"
+    ],
+    "ingredients": [
+      "Dầu ăn",
+      "Bông cải xanh",
+      "Nấm",
+      "Cà rốt",
+      "Đậu que",
+      "Tỏi",
+      "Nước tương"
+    ]
+  },
+  "USDA_FDC_2708953": {
+    "entity_type": "DISH",
+    "role": "whole",
+    "tastes": [],
+    "meal_types": [
+      "breakfast",
+      "lunch",
+      "dinner"
+    ]
+  }
+}
