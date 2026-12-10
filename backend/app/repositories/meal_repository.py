@@ -1,12 +1,29 @@
 from datetime import timedelta
 
 
-def create(db, household_id, meal_type, eaten_at, image_count, is_estimate, warnings):
+def create(
+    db,
+    household_id,
+    meal_type,
+    eaten_at,
+    image_count,
+    is_estimate,
+    warnings,
+    image_digests=None,
+):
     cursor = db.execute(
         """INSERT INTO MEAL (household_id, eaten_at, status, meal_type,
-               revision, image_count, is_estimate, warnings)
-           VALUES (%s, %s, 'draft', %s, 1, %s, %s, %s)""",
-        (household_id, eaten_at, meal_type, image_count, is_estimate, warnings),
+               revision, image_count, is_estimate, warnings, image_digests)
+           VALUES (%s, %s, 'draft', %s, 1, %s, %s, %s, %s)""",
+        (
+            household_id,
+            eaten_at,
+            meal_type,
+            image_count,
+            is_estimate,
+            warnings,
+            image_digests,
+        ),
     )
     return cursor.lastrowid
 
@@ -20,12 +37,14 @@ def find_owned(db, meal_id, session_id, lock=False):
     ).fetchone()
 
 
-def add_item(db, meal_id, food_id, grams, seasoning=None, confidence=None):
+def add_item(
+    db, meal_id, food_id, grams, seasoning=None, confidence=None, image_regions=None
+):
     return db.execute(
         """INSERT INTO MEAL_ITEM (meal_id, food_id, estimated_weight_g,
-               confirmed_weight_g, seasoning, confidence)
-           VALUES (%s, %s, %s, NULL, %s, %s)""",
-        (meal_id, food_id, grams, seasoning, confidence),
+               confirmed_weight_g, seasoning, confidence, image_regions)
+           VALUES (%s, %s, %s, NULL, %s, %s, %s)""",
+        (meal_id, food_id, grams, seasoning, confidence, image_regions),
     ).lastrowid
 
 
@@ -116,8 +135,9 @@ def replace_items(db, meal_id, items):
         db.execute(
             """INSERT INTO MEAL_ITEM
                (meal_item_id, meal_id, food_id, estimated_weight_g,
-                confirmed_weight_g, seasoning, confidence, reference_servings)
-               VALUES (%s, %s, %s, %s, %s, %s, %s, %s)""",
+                confirmed_weight_g, seasoning, confidence, reference_servings,
+                image_regions)
+               VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)""",
             (
                 item["meal_item_id"],
                 meal_id,
@@ -127,6 +147,7 @@ def replace_items(db, meal_id, items):
                 item["seasoning"],
                 item["confidence"],
                 item.get("reference_servings"),
+                item.get("image_regions"),
             ),
         )
 

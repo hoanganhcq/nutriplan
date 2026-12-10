@@ -7,6 +7,7 @@ export function useAction() {
   async function run(operation, success) {
     setBusy(true);
     setError('');
+    setNotice('');
     try {
       const response = await operation();
       if (success) setNotice(success);

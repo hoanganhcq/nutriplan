@@ -166,7 +166,9 @@ def recognize_remote(db, images):
         )
     prediction = vision_service.request_prediction(images)
     if isinstance(prediction, dict) and "schema_version" not in prediction:
-        detections, warnings = vision_service.validated_detections(prediction)
+        detections, warnings = vision_service.validated_detections(
+            prediction, len(images)
+        )
         if any("vietfoodClassId" not in item for item in detections):
             raise AppException(
                 "VISION_UNAVAILABLE", "VietFood class IDs are required", 502
@@ -248,6 +250,15 @@ def _suggestions(db, prediction):
                 "confidence": detection["confidence"],
                 "class_id": detection["dataset_class_id"],
                 "grams": row["suggested_mass_g"],
+                "estimatedCount": int(row["suggested_mass_g"] is not None),
+                "regions": [
+                    {
+                        "imageIndex": 0,
+                        "bbox": _adapter().normalized_bbox(
+                            detection["bbox_xyxy"], prediction["image"]
+                        ),
+                    }
+                ],
                 "dishes": [
                     {"dishId": dish_ids[food_id], "name": foods[food_id]["name_vi"]}
                     for food_id in variants
@@ -370,7 +381,15 @@ def http_suggestions(db, detections):
                 {key for row in candidates for key in row["candidate_food_ids"]}
             )
         }
-        return group_suggestions(candidates, scores, labels, foods, dish_ids)
+        regions = {
+            str(i): {
+                "imageIndex": detection.get("imageIndex", 0),
+                "bbox": detection["bbox"],
+            }
+            for i, detection in enumerate(detections)
+            if detection.get("bbox") is not None
+        }
+        return group_suggestions(candidates, scores, labels, foods, dish_ids, regions)
     except (ValueError, KeyError) as exc:
         raise AppException(
             "VISION_UNAVAILABLE", "Invalid VietFood mapping", 502

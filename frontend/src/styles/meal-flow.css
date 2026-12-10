@@ -11,16 +11,11 @@
 .meal-flow .button--primary { justify-self: start; }
 .meal-flow .capture-grid > .panel:first-child { min-width: 0; }
 .meal-flow .photo-preview { width: 100%; min-width: 0; }
-.meal-flow .photo-preview__tabs, .photo-list li, .meal-save {
+.photo-list li, .meal-save {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: .6rem;
-}
-.meal-flow .photo-preview__tabs { margin-bottom: .65rem; }
-.meal-flow .photo-preview__tabs button[aria-pressed="true"] {
-  background: var(--color-accent);
-  color: var(--color-on-accent);
 }
 .photo-preview__image { position: relative; overflow: hidden; border-radius: .65rem; }
 .photo-preview__image--drawing {
@@ -47,7 +42,19 @@
   border: 2px dashed currentColor;
   border-radius: .2rem;
 }
-.meal-flow .photo-preview__image img { display: block; width: 100%; height: auto; max-height: none; }
+.meal-flow .photo-preview__image img { display: block; width: 100%; height: auto; max-height: none; image-orientation: from-image; }
+.photo-preview__legend { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin: .6rem 0 0; }
+.photo-preview__legend span::before {
+  content: '';
+  display: inline-block;
+  width: .75rem;
+  height: .75rem;
+  margin-inline-end: .35rem;
+  border-radius: .2rem;
+  border: 1px solid currentColor;
+}
+.photo-preview__legend-ai::before { background: #ffe76b; }
+.photo-preview__legend-saved::before { background: #9df2b7; }
 .detection-box {
   position: absolute;
   border: 3px solid #ffe76b;
@@ -68,7 +75,11 @@
   line-height: 1.3;
 }
 .detection-box--right span { left: auto; right: 0; }
+.detection-box--saved { border-color: #9df2b7; }
+.detection-box--saved span { background: #9df2b7; }
 .detection-box--pending { border-style: dashed; border-color: #b2f6ff; background: #b2f6ff22; }
+.detection-box--pending span { background: #b2f6ff; }
+.photo-restore input { display: block; width: 100%; margin-top: .45rem; }
 .region-cursor {
   position: absolute;
   width: .85rem;
@@ -79,22 +90,31 @@
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
-.meal-toast-region {
+.toast-region {
   position: fixed;
-  inset-inline: 1rem;
-  top: 1rem;
-  z-index: 120;
-  display: flex;
-  justify-content: center;
+  inset-block-start: max(1rem, env(safe-area-inset-top));
+  inset-inline-end: 1rem;
+  z-index: 1100;
+  width: max-content;
+  max-width: min(24rem, calc(100% - 2rem));
   pointer-events: none;
 }
-.meal-toast-region span {
-  max-width: 100%;
-  padding: .45rem .85rem;
+.toast {
+  padding: .75rem 1rem;
   border-radius: .7rem;
   background: var(--color-accent);
   color: var(--color-on-accent);
   box-shadow: var(--shadow-card);
+  overflow-wrap: anywhere;
+  animation: toast-lifetime 2s ease both;
+}
+@keyframes toast-lifetime {
+  0% { opacity: 0; transform: translateY(-.45rem); }
+  10%, 80% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-.45rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast { animation: none; }
 }
 .meal-flow .capture-grid--review .preview-panel { min-height: auto; }
 @media (max-width: 900px) {
@@ -205,7 +225,10 @@
 .meal-panel .capture-status p { margin-top: 3px; font-size: .875rem; line-height: 1.6; color: inherit; }
 .meal-flow button.capture-status__manual { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: 8px 0 -4px 39px; padding: 6px 0; border: 0; background: transparent; color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .capture-status__manual:hover { text-decoration-thickness: 2px; }
-.meal-flow .capture-form .upload-zone { margin: 0; min-height: 180px; gap: 10px; }
+.meal-flow .capture-form .upload-zone { margin: 0; min-height: 0; padding: .9rem; gap: .3rem; }
+.meal-flow .capture-form .upload-zone b { max-width: 100%; overflow-wrap: anywhere; }
+.meal-flow .capture-submit { justify-self: stretch; }
+.meal-flow .capture-draft-heading { scroll-margin-top: 6rem; }
 .meal-flow .upload-zone--unavailable, .meal-flow .upload-zone--unavailable:hover { background: #f6f7f6; border-color: #cbd4cd; cursor: not-allowed; }
 .meal-flow .upload-zone--unavailable :is(b, .upload-icon) { color: #617067; }
 .capture-note { display: flex; align-items: flex-start; gap: 9px; color: #52665a; }

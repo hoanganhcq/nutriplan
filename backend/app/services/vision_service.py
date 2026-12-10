@@ -7,6 +7,7 @@ from urllib.request import Request
 from app.core.config import settings
 from app.core.exceptions import AppException
 from app.core.vision_http import urlopen
+from app.schemas.e2e import RecognitionRegion
 
 
 def mode():
@@ -30,7 +31,7 @@ def recognize(images, reference_object=None, portion_method=None):
             "VISION_UNAVAILABLE", "Vision provider is not configured", 503
         )
     body = request_prediction(images, reference_object, portion_method)
-    return validated_detections(body)
+    return validated_detections(body, len(images))
 
 
 def uses_vietfood_http():
@@ -69,7 +70,7 @@ def request_prediction(images, reference_object=None, portion_method=None):
         raise AppException("VISION_UNAVAILABLE", "Vision provider failed", 502) from exc
 
 
-def validated_detections(body):
+def validated_detections(body, image_count):
     detections = body.get("detections") if isinstance(body, dict) else None
     if not isinstance(detections, list) or len(detections) > 100:
         raise AppException("VISION_UNAVAILABLE", "Vision response is invalid", 502)
@@ -99,6 +100,19 @@ def validated_detections(body):
             or d.get("confidence") is None
         ):
             raise AppException("VISION_UNAVAILABLE", "Vision response is invalid", 502)
+        if d.get("bbox") is not None:
+            try:
+                region = RecognitionRegion(
+                    image_index=d.get("imageIndex", 0), bbox=d["bbox"]
+                )
+                if region.image_index >= image_count:
+                    raise ValueError(
+                        "Detection references an image outside the request"
+                    )
+            except ValueError as exc:
+                raise AppException(
+                    "VISION_UNAVAILABLE", "Vision response is invalid", 502
+                ) from exc
     allowed = {
         "PORTION_UNVALIDATED",
         "KB_MAPPING_UNRESOLVED",

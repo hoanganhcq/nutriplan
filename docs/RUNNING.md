@@ -54,6 +54,12 @@ Danh mục VietFood gồm 300 món và 33 nguyên liệu. Lệnh nhập đồng 
 `FOOD_ITEM.vietfood_food_id` và giữ ID các món đã có. Chạy migration trước khi
 nhập danh mục để tạo cột lưu gợi ý nhận diện trong bản nháp.
 
+Ở màn hình xem kết quả, khung vàng là gợi ý AI, khung xanh là món đã xác nhận.
+Chọn **Khoanh món chưa nhận diện**, kéo một vùng rồi tìm món và xác nhận khẩu phần.
+Khi mở lại bữa ăn, chọn lại đúng tệp ảnh gốc để xem các khung đã lưu. Máy chủ lưu
+tọa độ và mã băm của ảnh. Bản nháp tạo trước bản cập nhật cần tải ảnh và nhận diện
+lại để có khung.
+
 ## Danh mục dinh dưỡng và dị nguyên
 
 - [nutrition.csv](../data/knowledge_base/vietfood/data/nutrition.csv) lưu các chỉ số

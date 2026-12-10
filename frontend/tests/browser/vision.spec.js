@@ -59,12 +59,19 @@ test('offline AI retains manual meal controls', async ({ page }, testInfo) => {
 });
 
 test('multipart recognition is presented as suggestions, not confirmed foods', async ({ page }) => {
+  await page.clock.install();
   const analyzed = await setup(page);
   await page.locator('input[type=file]').setInputFiles({ name: 'meal.png', mimeType: 'image/png', buffer: Buffer.from('fixture only') });
   await page.getByRole('button', { name: 'Nhận diện món ăn' }).click();
   await expect(page.getByRole('heading', { name: 'Gợi ý từ ảnh' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Gợi ý từ ảnh' })).toBeFocused();
   await expect(page.getByText('Test model label', { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Xác nhận món và gram' })).toBeVisible();
+  const toast = page.getByRole('status').filter({ hasText: 'Đã xử lý ảnh bữa ăn.' });
+  await expect(toast).toHaveCSS('position', 'fixed');
+  await expect(toast).toHaveCSS('right', '16px');
+  await page.clock.runFor(2000);
+  await expect(toast).toHaveCount(0);
   expect(analyzed).toHaveLength(1);
 });
 

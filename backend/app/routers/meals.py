@@ -18,11 +18,13 @@ from app.schemas.e2e import (
     ManualMealInput,
     MealExplainInput,
     MealExplainResponse,
+    MealItemAdd,
     MealItemUpdate,
     MealListResponse,
     MealNutritionResponse,
     MealResponse,
     MealUndoResponse,
+    RecognitionRegion,
     UndoInput,
 )
 from app.schemas.error import ErrorResponse
@@ -152,6 +154,7 @@ async def estimate_portion(
     meal_id: int,
     image: UploadFile = File(...),
     bbox: str = Form(..., max_length=200),
+    image_index: int = Form(0, alias="imageIndex", ge=0, lt=5),
     session=Depends(get_current_session),
     db=Depends(get_db),
 ):
@@ -159,21 +162,13 @@ async def estimate_portion(
     if row["status"] != "draft":
         raise AppException("MEAL_LOCKED", "Confirmed meal cannot be edited", 409)
     try:
-        coords = json.loads(bbox)
-        if (
-            not isinstance(coords, list)
-            or len(coords) != 4
-            or any(type(value) not in (int, float) for value in coords)
-        ):
-            raise ValueError
-        x1, y1, x2, y2 = coords
-        if not (0 <= x1 < x2 <= 1 and 0 <= y1 < y2 <= 1):
-            raise ValueError
+        region = RecognitionRegion(image_index=image_index, bbox=json.loads(bbox))
     except ValueError as exc:
         raise AppException("INVALID_BBOX", "Choose a valid image region", 422) from exc
 
     ((_, content),) = await meal_service.validate_images([image])
-    grams = await run_in_threadpool(vietfood.estimate_region, content, coords)
+    meal_service.require_original_image(row, region.image_index, content)
+    grams = await run_in_threadpool(vietfood.estimate_region, content, region.bbox)
     return {"data": {"grams": grams}}
 
 
@@ -195,7 +190,7 @@ def patch_item(
 @router.post("/{meal_id}/items", status_code=201, response_model=MealResponse)
 def post_item(
     meal_id: int,
-    payload: MealItemUpdate,
+    payload: MealItemAdd,
     session=Depends(get_current_session),
     db=Depends(get_db),
 ):

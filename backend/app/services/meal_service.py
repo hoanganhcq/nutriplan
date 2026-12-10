@@ -1,5 +1,6 @@
 import json
 from datetime import UTC, datetime
+from hashlib import sha256
 
 from app.core.exceptions import AppException
 from app.repositories import assessment_repository, dish_repository, meal_repository
@@ -73,6 +74,7 @@ def _item(row):
         "portionMethod": "reference_object" if confidence is not None else "unknown",
         "entityType": row.get("entity_type") or "DISH",
         "bbox": row.get("bbox") if isinstance(row.get("bbox"), dict) else None,
+        "regions": json.loads(row.get("image_regions") or "[]"),
         "isEstimate": not nutrition_service.quantity_confirmed(row),
         "nutrition": nutrition_service.display_portion(known),
         "_knownNutrition": known,
@@ -89,6 +91,15 @@ def owned(db, session_id, meal_id, lock=False):
     if not row:
         raise AppException("NOT_FOUND", "Meal not found", 404)
     return row
+
+
+def require_original_image(meal, image_index, content):
+    digests = json.loads(meal.get("image_digests") or "[]")
+    if (
+        image_index >= len(digests)
+        or digests[image_index] != sha256(content).hexdigest()
+    ):
+        raise AppException("MEAL_IMAGE_MISMATCH", "Choose the original meal image", 422)
 
 
 def nutrition_inputs(db, session_id, meal_id, expected_revision):
@@ -154,6 +165,7 @@ def detail(db, session_id, meal_id):
         "isEstimate": any(item["isEstimate"] for item in items),
         "warnings": json.loads(row.get("warnings") or "[]"),
         "recognition": _recognition(row) if row["status"] == "draft" else [],
+        "imageDigests": json.loads(row.get("image_digests") or "[]"),
     }
 
 
@@ -249,6 +261,9 @@ def analyze(
         len(images),
         True,
         json.dumps(warnings),
+        image_digests=json.dumps(
+            [sha256(content).hexdigest() for _, content in images]
+        ),
     )
     for member_id in member_ids:
         meal_repository.add_member(db, meal_id, member_id)
@@ -292,14 +307,21 @@ def analyze(
                 warnings.append("LOW_CONFIDENCE")
             elif numeric_confidence <= 0.75:
                 warnings.append("AMBIGUITY_NEEDS_CONFIRMATION")
+        image_index = detection.get("imageIndex", 0)
+        regions = (
+            [{"imageIndex": image_index, "bbox": detection["bbox"]}]
+            if vision_service.mode() == "http"
+            and detection.get("bbox") is not None
+            and image_index < len(images)
+            else None
+        )
         meal_repository.add_item(
             db,
             meal_id,
             food["food_id"],
             grams,
-            confidence=confidence
-            if isinstance(confidence, (int, float)) and 0 <= confidence <= 1
-            else None,
+            confidence=numeric_confidence,
+            image_regions=json.dumps(regions) if regions else None,
         )
     if not detections and not recognition:
         warnings.append("No dishes recognized; add items manually")
@@ -358,6 +380,26 @@ def add_item(db, session_id, meal_id, payload):
     row = owned(db, session_id, meal_id, lock=True)
     if row["status"] != "draft":
         raise AppException("MEAL_LOCKED", "Confirmed meal cannot be edited", 409)
+    regions = []
+    if payload.region is not None:
+        if (
+            not payload.confirm_weight
+            or payload.suggestion_id is not None
+            or payload.recognition_id is not None
+            or payload.expected_revision is None
+        ):
+            raise AppException(
+                "VALIDATION_ERROR", "Confirm the manually labeled portion", 422
+            )
+        if row["revision"] != payload.expected_revision:
+            raise AppException("STALE_MEAL", "Meal has changed; reload the draft", 409)
+        if payload.region.image_index >= len(
+            json.loads(row.get("image_digests") or "[]")
+        ):
+            raise AppException(
+                "INVALID_BBOX", "The selected image does not belong to this meal", 422
+            )
+        regions = [payload.region.model_dump(by_alias=True, mode="json")]
     if not payload.dish_id:
         raise AppException("VALIDATION_ERROR", "dishId required", 422)
     _require_portion(db, payload.dish_id, payload.grams, payload.reference_servings)
@@ -380,9 +422,15 @@ def add_item(db, session_id, meal_id, payload):
             raise AppException(
                 "VALIDATION_ERROR", "Chọn biến thể và xác nhận gram.", 422
             )
+        regions = suggestion.get("regions", [])
     _save_revision(db, meal_id, row, "add_item")
     item_id = meal_repository.add_item(
-        db, meal_id, payload.dish_id, payload.grams, payload.seasoning
+        db,
+        meal_id,
+        payload.dish_id,
+        payload.grams,
+        payload.seasoning,
+        image_regions=json.dumps(regions) if regions else None,
     )
     if payload.confirm_weight or payload.reference_servings is not None:
         meal_repository.update_item(
@@ -463,6 +511,7 @@ def _save_revision(db, meal_id, meal, action):
                     "estimated_weight_g",
                     "confirmed_weight_g",
                     "reference_servings",
+                    "image_regions",
                     "seasoning",
                     "confidence",
                 )

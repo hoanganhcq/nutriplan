@@ -2546,7 +2546,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/MealItemUpdate"
+                "$ref": "#/components/schemas/MealItemAdd"
               }
             }
           }
@@ -5592,6 +5592,13 @@
             "type": "string",
             "maxLength": 200,
             "title": "Bbox"
+          },
+          "imageIndex": {
+            "type": "integer",
+            "exclusiveMaximum": 5.0,
+            "minimum": 0.0,
+            "title": "Imageindex",
+            "default": 0
           }
         },
         "type": "object",
@@ -6812,6 +6819,113 @@
         ],
         "title": "MealExplainResponse"
       },
+      "MealItemAdd": {
+        "properties": {
+          "dishId": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dishid"
+          },
+          "grams": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 10000.0,
+                "minimum": 0.01
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grams"
+          },
+          "referenceServings": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 20.0,
+                "minimum": 0.01
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Referenceservings"
+          },
+          "seasoning": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seasoning"
+          },
+          "confirmWeight": {
+            "type": "boolean",
+            "title": "Confirmweight",
+            "default": false
+          },
+          "recognitionId": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recognitionid"
+          },
+          "suggestionId": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suggestionid"
+          },
+          "region": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecognitionRegion"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expectedRevision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expectedrevision"
+          }
+        },
+        "type": "object",
+        "title": "MealItemAdd"
+      },
       "MealItemOutput": {
         "properties": {
           "itemId": {
@@ -6908,6 +7022,13 @@
               }
             ],
             "title": "Bbox"
+          },
+          "regions": {
+            "items": {
+              "$ref": "#/components/schemas/RecognitionRegion"
+            },
+            "type": "array",
+            "title": "Regions"
           },
           "isEstimate": {
             "type": "boolean",
@@ -7311,6 +7432,13 @@
               }
             ],
             "title": "Recognition"
+          },
+          "imageDigests": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Imagedigests"
           }
         },
         "type": "object",

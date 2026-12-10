@@ -19,7 +19,7 @@ from fastapi.responses import JSONResponse
 from PIL import Image, UnidentifiedImageError
 from starlette.concurrency import run_in_threadpool
 
-from ai.src.vision.vietfood_adapter import FoodAdapter
+from ai.src.vision.vietfood_adapter import FoodAdapter, normalized_bbox
 
 ROOT = Path(__file__).resolve().parents[2]
 MIMES = {"image/jpeg": "JPEG", "image/png": "PNG", "image/webp": "WEBP"}
@@ -146,6 +146,8 @@ def create_app(model_factory=None):
                     "confidence": d["confidence"],
                     "grams": d["portion"]["estimated_mass_g"],
                     "vietfoodClassId": d["dataset_class_id"],
+                    "imageIndex": 0,
+                    "bbox": normalized_bbox(d["bbox_xyxy"], result["image"]),
                 }
                 for d in result["detections"][:100]
             ],

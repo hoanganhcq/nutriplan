@@ -32,6 +32,7 @@ COLUMNS = {
         "meal_type": "VARCHAR(30)",
         "revision": "INTEGER NOT NULL DEFAULT 1",
         "image_count": "INTEGER NOT NULL DEFAULT 0",
+        "image_digests": "JSON",
         "is_estimate": "BOOLEAN NOT NULL DEFAULT TRUE",
         "warnings": "TEXT",
         "recognition_json": "JSON",
@@ -42,6 +43,7 @@ COLUMNS = {
         "seasoning": "TEXT",
         "confidence": "DECIMAL(4,3)",
         "reference_servings": "DECIMAL(6,2)",
+        "image_regions": "JSON",
     },
     "ASSESSMENT": {
         "meal_revision": "INTEGER NOT NULL DEFAULT 1",

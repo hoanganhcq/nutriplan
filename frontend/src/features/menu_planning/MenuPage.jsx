@@ -1,10 +1,18 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Modal, Notice, ResourceState } from '../../components/Feedback.jsx';
 import { useAction } from '../../hooks/useAction.js';
 import { useResource } from '../../hooks/useResource.js';
 import { service, mealLabels } from '../../services/nutriplan.js';
 import Icon from '../../components/Icon.jsx';
+import { allergyLabels } from '../family_profiles/conditions.js';
+
+const dateFormat = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'long', timeZone: 'UTC' });
+const numberFormat = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 });
+
+function profileAllergies(person) {
+  return person?.allergies?.filter((code) => code !== 'none').map((code) => allergyLabels[code] ?? code) ?? [];
+}
 
 function today() {
   const now = new Date();
@@ -21,10 +29,24 @@ export default function MenuPage() {
   const [energy, setEnergy] = useState(null);
   const [plan, setPlan] = useState(null);
   const [editing, setEditing] = useState(null);
+  const resultHeading = useRef(null);
+  const focusResult = useRef(false);
   const memberId = member || family.data?.[0]?.id || '';
   const selectedMember = family.data?.find((person) => Number(person.id) === Number(memberId));
+  const resultMember = family.data?.find((person) => Number(person.id) === plan?.memberId);
   const energyGoal = energy ?? (useProfile ? selectedMember?.energyGoalKcal : '') ?? '';
   const isPreview = plan && plan.planId == null;
+  const allergies = profileAllergies(selectedMember);
+  const resultAllergies = profileAllergies(resultMember);
+  const validationMessages = [...new Set((plan?.validation?.violations ?? [])
+    .map((issue) => issue.message).filter(Boolean))];
+
+  useEffect(() => {
+    if (plan && focusResult.current) {
+      focusResult.current = false;
+      resultHeading.current?.focus();
+    }
+  }, [plan]);
 
   async function generate(event) {
     event.preventDefault();
@@ -35,13 +57,17 @@ export default function MenuPage() {
       useProfile ? 'Đã tạo và lưu thực đơn một ngày.' : 'Đã tạo thực đơn mẫu.',
     );
     if (result) {
+      focusResult.current = true;
       setPlan(result);
       if (useProfile) plans.refresh();
     }
   }
   async function open(id) {
     const result = await action.run(() => service.getPlan(id));
-    if (result) setPlan(result);
+    if (result) {
+      focusResult.current = true;
+      setPlan(result);
+    }
   }
   async function modify(operation, message) {
     const result = await action.run(async () => {
@@ -82,7 +108,7 @@ export default function MenuPage() {
   }
   return <div className="page menu-page">
     <header className="page-top">
-      <div><h1>Thực đơn trong ngày</h1><p>Bữa sáng 1–2 món, bữa trưa và tối mỗi bữa 3–5 món. Bữa sáng và trưa có nhiều calo hơn bữa tối.</p></div>
+      <div><h1>Thực đơn trong ngày</h1><p>Lên thực đơn cho bữa sáng, trưa và tối.</p></div>
       <Link className="text-link" to="/thuc-don/hom-nay">Hôm nay ăn gì?</Link>
     </header>
     <Notice message={action.notice} onClose={() => action.setNotice('')} />
@@ -90,10 +116,9 @@ export default function MenuPage() {
     <ResourceState loading={family.loading || plans.loading} error={family.error || plans.error}
       onRetry={() => { family.refresh(); plans.refresh(); }} />
     {useProfile && !family.loading && !memberId && <p>Thêm thành viên tại <Link to="/gia-dinh">Gia đình</Link> để lưu thực đơn.</p>}
-    <div className="planner-layout">
     <form className="panel menu-panel menu-form" onSubmit={generate}>
-      <div className="planner-form-heading"><span className="overview-icon"><Icon name="menu" size={24} /></span><div><h2>Lên thực đơn của bạn</h2><p>Một ngày được chuẩn bị, thêm thời gian bên nhau.</p></div></div>
-      <label>Chế độ<select value={useProfile ? 'profile' : 'preview'} onChange={(event) => setUseProfile(event.target.value === 'profile')}>
+      <h2 className="planner-form-heading">Lên thực đơn</h2>
+      <label>Chế độ<select value={useProfile ? 'profile' : 'preview'} onChange={(event) => { setUseProfile(event.target.value === 'profile'); setEnergy(null); }}>
         <option value="preview">Xem thử theo calo</option>
         <option value="profile">Tạo và lưu theo hồ sơ</option>
       </select></label>
@@ -101,25 +126,20 @@ export default function MenuPage() {
         <option value="">Chọn thành viên</option>
         {family.data?.map((person) => <option key={person.id} value={person.id}>{person.name}</option>)}
       </select></label>}
-      <label>Ngày lên thực đơn<input required type="date" value={date} onChange={(event) => setDate(event.target.value)} /></label>
-      <label>Lượng calo mong muốn trong ngày (kcal)<input required type="number" min={1} max={10000} step={1}
-        value={energyGoal} onChange={(event) => setEnergy(event.target.value)} aria-describedby="menu-energy-help" /></label>
-      <p id="menu-energy-help" className="helper">Giá trị này chỉ áp dụng cho ngày đã chọn. Khẩu phần sẽ được tính theo dữ liệu dinh dưỡng của món ăn.</p>
-      <button className="button button--primary" disabled={action.busy || (useProfile && !memberId)}><Icon name="sparkles" size={18} />{action.busy ? 'Đang tạo thực đơn…' : useProfile ? 'Tạo và lưu thực đơn' : 'Tạo thực đơn mẫu'}</button>
+      <label>Ngày<input required type="date" value={date} onChange={(event) => setDate(event.target.value)} /></label>
+      <label>Mục tiêu calo (kcal/ngày)<input required type="number" min={1} max={10000} step={1}
+        value={energyGoal} onChange={(event) => setEnergy(event.target.value)} /></label>
+      <div className="planner-submit">
+        <p className="helper">{useProfile
+          ? allergies.length ? `Dị ứng trong hồ sơ: ${allergies.join(', ')}.` : 'Dùng thông tin trong hồ sơ thành viên.'
+          : 'Xem thử theo calo, không sử dụng hồ sơ hay lưu thực đơn.'}</p>
+        <button className="button button--primary" disabled={action.busy || (useProfile && !memberId)}><Icon name="sparkles" size={18} />{action.busy ? 'Đang xử lý…' : useProfile ? 'Tạo và lưu thực đơn' : 'Tạo thực đơn mẫu'}</button>
+      </div>
     </form>
-    <aside className="planner-note"><span className="planner-note__icon"><Icon name="leaf" size={28} /></span><h2>Bữa ăn vừa ý,<br />theo nhịp nhà mình.</h2><p>Bạn luôn có thể điều chỉnh món ăn sau khi tạo thực đơn.</p><ul><li><Icon name="check" size={18} /> Đổi món để thêm lựa chọn</li><li><Icon name="lock" size={18} /> Giữ lại món cả nhà thích</li><li><Icon name="diary" size={18} /> Lưu và xem lại bất cứ lúc nào</li></ul></aside>
-    </div>
-    <section className="panel menu-panel saved-plans">
-      <div className="section-head"><div><span className="eyebrow">GỌN GÀNG TRONG MỘT CHỖ</span><h2>Thực đơn đã lưu</h2></div><span className="saved-plans__count">{plans.data?.length ?? 0} thực đơn</span></div>
-      {plans.data?.length === 0 && <div className="saved-plans__empty"><span className="overview-icon"><Icon name="menu" size={28} /></span><div><h3>Để bữa ăn tiếp theo bắt đầu từ đây</h3><p>Thực đơn bạn tạo sẽ được lưu lại để dễ xem và điều chỉnh.</p></div></div>}
-      <ul className="menu-list">{plans.data?.map((item) => <li key={item.planId}>
-        <button className={`saved-plan-button${plan?.planId === item.planId ? ' is-selected' : ''}`} disabled={action.busy} onClick={() => open(item.planId)} aria-pressed={plan?.planId === item.planId}><Icon name="menu" size={21} /><span><b>{item.startDate}</b><small>{item.days} ngày · {family.data?.find((person) => Number(person.id) === item.memberId)?.name || 'Thành viên'}</small></span><span className="saved-plan-button__label">{plan?.planId === item.planId ? 'Đang xem' : 'Xem thực đơn'}</span></button>
-      </li>)}</ul>
-    </section>
     {plan && <>
       <section className="panel menu-panel">
-        <h2>Thực đơn ngày {plan.startDate}</h2>
-        <p>{isPreview ? 'Bản xem thử (không lưu)' : family.data?.find((person) => Number(person.id) === plan.memberId)?.name || 'Thành viên'} · {plan.energyGoalKcal != null ? `${plan.energyGoalKcal} kcal đã nhập` : 'Chưa lưu mức năng lượng riêng'}</p>
+        <h2 className="menu-result-heading" ref={resultHeading} tabIndex={-1}>Thực đơn {dateFormat.format(new Date(plan.startDate))}</h2>
+        <p>{isPreview ? 'Bản xem thử' : resultMember?.name || 'Thành viên'}{plan.energyGoalKcal != null && ` · Mục tiêu ${numberFormat.format(plan.energyGoalKcal)} kcal`}</p>
         {isPreview && <p>Thực đơn mẫu không xét bệnh lý hoặc dị ứng của thành viên.</p>}
         {!isPreview && <div className="card-actions">
           <button className="text-button" disabled={action.busy} onClick={check}>Kiểm tra quy tắc</button>
@@ -128,22 +148,22 @@ export default function MenuPage() {
           <button className="text-button" disabled={action.busy} onClick={() => download('pdf')}>Tải PDF</button>
           <button className="text-button text-button--danger" disabled={action.busy} onClick={remove}>Xóa thực đơn</button>
         </div>}
-        {plan.validation?.hardConstraintsPassed === false && <div className="menu-evidence" role="status">
-          <strong>Bản dự thảo · Chưa xác nhận phù hợp bệnh lý</strong>
-          <p>Hệ thống chưa có đủ dữ liệu để xác nhận thực đơn phù hợp với bệnh lý của thành viên.</p>
-          {plan.validation?.warnings?.filter((issue) => issue.type === 'medical_kb')
-            .map((issue) => <p key={issue.message}>{issue.message}</p>)}
+        {!isPreview && (plan.validation?.hardConstraintsPassed === false || resultAllergies.length > 0) && <div className="menu-evidence">
+          <strong>{plan.validation?.hardConstraintsPassed === false ? 'Bản dự thảo · Chưa đạt kiểm tra theo hồ sơ' : 'Lưu ý theo hồ sơ'}</strong>
+          {resultAllergies.length > 0 && <p>Dị ứng: {resultAllergies.join(', ')}. Kiểm tra nguyên liệu thực tế và khả năng tiếp xúc chéo khi chế biến.</p>}
+          {validationMessages.length > 0 && <ul>{validationMessages.map((message) => <li key={message}>{message}</li>)}</ul>}
         </div>}
       </section>
       {plan.days.map((day) => <section key={day.date}>
-        <div className="section-head"><h2>{day.date}</h2>{day.dayTotals.energyKcal != null && <strong>Tổng cả ngày: {day.dayTotals.energyKcal} kcal</strong>}</div>
+        <div className="section-head"><h2>{plan.days.length > 1 ? dateFormat.format(new Date(day.date)) : 'Các bữa trong ngày'}</h2>{day.dayTotals.energyKcal != null && <strong>{numberFormat.format(day.dayTotals.energyKcal)} kcal cả ngày</strong>}</div>
         {day.goalDiff?.energyKcal != null && <p className="helper">Chênh lệch với lượng calo đã nhập: {day.goalDiff.energyKcal > 0 ? '+' : ''}{day.goalDiff.energyKcal} kcal.</p>}
         <div className="menu-grid">{day.meals.map((meal) => <article className="panel menu-panel planned-meal" key={meal.mealType}>
           <div className="planned-meal__heading"><span className="overview-icon"><Icon name={meal.mealType === 'breakfast' ? 'sun' : meal.mealType === 'dinner' ? 'moon' : 'plate'} size={22} /></span><h3>{mealLabels[meal.mealType] || meal.mealType}</h3></div>
           {meal.totals?.energyKcal != null && <p>Tổng bữa: {meal.totals.energyKcal} kcal</p>}
           <ul className="menu-list">{meal.items.map((item) => <li key={item.itemId}>
             <strong>{item.name}</strong>
-            <p className="menu-portion">Khẩu phần: <b>{item.grams} g</b> · {item.nutrition?.energyKcal ?? 'Chưa có'} kcal</p>
+            <p className="menu-portion">{numberFormat.format(item.grams)} g · {item.nutrition?.energyKcal != null ? `${numberFormat.format(item.nutrition.energyKcal)} kcal` : 'Thiếu dữ liệu năng lượng'}</p>
+            {/^https?:\/\//i.test(item.source?.url ?? '') && <a className="menu-source" href={item.source.url} target="_blank" rel="noreferrer">{item.source.name || 'Nguồn dinh dưỡng'}</a>}
             {!isPreview && <div className="card-actions">
               <button className="text-button" disabled={action.busy || item.locked} onClick={() => choose(item)}>Đổi món</button>
               <button className="text-button" disabled={action.busy} onClick={() => modify(
@@ -154,6 +174,13 @@ export default function MenuPage() {
         </article>)}</div>
       </section>)}
     </>}
+    <section className="panel menu-panel saved-plans">
+      <div className="section-head"><h2>Thực đơn đã lưu</h2>{plans.data && <span className="saved-plans__count">{plans.data.length} thực đơn</span>}</div>
+      {plans.data?.length === 0 && <p className="helper">Chưa có thực đơn đã lưu.</p>}
+      <ul className="menu-list">{plans.data?.map((item) => <li key={item.planId}>
+        <button className={`saved-plan-button${plan?.planId === item.planId ? ' is-selected' : ''}`} disabled={action.busy} onClick={() => open(item.planId)} aria-pressed={plan?.planId === item.planId}><Icon name="menu" size={21} /><span><b>{dateFormat.format(new Date(item.startDate))}</b><small>{family.data?.find((person) => Number(person.id) === item.memberId)?.name || 'Thành viên'}</small></span><span className="saved-plan-button__label">{plan?.planId === item.planId ? 'Đang xem' : 'Xem thực đơn'}</span></button>
+      </li>)}</ul>
+    </section>
     {editing && <Modal title="Chọn món thay thế" onClose={() => setEditing(null)}>
       {action.error && <p className="form-error" role="alert">{action.error}</p>}
       {!editing.alternatives.length && <p>Chưa có món thay thế đáp ứng quy tắc.</p>}

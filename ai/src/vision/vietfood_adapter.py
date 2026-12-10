@@ -11,6 +11,12 @@ VERSION = "1.0.0"
 SUPPORTED = sorted(set(range(68)) - {20, 27, 29, 30, 32, 42, 49, 50, 52, 55, 56})
 
 
+def normalized_bbox(box, image):
+    x1, y1, x2, y2 = box
+    width, height = image["width"], image["height"]
+    return [x1 / width, y1 / height, x2 / width, y2 / height]
+
+
 def sha256_file(path):
     digest = hashlib.sha256()
     with Path(path).open("rb") as stream:

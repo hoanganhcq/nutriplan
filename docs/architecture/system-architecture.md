@@ -32,7 +32,7 @@ flowchart LR
 3. `POST /meals/{id}/assessments` tính dinh dưỡng, áp dụng các rule hợp lệ cho thành viên. Kết quả có thể là `INSUFFICIENT_DATA` nếu thiếu bằng chứng.
 4. `POST /meals/{id}/confirm` chỉ xác nhận khi đánh giá đủ điều kiện. `GET /meals?status=all` cho nhật ký gồm cả bản nháp và bữa đã xác nhận; giao diện có thể mở lại bản nháp.
 
-Ảnh đi qua bộ nhớ backend để suy luận; bảng `MEAL` ghi số ảnh, không lưu tệp ảnh. Bữa ăn có phiên bản và lịch sử hoàn tác. Tổng dinh dưỡng chỉ được tính cho chất có dữ liệu nguồn phù hợp; giá trị thiếu không được diễn giải là 0.
+Tệp ảnh đi qua bộ nhớ backend để suy luận. Bảng `MEAL` ghi số ảnh, mã băm và vùng AI gợi ý. Bảng `MEAL_ITEM` giữ tọa độ vùng của các món đã thêm. Bữa ăn có phiên bản và lịch sử hoàn tác. Tổng dinh dưỡng chỉ được tính cho chất có dữ liệu nguồn phù hợp; giá trị thiếu không được diễn giải là 0.
 
 ## Luồng thực đơn
 

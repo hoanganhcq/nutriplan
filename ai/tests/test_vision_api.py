@@ -28,11 +28,13 @@ def payload(content=None, mime="image/png"):
 class Model:
     def predict(self, content):
         return {
+            "image": {"width": 32, "height": 32},
             "detections": [
                 {
                     "label": "Pho",
                     "dataset_class_id": 0,
                     "confidence": 0.9,
+                    "bbox_xyxy": [0, 8, 16, 24],
                     "portion": {"estimated_mass_g": 125},
                 }
             ],
@@ -72,6 +74,7 @@ def test_auth_endpoints_and_single_startup_load(factory):
             result = client.post("/predict", json=payload(), headers=HEADERS)
             assert result.status_code == 200
             assert result.json()["detections"][0]["vietfoodClassId"] == 0
+            assert result.json()["detections"][0]["bbox"] == [0, 0.25, 0.5, 0.75]
         assert loads == [1]
         for path in ["/docs", "/openapi.json", "/meals", "/redoc"]:
             assert client.get(path, headers=HEADERS).status_code == 404

@@ -59,6 +59,25 @@ class MemberInput(CamelModel):
         return values
 
 
+class RecognitionRegion(CamelModel):
+    image_index: int = Field(ge=0, lt=5, strict=True)
+    bbox: tuple[float, float, float, float]
+
+    @field_validator("bbox", mode="before")
+    @classmethod
+    def validate_bbox(cls, value):
+        if (
+            not isinstance(value, (list, tuple))
+            or len(value) != 4
+            or any(type(coord) not in (int, float) for coord in value)
+        ):
+            raise ValueError("Use four numeric coordinates")
+        x1, y1, x2, y2 = value
+        if not (0 <= x1 < x2 <= 1 and 0 <= y1 < y2 <= 1):
+            raise ValueError("Use an ordered box within the image")
+        return value
+
+
 class MealItemUpdate(CamelModel):
     dish_id: int | None = Field(default=None, gt=0)
     grams: float | None = Field(default=None, ge=0.01, le=10000, allow_inf_nan=False)
@@ -69,6 +88,11 @@ class MealItemUpdate(CamelModel):
     confirm_weight: bool = False
     recognition_id: int | None = Field(default=None, gt=0)
     suggestion_id: int | None = Field(default=None, gt=0)
+
+
+class MealItemAdd(MealItemUpdate):
+    region: RecognitionRegion | None = None
+    expected_revision: int | None = Field(default=None, gt=0)
 
 
 class ManualMealItem(CamelModel):
@@ -301,6 +325,7 @@ class MealItemOutput(CamelModel):
     portion_method: str | None = None
     entity_type: str = "DISH"
     bbox: dict | None = None
+    regions: list[RecognitionRegion] = Field(default_factory=list)
     is_estimate: bool
     nutrition: MealNutritionOutput
     allergens: list[MealAllergenOutput] = Field(default_factory=list)
@@ -310,11 +335,6 @@ class RecognitionDish(CamelModel):
     dish_id: int
     name: str
     reference_portion: bool = False
-
-
-class RecognitionRegion(CamelModel):
-    image_index: int = Field(ge=0, lt=5)
-    bbox: tuple[float, float, float, float]
 
 
 class RecognitionSuggestion(CamelModel):
@@ -345,6 +365,7 @@ class MealOutput(CamelModel):
     is_estimate: bool
     warnings: list[str]
     recognition: list[RecognitionSuggestion] | None = None
+    image_digests: list[str] = Field(default_factory=list)
 
 
 class NutritionEstimate(CamelModel):

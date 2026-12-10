@@ -62,11 +62,13 @@ def test_real_http_bridge_preserves_unconfirmed_kb_candidates(
     class Model:
         def predict(self, _):
             return {
+                "image": {"width": 64, "height": 64},
                 "detections": [
                     {
                         "label": entry["model_label"],
                         "dataset_class_id": entry["dataset_class_id"],
                         "confidence": 0.91,
+                        "bbox_xyxy": [8, 16, 24, 48],
                         "portion": {"estimated_mass_g": 123},
                     }
                 ],
@@ -132,7 +134,9 @@ def test_real_http_bridge_preserves_unconfirmed_kb_candidates(
             monkeypatch.setattr(meal_service.consent_service, "get", lambda *_: {})
             require = Mock()
             monkeypatch.setattr(meal_service.consent_service, "require", require)
-            monkeypatch.setattr(meal_service.meal_repository, "create", lambda *_: 42)
+            monkeypatch.setattr(
+                meal_service.meal_repository, "create", lambda *_, **__: 42
+            )
             added = Mock()
             monkeypatch.setattr(meal_service.meal_repository, "add_item", added)
             detail = {
@@ -182,9 +186,13 @@ def test_real_http_bridge_preserves_unconfirmed_kb_candidates(
             require.assert_called_with(ANY, 1, 1, "send_image_to_ai_provider")
             assert result["items"] == []
             assert result["recognition"][0]["grams"] > 0
+            assert result["recognition"][0]["regions"]
             if not real_model:
                 assert result["recognition"][0]["grams"] == 123
                 assert result["recognition"][0]["dishes"]
+                assert result["recognition"][0]["regions"] == [
+                    {"imageIndex": 0, "bbox": [0.125, 0.25, 0.375, 0.75]}
+                ]
             added.assert_not_called()
             # Full isolated multipart transport through the actual Node proxy,
             # Backend router, HTTP provider, local Vision API, and KB mapping.
@@ -261,6 +269,8 @@ def test_real_http_bridge_preserves_unconfirmed_kb_candidates(
         {"detections": [{"name": "dish", "grams": "bad"}]},
         {"detections": [{"name": "dish", "confidence": float("nan")}]},
         {"detections": [{"name": "dish", "vietfoodClassId": True}]},
+        {"detections": [{"name": "dish", "bbox": [0, 0, 1.2, 1]}]},
+        {"detections": [{"name": "dish", "bbox": [0, 0, 1, 1], "imageIndex": 1}]},
         {"detections": [], "warnings": "bad"},
     ],
 )

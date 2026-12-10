@@ -12,6 +12,13 @@ các endpoint đang chạy. Các phần kiểm kê bên dưới ghi lại trạn
   `POST /meals/{mealId}/recognition/dismiss` với mảng `suggestionIds`.
   `totals` tính từ các món đã xác nhận gram. `extraNutrients` gồm mã chỉ số,
   giá trị, đơn vị và nhãn.
+- Mỗi vùng trong `recognition[].regions` và `items[].regions` có `imageIndex`
+  và `bbox` theo thứ tự `[x1, y1, x2, y2]`, chuẩn hóa trong ảnh đã xoay theo EXIF.
+  Gắn nhãn thủ công bằng `POST /meals/{mealId}/items` với `region`,
+  `expectedRevision`, món, khẩu phần và `confirmWeight: true`. Để ước lượng
+  gram trước khi lưu, gửi multipart gồm `image`, `imageIndex` và `bbox` (chuỗi JSON)
+  đến `POST /meals/{mealId}/portion-estimate`. API đối chiếu SHA-256 của tệp
+  với bản nháp. `imageDigests` cho phép trình duyệt đối chiếu khi chọn lại ảnh gốc.
 - `POST /meals/{mealId}/explain` nhận `{"memberId":3,"mealRevision":2,"maxWords":120}`.
   Phản hồi gồm `advice` với `adviceId`, nội dung, mức lưu ý và nguồn có vị trí
   tham chiếu. `generatedBy` là `llm` hoặc `template`. Nếu bản nháp đã đổi
@@ -125,7 +132,7 @@ API bổ sung `POST /meals/{mealId}/items` cho phép thêm món thủ công khi 
 
 `GET /meals/12/assessments?memberId=3` đọc kết quả cùng cấu trúc trên. `POST /assessments/4/explain` nhận `{"style":"simple","maxWords":80}`. Mỗi yêu cầu dùng bệnh lý đã khai, số liệu bữa ăn và trích đoạn KB y khoa để LLM cục bộ ưu tiên gợi ý dinh dưỡng. API trả nguồn trong `sources` và ghi phương thức phản hồi qua `generatedBy`.
 
-`POST /meals/12/confirm` chấp nhận body tùy chọn `{"eatenBy":[3],"note":"Ăn hết cơm"}`. Nếu bỏ `eatenBy`, API dùng thành viên đã gắn hoặc thành viên có kết quả đánh giá. Bữa ăn cần có ít nhất một món và khối lượng đã xác nhận. API ghi nhận bữa đã ăn và trả `confirmedAt`, `status` cùng `journalEntries`. `GET /meals` trả nhật ký gọn với `thumbnailUrl: null` vì ảnh chỉ xử lý trong bộ nhớ. `DELETE /meals/12` xóa bữa ăn, món, kết quả, thành viên liên quan và snapshot, rồi trả `204`.
+`POST /meals/12/confirm` chấp nhận body tùy chọn `{"eatenBy":[3],"note":"Ăn hết cơm"}`. Nếu bỏ `eatenBy`, API dùng thành viên đã gắn hoặc thành viên có kết quả đánh giá. Bữa ăn cần có ít nhất một món và khối lượng đã xác nhận. API ghi nhận bữa đã ăn và trả `confirmedAt`, `status` cùng `journalEntries`. `GET /meals` trả nhật ký gọn với `thumbnailUrl: null` vì tệp ảnh chỉ được xử lý trong bộ nhớ. `DELETE /meals/12` xóa bữa ăn, món, kết quả, thành viên liên quan và snapshot, rồi trả `204`.
 
 `POST /menu-plans/generate`:
 
@@ -147,7 +154,7 @@ Lỗi có dạng `{"error":{"code":"...","message":"..."}}`. Lỗi xác thực r
 
 - `FOOD_ITEM` là danh mục món ăn và dinh dưỡng. `NUTRITION_RULE` chứa quy tắc có phiên bản, nguồn và trạng thái xác minh. Lệnh seed development tạo dữ liệu mô phỏng, ghi rõ chưa xác thực và không dùng làm bằng chứng y khoa.
 - Luồng tính dinh dưỡng bữa ăn dùng dữ liệu thành phần và gram. Các cấu hình quy tắc của chức năng thực đơn phục vụ riêng cho chức năng đó.
-- API nhận `referenceObject` nhưng chưa dùng để ước lượng khẩu phần. Hệ thống dùng số gram do nhận diện trả về hoặc khẩu phần mặc định có nguồn. Ảnh được xử lý trong bộ nhớ; chỉ lưu số lượng ảnh, chưa lưu tệp ảnh.
+- API nhận `referenceObject` nhưng chưa dùng để ước lượng khẩu phần. Hệ thống dùng số gram do nhận diện trả về hoặc khẩu phần mặc định có nguồn. Tệp ảnh được xử lý trong bộ nhớ, còn số lượng ảnh, mã băm và tọa độ vùng được lưu với bữa ăn.
 - Dịch vụ nhận diện HTTP nhận `{"images":[{"mimeType":"image/jpeg","base64":"..."}]}` và trả `detections` gồm `name`, `grams` tùy chọn và `confidence` tùy chọn. Cần chốt nhà cung cấp và cách tích hợp Qwen.
 - Chưa áp dụng migration E2E lên cơ sở dữ liệu hiện tại. Tài khoản không có quyền DDL, danh mục món ăn trống, nên chưa kiểm chứng các API phụ thuộc DB trên môi trường này. Tệp `backend/openapi.yaml` cũ hơn schema `/openapi.json` được sinh từ ứng dụng; dùng schema được sinh cho bản triển khai này.
 

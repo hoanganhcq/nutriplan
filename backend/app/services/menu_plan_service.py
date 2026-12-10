@@ -145,15 +145,29 @@ def _food_issues(profile, food):
     allergies = _json_list(profile.get("allergies"))
     if allergies is None:
         issues.append("Thông tin dị ứng của thành viên chưa hợp lệ.")
-    elif any(value != "none" for value in allergies):
+    elif allergy_codes := set(allergies) - {"none"}:
         allergens = _json_list(food.get("allergen_codes"))
         mapped = vietfood.allergen_statuses(food.get("vietfood_food_id"))
-        if any(mapped.get(code) == "contains" for code in allergies):
+        if any(mapped.get(code) == "contains" for code in allergy_codes):
             issues.append("Món tham chiếu có chứa chất gây dị ứng của thành viên.")
-        elif not food.get("allergen_verified") or allergens is None:
-            issues.append(UNVERIFIED_ALLERGENS)
-        elif set(allergies) & set(allergens):
+        elif food.get("allergen_verified") and allergy_codes.intersection(
+            allergens or []
+        ):
             issues.append("Món ăn chứa chất gây dị ứng của thành viên.")
+        elif any(mapped.get(code) == "possible" for code in allergy_codes):
+            issues.append(
+                "Món tham chiếu có thể chứa dị nguyên trong hồ sơ thành viên."
+            )
+        elif mapped and any(
+            mapped.get(code) != "absent_in_recipe" for code in allergy_codes
+        ):
+            issues.append(UNVERIFIED_ALLERGENS)
+        elif not mapped and (
+            food.get("vietfood_food_id")
+            or not food.get("allergen_verified")
+            or allergens is None
+        ):
+            issues.append(UNVERIFIED_ALLERGENS)
     texture = profile.get("texture_requirements")
     if texture and texture != "normal" and food.get("texture") != texture:
         issues.append("Kết cấu món ăn không đáp ứng hồ sơ thành viên.")
@@ -476,6 +490,7 @@ def _item_output(item):
         "grams": _as_float(item["portion_g"]),
         "locked": bool(item.get("locked")),
         "reason": "Khẩu phần tính từ năng lượng và dữ liệu dinh dưỡng có nguồn.",
+        "source": {"name": item.get("source_name"), "url": item.get("source_url")},
         "nutrition": _item_nutrition(item),
     }
 
