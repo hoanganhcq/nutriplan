@@ -1,7 +1,16 @@
 [CmdletBinding()]
-param([string]$PythonPath = '', [switch]$CheckOnly)
+param([string]$PythonPath = '', [string]$TunnelUrl = $env:VISION_NGROK_URL, [switch]$CheckOnly)
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'VisionRuntime.ps1')
+if (-not $CheckOnly -or $TunnelUrl) {
+    $parsedUrl = $null
+    if (-not [Uri]::TryCreate($TunnelUrl, [UriKind]::Absolute, [ref]$parsedUrl) -or
+        $parsedUrl.Scheme -ne 'https' -or $parsedUrl.IsLoopback -or
+        $parsedUrl.AbsolutePath -ne '/' -or $parsedUrl.Query -or $parsedUrl.Fragment -or $parsedUrl.UserInfo) {
+        throw 'Set VISION_NGROK_URL or -TunnelUrl to your named HTTPS ngrok origin.'
+    }
+    $TunnelUrl = $parsedUrl.GetLeftPart([UriPartial]::Authority)
+}
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 if (-not $PythonPath) { $PythonPath = Join-Path $repoRoot 'backend/.venv/Scripts/python.exe' }
 $PythonPath = (Resolve-Path -LiteralPath $PythonPath).Path
@@ -38,8 +47,8 @@ try {
             Invoke-VisionOwnedSession -StartApi {
                 Start-VisionChild -Executable $PythonPath -Arguments (Get-VisionApiArguments) -WorkingDirectory $repoRoot -ApiKey $key
             } -StartTunnel {
-                Start-VisionChild -Executable $ngrok.Source -WorkingDirectory $repoRoot -Arguments @('http', 'http://127.0.0.1:8001', "--url=$script:VisionNgrokUrl", '--inspect=false', '--log=stdout', '--log-format=json', '--log-level=warn')
-            } -LocalReady { Test-VisionReady 'http://127.0.0.1:8001/ready' $key } -PublicReady { Test-VisionReady "$script:VisionNgrokUrl/ready" $key }
+                Start-VisionChild -Executable $ngrok.Source -WorkingDirectory $repoRoot -Arguments @('http', 'http://127.0.0.1:8001', "--url=$TunnelUrl", '--inspect=false', '--log=stdout', '--log-format=json', '--log-level=warn')
+            } -LocalReady { Test-VisionReady 'http://127.0.0.1:8001/ready' $key } -PublicReady { Test-VisionReady "$TunnelUrl/ready" $key }
         } finally { if ($key) { $key.Dispose() } }
     } finally {
         if ($ownsMutex) { $mutex.ReleaseMutex() }

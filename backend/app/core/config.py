@@ -47,7 +47,6 @@ class Settings(BaseSettings):
     openai_api_key_backup: SecretStr | None = None
     openai_api_keys: SecretStr | None = None
     vision_timeout_seconds: float = Field(default=30, gt=0, le=60)
-    local_medical_llm_api_key: SecretStr | None = None
     vision_feedback_enabled: bool = False
     max_request_bytes: int = Field(
         default=42 * 1024 * 1024, ge=1024, le=64 * 1024 * 1024

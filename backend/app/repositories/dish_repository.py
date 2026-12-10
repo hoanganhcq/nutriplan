@@ -141,33 +141,3 @@ def import_reference_recipe(db, food_id, recipe):
             recipe["sourceUrl"],
         ),
     ).lastrowid
-
-
-# truy vấn tất cả các món ăn có nguồn gốc được xác định
-def list_candidates(db):
-    return db.execute(
-        """SELECT * FROM FOOD_ITEM
-           WHERE entity_type = 'DISH'
-             AND (category IS NULL OR LOWER(category) <> 'ingredient')
-             AND source_name IS NOT NULL AND source_name <> ''
-           ORDER BY food_id"""
-    ).fetchall()
-
-
-# truy vấn một món ăn cụ thể theo tên hoặc bí danh
-def match_name(db, name):
-    rows = db.execute(
-        "SELECT * FROM FOOD_ITEM WHERE LOWER(name) = LOWER(%s) "
-        "OR aliases LIKE %s ORDER BY food_id LIMIT 20",
-        (name, f"%{name}%"),
-    ).fetchall()
-    return next(
-        (
-            row
-            for row in rows
-            if row["name"].casefold() == name.casefold()
-            or name.casefold() in (row.get("aliases") or "").casefold().split(",")
-        ),
-        None,
-    )
-

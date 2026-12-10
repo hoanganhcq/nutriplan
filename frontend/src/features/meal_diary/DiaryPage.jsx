@@ -45,7 +45,7 @@ export default function DiaryPage() {
         <h2>{entry.name}</h2>
         <p>{entry.score} · {entry.status === 'confirmed' ? 'Đã ghi nhận' : 'Bản nháp'}</p>
         {selected === entry.id && <div className="diary-detail">
-          {details && <ul>{details.items.map((item) => <li key={item.itemId}>{item.name} · {item.grams} g{item.isEstimate ? ' (ước lượng)' : ''}</li>)}</ul>}
+          {details && <ul>{details.items.map((item) => <li key={item.itemId}>{item.name} · {item.referenceServings == null ? item.grams + ' g' : item.referenceServings + ' phần theo công thức'}{item.isEstimate ? ' (ước lượng)' : ''}</li>)}</ul>}
           {action.busy && <p role="status">Đang tải bữa ăn…</p>}
           {details?.items?.some((item) => !item.isEstimate) && <NutritionFacts nutrition={details.totals} />}
         </div>}

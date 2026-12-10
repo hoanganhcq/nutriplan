@@ -2,7 +2,7 @@ import json
 
 from app.core.exceptions import AppException
 from app.repositories import assessment_repository, meal_repository, member_repository
-from app.services import meal_guidance, meal_service
+from app.services import meal_guidance, meal_service, nutrition_service
 from app.services.ownership import member
 
 NUTRITION_SUMMARY = {
@@ -98,7 +98,9 @@ def confirm(db, session_id, meal_id, eaten_by=None, note=None):
     if meal["status"] != "draft":
         raise AppException("MEAL_LOCKED", "Meal already confirmed", 409)
     foods = meal_repository.items(db, meal_id)
-    if not foods or any((food["confirmed_weight_g"] or 0) <= 0 for food in foods):
+    if not foods or any(
+        not nutrition_service.quantity_confirmed(food) for food in foods
+    ):
         raise AppException(
             "VALIDATION_ERROR", "Confirm dishes and weights before recording", 422
         )

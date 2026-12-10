@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { currentSession, request } from '../../services/api.js';
 import useRequest from '../../services/useRequest.js';
@@ -12,11 +12,171 @@ import { ResourceState } from '../../components/Feedback.jsx';
 import { allergyLabels } from '../family_profiles/conditions.js';
 import { NutritionAdvice, NutritionFacts } from '../../components/NutritionFacts.jsx';
 
+import MedicalAdvicePanel from './MedicalAdvicePanel.jsx';
+
+const number = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 });
+
+function VisionStatus({ vision, onManualEntry }) {
+  const state = !vision ? 'checking' : vision.status === 'available' ? 'ready' : 'unavailable';
+  const content = {
+    checking: { icon: 'clock', title: 'Đang kiểm tra dịch vụ nhận diện…', description: 'Bạn vẫn có thể chọn món thủ công trong lúc chờ.' },
+    ready: { icon: 'check', title: 'Nhận diện ảnh đã sẵn sàng', description: 'Chọn ảnh bữa ăn để AI gợi ý món và khẩu phần.' },
+    unavailable: { icon: 'alert-circle', title: 'Nhận diện ảnh tạm thời chưa khả dụng', description: 'Bạn vẫn có thể ghi lại bữa ăn bằng cách chọn món từ danh mục.' },
+  }[state];
+  return <div className={`capture-status capture-status--${state}`}>
+    <div className="capture-status__message" role="status" aria-live="polite" aria-atomic="true">
+      <span className="capture-status__icon"><Icon name={content.icon} size={19} /></span>
+      <div><strong>{content.title}</strong><p>{content.description}</p></div>
+    </div>
+    {state !== 'ready' && <button className="capture-status__manual" type="button" onClick={onManualEntry}>
+      <Icon name="plus" size={16} />Chọn món thủ công
+    </button>}
+  </div>;
+}
+
+const clamp = (value) => Math.min(1, Math.max(0, value));
+const rectangle = ([x1, y1], [x2, y2]) => [Math.min(x1, x2), Math.min(y1, y2), Math.max(x1, x2), Math.max(y1, y2)];
+
+function PhotoPreview({ urls, regions, disabled, onChooseRegion, selectedRegion }) {
+  const [selected, setSelected] = useState(0);
+  const [drawing, setDrawing] = useState(false);
+  const [anchor, setAnchor] = useState(null);
+  const [cursor, setCursor] = useState([.5, .5]);
+  const drag = useRef(null);
+  const imageFrame = useRef(null);
+  const isDrawing = Boolean(onChooseRegion && drawing);
+  const index = Math.min(selected, urls.length - 1);
+  const boxes = regions.filter((region) => region.imageIndex === index);
+  const preview = isDrawing && anchor ? rectangle(anchor, cursor)
+    : selectedRegion?.imageIndex === index ? selectedRegion?.bbox : null;
+
+  function resetDrawing() {
+    drag.current = null;
+    setAnchor(null);
+    setDrawing(false);
+  }
+
+  function point(event) {
+    const bounds = event.currentTarget.getBoundingClientRect();
+    return [clamp((event.clientX - bounds.left) / bounds.width),
+      clamp((event.clientY - bounds.top) / bounds.height)];
+  }
+
+  function finish(first, last) {
+    const bbox = rectangle(first, last);
+    if (bbox[2] - bbox[0] < .01 || bbox[3] - bbox[1] < .01) return false;
+    resetDrawing();
+    onChooseRegion({ imageIndex: index, bbox });
+    return true;
+  }
+
+  function pointerDown(event) {
+    if (!isDrawing || disabled || !event.isPrimary || event.button !== 0) return;
+    const position = point(event);
+    drag.current = { id: event.pointerId, start: anchor ?? position, hadAnchor: Boolean(anchor) };
+    event.currentTarget.setPointerCapture(event.pointerId);
+    setAnchor(anchor ?? position);
+    setCursor(position);
+  }
+
+  function pointerUp(event) {
+    if (drag.current?.id !== event.pointerId) return;
+    const { start, hadAnchor } = drag.current;
+    drag.current = null;
+    const end = point(event);
+    if (isDrawing && !disabled && !finish(start, end) && hadAnchor) setAnchor(end);
+  }
+
+  function keyboard(event) {
+    if (!isDrawing || disabled) return;
+    const directions = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+    const direction = directions[event.key];
+    if (direction) {
+      event.preventDefault();
+      const step = event.shiftKey ? .1 : .02;
+      setCursor(([x, y]) => [clamp(x + step * direction[0]), clamp(y + step * direction[1])]);
+    } else if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      if (!anchor) setAnchor(cursor);
+      else finish(anchor, cursor);
+    } else if (event.key === 'Escape') resetDrawing();
+  }
+
+  function drawBox(bbox, name, id, pending = false) {
+    const [x1, y1, x2, y2] = bbox;
+    return <div key={id} className={'detection-box' + (x1 > .65 ? ' detection-box--right' : '')
+      + (pending ? ' detection-box--pending' : '')} style={{
+      left: x1 * 100 + '%', top: y1 * 100 + '%',
+      width: (x2 - x1) * 100 + '%', height: (y2 - y1) * 100 + '%',
+    }}>{name && <span>{name}</span>}</div>;
+  }
+
+  return <section className="preview-panel panel" aria-label="Ảnh bữa ăn">
+    {index >= 0 ? <div className="photo-preview">
+      {urls.length > 1 && <div className="photo-preview__tabs" aria-label="Chọn ảnh để xem">
+        {urls.map((url, position) => <button key={url} type="button" aria-pressed={index === position}
+          onClick={() => { resetDrawing(); setSelected(position); }}>Ảnh {position + 1}</button>)}
+      </div>}
+      <div ref={imageFrame} className={'photo-preview__image' + (isDrawing ? ' photo-preview__image--drawing' : '')}
+        tabIndex={onChooseRegion ? 0 : undefined} onKeyDown={keyboard} onPointerDown={pointerDown}
+        onPointerMove={(event) => { if (isDrawing && !disabled && anchor && event.isPrimary) setCursor(point(event)); }}
+        onPointerUp={pointerUp} onPointerCancel={resetDrawing} role={onChooseRegion ? 'group' : undefined}
+        aria-label={onChooseRegion ? 'Vùng ảnh để chọn món' : undefined}>
+        <img src={urls[index]} alt={'Ảnh bữa ăn ' + (index + 1)} draggable={false} />
+        {boxes.map(({ id, bbox, name }) => drawBox(bbox, name, id))}
+        {preview && drawBox(preview, isDrawing ? '' : 'Vùng đã chọn', 'pending', true)}
+        {isDrawing && <span className="region-cursor" aria-hidden="true"
+          style={{ left: cursor[0] * 100 + '%', top: cursor[1] * 100 + '%' }} />}
+      </div>
+      {regions.length > 0 && <p className="helper">{boxes.length ? boxes.length + ' vùng nhận diện trong ảnh này' : 'Ảnh này chưa có vùng nhận diện'}</p>}
+      {onChooseRegion && <button className="button button--primary photo-preview__draw"
+        type="button" aria-pressed={isDrawing} disabled={disabled} onClick={() => {
+        if (drawing) resetDrawing();
+        else { setCursor([.5, .5]); setDrawing(true); imageFrame.current.focus(); }
+      }}><span className="photo-preview__draw-icon" aria-hidden="true" />
+        {isDrawing ? 'Hủy khoanh vùng' : 'Khoanh món chưa nhận diện'}</button>}
+      {isDrawing && <p className="helper">Kéo hoặc chọn hai góc đối diện. Với bàn phím, dùng phím mũi tên và Enter để chọn từng góc.</p>}
+    </div> : <div className="preview-empty"><Icon name="plate" size={68} /><p>Ảnh của bạn sẽ hiển thị ở đây</p></div>}
+  </section>;
+}
+
+function RegionDishForm({ mealId, region, file, dishes, onAdd, onCancel }) {
+  const [estimate, setEstimate] = useState({ pending: true });
+  const heading = useRef(null);
+  useEffect(() => { heading.current?.focus(); }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const body = new FormData();
+    body.set('image', file);
+    body.set('bbox', JSON.stringify(region.bbox));
+    request('/meals/' + mealId + '/portion-estimate', { method: 'POST', body, signal: controller.signal })
+      .then(({ data }) => { if (!controller.signal.aborted) setEstimate({ grams: data.grams }); })
+      .catch(() => { if (!controller.signal.aborted) setEstimate({}); });
+    return () => controller.abort();
+  }, [mealId, region, file]);
+
+  return <article className="region-dish">
+    <h3 tabIndex={-1} ref={heading}>Món trong vùng đã chọn · Ảnh {region.imageIndex + 1}</h3>
+    <p className="helper" role="status">{estimate.pending ? 'Đang thử ước lượng. Bạn có thể nhập gram của mình.'
+      : estimate.grams == null ? 'Chưa có ước lượng từ model. Hãy chọn món và nhập khối lượng bạn ước lượng.'
+      : 'Model gợi ý khoảng ' + number.format(estimate.grams) + ' g. Kiểm tra và chỉnh trước khi xác nhận.'}</p>
+    <DishForm dishes={dishes} grams={estimate.grams} button="Xác nhận món và gram" onSubmit={onAdd} searchable />
+    <button type="button" onClick={onCancel}>Bỏ vùng đã chọn</button>
+  </article>;
+}
+
 function DishForm({ dishes, grams, button, onSubmit }) {
   const [selected, setSelected] = useState(() => dishes.length === 1 ? String(dishes[0].dishId) : '');
   const [details, setDetails] = useState(null);
   const [weight, setWeight] = useState(grams ?? '');
   const dish = dishes.find((item) => String(item.dishId) === selected);
+  const info = details?.dishId === dish?.dishId ? details : dish;
+  const referencePortion = Boolean(info?.referencePortion);
+
+  useEffect(() => {
+    if (grams != null) setWeight((current) => current || grams);
+  }, [grams]);
 
   useEffect(() => {
     if (!selected || !dish) return;
@@ -25,7 +185,7 @@ function DishForm({ dishes, grams, button, onSubmit }) {
       .then(({ data }) => {
         if (controller.signal.aborted) return;
         setDetails(data);
-        setWeight((current) => current || data.defaultPortionG || '');
+        setWeight((current) => data.referencePortion ? 1 : current || data.defaultPortionG || '');
       })
       .catch(() => {});
     return () => controller.abort();
@@ -35,10 +195,12 @@ function DishForm({ dishes, grams, button, onSubmit }) {
     event.preventDefault();
     const form = event.currentTarget;
     const data = new FormData(form);
-    onSubmit({ dishId: Number(data.get('dish')), grams: Number(data.get('grams')) });
+    onSubmit({
+      dishId: Number(data.get('dish')),
+      [referencePortion ? 'referenceServings' : 'grams']: Number(data.get('amount')),
+    });
   }
 
-  const info = details?.dishId === dish?.dishId ? details : dish;
   return <form className="meal-row" onSubmit={submit}>
     <label>Món
       <select name="dish" required value={dish ? selected : ''} onChange={(event) => {
@@ -49,10 +211,11 @@ function DishForm({ dishes, grams, button, onSubmit }) {
         {dishes.map((dish) => <option key={dish.dishId} value={dish.dishId}>{dish.name}</option>)}
       </select>
     </label>
-    <label>Khối lượng (g)<input name="grams" type="number" required min="0.01" max="10000" step="0.01"
+    <label>{referencePortion ? 'Số phần theo công thức' : 'Khối lượng (g)'}
+      <input name="amount" type="number" required min="0.01" max={referencePortion ? 20 : 10000} step="0.01"
       value={weight} onChange={(event) => setWeight(event.target.value)} /></label>
     <button type="submit">{button}</button>
-    {info?.per100g && <details className="dish-nutrition">
+    {info?.per100g && !referencePortion && <details className="dish-nutrition">
       <summary>Thành phần dinh dưỡng trong 100 g</summary>
       <NutritionFacts nutrition={info.per100g} />
       {info.source?.url && <a href={info.source.url} target="_blank" rel="noreferrer">
@@ -90,6 +253,11 @@ export default function CapturePage() {
   const [meal, setMeal] = useState(null);
   const [explanation, setExplanation] = useState(null);
   const [file, setFile] = useState(null);
+  const [fileError, setFileError] = useState('');
+  const [selectedRegion, setSelectedRegion] = useState(null);
+  const [medical, setMedical] = useState(null);
+  const [allowLlm, setAllowLlm] = useState(false);
+  const manualHeading = useRef(null);
   const [preview, setPreview] = useState('');
   const [vision, setVision] = useState(null);
   const [allowExternal, setAllowExternal] = useState(false);
@@ -99,12 +267,23 @@ export default function CapturePage() {
 
   useEffect(() => {
     let active = true;
-    const refresh = () => request('/services/vision', { auth: false })
-      .then((result) => { if (active) setVision(result); })
-      .catch(() => { if (active) setVision({ status: 'unavailable' }); });
+    let pending = false;
+    const refresh = () => {
+      if (document.hidden || pending) return;
+      pending = true;
+      request('/services/vision', { auth: false })
+        .then((result) => { if (active) setVision(result); })
+        .catch(() => { if (active) setVision({ status: 'unavailable' }); })
+        .finally(() => { pending = false; });
+    };
     refresh();
-    const timer = setInterval(refresh, 30000);
-    return () => { active = false; clearInterval(timer); };
+    const timer = setInterval(refresh, 60000);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      active = false;
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', refresh);
+    };
   }, []);
 
   useEffect(() => {
@@ -147,12 +326,16 @@ export default function CapturePage() {
   function updateMeal(next) {
     setMeal(next);
     setExplanation(null);
+    setMedical(null);
+    setSelectedRegion(null);
     if (!draftId) setParams({ draft: next.mealId }, { replace: true });
   }
 
   function upload(event) {
     event.preventDefault();
-    const body = new FormData(event.currentTarget);
+    if (!file || vision?.status !== 'available') return;
+    const body = new FormData();
+    body.set('images', file);
     body.set('householdId', session.householdId);
     body.set('memberIds', JSON.stringify([Number(memberId)]));
     body.set('mealType', mealType);
@@ -168,6 +351,9 @@ export default function CapturePage() {
         } else {
           await analyze();
         }
+      } catch (error) {
+        if (error.code === 'VISION_UNAVAILABLE') setVision({ status: 'unavailable' });
+        throw error;
       } finally {
         setAllowExternal(false);
         permissions.refresh();
@@ -212,6 +398,21 @@ export default function CapturePage() {
     });
   }
 
+  function explainMedical() {
+    action.run(async () => {
+      try {
+        const generate = () => request(`/meals/${meal.mealId}/medical-advice`, {
+          method: 'POST', body: { memberId: Number(memberId), revision: meal.revision, explainWithLlm: true },
+        });
+        const result = await runWithConsent('llm_explanation', allowLlm, generate);
+        setMedical({ data: result.data });
+      } finally {
+        setAllowLlm(false);
+        permissions.refresh();
+      }
+    });
+  }
+
   function confirm() {
     action.run(async () => {
       const result = await request(`/meals/${meal.mealId}/confirm`, {
@@ -224,7 +425,7 @@ export default function CapturePage() {
   if (!session) return <><h1>Chụp bữa ăn</h1><p>Tạo phiên tại <Link to="/gia-dinh">Gia đình</Link> để bắt đầu.</p></>;
   const confirmed = meal?.status === 'confirmed';
   const hasEstimates = meal?.items.some((item) => item.isEstimate);
-  const canRecord = Boolean(meal?.items.length) && !hasEstimates;
+  const canRecord = Boolean(meal?.items.length) && !hasEstimates && !selectedRegion;
   const profileAllergies = members.find((person) => person.memberId === Number(memberId))?.allergies ?? [];
   const step = explanation ? 3 : canRecord ? 2 : meal ? 1 : 0;
 
@@ -257,21 +458,27 @@ export default function CapturePage() {
           </select>
         </label>}
         {!meal && !draftId && <form onSubmit={upload} className="stack-form">
-          <p role="status">{vision?.status === 'available'
-            ? vision.processing === 'local' ? 'AI VietFood đã sẵn sàng · Ảnh được xử lý trên máy này.' : 'Dịch vụ nhận diện đã sẵn sàng.'
-            : 'Nhận diện ảnh chưa sẵn sàng. Bạn vẫn có thể chọn món thủ công bên dưới.'}</p>
-          {vision?.processing === 'local' && <p className="helper">Model gợi ý món và khẩu phần. Hãy kiểm tra món, các vùng trùng nhau và gram trước khi thêm vào bữa ăn.</p>}
+          <VisionStatus vision={vision} onManualEntry={() => manualHeading.current?.focus()} />
+          <p className="helper">AI chỉ đưa ra gợi ý.</p>
+          {!file && vision?.status === 'available' && <p className="helper">Chọn một ảnh để bật nút nhận diện.</p>}
           {vision?.provider === 'http' && <ConsentField kind="send_image_to_ai_provider"
             granted={permissions.data?.consents.send_image_to_ai_provider === true}
             accepted={allowExternal} onChange={setAllowExternal} disabled={permissions.loading || action.busy} required />}
           <label className="upload-zone">
             <input name="images" type="file" accept="image/jpeg,image/png,image/webp" required
-              disabled={vision?.status !== 'available'}
-              onChange={(event) => { setFile(event.target.files[0] || null); }} />
+              aria-label="Chọn ảnh bữa ăn" disabled={vision?.status !== 'available'}
+              onChange={(event) => {
+                const selected = event.target.files[0] || null;
+                const tooLarge = selected?.size > 3 * 1024 * 1024;
+                setFile(tooLarge ? null : selected);
+                setFileError(tooLarge ? 'Ảnh tối đa 3 MiB. Chọn JPEG, PNG hoặc WebP.' : '');
+                if (tooLarge) event.target.value = '';
+              }} />
             <span className="upload-icon"><Icon name="camera" size={32} /></span>
             <b>{file?.name || 'Chọn ảnh bữa ăn'}</b>
-            <small>JPEG, PNG hoặc WebP · {vision?.provider === 'http' ? 'Dưới 4 MiB' : 'Tối đa 8 MB'}</small>
+            <small>JPEG, PNG hoặc WebP · Tối đa 3 MiB</small>
           </label>
+          {fileError && <p role="alert">{fileError}</p>}
           <button className="button button--primary" type="submit" disabled={!file || vision?.status !== 'available' || (vision?.provider === 'http' && (permissions.loading || !!permissions.error))}>Nhận diện món ăn</button>
         </form>}
       </section>
@@ -301,7 +508,7 @@ export default function CapturePage() {
         </article>)}
       </section>}
       {!confirmed && (!draftId || meal) && <section className="meal-panel">
-        <h2>Thêm món từ danh mục</h2>
+        <h2 tabIndex={-1} ref={manualHeading}>Thêm món từ danh mục</h2>
         <label>Tìm theo tên món<input type="search" value={query} onChange={(event) => setQuery(event.target.value)} /></label>
         {searchState === 'loading' ? <p role="status">Đang tải món…</p>
           : searchState === 'error' ? <p role="alert">Không tải được danh mục. Hãy thử tìm lại.</p>
@@ -309,6 +516,9 @@ export default function CapturePage() {
               ? <DishForm key={query} dishes={dishes} button="Thêm món" onSubmit={addDish} />
               : <p>Không có món khớp với từ khóa.</p>}
       </section>}
+      {selectedRegion && <RegionDishForm key={selectedRegion.bbox.join(',')}
+        mealId={meal.mealId} region={selectedRegion} file={file} dishes={dishes}
+        onAdd={addDish} onCancel={() => setSelectedRegion(null)} />}
       {meal && <section className="meal-panel">
         <h2>{confirmed ? 'Bữa ăn đã ghi nhận' : 'Bữa ăn nháp'}</h2>
         {meal.items.map((item) => <article key={item.itemId}>
@@ -321,9 +531,12 @@ export default function CapturePage() {
           </ul>}
           <form key={`${item.itemId}-${item.grams}-${item.isEstimate}`} className="meal-row" onSubmit={(event) => {
             event.preventDefault();
-            if (!confirmed) editItem(item.itemId, 'PATCH', { grams: Number(new FormData(event.currentTarget).get('grams')) });
+            const quantity = item.referenceServings != null ? 'referenceServings' : 'grams';
+            if (!confirmed) editItem(item.itemId, 'PATCH', { [quantity]: Number(new FormData(event.currentTarget).get('amount')) });
           }}>
-            <label>Gram của {item.name}<input type="number" name="grams" min="0.01" max="10000" step="0.01" required readOnly={confirmed} defaultValue={item.grams} /></label>
+            <label>{item.referenceServings == null ? 'Gram' : 'Số phần'} của {item.name}
+              <input type="number" name="amount" min="0.01" max={item.referenceServings == null ? 10000 : 20}
+                step="0.01" required readOnly={confirmed} defaultValue={item.referenceServings ?? item.grams} /></label>
             {!confirmed && <>
               <button type="submit">{item.isEstimate ? 'Xác nhận gram' : 'Cập nhật gram'}</button>
               <button type="button" onClick={() => editItem(item.itemId, 'DELETE')}>Bỏ món</button>
@@ -350,6 +563,16 @@ export default function CapturePage() {
             <p>{explanation.disclaimer}</p>
           </>}
         </div>}
+        {canRecord && memberId && <details className="meal-medical">
+          <summary>Lời khuyên theo bệnh lý</summary>
+          <ConsentField kind="llm_explanation" granted={permissions.data?.consents.llm_explanation === true}
+            accepted={allowLlm} onChange={setAllowLlm} disabled={permissions.loading || action.busy} />
+          <button type="button" onClick={explainMedical}
+            disabled={permissions.loading || (!permissions.data?.consents.llm_explanation && !allowLlm)}>
+            Xem lời khuyên theo bệnh lý
+          </button>
+          {medical && <MedicalAdvicePanel state={medical} />}
+        </details>}
         {!confirmed && <>
           <button type="button" onClick={confirm} disabled={!canRecord}>Ghi nhận bữa ăn vào nhật ký</button>
           {!canRecord && <p className="helper">Để lưu bữa đã ăn, hãy thêm món và xác nhận gram.</p>}

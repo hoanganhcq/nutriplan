@@ -87,7 +87,8 @@ if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 Mở `backend/.env`, giữ `ENVIRONMENT=development` và sửa `DATABASE_URL` thành tài khoản MySQL của bạn, ví dụ:
 
 ```dotenv
-DATABASE_URL=mysql://nutriplan_user:your_password@127.0.0.1:3306/nutriplan
+DATABASE_URL=mysql://nutriplan_user:your_password@127.0.0.1:3308/nutriplan
+# Đổi cổng cho khớp MySQL của bạn nếu dùng một instance khác.
 ```
 
 Tên database cần là `nutriplan`. Nếu mật khẩu có `@`, `:`, `/` hoặc `%`, hãy URL-encode ký tự đó. File `.env` chứa thông tin riêng và đã được Git bỏ qua; không commit file này. Không chạy lệnh khởi tạo trước khi MySQL hoạt động và URL kết nối đúng.
@@ -112,7 +113,7 @@ $python = 'backend/.venv/Scripts/python.exe'
 & $python -m pip install -r ai/requirements.txt
 ```
 
-Để nhận diện món ăn trên máy, đổi trong `backend/.env` thành `VISION_PROVIDER=vietfood`, sau đó nhập danh mục 163 món vào MySQL:
+Để nhận diện món ăn trên máy, đổi trong `backend/.env` thành `VISION_PROVIDER=vietfood`, sau đó nhập danh mục 300 món và 33 nguyên liệu vào MySQL:
 
 ```powershell
 Set-Location backend

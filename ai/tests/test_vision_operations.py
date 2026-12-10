@@ -1,5 +1,6 @@
 """Windows lifecycle/DPAPI checks; no existing ngrok process or production settings."""
 
+import base64
 import ctypes
 import json
 import os
@@ -23,11 +24,22 @@ def psquote(value):
 
 
 def run_ps(code, timeout=25):
+    utf8 = "[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false); "
+    encoded = base64.b64encode((utf8 + code).encode("utf-16-le")).decode("ascii")
     result = subprocess.run(
-        ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", code],
+        [
+            "powershell.exe",
+            "-NoProfile",
+            "-NonInteractive",
+            "-ExecutionPolicy",
+            "RemoteSigned",
+            "-EncodedCommand",
+            encoded,
+        ],
         check=False,
         capture_output=True,
-        text=True,
+        encoding="utf-8",
+        errors="replace",
         timeout=timeout,
         cwd=ROOT,
     )

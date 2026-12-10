@@ -35,8 +35,8 @@ test('medical advice grants consent at use and rechecks revocation before retry'
     return route.fulfill({ json: body });
   });
   await page.goto('/chup-bua-an?draft=42');
-  await page.getByRole('button', { name: 'Tính dinh dưỡng', exact: true }).click();
-  const advice = page.getByRole('button', { name: 'Nêu ý nghĩa', exact: true });
+  await page.getByText('Lời khuyên theo bệnh lý', { exact: true }).click();
+  const advice = page.getByRole('button', { name: 'Xem lời khuyên theo bệnh lý', exact: true });
   await expect(advice).toBeDisabled();
   await page.getByRole('checkbox', { name: 'Cho phép dùng LLM để giải thích' }).check();
   await advice.click();

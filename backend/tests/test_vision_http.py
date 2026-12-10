@@ -148,12 +148,26 @@ def test_real_http_bridge_preserves_unconfirmed_kb_candidates(
                 "isEstimate": True,
                 "warnings": ["PORTION_UNVALIDATED"],
                 "totals": {"kcal": 0, "proteinG": 0, "carbG": 0, "fatG": 0},
+                "knownTotals": {
+                    "kcal": None,
+                    "proteinG": None,
+                    "carbG": None,
+                    "fatG": None,
+                },
+                "missingNutrients": [],
             }
+
+            def save_recognition(_db, _meal_id, encoded):
+                detail["recognition"] = json.loads(encoded)
+
+            monkeypatch.setattr(
+                meal_service.meal_repository, "set_recognition", save_recognition
+            )
             monkeypatch.setattr(meal_service, "detail", lambda *_: detail)
             monkeypatch.setattr(
                 vietfood,
                 "_import_food",
-                lambda _db, food, _sources: 100 + len(food["food_id"]),
+                lambda _db, food, _sources, **_: 100 + len(food["food_id"]),
             )
             result = meal_service.analyze(
                 Mock(),

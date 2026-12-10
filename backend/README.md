@@ -396,10 +396,10 @@ Tạo file `backend/.env` từ `.env.example`, sau đó thay tên user, mật kh
 host, port và tên database bằng thông tin MySQL của bạn:
 
 ```env
-DATABASE_URL=mysql://nutriplan_user:your_password@127.0.0.1:3306/nutriplan
+DATABASE_URL=mysql://nutriplan_user:your_password@127.0.0.1:3308/nutriplan
 ```
 
-Ví dụ nếu MySQL chạy trên máy hiện tại, port là `3306`, database là
+Ví dụ MySQL Docker của dự án dùng cổng host `3308`, database là
 `nutriplan`:
 
 ```powershell

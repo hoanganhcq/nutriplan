@@ -5,9 +5,9 @@ from http.client import HTTPConnection, HTTPException
 from app.core.config import settings
 from app.core.exceptions import AppException
 
-HOST = "127.0.0.1"
-PORT = 8081
-MODEL = "nutriplan-local"
+HOST = settings.local_llm_host
+PORT = settings.local_llm_port
+MODEL = settings.local_llm_model
 
 
 def request(path, *, payload=None, timeout):

@@ -1,5 +1,4 @@
 # Shared Windows-only operations. Dot-source this file; it does not start services.
-$script:VisionNgrokUrl = 'https://tarnish-moonbeam-deeply.ngrok-free.dev'
 
 function Get-VisionApiArguments {
     param([int]$Port = 8001)

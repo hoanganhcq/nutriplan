@@ -54,7 +54,6 @@ export function createApiClient({ baseURL = apiUrl, getToken = () => currentSess
         STALE_MEAL: 'Bữa ăn đã thay đổi. Hãy tải lại bản nháp trước khi tính.',
         INVALID_BBOX: 'Hãy chọn vùng ảnh hợp lệ.',
         INVALID_IMAGE: 'Ảnh không hợp lệ. Hãy thử một ảnh JPEG, PNG hoặc WebP khác.',
-        PROXY_BODY_TOO_LARGE: 'Ảnh tải lên quá lớn. Hãy chọn ảnh nhỏ hơn 4 MiB và thử lại.',
         CONSENT_REQUIRED: 'Chưa có quyền sử dụng dữ liệu cho thao tác này. Vui lòng cấp quyền ngay tại thao tác rồi thử lại.',
         PROFILE_INCOMPLETE: 'Hồ sơ thành viên chưa đủ thông tin. Kiểm tra mục tiêu năng lượng trong Gia đình.',
         CONSTRAINT_UNSATISFIABLE: 'Chưa tìm được thực đơn đáp ứng dữ liệu, khẩu phần và ràng buộc hiện có.',

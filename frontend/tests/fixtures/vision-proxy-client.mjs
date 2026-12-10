@@ -14,7 +14,7 @@ form.append('images', new Blob([readFileSync(process.env.TEST_VISION_IMAGE_PATH)
 const response = await proxyRequest(new Request('https://frontend.example.invalid/api/meals/analyze', {
   method: 'POST', body: form, headers: { authorization: 'Bearer isolated-test-session' },
 }), {
-  env: { BACKEND_API_ORIGIN: 'https://backend.example.invalid', STAGING_ACCESS_TOKEN: 'synthetic-test-only-gateway-token-xxxxxxxxxxxxxxxxxxxxxxxxxxxx' },
+  env: { ENABLE_VISION_UPLOAD: '1', BACKEND_API_ORIGIN: 'https://backend.example.invalid', STAGING_ACCESS_TOKEN: 'synthetic-test-only-gateway-token-xxxxxxxxxxxxxxxxxxxxxxxxxxxx' },
   // Only the transport origin is replaced: production requires HTTPS, this
   // loopback-only test bridge exercises the actual multipart FastAPI router.
   fetchImpl: (url, options) => fetch(new URL(new URL(url).pathname, backend), options),
@@ -24,7 +24,7 @@ assert.equal(response.status, 201, JSON.stringify(body));
 assert.equal(body.data.status, 'draft');
 assert.equal(body.data.items.length, 0);
 const expected = JSON.parse(process.env.TEST_EXPECTED_RECOGNITION).map(item => ({
-  ...item, dishes: item.dishes.map(dish => ({ referencePortion: false, ...dish })),
+  recognitionId: null, ...item, dishes: item.dishes.map(dish => ({ referencePortion: false, ...dish })),
 }));
 assert.deepEqual(body.data.recognition, expected);
 console.log('LOCAL_PROXY_BACKEND_VISION_E2E_OK');

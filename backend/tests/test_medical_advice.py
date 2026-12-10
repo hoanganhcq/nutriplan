@@ -209,6 +209,9 @@ def test_tryflama_demo_uses_separate_key_and_sends_only_kb_wording(monkeypatch):
 def test_local_llm_explains_with_checked_indices(monkeypatch):
     monkeypatch.setattr(settings, "llm_provider", "local_llama")
     monkeypatch.setattr(settings, "local_medical_llm_api_key", SecretStr("local-test-key"))
+    monkeypatch.setattr(settings, "local_llm_host", "127.0.0.1")
+    monkeypatch.setattr(settings, "local_llm_port", 8082)
+    monkeypatch.setattr(settings, "local_llm_model", "test-model")
     evidence = [{
         "id": "RULE",
         "reasons": ["First reason", "Second reason"],
@@ -219,10 +222,10 @@ def test_local_llm_explains_with_checked_indices(monkeypatch):
 
     class LocalModel:
         def open(self, request, timeout):
-            assert request.full_url == "http://127.0.0.1:8081/v1/chat/completions"
+            assert request.full_url == "http://127.0.0.1:8082/v1/chat/completions"
             assert request.get_header("Authorization") == "Bearer local-test-key"
             payload = json.loads(request.data)
-            assert payload["model"] == "nutriplan-local"
+            assert payload["model"] == "test-model"
             schema = payload["response_format"]["schema"]
             assert schema["properties"]["RULE"]["properties"]["reason"]["enum"] == [0, 1]
             assert json.loads(payload["messages"][-1]["content"]) == evidence

@@ -168,7 +168,9 @@ def recognize_remote(db, images):
     if isinstance(prediction, dict) and "schema_version" not in prediction:
         detections, warnings = vision_service.validated_detections(prediction)
         if any("vietfoodClassId" not in item for item in detections):
-            raise AppException("VISION_UNAVAILABLE", "VietFood class IDs are required", 502)
+            raise AppException(
+                "VISION_UNAVAILABLE", "VietFood class IDs are required", 502
+            )
         return http_suggestions(db, detections), warnings
     try:
         _adapter().validate_output(prediction)
@@ -356,15 +358,20 @@ def http_suggestions(db, detections):
     try:
         tools, kb, foods, sources = _catalog()
         candidates = tools.adapter_candidates(kb, prediction)
-        labels = {entry["model_label"]: entry["name_vi"] for entry in kb["mapping"]["entries"]}
-        scores = {row["detection_id"]: row["confidence"] for row in prediction["detections"]}
+        labels = {
+            entry["model_label"]: entry["name_vi"] for entry in kb["mapping"]["entries"]
+        }
+        scores = {
+            row["detection_id"]: row["confidence"] for row in prediction["detections"]
+        }
         dish_ids = {
             key: _import_food(db, foods[key], sources)
-            for key in sorted({key for row in candidates for key in row["candidate_food_ids"]})
+            for key in sorted(
+                {key for row in candidates for key in row["candidate_food_ids"]}
+            )
         }
         return group_suggestions(candidates, scores, labels, foods, dish_ids)
     except (ValueError, KeyError) as exc:
         raise AppException(
             "VISION_UNAVAILABLE", "Invalid VietFood mapping", 502
         ) from exc
-

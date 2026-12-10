@@ -120,7 +120,9 @@ def health_check() -> HealthResponse:
             llm=(
                 local_explanation.status()
                 if settings.llm_provider in {None, "local_llama"}
-                else "configured" if medical_llm.configured() else "disabled"
+                else "configured"
+                if medical_llm.configured()
+                else "disabled"
             ),
         ),
     )

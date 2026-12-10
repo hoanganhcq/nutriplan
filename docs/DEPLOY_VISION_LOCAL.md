@@ -154,9 +154,9 @@ của Vision Key. Không copy config vào repo, không dùng `ngrok config edit`
 config ra màn hình chia sẻ, không tạo token/domain mới nếu đã có credential được cấp.
 Tham khảo [cấu hình ngrok](https://ngrok.com/docs/gateway/agent/config/v3).
 
-Đăng nhập account ngrok khác sẽ không tự có quyền dùng
-`tarnish-moonbeam-deeply.ngrok-free.dev`. Không chạy lệnh `ngrok http 8001` thủ công
-để tạo URL ngẫu nhiên; launcher đã chọn đúng static domain và tắt inspection.
+Đặt `VISION_NGROK_URL` trong terminal thành URL HTTPS của static domain đã cấp cho
+tài khoản ngrok, ví dụ `https://your-domain.ngrok-free.dev`. Có thể truyền
+`-TunnelUrl` cho launcher để dùng URL của phiên đó. Launcher tắt inspection.
 
 ### Bước 6 — kiểm tra toàn bộ mà chưa mở tunnel
 
@@ -230,7 +230,7 @@ dependencies theo Bước 3; không upgrade toàn bộ gói mỗi lần khởi �
 ## Quy trình chính hiện tại — ngrok Free, một lệnh
 
 URL đã có và không được tạo lại:
-`https://tarnish-moonbeam-deeply.ngrok-free.dev`.
+`https://your-domain.ngrok-free.dev`.
 Railway đã trỏ `VISION_URL` tới `/predict`, `VISION_HEALTH_URL` tới `/ready` và
 dùng cùng Key với Vision local. Giữ nguyên các biến đó trong mọi lần chạy lại.
 Không cần tạo domain, Authtoken, API Key hay service mới; không thay MySQL/model.
@@ -270,7 +270,7 @@ ngrok. Nó tái sử dụng command Vision hiện có, bind **127.0.0.1:8001**, 
 chờ model load/warm-up và `/ready` thành công rồi mới mở ngrok:
 
 ```text
-ngrok http http://127.0.0.1:8001 --url=https://tarnish-moonbeam-deeply.ngrok-free.dev --inspect=false
+ngrok http http://127.0.0.1:8001 --url=https://your-domain.ngrok-free.dev --inspect=false
 ```
 
 Không truyền Authtoken hoặc Vision Key trong argument. Authtoken dùng cấu hình
@@ -592,7 +592,10 @@ VISION_HEALTH_TIMEOUT_SECONDS=2
 VISION_TIMEOUT_SECONDS=40
 ```
 
-Có sẵn [env mẫu](./deployment/vision-railway.env.example). Giữ nguyên các biến khác
+Có sẵn [env mẫu](./deployment/vision-railway.env.example). Đặt
+`ENABLE_VISION_UPLOAD=1` trong biến môi trường của Vercel Function để bật chuyển
+tiếp multipart. Backend dùng `VISION_HTTP_CONTRACT=vietfood-v1` với VietFood
+Vision API và lấy ứng viên từ danh mục local. Giữ nguyên các biến khác
 (`DATABASE_URL`, CORS, gateway token...). Không đặt Key/URL tunnel trong `VITE_*`.
 Railway không dùng `backend/.env` từ PC. Đặt health URL **/ready**, không phải /health.
 Sau khi Railway restart, `/api/services/vision` trên frontend phải trả
@@ -606,16 +609,18 @@ Muốn quay lại nhập thủ công: `VISION_PROVIDER=unavailable`, giữ nguy�
 
 ## 6. Vercel proxy và upload
 
-Thay đổi source đã chuẩn bị cho `/api/meals/analyze` POST multipart, giữ nguyên
-boundary/bytes và session, chỉ upstream tới Backend cố định; gateway token không
-lọt ra browser. Các route khác vẫn chỉ JSON 64 KiB. Không mở proxy tùy ý.
+Proxy chuyển ảnh multipart cho `/api/meals/analyze` và
+`/api/meals/{id}/portion-estimate` khi bật `ENABLE_VISION_UPLOAD=1`. Hai route
+giữ boundary, nội dung và phiên đăng nhập khi chuyển đến Backend đã cấu hình.
+Các yêu cầu JSON có giới hạn 64 KiB.
 
 Proxy upload tối đa **4 MiB toàn request**, UI tối đa **3 MiB/ảnh**, nhằm nằm dưới
 giới hạn mặc định 4.5 MB của [Vercel Functions](https://vercel.com/docs/functions/limitations)
 và chừa multipart overhead. Không phụ thuộc beta large-body hoặc gói nâng cấp.
 Vẫn chặn request chunked quá lớn. Các ảnh 8 MB trước đây phải giảm dung lượng.
-Proxy analyze timeout 50 giây, các route khác 15 giây; Vercel source `maxDuration`
-chuẩn bị thành 60 giây, Backend Vision timeout 40 giây. Hãy kiểm tra RAM/latency
+Proxy dùng timeout 50 giây cho phân tích ảnh, ước lượng vùng, giải thích và gợi ý
+thực đơn. Các route còn lại dùng 15 giây. Vercel có `maxDuration=60` giây và cấu
+hình Railway mẫu dùng timeout Vision 40 giây. Hãy kiểm tra RAM/latency
 CPU thật trước khi mở cho nhiều người; nếu chậm, giảm kích thước ảnh.
 
 Chỉ khi được phép triển khai: đưa source mới lên Vercel và Railway. Không cần đưa

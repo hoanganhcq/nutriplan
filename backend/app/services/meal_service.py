@@ -43,7 +43,11 @@ async def validate_images(files):
 
 def _item(row):
     servings = row.get("reference_servings")
-    grams = None if servings else float(row["confirmed_weight_g"] or row.get("estimated_weight_g") or 0)
+    grams = (
+        None
+        if servings
+        else float(row["confirmed_weight_g"] or row.get("estimated_weight_g") or 0)
+    )
     confidence = float(row["confidence"]) if row.get("confidence") is not None else None
     food_id = row.get("vietfood_food_id")
     record, definitions = vietfood.catalog_record(food_id)

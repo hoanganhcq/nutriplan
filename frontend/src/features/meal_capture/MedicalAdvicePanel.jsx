@@ -30,11 +30,11 @@ export default function MedicalAdvicePanel({ state }) {
       {data.llmStatus === 'incomplete_nutrition' && <p>Chưa có mục nào đủ số liệu liên quan để dùng LLM. Bạn vẫn có thể xem hướng dẫn theo tài liệu.</p>}
       {data.llmStatus === 'not_configured' && <p className="helper">Dịch vụ LLM chưa được cấu hình. Giải thích bên dưới dựa trên kho kiến thức.</p>}
       {data.llmStatus === 'demo_only' && <p className="helper">TryFlama Demo dùng cho hồ sơ giả lập. Hồ sơ này dùng giải thích từ kho kiến thức.</p>}
-      {data.llmStatus === 'consent_required' && <p className="helper">Cấp quyền ngay tại nút “Nêu ý nghĩa” rồi thử lại. Bạn có thể thu hồi quyền trong Cài đặt.</p>}
+      {data.llmStatus === 'consent_required' && <p className="helper">Cấp quyền trong mục “Lời khuyên theo bệnh lý” rồi thử lại. Bạn có thể thu hồi quyền trong Cài đặt.</p>}
       {data.llmStatus === 'unavailable' && <p className="helper">Dịch vụ LLM chưa trả được giải thích. Bạn vẫn có thể xem hướng dẫn theo tài liệu.</p>}
       {data.advice.map((entry) => <article className="advice-card" key={entry.id} data-kind={entry.kind}>
         <div className="advice-card__header">
-          <h3>{entry.title}</h3>
+          <h3>{entry.title} <small>{entry.id}</small></h3>
           {entry.kind === 'education'
             ? <span className="advice-level advice-level--moderate">Tham khảo</span>
             : <Level value={entry.level} />}
