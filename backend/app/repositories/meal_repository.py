@@ -44,11 +44,14 @@ def items(db, meal_id):
     ).fetchall()
 
 
-def update_item(db, meal_id, item_id, food_id, grams, seasoning):
+def update_item(
+    db, meal_id, item_id, food_id, grams, seasoning, reference_servings=None
+):
     db.execute(
-        """UPDATE MEAL_ITEM SET food_id = %s, confirmed_weight_g = %s, seasoning = %s
+        """UPDATE MEAL_ITEM SET food_id = %s, confirmed_weight_g = %s, seasoning = %s,
+               reference_servings = %s
            WHERE meal_id = %s AND meal_item_id = %s""",
-        (food_id, grams, seasoning, meal_id, item_id),
+        (food_id, grams, seasoning, reference_servings, meal_id, item_id),
     )
 
 
@@ -113,8 +116,8 @@ def replace_items(db, meal_id, items):
         db.execute(
             """INSERT INTO MEAL_ITEM
                (meal_item_id, meal_id, food_id, estimated_weight_g,
-                confirmed_weight_g, seasoning, confidence)
-               VALUES (%s, %s, %s, %s, %s, %s, %s)""",
+                confirmed_weight_g, seasoning, confidence, reference_servings)
+               VALUES (%s, %s, %s, %s, %s, %s, %s, %s)""",
             (
                 item["meal_item_id"],
                 meal_id,
@@ -123,6 +126,7 @@ def replace_items(db, meal_id, items):
                 item["confirmed_weight_g"],
                 item["seasoning"],
                 item["confidence"],
+                item.get("reference_servings"),
             ),
         )
 

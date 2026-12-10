@@ -20,12 +20,13 @@ from app.schemas.e2e import (
     MealExplainResponse,
     MealItemUpdate,
     MealListResponse,
+    MealNutritionResponse,
     MealResponse,
     MealUndoResponse,
     UndoInput,
 )
 from app.schemas.error import ErrorResponse
-from app.services import assessment_service, meal_service
+from app.services import assessment_service, meal_service, medical_advice, vietfood
 
 router = APIRouter(
     prefix="/meals",
@@ -38,6 +39,20 @@ router = APIRouter(
 
 class ClarificationAnswer(BaseModel):
     answer: str = Field(min_length=1, max_length=1000)
+
+
+class MealAdviceInput(BaseModel):
+    member_id: int = Field(alias="memberId", gt=0)
+    revision: int | None = Field(default=None, ge=0)
+    explain_with_llm: bool = Field(default=False, alias="explainWithLlm")
+
+
+class PortionEstimate(BaseModel):
+    grams: float | None
+
+
+class PortionEstimateResponse(BaseModel):
+    data: PortionEstimate
 
 
 @router.post("", status_code=201, response_model=MealResponse)
@@ -116,6 +131,50 @@ def list_meals(
 @router.get("/{meal_id}", response_model=MealResponse)
 def get_meal(meal_id: int, session=Depends(get_current_session), db=Depends(get_db)):
     return {"data": meal_service.detail(db, session["session_id"], meal_id)}
+
+
+@router.get("/{meal_id}/nutrition", response_model=MealNutritionResponse)
+def get_nutrition(
+    meal_id: int,
+    revision: int | None = Query(None, ge=0),
+    session=Depends(get_current_session),
+    db=Depends(get_db),
+):
+    return {
+        "data": meal_service.full_nutrition(
+            db, session["session_id"], meal_id, revision
+        )
+    }
+
+
+@router.post("/{meal_id}/portion-estimate", response_model=PortionEstimateResponse)
+async def estimate_portion(
+    meal_id: int,
+    image: UploadFile = File(...),
+    bbox: str = Form(..., max_length=200),
+    session=Depends(get_current_session),
+    db=Depends(get_db),
+):
+    row = meal_service.owned(db, session["session_id"], meal_id)
+    if row["status"] != "draft":
+        raise AppException("MEAL_LOCKED", "Confirmed meal cannot be edited", 409)
+    try:
+        coords = json.loads(bbox)
+        if (
+            not isinstance(coords, list)
+            or len(coords) != 4
+            or any(type(value) not in (int, float) for value in coords)
+        ):
+            raise ValueError
+        x1, y1, x2, y2 = coords
+        if not (0 <= x1 < x2 <= 1 and 0 <= y1 < y2 <= 1):
+            raise ValueError
+    except ValueError as exc:
+        raise AppException("INVALID_BBOX", "Choose a valid image region", 422) from exc
+
+    ((_, content),) = await meal_service.validate_images([image])
+    grams = await run_in_threadpool(vietfood.estimate_region, content, coords)
+    return {"data": {"grams": grams}}
 
 
 @router.patch("/{meal_id}/items/{item_id}", response_model=MealResponse)
@@ -207,6 +266,25 @@ def get_assessments(
     return {
         "data": assessment_service.get_assessments(
             db, session["session_id"], meal_id, member_id
+        )
+    }
+
+
+@router.post("/{meal_id}/medical-advice")
+def get_medical_advice(
+    meal_id: int,
+    payload: MealAdviceInput,
+    session=Depends(get_current_session),
+    db=Depends(get_db),
+):
+    return {
+        "data": medical_advice.for_meal(
+            db,
+            session["session_id"],
+            meal_id,
+            payload.member_id,
+            payload.revision,
+            explain_with_llm=payload.explain_with_llm,
         )
     }
 

@@ -27,7 +27,8 @@ def pending_operations(db):
     existing = {
         row["name"]
         for row in db.execute(
-            "SELECT IF(@@lower_case_table_names = 0, TABLE_NAME, UPPER(TABLE_NAME)) AS name "
+            "SELECT IF(@@lower_case_table_names = 0, TABLE_NAME, "
+            "UPPER(TABLE_NAME)) AS name "
             "FROM information_schema.TABLES "
             "WHERE TABLE_SCHEMA = DATABASE()"
         ).fetchall()

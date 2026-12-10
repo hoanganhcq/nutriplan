@@ -62,6 +62,9 @@ class MemberInput(CamelModel):
 class MealItemUpdate(CamelModel):
     dish_id: int | None = Field(default=None, gt=0)
     grams: float | None = Field(default=None, ge=0.01, le=10000, allow_inf_nan=False)
+    reference_servings: float | None = Field(
+        default=None, ge=0.01, le=20, allow_inf_nan=False
+    )
     seasoning: str | None = Field(default=None, max_length=500)
     confirm_weight: bool = False
     recognition_id: int | None = Field(default=None, gt=0)
@@ -70,7 +73,10 @@ class MealItemUpdate(CamelModel):
 
 class ManualMealItem(CamelModel):
     dish_id: int = Field(gt=0)
-    grams: float = Field(ge=0.01, le=10000, allow_inf_nan=False)
+    grams: float | None = Field(default=None, ge=0.01, le=10000, allow_inf_nan=False)
+    reference_servings: float | None = Field(
+        default=None, ge=0.01, le=20, allow_inf_nan=False
+    )
 
 
 class ManualMealInput(CamelModel):
@@ -139,7 +145,7 @@ class HouseholdMealInput(CamelModel):
 
 class MenuPreviewInput(CamelModel):
     start_date: Date
-    energy_goal_kcal: float = Field(gt=0, le=10000, allow_inf_nan=False)
+    energy_goal_kcal: float = Field(ge=0.01, le=10000, allow_inf_nan=False)
 
 
 class MenuGenerateInput(CamelModel):
@@ -147,7 +153,7 @@ class MenuGenerateInput(CamelModel):
     days: Literal[1] = 1
     start_date: Date
     energy_goal_kcal: float | None = Field(
-        default=None, gt=0, le=10000, allow_inf_nan=False
+        default=None, ge=0.01, le=10000, allow_inf_nan=False
     )
     planning_mode: Literal["draft", "verified"] = "draft"
     meals_per_day: (
@@ -179,7 +185,7 @@ class MenuGenerateInput(CamelModel):
 
 class MenuItemUpdate(CamelModel):
     dish_id: int = Field(gt=0)
-    grams: float = Field(gt=0, le=10000, allow_inf_nan=False)
+    grams: float = Field(ge=0.01, le=10000, allow_inf_nan=False)
 
 
 class MenuItemLock(CamelModel):
@@ -275,6 +281,7 @@ class DishOutput(CamelModel):
     category: str | None
     entity_type: str = "DISH"
     default_portion_g: float | None
+    reference_portion: bool = False
     per100g: MealNutritionOutput
     tastes: list[Taste] = Field(default_factory=list)
     meal_types: list[MealType] = Field(default_factory=list)
@@ -286,7 +293,8 @@ class MealItemOutput(CamelModel):
     item_id: int
     dish_id: int
     name: str
-    grams: float
+    grams: float | None
+    reference_servings: float | None = None
     seasoning: str | None
     confidence: float | None
     portion_confidence: float | None = None
@@ -301,6 +309,12 @@ class MealItemOutput(CamelModel):
 class RecognitionDish(CamelModel):
     dish_id: int
     name: str
+    reference_portion: bool = False
+
+
+class RecognitionRegion(CamelModel):
+    image_index: int = Field(ge=0, lt=5)
+    bbox: tuple[float, float, float, float]
 
 
 class RecognitionSuggestion(CamelModel):
@@ -310,6 +324,9 @@ class RecognitionSuggestion(CamelModel):
     confidence: float
     grams: float | None
     dishes: list[RecognitionDish]
+    detection_count: int = 1
+    estimated_count: int = 1
+    regions: list[RecognitionRegion] = Field(default_factory=list)
 
 
 class MealOutput(CamelModel):
@@ -328,6 +345,43 @@ class MealOutput(CamelModel):
     is_estimate: bool
     warnings: list[str]
     recognition: list[RecognitionSuggestion] | None = None
+
+
+class NutritionEstimate(CamelModel):
+    dish_name: str
+    value: float
+    method: Literal[
+        "similar_food_mean",
+        "dish_energy_ratio_mean",
+        "plain_food_assumption",
+        "same_cut_fat_ratio",
+        "related_dish_portion",
+        "reference_recipe",
+    ]
+    sample_count: int
+    source_url: str
+
+
+class NutritionMetric(CamelModel):
+    key: str
+    label: str
+    unit: Literal["kcal", "g", "mg"]
+    value: float | None
+    known_items: int
+    total_items: int
+    estimated_items: int
+    available_subtotal: float | None
+    missing_dish_names: list[str]
+    estimates: list[NutritionEstimate]
+
+
+class MealNutrition(CamelModel):
+    revision: int
+    metrics: list[NutritionMetric]
+
+
+class MealNutritionResponse(BaseModel):
+    data: MealNutrition
 
 
 class AssessmentOutput(CamelModel):

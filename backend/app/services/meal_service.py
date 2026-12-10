@@ -42,7 +42,8 @@ async def validate_images(files):
 
 
 def _item(row):
-    grams = float(row["confirmed_weight_g"] or row.get("estimated_weight_g") or 0)
+    servings = row.get("reference_servings")
+    grams = None if servings else float(row["confirmed_weight_g"] or row.get("estimated_weight_g") or 0)
     confidence = float(row["confidence"]) if row.get("confidence") is not None else None
     food_id = row.get("vietfood_food_id")
     record, definitions = vietfood.catalog_record(food_id)
@@ -51,18 +52,24 @@ def _item(row):
         if record
         else nutrition_service.portion(row, grams, keys=nutrition_service.LEGACY_KEYS)
     )
+    if servings:
+        recipe = vietfood.reference_recipes().get(food_id, {})
+        known = nutrition_service.catalog_portion(
+            {"values": recipe.get("values", {})}, {}, float(servings) * 100
+        )
     return {
         "itemId": row["meal_item_id"],
         "dishId": row["food_id"],
         "name": row["name"],
         "grams": grams,
+        "referenceServings": float(servings) if servings else None,
         "seasoning": row.get("seasoning"),
         "confidence": confidence,
         "portionConfidence": confidence,
         "portionMethod": "reference_object" if confidence is not None else "unknown",
         "entityType": row.get("entity_type") or "DISH",
         "bbox": row.get("bbox") if isinstance(row.get("bbox"), dict) else None,
-        "isEstimate": row["confirmed_weight_g"] is None,
+        "isEstimate": not nutrition_service.quantity_confirmed(row),
         "nutrition": nutrition_service.display_portion(known),
         "_knownNutrition": known,
         "allergens": [
@@ -78,6 +85,29 @@ def owned(db, session_id, meal_id, lock=False):
     if not row:
         raise AppException("NOT_FOUND", "Meal not found", 404)
     return row
+
+
+def nutrition_inputs(db, session_id, meal_id, expected_revision):
+    row = owned(db, session_id, meal_id)
+    if expected_revision is not None and row["revision"] != expected_revision:
+        raise AppException("STALE_MEAL", "Meal has changed; reload the draft", 409)
+    return row, meal_repository.items(db, meal_id)
+
+
+def full_nutrition(db, session_id, meal_id, expected_revision):
+    row, items = nutrition_inputs(db, session_id, meal_id, expected_revision)
+    if not items or any(
+        not nutrition_service.quantity_confirmed(item) for item in items
+    ):
+        raise AppException(
+            "VALIDATION_ERROR", "Confirm the weight of all dishes first", 422
+        )
+    metrics = nutrition_service.calculate(items, include_estimates=True)
+    for metric in metrics:
+        for key in ("value", "availableSubtotal"):
+            if metric[key] is not None:
+                metric[key] = round(metric[key], 2)
+    return {"revision": row["revision"], "metrics": metrics}
 
 
 def detail(db, session_id, meal_id):
@@ -123,6 +153,19 @@ def detail(db, session_id, meal_id):
     }
 
 
+def _require_portion(db, dish_id, grams, servings):
+    dish = dish_repository.find(db, dish_id)
+    if not dish:
+        raise AppException("NOT_FOUND", "Dish not found", 404)
+    reference_recipe = dish.get("entity_type") == "RECIPE"
+    if reference_recipe and (servings is None or grams is not None):
+        raise AppException(
+            "VALIDATION_ERROR", "Choose a reference serving for this recipe", 422
+        )
+    if not reference_recipe and (grams is None or servings is not None):
+        raise AppException("VALIDATION_ERROR", "Provide grams for this dish", 422)
+
+
 def create_manual(db, session_id, payload):
     consent_service.require(
         db, session_id, payload.household_id, "store_health_profile"
@@ -131,8 +174,7 @@ def create_manual(db, session_id, payload):
         if member(db, session_id, member_id)["household_id"] != payload.household_id:
             raise AppException("NOT_FOUND", "Member not found", 404)
     for item in payload.items:
-        if not dish_repository.find(db, item.dish_id):
-            raise AppException("NOT_FOUND", "Dish not found", 404)
+        _require_portion(db, item.dish_id, item.grams, item.reference_servings)
     eaten_at = payload.eaten_at or datetime.now(UTC)
     if eaten_at.tzinfo is not None:
         eaten_at = eaten_at.astimezone(UTC).replace(tzinfo=None)
@@ -144,7 +186,13 @@ def create_manual(db, session_id, payload):
     for item in payload.items:
         item_id = meal_repository.add_item(db, meal_id, item.dish_id, item.grams)
         meal_repository.update_item(
-            db, meal_id, item_id, item.dish_id, item.grams, None
+            db,
+            meal_id,
+            item_id,
+            item.dish_id,
+            item.grams,
+            None,
+            item.reference_servings,
         )
     return detail(db, session_id, meal_id)
 
@@ -186,6 +234,9 @@ def analyze(
         detections, warnings = vision_service.recognize(
             images, reference_object, portion_method
         )
+        if detections and all("vietfoodClassId" in d for d in detections):
+            recognition = vietfood.http_suggestions(db, detections)
+            detections = []
     meal_id = meal_repository.create(
         db,
         household_id,
@@ -270,14 +321,13 @@ def change_item(db, session_id, meal_id, item_id, payload):
     if not current:
         raise AppException("NOT_FOUND", "Meal item not found", 404)
     food_id = payload.dish_id or current["food_id"]
-    if not dish_repository.find(db, food_id):
-        raise AppException("NOT_FOUND", "Dish not found", 404)
     changed_dish = food_id != current["food_id"]
-    grams = payload.grams
-    if grams is None and not changed_dish:
-        grams = current["confirmed_weight_g"]
-    if payload.confirm_weight and grams is None:
-        raise AppException("VALIDATION_ERROR", "Nhập khối lượng để xác nhận món.", 422)
+    grams, servings = payload.grams, payload.reference_servings
+    if grams is None and servings is None and not changed_dish:
+        servings = current.get("reference_servings")
+        if servings is None:
+            grams = current["confirmed_weight_g"] or current["estimated_weight_g"]
+    _require_portion(db, food_id, grams, servings)
     _save_revision(db, meal_id, row, "update_item")
     meal_repository.update_item(
         db,
@@ -286,6 +336,7 @@ def change_item(db, session_id, meal_id, item_id, payload):
         food_id,
         grams,
         payload.seasoning if payload.seasoning is not None else current["seasoning"],
+        servings,
     )
     if changed_dish:
         db.execute(
@@ -303,10 +354,9 @@ def add_item(db, session_id, meal_id, payload):
     row = owned(db, session_id, meal_id, lock=True)
     if row["status"] != "draft":
         raise AppException("MEAL_LOCKED", "Confirmed meal cannot be edited", 409)
-    if not payload.dish_id or not payload.grams:
-        raise AppException("VALIDATION_ERROR", "dishId and grams required", 422)
-    if not dish_repository.find(db, payload.dish_id):
-        raise AppException("NOT_FOUND", "Dish not found", 404)
+    if not payload.dish_id:
+        raise AppException("VALIDATION_ERROR", "dishId required", 422)
+    _require_portion(db, payload.dish_id, payload.grams, payload.reference_servings)
     suggestions = _recognition(row)
     suggestion = None
     if payload.suggestion_id:
@@ -330,9 +380,15 @@ def add_item(db, session_id, meal_id, payload):
     item_id = meal_repository.add_item(
         db, meal_id, payload.dish_id, payload.grams, payload.seasoning
     )
-    if payload.confirm_weight:
+    if payload.confirm_weight or payload.reference_servings is not None:
         meal_repository.update_item(
-            db, meal_id, item_id, payload.dish_id, payload.grams, payload.seasoning
+            db,
+            meal_id,
+            item_id,
+            payload.dish_id,
+            payload.grams,
+            payload.seasoning,
+            payload.reference_servings,
         )
     recognition_id = (
         suggestion.get("recognitionId") if suggestion else payload.recognition_id
@@ -402,6 +458,7 @@ def _save_revision(db, meal_id, meal, action):
                     "food_id",
                     "estimated_weight_g",
                     "confirmed_weight_g",
+                    "reference_servings",
                     "seasoning",
                     "confidence",
                 )

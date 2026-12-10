@@ -1,10 +1,12 @@
 import base64
 import json
+import math
 from urllib.error import HTTPError, URLError
-from urllib.request import Request, urlopen
+from urllib.request import Request
 
 from app.core.config import settings
 from app.core.exceptions import AppException
+from app.core.vision_http import urlopen
 
 
 def mode():
@@ -28,10 +30,7 @@ def recognize(images, reference_object=None, portion_method=None):
             "VISION_UNAVAILABLE", "Vision provider is not configured", 503
         )
     body = request_prediction(images, reference_object, portion_method)
-    detections = body.get("detections") if isinstance(body, dict) else None
-    if not isinstance(detections, list) or len(detections) > 100:
-        raise AppException("VISION_UNAVAILABLE", "Vision response is invalid", 502)
-    return detections, []
+    return validated_detections(body)
 
 
 def uses_vietfood_http():
@@ -68,3 +67,48 @@ def request_prediction(images, reference_object=None, portion_method=None):
             return json.loads(raw)
     except (HTTPError, URLError, OSError, TimeoutError, ValueError) as exc:
         raise AppException("VISION_UNAVAILABLE", "Vision provider failed", 502) from exc
+
+
+def validated_detections(body):
+    detections = body.get("detections") if isinstance(body, dict) else None
+    if not isinstance(detections, list) or len(detections) > 100:
+        raise AppException("VISION_UNAVAILABLE", "Vision response is invalid", 502)
+    # Strict validation prevents malformed providers from causing a 500 or
+    # silently confirming experimental portions. Existing generic providers work.
+    vietfood = any(isinstance(d, dict) and "vietfoodClassId" in d for d in detections)
+    for d in detections:
+        if (
+            not isinstance(d, dict)
+            or not isinstance(d.get("name"), str)
+            or len(d["name"]) > 200
+        ):
+            raise AppException("VISION_UNAVAILABLE", "Vision response is invalid", 502)
+        for field in ("grams", "confidence"):
+            value = d.get(field)
+            if value is not None and (
+                type(value) not in (int, float)
+                or not math.isfinite(value)
+                or not 0 <= value <= (1 if field == "confidence" else 10000)
+            ):
+                raise AppException(
+                    "VISION_UNAVAILABLE", "Vision response is invalid", 502
+                )
+        if vietfood and (
+            type(d.get("vietfoodClassId")) is not int
+            or not 0 <= d["vietfoodClassId"] < 68
+            or d.get("confidence") is None
+        ):
+            raise AppException("VISION_UNAVAILABLE", "Vision response is invalid", 502)
+    allowed = {
+        "PORTION_UNVALIDATED",
+        "KB_MAPPING_UNRESOLVED",
+        "MAX_DETECTIONS_REACHED",
+        "INVALID_BOX_SKIPPED",
+        "INVALID_MASS_PREDICTION",
+    }
+    warnings = body.get("warnings", [])
+    if not isinstance(warnings, list):
+        raise AppException("VISION_UNAVAILABLE", "Vision response is invalid", 502)
+    return detections, sorted(
+        {w for w in warnings if isinstance(w, str) and w in allowed}
+    )

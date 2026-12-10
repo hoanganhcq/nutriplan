@@ -123,6 +123,7 @@ CREATE TABLE IF NOT EXISTS MEAL_ITEM (
     food_id INTEGER NOT NULL,
     estimated_weight_g DECIMAL(8,2),
     confirmed_weight_g DECIMAL(8,2),
+    reference_servings DECIMAL(6,2),
     seasoning TEXT,
     confidence DECIMAL(4,3),
     INDEX idx_meal_item_meal (meal_id),

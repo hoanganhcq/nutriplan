@@ -37,7 +37,9 @@ def health_dependencies(monkeypatch):
     monkeypatch.setattr(health_service.local_explanation, "status", lambda: "ok")
 
 
-def test_health_endpoint_returns_ok_when_database_is_available():
+@pytest.mark.parametrize("llm_enabled", [False, True])
+def test_health_endpoint_returns_ok_when_database_is_available(monkeypatch, llm_enabled):
+    monkeypatch.setattr(health_service.medical_llm, "configured", lambda: llm_enabled)
     response = client.get("/health")
 
     assert response.status_code == 200

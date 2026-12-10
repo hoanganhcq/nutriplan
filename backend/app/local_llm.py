@@ -1,4 +1,4 @@
-"""Run the installed llama.cpp server on the local NutriPlan endpoint."""
+"""Run NutriPlan's llama.cpp server with a key from the backend configuration."""
 
 import argparse
 import os
@@ -6,28 +6,53 @@ import subprocess
 from pathlib import Path
 
 from app.core.config import settings
-from app.services.local_explanation import HOST, MODEL, PORT
+from app.services.medical_llm import LOCAL_HOST, LOCAL_MODEL, LOCAL_PORT
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--server", type=Path, required=True)
-    parser.add_argument("--model", type=Path, required=True)
+    parser.add_argument(
+        "--server", type=Path, required=True, help="Path to llama-server.exe"
+    )
+    parser.add_argument(
+        "--model", type=Path, required=True, help="Path to a local GGUF model"
+    )
+    parser.add_argument(
+        "--device", help="Optional llama.cpp device name from --list-devices"
+    )
     args = parser.parse_args()
-    if not args.server.is_file() or not args.model.is_file():
-        parser.error("Provide local paths to llama-server and the GGUF model.")
+
     key = settings.local_medical_llm_api_key
-    env = dict(os.environ)
-    if key:
-        env["LLAMA_API_KEY"] = key.get_secret_value()
+    if not key or not key.get_secret_value().strip():
+        parser.error("Set LOCAL_MEDICAL_LLM_API_KEY in backend/.env")
+    if not args.server.is_file() or not args.model.is_file():
+        parser.error("The llama.cpp executable and GGUF model must be local files")
+
     command = [
-        str(args.server.resolve()), "--model", str(args.model.resolve()),
-        "--alias", MODEL, "--host", HOST, "--port", str(PORT),
-        "--ctx-size", "2048", "--parallel", "1", "--no-webui",
-        "--no-cache-prompt", "--log-disable",
+        str(args.server.resolve()),
+        "--model",
+        str(args.model.resolve()),
+        "--alias",
+        LOCAL_MODEL,
+        "--host",
+        LOCAL_HOST,
+        "--port",
+        str(LOCAL_PORT),
+        "--ctx-size",
+        "4096",
+        "--parallel",
+        "1",
+        "--no-webui",
+        "--no-cache-prompt",
+        "--log-disable",
     ]
-    return subprocess.call(command, env=env)
+    if args.device:
+        command.extend(("--device", args.device))
+    exit_code = subprocess.call(
+        command, env=os.environ | {"LLAMA_API_KEY": key.get_secret_value().strip()}
+    )
+    raise SystemExit(exit_code)
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    main()

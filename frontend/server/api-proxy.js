@@ -3,6 +3,8 @@ export const MAX_BODY_BYTES = 64 * 1024;
 export const MAX_VISION_BODY_BYTES = 4 * 1024 * 1024;
 export const MAX_RESPONSE_BYTES = 2 * 1024 * 1024;
 export const TIMEOUT_MS = 15_000;
+export const MAX_UPLOAD_BYTES = MAX_VISION_BODY_BYTES;
+export const ANALYZE_TIMEOUT_MS = 50_000;
 
 const routes = [
   [/^\/auth\/(?:login|register|logout)$/, ['POST']],
@@ -16,6 +18,8 @@ const routes = [
   [/^\/consents$/, ['GET', 'PUT']],
   [/^\/dishes(?:\/[1-9]\d*)?$/, ['GET']],
   [/^\/meals$/, ['GET', 'POST']],
+  [/^\/meals\/[1-9]\d*\/nutrition$/, ['GET']],
+  [/^\/meals\/[1-9]\d*\/medical-advice$/, ['POST']],
   [/^\/meals\/[1-9]\d*$/, ['GET', 'DELETE']],
   [/^\/meals\/[1-9]\d*\/items$/, ['POST']],
   [/^\/meals\/[1-9]\d*\/items\/[1-9]\d*$/, ['PATCH', 'DELETE']],
@@ -71,7 +75,7 @@ async function readLimited(stream, limit, status, code, signal) {
 }
 
 export async function proxyRequest(request, {
-  env = process.env, fetchImpl = globalThis.fetch, timeoutMs = TIMEOUT_MS,
+  env = process.env, fetchImpl = globalThis.fetch, timeoutMs,
 } = {}) {
   let timer;
   const controller = new AbortController();
@@ -87,12 +91,18 @@ export async function proxyRequest(request, {
     if (!path || /[%\\]/.test(path) || url.search.length > 2048) {
       return failure(404, 'PROXY_ROUTE_DENIED');
     }
-    const isVisionUpload = path === '/meals/analyze' && env.ENABLE_VISION_UPLOAD === '1';
-    const route = isVisionUpload ? [null, ['POST']] : routes.find(([pattern]) => pattern.test(path));
+    const isVisionUpload = path === '/meals/analyze' || /^\/meals\/[1-9]\d*\/portion-estimate$/.test(path);
+    const route = isVisionUpload
+      ? env.ENABLE_VISION_UPLOAD === '1' && [null, ['POST']]
+      : routes.find(([pattern]) => pattern.test(path));
     if (!route) return failure(404, 'PROXY_ROUTE_DENIED');
     if (!route[1].includes(request.method)) {
       return failure(405, 'PROXY_METHOD_DENIED', { Allow: route[1].join(', ') });
     }
+    const deadline = timeoutMs ?? (
+      isVisionUpload || /\/(?:medical-advice|explain|suggest-meal)$/.test(path)
+        ? ANALYZE_TIMEOUT_MS : TIMEOUT_MS
+    );
 
     const origin = new URL(env.BACKEND_API_ORIGIN);
     const token = env.STAGING_ACCESS_TOKEN;
@@ -166,7 +176,7 @@ export async function proxyRequest(request, {
           controller.abort();
           void request.body?.cancel().catch(() => {});
           reject(new ProxyError(504, 'PROXY_TIMEOUT'));
-        }, timeoutMs);
+        }, deadline);
       }),
     ]);
   } catch (error) {

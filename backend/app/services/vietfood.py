@@ -1,5 +1,7 @@
+import json
 import logging
 import os
+from collections import defaultdict
 from functools import lru_cache
 from importlib.util import find_spec, module_from_spec, spec_from_file_location
 from pathlib import Path
@@ -49,6 +51,8 @@ def import_catalog(db):
     _, _, foods, sources = _catalog()
     for food in foods.values():
         _import_food(db, food, sources, refresh_nutrition=True)
+    for food_id, recipe in reference_recipes().items():
+        dish_repository.import_reference_recipe(db, food_id, recipe)
     return len(foods)
 
 
@@ -161,6 +165,11 @@ def recognize_remote(db, images):
             "VALIDATION_ERROR", "VietFood accepts one image per meal", 422
         )
     prediction = vision_service.request_prediction(images)
+    if isinstance(prediction, dict) and "schema_version" not in prediction:
+        detections, warnings = vision_service.validated_detections(prediction)
+        if any("vietfoodClassId" not in item for item in detections):
+            raise AppException("VISION_UNAVAILABLE", "VietFood class IDs are required", 502)
+        return http_suggestions(db, detections), warnings
     try:
         _adapter().validate_output(prediction)
         return _suggestions(db, prediction)
@@ -250,3 +259,112 @@ def _suggestions(db, prediction):
         or any(not item["dishes"] for item in suggestions)
     ]
     return suggestions, warnings
+
+
+@lru_cache(maxsize=1)
+def reference_recipes():
+    return json.loads(
+        (KB_DIR / "data/reference_recipes.json").read_text(encoding="utf-8")
+    )
+
+
+def estimate_region(content, bbox):
+    with LOCK:
+        try:
+            model = _model()
+        except Exception as exc:
+            logger.exception("Could not initialize VietFood for portion estimation")
+            raise AppException(
+                "VISION_UNAVAILABLE", "Portion model unavailable", 503
+            ) from exc
+
+        from PIL import Image, UnidentifiedImageError
+
+        try:
+            grams = model.estimate_region(content, bbox)
+        except (
+            UnidentifiedImageError,
+            Image.DecompressionBombError,
+            OSError,
+            ValueError,
+        ) as exc:
+            raise AppException(
+                "INVALID_IMAGE", "Invalid image for VietFood", 422
+            ) from exc
+        except RuntimeError as exc:
+            logger.exception("VietFood portion estimation failed")
+            raise AppException(
+                "VISION_UNAVAILABLE", "Portion model unavailable", 503
+            ) from exc
+
+    return round(grams, 2) if grams is not None and 0.01 <= grams <= 10000 else None
+
+
+def group_suggestions(candidates, scores, labels, foods, dish_ids, regions=None):
+    groups = defaultdict(list)
+    for row in candidates:
+        groups[row["model_label"]].append(row)
+    suggestions = []
+    for label, rows in groups.items():
+        masses = [
+            row["suggested_mass_g"]
+            for row in rows
+            if row["suggested_mass_g"] is not None
+        ]
+        food_ids = dict.fromkeys(
+            food_id for row in rows for food_id in row["candidate_food_ids"]
+        )
+        suggestions.append(
+            {
+                "name": labels[label],
+                "confidence": max(scores[row["detection_id"]] for row in rows),
+                "grams": round(sum(masses), 2) if masses else None,
+                "detectionCount": len(rows),
+                "estimatedCount": len(masses),
+                "regions": [
+                    regions[row["detection_id"]]
+                    for row in rows
+                    if row["detection_id"] in regions
+                ]
+                if regions is not None
+                else [],
+                "dishes": [
+                    {"dishId": dish_ids[key], "name": foods[key]["name_vi"]}
+                    for key in food_ids
+                ],
+            }
+        )
+    return suggestions
+
+
+def http_suggestions(db, detections):
+    """Resolve model class IDs against our own KB, never remote dish/DB IDs."""
+    prediction = {
+        "schema_version": "1.0.0",
+        "warnings": [],
+        "detections": [
+            {
+                "detection_id": str(i),
+                "dataset_class_id": d["vietfoodClassId"],
+                "label": d["name"],
+                "confidence": d["confidence"],
+                "portion": {"estimated_mass_g": d.get("grams")},
+            }
+            for i, d in enumerate(detections)
+        ],
+    }
+    try:
+        tools, kb, foods, sources = _catalog()
+        candidates = tools.adapter_candidates(kb, prediction)
+        labels = {entry["model_label"]: entry["name_vi"] for entry in kb["mapping"]["entries"]}
+        scores = {row["detection_id"]: row["confidence"] for row in prediction["detections"]}
+        dish_ids = {
+            key: _import_food(db, foods[key], sources)
+            for key in sorted({key for row in candidates for key in row["candidate_food_ids"]})
+        }
+        return group_suggestions(candidates, scores, labels, foods, dish_ids)
+    except (ValueError, KeyError) as exc:
+        raise AppException(
+            "VISION_UNAVAILABLE", "Invalid VietFood mapping", 502
+        ) from exc
+

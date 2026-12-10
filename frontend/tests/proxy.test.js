@@ -1,12 +1,47 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import handler from '../api/index.js';
-import { proxyRequest, MAX_BODY_BYTES, MAX_RESPONSE_BYTES, MAX_VISION_BODY_BYTES } from '../server/api-proxy.js';
+import { proxyRequest, MAX_BODY_BYTES, MAX_RESPONSE_BYTES, MAX_UPLOAD_BYTES, MAX_VISION_BODY_BYTES } from '../server/api-proxy.js';
 
 const token = 'isolated-test-gateway-token-not-a-real-secret-12345';
 const env = { BACKEND_API_ORIGIN: 'https://backend.example.invalid', STAGING_ACCESS_TOKEN: token };
 const req = (path, options = {}) => new Request(`https://frontend.example.invalid/api${path}`, options);
+const uploadEnv = { ...env, ENABLE_VISION_UPLOAD: '1' };
 const failFetch = () => { throw new Error('Unexpected upstream request'); };
+
+test('LLM nutrition and medical advice routes pass through the same-origin boundary', async () => {
+  for (const [path, method, body] of [
+    ['/meals/42/nutrition?revision=3', 'GET', undefined],
+    ['/meals/42/medical-advice', 'POST', JSON.stringify({ memberId: 2, revision: 3, explainWithLlm: true })],
+  ]) {
+    const response = await proxyRequest(req(path, { method, body,
+      headers: { authorization: 'Bearer session-token', ...(body ? { 'content-type': 'application/json' } : {}) },
+    }), { env, fetchImpl: async (url, options) => {
+      assert.equal(url, env.BACKEND_API_ORIGIN + path);
+      assert.equal(options.headers.get('authorization'), 'Bearer session-token');
+      return Response.json({ data: { revision: 3 } });
+    } });
+    assert.equal(response.status, 200);
+  }
+});
+
+test('portion region accepts multipart only and preserves its boundary', async () => {
+  const form = new FormData();
+  form.set('image', new Blob(['fixture'], { type: 'image/png' }), 'meal.png');
+  form.set('bbox', '[0,0,1,1]');
+  const result = await proxyRequest(req('/meals/42/portion-estimate', { method: 'POST', body: form, headers: { authorization: 'Bearer session-token' } }), {
+    env: uploadEnv, fetchImpl: async (_url, options) => {
+      assert.match(options.headers.get('content-type'), /^multipart\/form-data; boundary=/);
+      assert.match(options.body.toString(), /name="bbox"/);
+      return Response.json({ data: { grams: 120 } });
+    },
+  });
+  assert.equal(result.status, 200);
+  const invalid = await proxyRequest(req('/meals/42/portion-estimate', {
+    method: 'POST', body: '{}', headers: { authorization: 'Bearer session-token', 'content-type': 'application/json' },
+  }), { env: uploadEnv, fetchImpl: failFetch });
+  assert.equal(invalid.status, 415);
+});
 
 for (const [endpoint, status, payload] of [
   ['register', 201, { data: { account: { accountId: 7 }, householdId: 8 } }],
@@ -83,8 +118,8 @@ test('allows session creation without bearer, preserves backend errors and empty
   assert.equal(await empty.text(), '');
 });
 
-test('denies dev, docs, inference/upload, unknown routes, encoded separators and wrong methods', async () => {
-  for (const path of ['/dev/reset', '/docs', '/openapi.json', '/meals/analyze', '/unknown', '//attacker.invalid', '/dishes%2f1']) {
+test('denies dev, docs, unknown routes, encoded separators and wrong methods', async () => {
+  for (const path of ['/dev/reset', '/docs', '/openapi.json', '/unknown', '//attacker.invalid', '/dishes%2f1']) {
     const response = await proxyRequest(req(path, { method: 'POST' }), { env, fetchImpl: failFetch });
     assert.equal(response.status, 404, path);
   }
@@ -92,6 +127,36 @@ test('denies dev, docs, inference/upload, unknown routes, encoded separators and
     const response = await proxyRequest(req('/sessions', { method }), { env, fetchImpl: failFetch });
     assert.equal(response.status, 405, method);
     assert.equal(response.headers.get('allow'), 'POST');
+  }
+});
+
+test('analyze forwards multipart bytes and boundary unchanged, never gateway/key from browser', async () => {
+  const data = new FormData();
+  data.append('images', new Blob([new Uint8Array([255, 216, 255, 0])], { type: 'image/jpeg' }), 'meal.jpg');
+  data.append('householdId', '1'); data.append('useExternalVision', 'true');
+  const request = req('/meals/analyze', { method: 'POST', body: data, headers: { authorization: 'Bearer session-token', 'x-api-key': 'attacker' } });
+  const bytes = Buffer.from(await request.clone().arrayBuffer());
+  const response = await proxyRequest(request, { env: uploadEnv, fetchImpl: async (url, options) => {
+    assert.equal(url, env.BACKEND_API_ORIGIN + '/meals/analyze');
+    assert.equal(options.headers.get('content-type'), request.headers.get('content-type'));
+    assert.equal(options.headers.get('x-api-key'), null);
+    assert.deepEqual(options.body, bytes);
+    return Response.json({ data: { recognition: [] } }, { status: 201 });
+  } });
+  assert.equal(response.status, 201);
+});
+
+test('analyze rejects wrong method, missing boundary, JSON, oversized declared/chunked payloads', async () => {
+  assert.equal((await proxyRequest(req('/meals/analyze'), { env: uploadEnv, fetchImpl: failFetch })).status, 405);
+  for (const contentType of ['application/json', 'multipart/form-data', 'multipart/form-data; boundary=']) {
+    assert.equal((await proxyRequest(req('/meals/analyze', { method: 'POST', body: '{}', headers: { authorization: 'Bearer session-token', 'content-type': contentType } }), { env: uploadEnv, fetchImpl: failFetch })).status, 415);
+  }
+  for (const declared of [false, true]) {
+    const response = await proxyRequest(req('/meals/analyze', { method: 'POST',
+      body: declared ? undefined : new Uint8Array(MAX_UPLOAD_BYTES + 1),
+      headers: { authorization: 'Bearer session-token', 'content-type': 'multipart/form-data; boundary=test', ...(declared ? { 'content-length': MAX_UPLOAD_BYTES + 1 } : {}) },
+    }), { env: uploadEnv, fetchImpl: failFetch });
+    assert.equal(response.status, 413);
   }
 });
 

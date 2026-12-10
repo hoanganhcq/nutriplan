@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 class ServiceHealth(BaseModel):
     db: Literal["ok", "down"]
     vision: Literal["ok", "degraded", "down"]
-    llm: Literal["ok", "down"]
+    llm: Literal["disabled", "configured", "ok", "down"] = "disabled"
 
 
 class HealthResponse(BaseModel):

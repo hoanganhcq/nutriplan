@@ -44,7 +44,7 @@ def health_check(response: Response):
 @router.get("/services/vision")
 def vision_status():
     mode = health_service.vision_service.mode()
-    status = "available" if health_service.vision_status() == "ok" else "unavailable"
+    status = "available" if health_service.cached_vision_status() == "ok" else "unavailable"
     vietfood_contract = (
         mode == "vietfood" or health_service.vision_service.uses_vietfood_http()
     )

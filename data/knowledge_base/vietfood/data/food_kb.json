@@ -1,7 +1,7 @@
 {
   "kb_type": "food",
   "kb_version": "2.0.0",
-  "updated_on": "2026-11-18",
+  "updated_on": "2026-11-29",
   "nutrient_units": {
     "energy_kcal": "kcal",
     "protein_g": "g",
@@ -5468,6 +5468,474 @@
         "grams": 117.0,
         "source_id": "USDA_FDC",
         "status": "source_household_measure_not_personal_target",
+        "requires_confirmation": true
+      }
+    },
+    {
+      "food_id": "NIN_F_15004",
+      "name_vi": "Bánh chay",
+      "aliases": [],
+      "category": "Thức ăn truyền thống",
+      "food_state": "prepared_as_named",
+      "nutrition": {
+        "basis_g": 100,
+        "values": {
+          "energy_kcal": 156,
+          "protein_g": 3.3,
+          "fat_g": 3.1,
+          "sat_fat_g": null,
+          "carb_g": 28.71,
+          "sugar_g": null,
+          "added_sugar_g": null,
+          "fiber_g": 0.4,
+          "sodium_mg": null,
+          "potassium_mg": null,
+          "phosphorus_mg": 26.4
+        },
+        "source_id": "NIN_FOOD",
+        "record_id": "15004",
+        "record_url": "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham",
+        "source_record_sha256": "313a91c21a9561c1a9d5b35dc5bdb7d65c4afeb29989bb1f8e585f5ff8b178b1",
+        "quality_flags": [],
+        "status": "source_retrieved_not_independently_measured"
+      },
+      "reference_serving": {
+        "label": "1 phần tham chiếu",
+        "grams": 100,
+        "source_id": "PORTION_UI_V2",
+        "status": "editable_default_not_population_average",
+        "requires_confirmation": true
+      }
+    },
+    {
+      "food_id": "NIN_F_15018",
+      "name_vi": "Bánh khoai",
+      "aliases": [],
+      "category": "Thức ăn truyền thống",
+      "food_state": "prepared_as_named",
+      "nutrition": {
+        "basis_g": 100,
+        "values": {
+          "energy_kcal": 141,
+          "protein_g": 4.1,
+          "fat_g": 1.6,
+          "sat_fat_g": null,
+          "carb_g": 27.64,
+          "sugar_g": null,
+          "added_sugar_g": null,
+          "fiber_g": 0.5,
+          "sodium_mg": null,
+          "potassium_mg": null,
+          "phosphorus_mg": 69.5
+        },
+        "source_id": "NIN_FOOD",
+        "record_id": "15018",
+        "record_url": "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham",
+        "source_record_sha256": "70d13af1d09af4a13c7239376154232ea1b15a0e8cc69c50406dc5ba2ed9e986",
+        "quality_flags": [],
+        "status": "source_retrieved_not_independently_measured"
+      },
+      "reference_serving": {
+        "label": "1 phần tham chiếu",
+        "grams": 100,
+        "source_id": "PORTION_UI_V2",
+        "status": "editable_default_not_population_average",
+        "requires_confirmation": true
+      }
+    },
+    {
+      "food_id": "NIN_F_15019",
+      "name_vi": "Bánh khoái",
+      "aliases": [],
+      "category": "Thức ăn truyền thống",
+      "food_state": "prepared_as_named",
+      "nutrition": {
+        "basis_g": 100,
+        "values": {
+          "energy_kcal": 159,
+          "protein_g": 0.6,
+          "fat_g": 10.2,
+          "sat_fat_g": null,
+          "carb_g": 16.26,
+          "sugar_g": null,
+          "added_sugar_g": null,
+          "fiber_g": 3,
+          "sodium_mg": null,
+          "potassium_mg": null,
+          "phosphorus_mg": 38.6
+        },
+        "source_id": "NIN_FOOD",
+        "record_id": "15019",
+        "record_url": "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham",
+        "source_record_sha256": "f12eb7339bf475b20fb0f7fb821f719eca2eb7c6f11ed0d93c7984ad647b45d0",
+        "quality_flags": [],
+        "status": "source_retrieved_not_independently_measured"
+      },
+      "reference_serving": {
+        "label": "1 phần tham chiếu",
+        "grams": 100,
+        "source_id": "PORTION_UI_V2",
+        "status": "editable_default_not_population_average",
+        "requires_confirmation": true
+      }
+    },
+    {
+      "food_id": "NIN_F_15028",
+      "name_vi": "Bánh phu thê (su sê, xu xuê)",
+      "aliases": [],
+      "category": "Thức ăn truyền thống",
+      "food_state": "prepared_as_named",
+      "nutrition": {
+        "basis_g": 100,
+        "values": {
+          "energy_kcal": 185,
+          "protein_g": 2.1,
+          "fat_g": 1.3,
+          "sat_fat_g": null,
+          "carb_g": 41.1,
+          "sugar_g": null,
+          "added_sugar_g": null,
+          "fiber_g": 1,
+          "sodium_mg": null,
+          "potassium_mg": null,
+          "phosphorus_mg": 20.4
+        },
+        "source_id": "NIN_FOOD",
+        "record_id": "15028",
+        "record_url": "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham",
+        "source_record_sha256": "27427a70eb232b2c7e94252b4ab10def3408bd1a08d7b3f1c0826fb91844331a",
+        "quality_flags": [],
+        "status": "source_retrieved_not_independently_measured"
+      },
+      "reference_serving": {
+        "label": "1 phần tham chiếu",
+        "grams": 100,
+        "source_id": "PORTION_UI_V2",
+        "status": "editable_default_not_population_average",
+        "requires_confirmation": true
+      }
+    },
+    {
+      "food_id": "NIN_F_15047",
+      "name_vi": "Chè cốm",
+      "aliases": [],
+      "category": "Thức ăn truyền thống",
+      "food_state": "prepared_as_named",
+      "nutrition": {
+        "basis_g": 100,
+        "values": {
+          "energy_kcal": 80,
+          "protein_g": 0.23,
+          "fat_g": 0.32,
+          "sat_fat_g": null,
+          "carb_g": 19.04,
+          "sugar_g": null,
+          "added_sugar_g": null,
+          "fiber_g": 0,
+          "sodium_mg": null,
+          "potassium_mg": null,
+          "phosphorus_mg": 6.1
+        },
+        "source_id": "NIN_FOOD",
+        "record_id": "15047",
+        "record_url": "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham",
+        "source_record_sha256": "7596871809e577e08e670b80da2e78ef2daa7f89a5294541325bf85ae84b2827",
+        "quality_flags": [],
+        "status": "source_retrieved_not_independently_measured"
+      },
+      "reference_serving": {
+        "label": "1 phần tham chiếu",
+        "grams": 100,
+        "source_id": "PORTION_UI_V2",
+        "status": "editable_default_not_population_average",
+        "requires_confirmation": true
+      }
+    },
+    {
+      "food_id": "NIN_F_15052",
+      "name_vi": "Chè khoai sọ",
+      "aliases": [],
+      "category": "Thức ăn truyền thống",
+      "food_state": "prepared_as_named",
+      "nutrition": {
+        "basis_g": 100,
+        "values": {
+          "energy_kcal": 83,
+          "protein_g": 0.78,
+          "fat_g": 0.42,
+          "sat_fat_g": null,
+          "carb_g": 19.05,
+          "sugar_g": null,
+          "added_sugar_g": null,
+          "fiber_g": 0.1,
+          "sodium_mg": null,
+          "potassium_mg": null,
+          "phosphorus_mg": 13.8
+        },
+        "source_id": "NIN_FOOD",
+        "record_id": "15052",
+        "record_url": "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham",
+        "source_record_sha256": "79be1aa91ac86010e2f81c03dcfda53b2d9dafe53376e90882584999d9027002",
+        "quality_flags": [],
+        "status": "source_retrieved_not_independently_measured"
+      },
+      "reference_serving": {
+        "label": "1 phần tham chiếu",
+        "grams": 100,
+        "source_id": "PORTION_UI_V2",
+        "status": "editable_default_not_population_average",
+        "requires_confirmation": true
+      }
+    },
+    {
+      "food_id": "NIN_F_15054",
+      "name_vi": "Chè sắn",
+      "aliases": [],
+      "category": "Thức ăn truyền thống",
+      "food_state": "prepared_as_named",
+      "nutrition": {
+        "basis_g": 100,
+        "values": {
+          "energy_kcal": 86,
+          "protein_g": 0.57,
+          "fat_g": 0.73,
+          "sat_fat_g": null,
+          "carb_g": 19.24,
+          "sugar_g": null,
+          "added_sugar_g": null,
+          "fiber_g": 0.1,
+          "sodium_mg": null,
+          "potassium_mg": null,
+          "phosphorus_mg": 6.7
+        },
+        "source_id": "NIN_FOOD",
+        "record_id": "15054",
+        "record_url": "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham",
+        "source_record_sha256": "8d61eec50bd5de1e3b4254116f775fd6f38988ac97d9069d29f971e07a22a57a",
+        "quality_flags": [],
+        "status": "source_retrieved_not_independently_measured"
+      },
+      "reference_serving": {
+        "label": "1 phần tham chiếu",
+        "grams": 100,
+        "source_id": "PORTION_UI_V2",
+        "status": "editable_default_not_population_average",
+        "requires_confirmation": true
+      }
+    },
+    {
+      "food_id": "NIN_F_4127",
+      "name_vi": "Nấm hương, tươi",
+      "aliases": [],
+      "category": "Rau, quả, củ dùng làm rau",
+      "food_state": "fresh_as_named",
+      "nutrition": {
+        "basis_g": 100,
+        "values": {
+          "energy_kcal": 51,
+          "protein_g": 5.5,
+          "fat_g": 0.5,
+          "sat_fat_g": null,
+          "carb_g": 6.1,
+          "sugar_g": null,
+          "added_sugar_g": null,
+          "fiber_g": 3,
+          "sodium_mg": null,
+          "potassium_mg": null,
+          "phosphorus_mg": 89
+        },
+        "source_id": "NIN_FOOD",
+        "record_id": "4127",
+        "record_url": "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham",
+        "source_record_sha256": "faf2d00baaac3db4b27a2959e55edda0c0b00187ac50151054d0c294c84cf587",
+        "quality_flags": [],
+        "status": "source_retrieved_not_independently_measured"
+      },
+      "reference_serving": {
+        "label": "1 phần tham chiếu",
+        "grams": 100,
+        "source_id": "PORTION_UI_V2",
+        "status": "editable_default_not_population_average",
+        "requires_confirmation": true
+      }
+    },
+    {
+      "food_id": "NIN_F_4128",
+      "name_vi": "Nấm mỡ (Nấm tây), tươi",
+      "aliases": [],
+      "category": "Rau, quả, củ dùng làm rau",
+      "food_state": "fresh_as_named",
+      "nutrition": {
+        "basis_g": 100,
+        "values": {
+          "energy_kcal": 37,
+          "protein_g": 4,
+          "fat_g": 0.3,
+          "sat_fat_g": null,
+          "carb_g": 4.5,
+          "sugar_g": null,
+          "added_sugar_g": null,
+          "fiber_g": 1.1,
+          "sodium_mg": 12,
+          "potassium_mg": 322,
+          "phosphorus_mg": 80
+        },
+        "source_id": "NIN_FOOD",
+        "record_id": "4128",
+        "record_url": "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham",
+        "source_record_sha256": "642cbeab7d5deeccb69d544b33c4ab35a6325c204d2298ab0647be3f79fbbdbe",
+        "quality_flags": [],
+        "status": "source_retrieved_not_independently_measured"
+      },
+      "reference_serving": {
+        "label": "1 phần tham chiếu",
+        "grams": 100,
+        "source_id": "PORTION_UI_V2",
+        "status": "editable_default_not_population_average",
+        "requires_confirmation": true
+      }
+    },
+    {
+      "food_id": "NIN_F_4129",
+      "name_vi": "Nấm rơm, tươi",
+      "aliases": [],
+      "category": "Rau, quả, củ dùng làm rau",
+      "food_state": "fresh_as_named",
+      "nutrition": {
+        "basis_g": 100,
+        "values": {
+          "energy_kcal": 61,
+          "protein_g": 3.6,
+          "fat_g": 3.2,
+          "sat_fat_g": null,
+          "carb_g": 4.5,
+          "sugar_g": null,
+          "added_sugar_g": null,
+          "fiber_g": 1.1,
+          "sodium_mg": null,
+          "potassium_mg": null,
+          "phosphorus_mg": 80
+        },
+        "source_id": "NIN_FOOD",
+        "record_id": "4129",
+        "record_url": "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham",
+        "source_record_sha256": "bfcf13ef6ce0cc2de83a72c04a37cd0e6052d5ed8bc2f3343f33411fa3f2e418",
+        "quality_flags": [],
+        "status": "source_retrieved_not_independently_measured"
+      },
+      "reference_serving": {
+        "label": "1 phần tham chiếu",
+        "grams": 100,
+        "source_id": "PORTION_UI_V2",
+        "status": "editable_default_not_population_average",
+        "requires_confirmation": true
+      }
+    },
+    {
+      "food_id": "NIN_F_4130",
+      "name_vi": "Nấm thường, tươi",
+      "aliases": [],
+      "category": "Rau, quả, củ dùng làm rau",
+      "food_state": "fresh_as_named",
+      "nutrition": {
+        "basis_g": 100,
+        "values": {
+          "energy_kcal": 48,
+          "protein_g": 4.6,
+          "fat_g": 0.8,
+          "sat_fat_g": 0.05,
+          "carb_g": 5.7,
+          "sugar_g": 1.65,
+          "added_sugar_g": null,
+          "fiber_g": 3.5,
+          "sodium_mg": 5,
+          "potassium_mg": 318,
+          "phosphorus_mg": 59
+        },
+        "source_id": "NIN_FOOD",
+        "record_id": "4130",
+        "record_url": "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham",
+        "source_record_sha256": "93d6bf15cc1fc7cfaf49173fd5500bceb77ac8712e8427aac1beacb6951cd659",
+        "quality_flags": [],
+        "status": "source_retrieved_not_independently_measured"
+      },
+      "reference_serving": {
+        "label": "1 phần tham chiếu",
+        "grams": 100,
+        "source_id": "PORTION_UI_V2",
+        "status": "editable_default_not_population_average",
+        "requires_confirmation": true
+      }
+    },
+    {
+      "food_id": "NIN_F_4133",
+      "name_vi": "Nấm kim châm",
+      "aliases": [],
+      "category": "Rau, quả, củ dùng làm rau",
+      "food_state": "as_named",
+      "nutrition": {
+        "basis_g": 100,
+        "values": {
+          "energy_kcal": 44,
+          "protein_g": 2.66,
+          "fat_g": 0.29,
+          "sat_fat_g": 0.03,
+          "carb_g": 7.81,
+          "sugar_g": 0.22,
+          "added_sugar_g": null,
+          "fiber_g": 2.7,
+          "sodium_mg": 3,
+          "potassium_mg": 359,
+          "phosphorus_mg": 105
+        },
+        "source_id": "NIN_FOOD",
+        "record_id": "4133",
+        "record_url": "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham",
+        "source_record_sha256": "e6f822b845da85b449f4e296441afbbbf3e377b8a973b343fa7508ece4d4dcbf",
+        "quality_flags": [],
+        "status": "source_retrieved_not_independently_measured"
+      },
+      "reference_serving": {
+        "label": "1 phần tham chiếu",
+        "grams": 100,
+        "source_id": "PORTION_UI_V2",
+        "status": "editable_default_not_population_average",
+        "requires_confirmation": true
+      }
+    },
+    {
+      "food_id": "NIN_F_8074002",
+      "name_vi": "Ốc móng tay, luộc",
+      "aliases": [],
+      "category": "Thủy sản và sản phẩm chế biến",
+      "food_state": "prepared_as_named",
+      "nutrition": {
+        "basis_g": 100,
+        "values": {
+          "energy_kcal": 123,
+          "protein_g": 15.89,
+          "fat_g": 5.65,
+          "sat_fat_g": null,
+          "carb_g": 2.05,
+          "sugar_g": null,
+          "added_sugar_g": null,
+          "fiber_g": null,
+          "sodium_mg": null,
+          "potassium_mg": null,
+          "phosphorus_mg": null
+        },
+        "source_id": "NIN_FOOD",
+        "record_id": "8074002",
+        "record_url": "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham",
+        "source_record_sha256": "dcfb0ddd6be3c1a9dd4bf731b58b13aa87e35bd0c0850eb10fd909814153ff5d",
+        "quality_flags": [],
+        "status": "source_retrieved_not_independently_measured"
+      },
+      "reference_serving": {
+        "label": "1 phần tham chiếu",
+        "grams": 100,
+        "source_id": "PORTION_UI_V2",
+        "status": "editable_default_not_population_average",
         "requires_confirmation": true
       }
     }
