@@ -7,6 +7,43 @@ import { useAction } from '../../hooks/useAction.js';
 import { service } from '../../services/nutriplan.js';
 import { NutritionFacts } from '../../components/NutritionFacts.jsx';
 
+const number = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 });
+
+function DailySummary({ entries = [], date, selectedMember }) {
+  const confirmed = entries.filter((entry) => entry.status === 'confirmed');
+  if (!confirmed.length) return null;
+  const targetDate = date || confirmed[0].date;
+  const dayMeals = confirmed.filter((entry) => entry.date === targetDate);
+  if (!dayMeals.length) return null;
+
+  const sum = (key) => {
+    const vals = dayMeals.map((m) => m.totals?.[key]).filter((v) => v != null);
+    return vals.length ? vals.reduce((a, b) => a + b, 0) : null;
+  };
+  const kcal = sum('kcal');
+  const proteinG = sum('proteinG');
+  const carbG = sum('carbG');
+  const fatG = sum('fatG');
+  const goal = selectedMember?.energyGoalKcal;
+  const pct = kcal != null && goal ? Math.round((kcal / goal) * 100) : null;
+
+  return <section className="panel diary-summary" aria-label="Tổng hợp dinh dưỡng trong ngày">
+    <div className="section-head">
+      <div>
+        <h2>Tổng kết ngày {targetDate.split('-').reverse().join('/')}{selectedMember ? ` · ${selectedMember.name}` : ''}</h2>
+        <p className="helper">{dayMeals.length} bữa đã ghi nhận</p>
+      </div>
+      {kcal != null && <strong>{number.format(kcal)} kcal{goal ? ` / ${number.format(goal)} kcal (${pct}%)` : ''}</strong>}
+    </div>
+    <dl className="meal-totals">
+      <div><dt>Năng lượng</dt><dd>{kcal != null ? `${number.format(kcal)} kcal` : '—'}</dd></div>
+      <div><dt>Chất đạm</dt><dd>{proteinG != null ? `${number.format(proteinG)} g` : '—'}</dd></div>
+      <div><dt>Carbohydrate</dt><dd>{carbG != null ? `${number.format(carbG)} g` : '—'}</dd></div>
+      <div><dt>Chất béo</dt><dd>{fatG != null ? `${number.format(fatG)} g` : '—'}</dd></div>
+    </dl>
+  </section>;
+}
+
 export default function DiaryPage() {
   const family = useResource(service.getFamily);
   const action = useAction();
@@ -18,6 +55,7 @@ export default function DiaryPage() {
   const diary = useResource(loadDiary);
   const entries = diary.data?.filter((entry) => !date || entry.date === date)
     .sort((a, b) => b.date.localeCompare(a.date));
+  const selectedMember = member !== 'all' ? family.data?.find((person) => person.id === member) : null;
   const nameOf = (id) => family.data?.find((person) => person.id === id)?.name || 'Thành viên đã xóa';
   async function remove(id) {
     if (!window.confirm('Xóa bữa ăn này khỏi nhật ký?')) return;
@@ -38,6 +76,7 @@ export default function DiaryPage() {
     <Notice message={action.notice} onClose={() => action.setNotice('')} />{action.error && <p className="form-error" role="alert">{action.error}</p>}
     <div className="filter-bar"><label>Thành viên<select value={member} onChange={(event) => setMember(event.target.value)}><option value="all">Tất cả thành viên</option>{family.data?.map((person) => <option key={person.id} value={person.id}>{person.name}</option>)}</select></label><label>Ngày<input type="date" value={date} onChange={(event) => setDate(event.target.value)} /></label>{(member !== 'all' || date) && <button className="text-button" onClick={() => { setMember('all'); setDate(''); }}>Xóa bộ lọc</button>}</div>
     <ResourceState loading={diary.loading || family.loading} error={diary.error || family.error} empty={entries?.length === 0} onRetry={() => { diary.refresh(); family.refresh(); }} />
+    {entries?.length > 0 && <DailySummary entries={entries} date={date} selectedMember={selectedMember} />}
     <div className="diary-list">{entries?.map((entry) => <article className="diary-card panel" key={entry.id}>
       <span className="food-emoji"><Icon name={entry.icon} size={28} /></span>
       <div className="diary-card__body">

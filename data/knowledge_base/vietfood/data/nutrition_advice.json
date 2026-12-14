@@ -5,7 +5,7 @@
     "severity": "caution",
     "source_id": "NHLBI_DASH",
     "locator": "Controlling Daily Sodium and Calories",
-    "text_vi": "Theo dõi lượng natri trong khẩu phần, kể cả nước chấm. Khi tự nấu, có thể nêm nhạt hơn và dùng rau thơm để tạo vị."
+    "text_vi": "Theo dõi tổng natri của bữa (kể cả nước chấm, nước dùng); ưu tiên nêm nhạt và tạo vị bằng gia vị thảo mộc tự nhiên."
   },
   "HTN_LABEL": {
     "condition": "hypertension",
@@ -13,7 +13,7 @@
     "severity": "info",
     "source_id": "NHLBI_DASH",
     "locator": "Tips to Reduce Salt and Sodium",
-    "text_vi": "Đối chiếu natri trên nhãn gia vị và thực phẩm đóng gói theo đúng lượng đã dùng."
+    "text_vi": "Kiểm tra hàm lượng natri trên nhãn gia vị và thực phẩm chế biến theo đúng khẩu phần thực tế."
   },
   "DM_CARB": {
     "condition": "diabetes",
@@ -21,7 +21,7 @@
     "severity": "caution",
     "source_id": "CDC_DIABETES_MEAL",
     "locator": "Carbs and meal planning",
-    "text_vi": "Dùng lượng carbohydrate của khẩu phần để theo dõi theo kế hoạch ăn đã được hướng dẫn. Nhu cầu carbohydrate thay đổi theo từng người."
+    "text_vi": "Đối chiếu số gram carbohydrate của bữa với định mức cá nhân; kết hợp rau xanh và đạm giúp làm chậm tăng đường huyết sau ăn."
   },
   "DM_INDIVIDUAL": {
     "condition": "diabetes",
@@ -29,7 +29,7 @@
     "severity": "info",
     "source_id": "ADA_2026_S5",
     "locator": "Section 5, Nutrition Therapy",
-    "text_vi": "Trao đổi với chuyên gia dinh dưỡng về khẩu phần và lượng đường bổ sung phù hợp với kế hoạch điều trị đang áp dụng."
+    "text_vi": "Hạn chế đồ uống và món tráng miệng có đường bổ sung; đối chiếu khẩu phần với phác đồ điều trị hiện tại."
   },
   "CKD_INDIVIDUAL": {
     "condition": "kidney_disease",
@@ -37,7 +37,7 @@
     "severity": "caution",
     "source_id": "KDIGO_2024",
     "locator": "Practice Point 3.3.2, PDF trang 10",
-    "text_vi": "Nếu có bệnh thận mạn, hãy trao đổi với chuyên gia dinh dưỡng thận về natri, kali, phospho và đạm theo giai đoạn bệnh và kết quả xét nghiệm."
+    "text_vi": "Với bệnh thận mạn, hãy trao đổi với chuyên gia dinh dưỡng thận về mức đạm, natri, kali và phospho sát với giai đoạn bệnh và xét nghiệm."
   },
   "CKD_PHOSPHORUS": {
     "condition": "kidney_disease",
@@ -45,7 +45,7 @@
     "severity": "info",
     "source_id": "NIDDK_CKD",
     "locator": "How can I follow a healthy eating plan for CKD? Phosphorus",
-    "text_vi": "Nếu đã được hướng dẫn theo dõi phospho, kiểm tra phụ gia phosphat trên nhãn thực phẩm chế biến."
+    "text_vi": "Hạn chế thực phẩm đóng gói có phụ gia phosphat (hấp thu rất cao) khi cần kiểm soát phospho máu."
   },
   "DM_CKD_PLAN": {
     "condition": "diabetes_kidney",
@@ -53,7 +53,7 @@
     "severity": "caution",
     "source_id": "CDC_DIABETES_CKD",
     "locator": "Kidney diet; Foods to limit",
-    "text_vi": "Khi vừa có đái tháo đường vừa có bệnh thận mạn, hãy đối chiếu khẩu phần với kế hoạch ăn đã được hướng dẫn. Hỏi chuyên gia theo dõi trước khi dùng muối thay thế chứa kali."
+    "text_vi": "Đồng mắc đái tháo đường và bệnh thận mạn: cân đối đồng thời bột đường và khoáng chất; không tự ý dùng muối thay thế chứa kali."
   },
   "CVD_REPLACE_FATS": {
     "condition": "cardiovascular_disease",
@@ -61,7 +61,7 @@
     "severity": "caution",
     "source_id": "AHA_2026_PATTERN",
     "locator": "Top Things to Know, item 6",
-    "text_vi": "Khi xem lượng chất béo bão hòa, hãy tính cả dầu mỡ đã sử dụng. Có thể chọn dầu thực vật dạng lỏng phù hợp với cách chế biến và hồ sơ dị ứng."
+    "text_vi": "Giảm chất béo bão hòa từ mỡ động vật, nội tạng và đồ chiên; ưu tiên thay bằng cá, hạt và dầu thực vật."
   },
   "CVD_PATTERN": {
     "condition": "cardiovascular_disease",
@@ -69,7 +69,7 @@
     "severity": "info",
     "source_id": "AHA_2026_PATTERN",
     "locator": "Top Things to Know, items 2–4",
-    "text_vi": "Có thể bổ sung đa dạng rau, ngũ cốc nguyên hạt và nguồn đạm phù hợp vào các bữa trong ngày."
+    "text_vi": "Tăng cường rau xanh, trái cây tươi và nguồn đạm nạc để bổ sung chất xơ hòa tan bảo vệ tim mạch."
   },
   "GENERAL_BALANCE": {
     "condition": "general",
@@ -77,7 +77,7 @@
     "severity": "info",
     "source_id": "AHA_2026_PATTERN",
     "locator": "Top Things to Know, items 2–4",
-    "text_vi": "Có thể kết hợp nhiều loại rau và chọn nguồn đạm phù hợp để bữa ăn đa dạng hơn."
+    "text_vi": "Kết hợp cân đối tinh bột, đạm nạc và rau xanh để bữa ăn đủ vi chất và giàu chất xơ."
   },
   "GENERAL_SODIUM": {
     "condition": "general",
@@ -85,7 +85,7 @@
     "severity": "info",
     "source_id": "WHO_SODIUM",
     "locator": "Overview and Recommendations for reducing sodium",
-    "text_vi": "Khi tính natri, nhớ tính cả nước mắm, nước tương và những gia vị đã dùng trong khẩu phần."
+    "text_vi": "Ghi thêm nước mắm, nước tương nếu có chấm để theo dõi sát tổng natri dưới mốc 2.000 mg/ngày."
   },
   "SODIUM_DAY_REFERENCE": {
     "condition": "metric",
@@ -93,7 +93,7 @@
     "severity": "caution",
     "source_id": "WHO_SODIUM",
     "locator": "Recommendations for reducing sodium",
-    "text_vi": "Natri của khẩu phần này đã chạm hoặc vượt mức tham chiếu cả ngày của WHO dành cho người trưởng thành (2.000 mg). Hãy để ý nước chấm và gia vị dùng trong ngày."
+    "text_vi": "Natri riêng bữa này đã chạm hoặc vượt mốc tham khảo cả ngày của WHO (2.000 mg). Hãy giảm nước chấm và ăn nhạt ở các bữa còn lại."
   },
   "ALLERGY_AVOID": {
     "condition": "allergy",
@@ -101,7 +101,7 @@
     "severity": "avoid",
     "source_id": "FDA_ALLERGY",
     "locator": "What to Do If Symptoms of an Allergic Reaction Occur and Food labels",
-    "text_vi": "Món tham chiếu có dị nguyên trùng hồ sơ. Hãy chọn món khác cho người dị ứng và kiểm tra thành phần, kể cả nước chấm."
+    "text_vi": "Món có chứa dị nguyên trùng hồ sơ: cần tránh sử dụng và kiểm tra kỹ thành phần, kể cả nước chấm."
   },
   "ALLERGY_POSSIBLE": {
     "condition": "allergy",
@@ -109,7 +109,7 @@
     "severity": "caution",
     "source_id": "FDA_ALLERGY",
     "locator": "Food labels and Allergen cross-contact",
-    "text_vi": "Công thức hoặc cách phục vụ có thể có dị nguyên trùng hồ sơ. Hỏi người chế biến và kiểm tra thành phần trước khi dùng."
+    "text_vi": "Món có thể chứa dị nguyên trùng hồ sơ tùy cách nấu: hãy xác nhận nguyên liệu thực tế trước khi ăn."
   },
   "ALLERGY_CROSS_CONTACT": {
     "condition": "allergy",
@@ -117,6 +117,6 @@
     "severity": "caution",
     "source_id": "FDA_ALLERGY",
     "locator": "Allergen cross-contact",
-    "text_vi": "Với người có dị ứng, hãy kiểm tra nhãn của từng nguyên liệu và dùng riêng dụng cụ, nước chấm và bề mặt chế biến để giảm nguy cơ tiếp xúc chéo."
+    "text_vi": "Với người dị ứng, cần dùng riêng dụng cụ gắp, chén nước chấm và bề mặt chế biến để tránh nhiễm chéo dị nguyên."
   }
 }

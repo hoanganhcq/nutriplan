@@ -60,7 +60,12 @@ def _item(row):
     if servings:
         recipe = vietfood.reference_recipes().get(food_id, {})
         known = nutrition_service.catalog_portion(
-            {"values": recipe.get("values", {})}, {}, float(servings) * 100
+            {
+                "values": recipe.get("values", {}),
+                "extra_values": recipe.get("extra_values", {}),
+            },
+            definitions,
+            float(servings) * 100,
         )
     return {
         "itemId": row["meal_item_id"],

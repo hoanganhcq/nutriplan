@@ -164,6 +164,7 @@ def load_kb(folder=HERE):
         ('nutrients', 'nutrient_definitions.json'),
         ('attributes', 'food_attributes.json'),
         ('advice', 'nutrition_advice.json'),
+        ('recipes', 'reference_recipes.json'),
     ):
         path = data / filename
         kb[key] = json.loads(path.read_text(encoding='utf-8')) if path.is_file() else {}
@@ -190,6 +191,31 @@ def validate(kb):
         for ref in f['nutrition'].get('nutrient_sources', {}).values():
             assert ref['source_id'] in sids and ref['url'].startswith('https://')
     assert kb['attributes'].keys() <= set(fids)
+    valid_entities = {'DISH', 'INGREDIENT', 'RECIPE'}
+    valid_roles = {'whole', 'staple', 'protein', 'vegetable', 'snack', 'ingredient'}
+    valid_meals = {'breakfast', 'lunch', 'dinner', 'snack'}
+    valid_tastes = {'sweet', 'sour', 'salty', 'spicy', 'bitter'}
+    valid_textures = {'soft', 'liquid', 'normal'}
+    recipes = kb.get('recipes', {})
+    for fid, meta in kb['attributes'].items():
+        assert meta.get('entity_type') in valid_entities, f'Invalid entity_type: {fid}'
+        assert meta.get('role') in valid_roles, f'Invalid role: {fid}'
+        assert set(meta.get('meal_types', [])) <= valid_meals, f'Invalid meal_types: {fid}'
+        assert set(meta.get('tastes', [])) <= valid_tastes, f'Invalid tastes: {fid}'
+        if 'texture' in meta:
+            assert meta['texture'] in valid_textures, f'Invalid texture: {fid}'
+        if meta.get('entity_type') == 'RECIPE':
+            assert fid in recipes, f'RECIPE missing in reference_recipes.json: {fid}'
+            assert (recipes[fid].get('values', {}).get('energy_kcal') or 0) > 0, f'RECIPE missing energy_kcal: {fid}'
+    for rid, recipe in recipes.items():
+        assert recipe.get('name') and recipe.get('sourceName'), f'Invalid recipe metadata: {rid}'
+        assert str(recipe.get('sourceUrl', '')).startswith('https://'), f'Invalid recipe sourceUrl: {rid}'
+        rvals = recipe.get('values', {})
+        assert isinstance(rvals, dict) and rvals.keys() <= NUTRIENT_UNITS.keys(), f'Invalid recipe values: {rid}'
+        assert all(type(v) in (int, float) and math.isfinite(v) and v >= 0 for v in rvals.values()), f'Invalid recipe numbers: {rid}'
+        rextra = recipe.get('extra_values', {})
+        assert isinstance(rextra, dict) and rextra.keys() <= kb['nutrients'].keys(), f'Invalid recipe extra_values: {rid}'
+        assert all(type(v) in (int, float) and math.isfinite(v) and v >= 0 for v in rextra.values()), f'Invalid recipe extra numbers: {rid}'
     for advice in kb['advice'].values():
         assert advice['source_id'] in sids and advice['locator'] and advice['text_vi']
     for c in chunks: assert c['source_id'] in sids
@@ -200,6 +226,8 @@ def validate(kb):
     for e in entries:
         assert set(e['candidate_food_ids'])<=set(fids)
         assert not e['automatic_mapping']
+        if not e['supported_output']:
+            assert e['status'] == 'excluded_model_output', f"Excluded class has wrong status: {e['dataset_class_id']}"
     return {'valid':True,'foods':len(foods),'clinical_chunks':len(chunks),'supported_model_classes':57}
 
 def search_foods(kb,query,limit=8):

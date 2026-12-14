@@ -8,15 +8,23 @@ from pydantic import BaseModel, Field, HttpUrl, model_validator
 
 from app.core.exceptions import AppException
 from app.repositories import meal_repository
-from app.services import consent_service, meal_service, medical_llm, nutrition_service
+from app.services import (
+    consent_service,
+    meal_service,
+    medical_llm,
+    nutrition_service,
+    vietfood,
+)
 from app.services.ownership import member
 
 KB = (
     Path(__file__).resolve().parents[3]
     / "data/knowledge_base/vietfood/data/meal_advice_kb.json"
 )
-Nutrient = Literal["carbG", "sodiumMg", "potassiumMg", "phosphorusMg"]
-Condition = Literal["diabetes", "hypertension", "kidney_disease"]
+Nutrient = Literal["carbG", "satFatG", "sodiumMg", "potassiumMg", "phosphorusMg"]
+Condition = Literal[
+    "diabetes", "hypertension", "kidney_disease", "cardiovascular_disease"
+]
 Level = Literal["no_impact", "moderate", "caution", "danger", "extreme"]
 LEVELS: tuple[Level | None, ...] = (
     None,
@@ -87,6 +95,207 @@ class KnowledgeBase(BaseModel):
 @lru_cache(maxsize=1)
 def load_kb():
     return KnowledgeBase.model_validate_json(KB.read_bytes())
+
+
+ALLERGY_LABELS = {
+    "milk": "Sữa",
+    "egg": "Trứng",
+    "peanut": "Đậu phộng",
+    "tree_nut": "Hạt cây",
+    "soy": "Đậu nành",
+    "wheat": "Lúa mì",
+    "fish": "Cá",
+    "shellfish": "Hải sản có vỏ",
+}
+
+
+def _json_list(raw):
+    if isinstance(raw, str):
+        try:
+            raw = json.loads(raw)
+        except ValueError:
+            return []
+    return [str(x) for x in raw] if isinstance(raw, list) else []
+
+
+def _clinical_overview(profile, items, metrics, conditions):
+    conds = set(conditions)
+    kcal = metrics["kcal"]["value"]
+    protein = metrics["proteinG"]["value"]
+    carb = metrics["carbG"]["value"]
+    fat = metrics["fatG"]["value"]
+    fiber = metrics["fiberG"]["value"]
+    sat_fat = metrics["satFatG"]["value"]
+    sodium = metrics["sodiumMg"]["value"]
+
+    goal = profile.get("energy_target_kcal") or profile.get("energyGoalKcal")
+    goal_val = float(goal) if goal and float(goal) > 0 else None
+    energy_share = (
+        round(float(kcal) / goal_val * 100, 1)
+        if kcal is not None and goal_val
+        else None
+    )
+
+    macro = None
+    if kcal is not None and kcal > 0 and None not in (protein, carb, fat):
+        macro_kcal = max(kcal, protein * 4 + carb * 4 + fat * 9, 1.0)
+        macro = {
+            "proteinG": round(protein, 1),
+            "carbG": round(carb, 1),
+            "fatG": round(fat, 1),
+            "fiberG": round(fiber, 1) if fiber is not None else None,
+            "proteinPct": round(protein * 4 / macro_kcal * 100),
+            "carbPct": round(carb * 4 / macro_kcal * 100),
+            "fatPct": round(fat * 9 / macro_kcal * 100),
+        }
+
+    # Allergen cross-check against member's reported allergies
+    allergies = {
+        a.casefold() for a in _json_list(profile.get("allergies")) if a != "none"
+    }
+    allergen_alerts = []
+    if allergies:
+        seen_alerts = set()
+        _, _, catalog, _ = vietfood._catalog()
+        recipes = vietfood.reference_recipes()
+        for item in items:
+            fid = item.get("vietfood_food_id")
+            dish_name = (
+                recipes.get(fid, {}).get("name")
+                or (catalog.get(fid, {}).get("name_vi") if fid else None)
+                or item.get("name")
+                or "Món đã chọn"
+            )
+            mapped = vietfood.allergen_statuses(fid)
+            for code in sorted(allergies):
+                st = mapped.get(code)
+                if (
+                    st in {"contains", "possible"}
+                    and (dish_name, code) not in seen_alerts
+                ):
+                    seen_alerts.add((dish_name, code))
+                    allergen_alerts.append(
+                        {
+                            "dishName": dish_name,
+                            "code": code,
+                            "label": ALLERGY_LABELS.get(code, code),
+                            "status": st,
+                        }
+                    )
+
+    # Multimorbidity clinical synthesis
+    comorbidity_note = None
+    active_conds = conds & {
+        "hypertension",
+        "diabetes",
+        "kidney_disease",
+        "cardiovascular_disease",
+    }
+    if len(active_conds) >= 2:
+        if {"diabetes", "kidney_disease"} <= active_conds:
+            comorbidity_note = (
+                "Đồng mắc Đái tháo đường & Bệnh thận mạn: cần cân đối đồng thời "
+                "bột đường và khoáng chất (natri, kali, phốt pho); không tự ý dùng "
+                "muối giảm natri chứa kali (KCl)."
+            )
+        elif {"hypertension", "kidney_disease"} <= active_conds:
+            comorbidity_note = (
+                "Đồng mắc Tăng huyết áp & Bệnh thận mạn: kiểm soát natri theo mục "
+                "tiêu của bác sĩ thận và tránh các loại muối thay thế giàu kali "
+                "khi chưa kiểm tra điện giải."
+            )
+        elif {"diabetes", "cardiovascular_disease"} <= active_conds:
+            comorbidity_note = (
+                "Đồng mắc Đái tháo đường & Tim mạch: khi giảm bột đường tinh chế, "
+                "không bù bằng thịt mỡ hoặc đồ chiên; ưu tiên cá, đậu phụ, rau "
+                "xanh và chất béo thực vật."
+            )
+        elif {"hypertension", "cardiovascular_disease"} <= active_conds:
+            comorbidity_note = (
+                "Đồng mắc Tăng huyết áp & Tim mạch: ưu tiên giảm kép cả natri "
+                "(nước chấm, nước dùng) và chất béo bão hòa (mỡ động vật, nội "
+                "tạng, đồ chiên)."
+            )
+        else:
+            comorbidity_note = (
+                "Hồ sơ có nhiều bệnh lý đồng mắc: ưu tiên thực phẩm tươi ít chế "
+                "biến, nêm nhạt và thống nhất một kế hoạch ăn chung với bác sĩ "
+                "điều trị."
+            )
+
+    # Concise data-driven clinical highlights for this specific meal
+    highlights = []
+    if energy_share is not None:
+        if energy_share >= 50:
+            highlights.append(
+                f"Năng lượng bữa này ({round(kcal)} kcal) chiếm {energy_share}% "
+                "mục tiêu cả ngày — các bữa còn lại nên điều chỉnh nhẹ hơn."
+            )
+        else:
+            highlights.append(
+                f"Năng lượng bữa này đạt {round(kcal)} kcal (~{energy_share}% "
+                f"mục tiêu {round(goal_val)} kcal/ngày)."
+            )
+
+    if sodium is not None and "kidney_disease" not in active_conds and sodium >= 800:
+        na_pct = round(sodium / 2000 * 100)
+        highlights.append(
+            f"Natri bữa này ({round(sodium)} mg) tương đương ~{na_pct}% mốc tham "
+            "chiếu 2.000 mg/ngày của WHO."
+        )
+
+    if (
+        "diabetes" in active_conds or "cardiovascular_disease" in active_conds
+    ) and carb is not None:
+        if fiber is not None:
+            if carb >= 45 and fiber < 3:
+                highlights.append(
+                    f"Bột đường {round(carb, 1)} g nhưng ít chất xơ "
+                    f"({round(fiber, 1)} g) — nên bổ sung rau xanh ăn trước tinh "
+                    "bột để giảm đỉnh đường huyết sau ăn."
+                )
+            elif fiber >= 5:
+                highlights.append(
+                    f"Bữa có {round(fiber, 1)} g chất xơ hỗ trợ làm chậm hấp thu "
+                    "đường và giảm hấp thu cholesterol."
+                )
+
+    if (
+        "cardiovascular_disease" in active_conds
+        and sat_fat is not None
+        and kcal
+        and kcal > 0
+    ):
+        sf_pct = round(sat_fat * 9 / kcal * 100, 1)
+        if sf_pct > 6:
+            highlights.append(
+                f"Chất béo bão hòa chiếm {sf_pct}% năng lượng bữa (AHA khuyến "
+                "nghị giữ dưới 6% tổng năng lượng ngày)."
+            )
+
+    weight_kg = profile.get("weight_kg") or profile.get("weightKg")
+    if "kidney_disease" in active_conds and protein is not None:
+        if weight_kg and float(weight_kg) > 0:
+            g_per_kg = round(protein / float(weight_kg), 2)
+            highlights.append(
+                f"Đạm bữa này {round(protein, 1)} g (~{g_per_kg} g/kg cân nặng; "
+                "tham khảo KDIGO cho CKD chưa lọc máu là ~0,8 g/kg cho cả ngày)."
+            )
+        else:
+            highlights.append(
+                f"Đạm bữa này {round(protein, 1)} g — cập nhật cân nặng trong Hồ "
+                "sơ gia đình để xem tỷ lệ g đạm/kg cơ thể."
+            )
+
+    return {
+        "energyKcal": round(kcal, 1) if kcal is not None else None,
+        "energyGoalKcal": round(goal_val) if goal_val else None,
+        "energySharePct": energy_share,
+        "macroDistribution": macro,
+        "allergenAlerts": allergen_alerts,
+        "comorbidityNote": comorbidity_note,
+        "highlights": highlights,
+    }
 
 
 def evaluate(profile, items, *, nutrition=None):
@@ -217,11 +426,11 @@ def evaluate(profile, items, *, nutrition=None):
     )
     result["level"] = result["advice"][0]["level"]
     result["status"] = "insufficient_data" if incomplete else "ready"
+    result["clinicalOverview"] = _clinical_overview(profile, items, metrics, conditions)
     if incomplete:
         result["message"] = (
-            "Bạn vẫn xem được ý nghĩa của từng chỉ số. "
-            "Với những món chưa có số liệu, phần bên dưới cho biết "
-            "món nào cần kiểm tra thêm."
+            "Góc nhìn y khoa từ các chỉ số đã có của bữa ăn; "
+            "những món còn thiếu số liệu được ghi chú cụ thể bên dưới."
         )
     return result
 

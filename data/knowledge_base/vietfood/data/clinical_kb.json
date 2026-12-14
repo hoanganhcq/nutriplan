@@ -1,7 +1,7 @@
 {
   "kb_type": "clinical",
   "kb_version": "2.0.0",
-  "updated_on": "2026-11-18",
+  "updated_on": "2026-12-14",
   "clinical_review_status": "not_clinically_reviewed",
   "scope": "adult nutrition education and source-grounded draft alerts; no diagnosis or treatment prescribing",
   "conditions": [
@@ -63,6 +63,22 @@
       "unsupported_subgroups": [
         "acute_cardiovascular_event",
         "individual_heart_failure_prescription"
+      ]
+    },
+    {
+      "condition_id": "HTN",
+      "name_vi": "Tăng huyết áp",
+      "nutrients": [
+        "sodium_mg",
+        "potassium_mg",
+        "fiber_g"
+      ],
+      "context_fields": [
+        "clinician_daily_targets"
+      ],
+      "unsupported_subgroups": [
+        "hypertensive_crisis",
+        "pregnancy_induced_hypertension"
       ]
     }
   ],
@@ -533,6 +549,43 @@
       },
       "evidence_grade": null,
       "review_status": "implementation_policy"
+    },
+    {
+      "chunk_id": "HTN_SODIUM_WHO",
+      "conditions": [
+        "HTN"
+      ],
+      "topic": "sodium",
+      "text_vi": "WHO khuyến nghị người trưởng thành tiêu thụ dưới 2.000 mg natri mỗi ngày (tương đương dưới 5 g muối) để giảm nguy cơ tăng huyết áp và bệnh tim mạch.",
+      "nutrients": [
+        "sodium_mg"
+      ],
+      "source_id": "WHO_SODIUM",
+      "locator": "Recommendations for reducing sodium",
+      "applies_to": {
+        "population": "adults"
+      },
+      "evidence_grade": "Strong",
+      "review_status": "source_checked_not_clinically_reviewed"
+    },
+    {
+      "chunk_id": "HTN_DASH_PATTERN",
+      "conditions": [
+        "HTN"
+      ],
+      "topic": "dietary_pattern",
+      "text_vi": "Chế độ ăn DASH hỗ trợ kiểm soát huyết áp bằng cách ưu tiên rau quả, ngũ cốc nguyên hạt, thực phẩm ít chất béo bão hòa và theo dõi tổng natri từ cả gia vị, nước chấm.",
+      "nutrients": [
+        "sodium_mg",
+        "fiber_g"
+      ],
+      "source_id": "NHLBI_DASH",
+      "locator": "Controlling Daily Sodium and Calories",
+      "applies_to": {
+        "population": "adults"
+      },
+      "evidence_grade": null,
+      "review_status": "source_checked_not_clinically_reviewed"
     }
   ],
   "reference_thresholds": [
@@ -614,6 +667,16 @@
       "value": 6,
       "unit": "percent_energy",
       "basis_chunk_id": "CVD_SAT_FAT",
+      "use": "educational_reference_not_patient_prescription"
+    },
+    {
+      "reference_id": "REF_HTN_SODIUM",
+      "condition": "HTN",
+      "nutrient": "sodium_mg",
+      "operator": "<",
+      "value": 2000,
+      "unit": "mg/day",
+      "basis_chunk_id": "HTN_SODIUM_WHO",
       "use": "educational_reference_not_patient_prescription"
     }
   ]

@@ -1,34 +1,34 @@
 {
-  "catalog_foods": 333,
+  "catalog_foods": 335,
   "selectable_dishes": 300,
-  "ancillary_ingredients": 33,
+  "ancillary_ingredients": 9,
   "records_by_source": {
-    "NIN_FOOD": 285,
+    "NIN_FOOD": 284,
     "USDA_FDC": 5,
-    "NIN_DISH": 17,
-    "CALOBEE_RECIPE": 18,
-    "DD2598": 8
+    "NIN_DISH": 21,
+    "CALOBEE_RECIPE": 22,
+    "DD2598": 3
   },
-  "known_energy_dishes": 275,
+  "known_energy_dishes": 300,
   "nutrient_nonnull_counts": {
-    "energy_kcal": 308,
-    "protein_g": 306,
+    "energy_kcal": 309,
+    "protein_g": 307,
     "fat_g": 276,
-    "sat_fat_g": 105,
+    "sat_fat_g": 104,
     "carb_g": 273,
-    "sugar_g": 65,
+    "sugar_g": 66,
     "added_sugar_g": 0,
     "fiber_g": 202,
-    "sodium_mg": 157,
+    "sodium_mg": 158,
     "potassium_mg": 136,
-    "phosphorus_mg": 260
+    "phosphorus_mg": 259
   },
-  "extended_nutrients": 101,
+  "extended_nutrients": 102,
   "allergens_by_evidence": {
     "possible": 69,
-    "unknown": 1645,
-    "contains": 108,
-    "absent_in_recipe": 842
+    "unknown": 1142,
+    "contains": 124,
+    "absent_in_recipe": 1345
   },
   "model_trained_classes": 68,
   "supported_output_classes": 57,
@@ -78,13 +78,6 @@
       "reason": "total_sugar_exceeds_carbohydrate"
     },
     {
-      "food_id": "NIN_FOOD_15037",
-      "record_id": "15037",
-      "nutrient": "energy_kcal",
-      "reported_value": 408.0,
-      "reason": "published_energy_disagrees_with_macros"
-    },
-    {
       "food_id": "NIN_FOOD_15078",
       "record_id": "15078",
       "nutrient": "sugar_g",
@@ -104,6 +97,15 @@
       "nutrient": "sat_fat_g",
       "reported_value": 5.39,
       "reason": "saturated_fat_exceeds_total_fat"
+    },
+    {
+      "food_id": "NIN_FOOD_4066002",
+      "record_id": "4066002",
+      "nutrient": "sat_fat_g",
+      "reported_value": 0.22,
+      "reason": "saturated_fat_exceeds_total_fat"
     }
-  ]
+  ],
+  "reference_recipes": 26,
+  "known_energy_recipes": 26
 }

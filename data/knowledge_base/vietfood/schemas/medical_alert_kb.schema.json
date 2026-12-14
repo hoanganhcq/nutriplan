@@ -370,7 +370,8 @@
       "enum": [
         "HTN",
         "T2DM",
-        "CKD"
+        "CKD",
+        "CVD"
       ]
     },
     "NutrientKey": {

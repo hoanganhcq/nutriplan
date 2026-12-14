@@ -347,6 +347,10 @@
     "label": "Tyrosine",
     "unit": "mg"
   },
+  "unsaturated_fat": {
+    "label": "Chất béo không bão hòa (tổng)",
+    "unit": "g"
+  },
   "valine": {
     "label": "Valine",
     "unit": "mg"

@@ -158,6 +158,7 @@ class HouseholdMealInput(CamelModel):
     household_id: int = Field(gt=0)
     meal_type: MealType
     members: list[MealDinerInput] = Field(min_length=1, max_length=50)
+    exclude_dish_ids: list[int] = Field(default_factory=list, max_length=100)
 
     @field_validator("members")
     @classmethod
@@ -306,7 +307,9 @@ class DishOutput(CamelModel):
     entity_type: str = "DISH"
     default_portion_g: float | None
     reference_portion: bool = False
-    per100g: MealNutritionOutput
+    serving_label: str | None = None
+    per100g: MealNutritionOutput | None = None
+    per_serving: MealNutritionOutput | None = None
     tastes: list[Taste] = Field(default_factory=list)
     meal_types: list[MealType] = Field(default_factory=list)
     allergens: list[MealAllergenOutput] = Field(default_factory=list)

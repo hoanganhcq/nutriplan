@@ -16,6 +16,32 @@ function Level({ value }) {
   </span>;
 }
 
+function ClinicalOverview({ overview }) {
+  if (!overview) return null;
+  const { macroDistribution: macro, allergenAlerts = [], comorbidityNote, highlights = [] } = overview;
+  if (!macro && !allergenAlerts.length && !comorbidityNote && !highlights.length) return null;
+
+  return <div className="advice-overview" aria-label="Tổng quan y khoa bữa ăn">
+    {allergenAlerts.length > 0 && <div className="advice-alert" role="alert">
+      <strong>Lưu ý dị ứng trong hồ sơ:</strong>{' '}
+      {allergenAlerts.map((a) =>
+        `${a.dishName} (${a.status === 'contains' ? 'có chứa' : 'có thể có'} ${a.label.toLowerCase()})`,
+      ).join(' · ')}.
+    </div>}
+    {macro && <p className="advice-macros">
+      <strong>Cấu trúc bữa ăn:</strong>{' '}
+      Đạm {number.format(macro.proteinG)} g ({macro.proteinPct}% kcal) ·{' '}
+      Bột đường {number.format(macro.carbG)} g ({macro.carbPct}% kcal) ·{' '}
+      Béo {number.format(macro.fatG)} g ({macro.fatPct}% kcal)
+      {macro.fiberG != null && ` · Chất xơ ${number.format(macro.fiberG)} g`}
+    </p>}
+    {comorbidityNote && <p className="advice-comorbidity"><strong>Phối hợp đa bệnh lý:</strong> {comorbidityNote}</p>}
+    {highlights.length > 0 && <ul className="advice-highlights">
+      {highlights.map((item) => <li key={item}>{item}</li>)}
+    </ul>}
+  </div>;
+}
+
 export default function MedicalAdvicePanel({ state }) {
   const heading = useRef(null);
   useEffect(() => { heading.current?.focus(); }, []);
@@ -26,6 +52,7 @@ export default function MedicalAdvicePanel({ state }) {
     {loading && <p role="status">Đang đối chiếu bữa ăn với tài liệu y khoa…</p>}
     {error && <p role="alert">{error}</p>}
     {data && <>
+      <ClinicalOverview overview={data.clinicalOverview} />
       {data.message && <p>{data.message}</p>}
       {data.llmStatus === 'incomplete_nutrition' && <p>Chưa có mục nào đủ số liệu liên quan để dùng LLM. Bạn vẫn có thể xem hướng dẫn theo tài liệu.</p>}
       {data.llmStatus === 'not_configured' && <p className="helper">Dịch vụ LLM chưa được cấu hình. Giải thích bên dưới dựa trên kho kiến thức.</p>}
@@ -43,14 +70,14 @@ export default function MedicalAdvicePanel({ state }) {
         {entry.comparison && <p>
           {entry.comparison.message}
           {entry.comparison.limit != null &&
-            ` Bữa này có ${number.format(entry.comparison.observed)} ${entry.comparison.unit}, mốc tham khảo là ${number.format(entry.comparison.limit)} ${entry.comparison.unit} cho cả ngày.`}
+            ` Bữa này có ${number.format(entry.comparison.observed)} ${entry.comparison.unit} / mốc ${number.format(entry.comparison.limit)} ${entry.comparison.unit} cả ngày.`}
         </p>}
         <div>
-          <strong>Gợi ý cho bữa này.</strong> {entry.text}{' '}
+          <strong>Khuyến nghị:</strong> {entry.text}{' '}
           <details className="advice-details">
-            <summary aria-label={'Xem tài liệu ' + entry.title}>Tài liệu tham khảo</summary>
+            <summary aria-label={'Xem tài liệu ' + entry.title}>Nguồn y khoa</summary>
             <div className="advice-details__content">
-              <p>{entry.content}</p>
+              {entry.content !== entry.reason && <p>{entry.content}</p>}
               <ul className="advice-sources" aria-label="Tài liệu tham khảo">
                 {entry.sources.map((source) => <li key={source.id}>
                   <a href={source.url} target="_blank" rel="noopener noreferrer">
@@ -64,25 +91,25 @@ export default function MedicalAdvicePanel({ state }) {
         </div>
         <ul className="advice-facts">
           {entry.facts.map((fact) => <li key={fact.key}>
-            {fact.label}{' · '}
+            <strong>{fact.label}:</strong>{' '}
             {fact.value != null
               ? `${fact.estimatedItems ? '≈ ' : ''}${number.format(fact.value)} ${fact.unit}`
               : fact.availableSubtotal == null
                 ? 'Không có dữ liệu'
                 : `Tạm tính ${fact.estimatedItems ? '≈ ' : ''}${number.format(fact.availableSubtotal)} ${fact.unit} (${fact.knownItems + fact.estimatedItems}/${fact.totalItems} món)`}
             {fact.totalItems > 1 && fact.largestKnownContributor && <div className="helper">
-              Trong các món có số liệu gốc, {fact.largestKnownContributor.dishName} đóng góp nhiều nhất
+              Nguồn chính trong bữa: {fact.largestKnownContributor.dishName}
               {' '}({number.format(fact.largestKnownContributor.value)} {fact.unit}).
             </div>}
             {fact.missingDishNames?.length > 0 && <div className="helper">
-              Chưa tính được {fact.label.toLocaleLowerCase('vi')} từ {fact.missingDishNames.join(', ')}.
+              Chưa có số liệu {fact.label.toLocaleLowerCase('vi')} của: {fact.missingDishNames.join(', ')}.
             </div>}
             {fact.estimates?.length > 0 && <details className="nutrition-estimates">
-              <summary>Nguồn ước tính</summary>
+              <summary>Chi tiết ước tính</summary>
               <ul>
-                {fact.estimates.map((entry, index) => <li key={entry.dishName + '-' + index}>
-                  {entry.dishName} · ≈ {number.format(entry.value)} {fact.unit}{' '}
-                  <a href={entry.sourceUrl} target="_blank" rel="noopener noreferrer">Xem nguồn</a>
+                {fact.estimates.map((est, index) => <li key={est.dishName + '-' + index}>
+                  {est.dishName} · ≈ {number.format(est.value)} {fact.unit}{' '}
+                  <a href={est.sourceUrl} target="_blank" rel="noopener noreferrer">Xem nguồn</a>
                 </li>)}
               </ul>
             </details>}
@@ -90,8 +117,8 @@ export default function MedicalAdvicePanel({ state }) {
         </ul>
       </article>)}
       {data.advice.length > 0 && <p className="helper">
-        {data.generatedBy === 'llm_explained' ? 'LLM diễn giải các mục đủ số liệu dựa trên tài liệu. ' : 'Giải thích từ kho kiến thức y khoa. '}
-        Mức lưu ý áp dụng cho số liệu bữa ăn đã ghi. Hướng dẫn điều trị cá nhân do đội chăm sóc cung cấp.
+        {data.generatedBy === 'llm_explained' ? 'LLM diễn giải các mục đủ số liệu dựa trên tài liệu. ' : 'Tổng hợp trực tiếp từ kho kiến thức y khoa có kiểm chứng nguồn. '}
+        Đối chiếu cùng phác đồ cá nhân của bác sĩ điều trị.
       </p>}
     </>}
   </section>;

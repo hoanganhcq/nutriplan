@@ -668,6 +668,127 @@ def _meal_targets(meal_types, goal):
     return {meal: goal * weight / total_weight for meal, weight in weights.items()}
 
 
+def _slot_penalties(row, meal, meal_items, total_meal_slots, profile_conditions):
+    fid = row.get("vietfood_food_id")
+    if not fid:
+        return 0, 0
+    attrs = vietfood.food_attributes(fid)
+    if not attrs:
+        return 0, 0
+    allowed_meals = attrs.get("meal_types", [])
+    role = attrs.get("role", "")
+    name_l = (row.get("name") or "").lower()
+
+    culinary = 0
+    if allowed_meals and meal not in allowed_meals:
+        culinary += 12
+    if meal in {"breakfast", "lunch", "dinner"} and role == "snack":
+        culinary += 10
+
+    used_roles = [
+        vietfood.food_attributes(m.get("vietfood_food_id")).get("role")
+        for m in meal_items
+    ]
+    if total_meal_slots == 1:
+        if role != "whole":
+            culinary += 4
+    elif total_meal_slots == 2:
+        if "whole" in used_roles or role == "whole":
+            culinary += 4
+        if role in used_roles:
+            culinary += 4
+        if role not in {"staple", "protein"}:
+            culinary += 2
+    else:
+        if "whole" in used_roles or role == "whole":
+            culinary += 6
+        if role in used_roles:
+            culinary += 4
+        if role not in {"staple", "protein", "vegetable"}:
+            culinary += 3
+
+    offal_or_shell = (
+        "óc ",
+        "bầu dục",
+        "lòng ",
+        "dạ dày",
+        "tai lợn",
+        "gan ",
+        "mề ",
+        "tim ",
+        "ốc ",
+        "sò ",
+    )
+    if any(k in name_l for k in offal_or_shell):
+        culinary += 6 if meal == "breakfast" else 2
+
+    clinical = 0
+    if profile_conditions:
+        if any(k in name_l for k in offal_or_shell[:8]) and (
+            profile_conditions
+            & {
+                "cardiovascular_disease",
+                "kidney_disease",
+                "hypertension",
+                "cvd",
+                "ckd",
+                "htn",
+            }
+        ):
+            clinical += 8
+        if any(
+            k in name_l for k in ("chiên", "rán", "lạp xường", "patê", "quay", "nửa mỡ")
+        ) and (
+            profile_conditions
+            & {
+                "cardiovascular_disease",
+                "hypertension",
+                "diabetes",
+                "cvd",
+                "htn",
+                "t2d",
+            }
+        ):
+            clinical += 4
+        sodium = _as_float(row.get("sodium_mg_per_100g"))
+        if (
+            any(
+                k in name_l
+                for k in ("muối", "mắm", "dưa cải", "cà pháo", "kiệu", "nhút")
+            )
+            or (sodium is not None and sodium > 500)
+        ) and (
+            profile_conditions
+            & {
+                "hypertension",
+                "cardiovascular_disease",
+                "kidney_disease",
+                "htn",
+                "cvd",
+                "ckd",
+            }
+        ):
+            clinical += 6
+        sugar = _as_float(row.get("sugar_per_100g"))
+        if (
+            any(
+                k in name_l
+                for k in (
+                    "chè ",
+                    "bọc đường",
+                    "coca",
+                    "nước mía",
+                    "bánh nướng",
+                    "bánh dẻo",
+                    "bánh ngọt",
+                )
+            )
+            or (sugar is not None and sugar > 12)
+        ) and (profile_conditions & {"diabetes", "t2d"}):
+            clinical += 8
+    return culinary, clinical
+
+
 def _search_day(
     db,
     profile,
@@ -687,6 +808,12 @@ def _search_day(
 ):
     shuffled_candidates = rng.sample(candidates, len(candidates))
     rank = {row["food_id"]: index for index, row in enumerate(shuffled_candidates)}
+    profile_conditions = {
+        c.casefold()
+        for c in (_json_list(profile.get("health_conditions")) or [])
+        if c != "none"
+    }
+    meal_slot_counts = {m: meal_types.count(m) for m in set(meal_types)}
     chosen = []
     last_violations = []
     nodes = [0]
@@ -739,8 +866,17 @@ def _search_day(
         def candidate_order(row):
             portion = _portion_for_energy(row, target)
             kcal = float(row["kcal_per_100g"]) * portion / 100
+            culinary_pen, clinical_pen = _slot_penalties(
+                row,
+                meal,
+                meal_items,
+                meal_slot_counts.get(meal, 1),
+                profile_conditions,
+            )
             return (
                 row["food_id"] not in preferred_ids,
+                culinary_pen,
+                clinical_pen,
                 row["food_id"] in used_dishes,
                 row["food_id"] in chosen_ids,
                 round(abs(kcal - target)),

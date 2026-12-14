@@ -341,3 +341,118 @@ def test_confirm_saves_nutrition_without_reading_rules(monkeypatch):
     result = assessment_service.confirm(None, 1, 8, [7])
     assert saved[0][3]["reasons"] == []
     assert result["journalEntries"] == [{"memberId": 7, "level": "NUTRITION_SUMMARY"}]
+
+
+def test_reference_recipes_end_to_end_serialization_and_nutrition():
+    from app.schemas.e2e import DishOutput
+    from app.services import dish_service, vietfood
+
+    recipes = vietfood.reference_recipes()
+    assert len(recipes) >= 24
+    for food_id, recipe in recipes.items():
+        row = {
+            "food_id": 500,
+            "vietfood_food_id": food_id,
+            "name": recipe["name"],
+            "category": recipe.get("category", "Món ăn Việt Nam"),
+            "entity_type": "RECIPE",
+            "source_name": recipe["sourceName"],
+            "source_url": recipe["sourceUrl"],
+        }
+        serialized = dish_service.serialize(row)
+        validated = DishOutput.model_validate(serialized).model_dump(by_alias=True)
+        assert validated["referencePortion"] is True
+        assert validated["per100g"] is None
+        assert validated["perServing"]["kcal"] > 0
+        assert validated["servingLabel"]
+        item = meal_service._item(
+            {
+                "meal_item_id": 1,
+                "food_id": 500,
+                "vietfood_food_id": food_id,
+                "name": recipe["name"],
+                "entity_type": "RECIPE",
+                "reference_servings": 1.0,
+            }
+        )
+        assert item["nutrition"]["kcal"] == round(recipe["values"]["energy_kcal"], 2)
+        assert item["isEstimate"] is False
+
+
+def test_cvd_medical_advice_and_non_zero_filled_extra_nutrients():
+    from app.services import medical_advice
+
+    advice = medical_advice.evaluate(
+        {"age": 55, "health_conditions": ["cardiovascular_disease"]},
+        [{"vietfood_food_id": "USDA_FDC_2708953", "confirmed_weight_g": 200}],
+    )
+    assert advice["status"] == "ready"
+    assert {entry["id"] for entry in advice["advice"]} == {"CVD_SAT_FAT", "CVD_SODIUM"}
+    assert not any(
+        "chưa bao phủ" in msg
+        for msg in menu_plan_service._medical_kb_issues(["cardiovascular_disease"])
+    )
+    calobee = meal_service._item(
+        {
+            "meal_item_id": 2,
+            "food_id": 501,
+            "vietfood_food_id": "CALOBEE_com_chien_duong_chau",
+            "name": "Cơm chiên Dương Châu",
+            "confirmed_weight_g": 200,
+        }
+    )
+    assert calobee["nutrition"]["extraNutrients"] == {}
+
+
+def test_recipe_sodium_triggers_medical_caution_and_clinical_overview():
+    from app.services import household_meal_service, medical_advice
+
+    profile = {
+        "age": 58,
+        "weight_kg": 65,
+        "energy_target_kcal": 1900,
+        "health_conditions": ["hypertension", "cardiovascular_disease"],
+        "allergies": ["fish"],
+    }
+    items = [
+        {"vietfood_food_id": "DD2598_com_tam_suon_nuong", "reference_servings": 1.0},
+        {"vietfood_food_id": "NIN_FOOD_13017", "confirmed_weight_g": 15},
+    ]
+    evaluated = medical_advice.evaluate(profile, items)
+    assert evaluated["level"] == "caution"
+    htn = next(entry for entry in evaluated["advice"] if entry["id"] == "HTN_SODIUM")
+    assert htn["kind"] == "threshold_reached"
+    assert htn["comparison"]["observed"] == 2672.0
+    overview = evaluated["clinicalOverview"]
+    assert overview["energySharePct"] == 36.6
+    assert overview["macroDistribution"]["carbPct"] > 0
+    assert overview["comorbidityNote"]
+    assert any(alert["code"] == "fish" for alert in overview["allergenAlerts"])
+    assert any("2.000 mg/ngày" in line for line in overview["highlights"])
+
+    # Culinary & clinical ranking penalizes offal/snacks on breakfast for CVD+HTN
+    snack_pen = menu_plan_service._slot_penalties(
+        {"vietfood_food_id": "NIN_FOOD_2024", "name": "Khoai tây lát, chiên"},
+        "breakfast",
+        [],
+        2,
+        {"hypertension", "cardiovascular_disease"},
+    )
+    staple_pen = menu_plan_service._slot_penalties(
+        {"vietfood_food_id": "NIN_FOOD_2008002", "name": "Khoai lang, luộc"},
+        "breakfast",
+        [],
+        2,
+        {"hypertension", "cardiovascular_disease"},
+    )
+    assert staple_pen < snack_pen
+
+    # Household re-suggest rotates away from excluded dish IDs
+    pool = [
+        {"id": 1, "vietfood_id": "USDA_FDC_168878", "name": "Cơm A", "grams": 150, "role": "whole", "tastes": [], "nutrition": {"values": dict.fromkeys(nutrition_service.CATALOG_KEYS.values(), 10)}},
+        {"id": 2, "vietfood_id": "NIN_F_15067", "name": "Phở gà", "grams": 400, "role": "whole", "tastes": [], "nutrition": {"values": dict.fromkeys(nutrition_service.CATALOG_KEYS.values(), 10)}},
+    ]
+    diner = [{"age": 35, "selected_conditions": set(), "selected_tastes": set()}]
+    first = household_meal_service._options(pool, diner, "lunch")
+    second = household_meal_service._options(pool, diner, "lunch", {first[0][0]["id"]})
+    assert second[0][0]["id"] != first[0][0]["id"]

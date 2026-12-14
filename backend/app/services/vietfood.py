@@ -235,6 +235,7 @@ def _suggestions(db, prediction):
         food_id: _import_food(db, foods[food_id], sources)
         for food_id in sorted(food_ids)
     }
+    recipes = reference_recipes()
     suggestions = []
     for row in candidates:
         detection = detections[row["detection_id"]]
@@ -242,6 +243,8 @@ def _suggestions(db, prediction):
             row["candidate_food_ids"],
             key=lambda food_id: (
                 foods[food_id]["nutrition"]["values"]["energy_kcal"] is None
+                and recipes.get(food_id, {}).get("values", {}).get("energy_kcal")
+                is None
             ),
         )
         suggestions.append(
@@ -260,7 +263,15 @@ def _suggestions(db, prediction):
                     }
                 ],
                 "dishes": [
-                    {"dishId": dish_ids[food_id], "name": foods[food_id]["name_vi"]}
+                    {
+                        "dishId": dish_ids[food_id],
+                        "name": foods[food_id]["name_vi"],
+                        **(
+                            {"referencePortion": True}
+                            if food_attributes(food_id).get("entity_type") == "RECIPE"
+                            else {}
+                        ),
+                    }
                     for food_id in variants
                 ],
             }
@@ -342,7 +353,15 @@ def group_suggestions(candidates, scores, labels, foods, dish_ids, regions=None)
                 if regions is not None
                 else [],
                 "dishes": [
-                    {"dishId": dish_ids[key], "name": foods[key]["name_vi"]}
+                    {
+                        "dishId": dish_ids[key],
+                        "name": foods[key]["name_vi"],
+                        **(
+                            {"referencePortion": True}
+                            if food_attributes(key).get("entity_type") == "RECIPE"
+                            else {}
+                        ),
+                    }
                     for key in food_ids
                 ],
             }

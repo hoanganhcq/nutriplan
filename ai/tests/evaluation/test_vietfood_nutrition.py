@@ -87,4 +87,23 @@ class NutritionTests(unittest.TestCase):
   d=adapter_candidates(self.kb,r)[0];self.assertFalse(d['food_confirmed']);self.assertFalse(d['quantity_confirmed']);self.assertEqual(d['suggested_mass_g'],861.28)
  def test_rag_no_invented_citations(self):
   payload=prepare_rag(self.kb,self.request(),self.profile(),'natri');self.assertEqual(set(payload['allowed_citation_ids']),{d['chunk_id'] for d in payload['clinical_evidence']})
+ def test_htn_clinical_retrieval(self):
+  docs=retrieve_clinical(self.kb,'natri muối huyết áp',self.profile(conditions=['HTN']))
+  self.assertIn('HTN_SODIUM_WHO',{d['chunk_id'] for d in docs})
+ def test_mappings_exclude_homonym_errors_and_cover_energy(self):
+  foods={f['food_id']:f for f in self.kb['food']['foods']}
+  recipes=self.kb['recipes']
+  by_id={e['dataset_class_id']:e for e in self.kb['mapping']['entries']}
+  self.assertTrue(all('cà ' not in foods[fid]['name_vi'].lower() for fid in by_id[17]['candidate_food_ids']))
+  self.assertTrue(all('óc ' not in foods[fid]['name_vi'].lower() for fid in by_id[44]['candidate_food_ids']))
+  for e in by_id.values():
+   if e['supported_output']:
+    for fid in e['candidate_food_ids']:
+     e100=foods[fid]['nutrition']['values']['energy_kcal']
+     erecipe=recipes.get(fid,{}).get('values',{}).get('energy_kcal')
+     self.assertTrue((e100 or 0)>0 or (erecipe or 0)>0,f'Missing energy for {e["model_label"]} -> {fid}')
+ def test_wheat_allergen_fixes(self):
+  mappings=self.kb['allergens']
+  for fid in ('NIN_FOOD_1046002','DD2598_nui_xao_bo','USDA_FDC_170693','NIN_FOOD_1032','NIN_F_15023','NIN_F_15024'):
+   self.assertEqual(mappings[fid]['wheat'],'contains',fid)
 if __name__=='__main__':unittest.main()

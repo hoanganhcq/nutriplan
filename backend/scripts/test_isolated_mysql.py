@@ -29,7 +29,9 @@ def main():
         base = [binary, "--no-defaults", f"--datadir={datadir}"]
         if sys.platform == "win32":
             base.append("--lower-case-table-names=2")
-        subprocess.run(base + ["--initialize-insecure"], check=True, timeout=120)
+        subprocess.run(
+            base + ["--initialize-insecure"], cwd=datadir, check=True, timeout=120
+        )
         with socket.socket() as sock:
             sock.bind(("127.0.0.1", 0))
             port = sock.getsockname()[1]
@@ -40,7 +42,8 @@ def main():
                 "--bind-address=127.0.0.1",
                 "--mysqlx=OFF",
                 f"--log-error={log}",
-            ]
+            ],
+            cwd=datadir,
         )
         for _ in range(120):
             if server.poll() is not None:

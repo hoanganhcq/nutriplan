@@ -131,12 +131,20 @@ def import_reference_recipe(db, food_id, recipe):
            (vietfood_food_id, name, category, aliases,
             source_name, source_url, entity_type)
            VALUES (%s, %s, %s, %s, %s, %s, 'RECIPE')
-           ON DUPLICATE KEY UPDATE food_id = LAST_INSERT_ID(food_id)""",
+           AS incoming
+           ON DUPLICATE KEY UPDATE
+               food_id = LAST_INSERT_ID(food_id),
+               name = incoming.name,
+               category = incoming.category,
+               aliases = incoming.aliases,
+               source_name = incoming.source_name,
+               source_url = incoming.source_url,
+               entity_type = 'RECIPE'""",
         (
             food_id,
             recipe["name"],
-            "Canh",
-            recipe["aliases"],
+            (recipe.get("category") or "Món ăn Việt Nam")[:50],
+            recipe.get("aliases") or "",
             recipe["sourceName"],
             recipe["sourceUrl"],
         ),

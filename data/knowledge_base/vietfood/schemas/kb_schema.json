@@ -321,7 +321,8 @@
             "enum": [
               "CKD",
               "T2DM",
-              "CVD"
+              "CVD",
+              "HTN"
             ]
           }
         },
@@ -475,7 +476,8 @@
                 "enum": [
                   "CKD",
                   "T2DM",
-                  "CVD"
+                  "CVD",
+                  "HTN"
                 ]
               },
               "name_vi": {
@@ -544,7 +546,8 @@
                 "enum": [
                   "CKD",
                   "T2DM",
-                  "CVD"
+                  "CVD",
+                  "HTN"
                 ]
               },
               "nutrient": {
@@ -932,7 +935,8 @@
             "enum": [
               "CKD",
               "T2DM",
-              "CVD"
+              "CVD",
+              "HTN"
             ]
           }
         },

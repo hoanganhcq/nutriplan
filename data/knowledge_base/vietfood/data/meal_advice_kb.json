@@ -1,5 +1,5 @@
 {
-  "version": "1.2.0",
+  "version": "1.3.0",
   "scope": "adult_meal_education",
   "sources": {
     "NIN_BP": {
@@ -50,70 +50,120 @@
       "url": "https://bachmai.gov.vn/bai-viet/dinh-duong-cho-nguoi-benh-than-man-tinh-dieu-tri-bao-ton?id=ed4c4f1b-2b0d-56bb-1b4c-0ea5737276c5",
       "section": "Hạn chế kali theo kết quả xét nghiệm",
       "checked_on": "2026-11-27"
+    },
+    "AHA_SAT_FAT": {
+      "publisher": "American Heart Association",
+      "title": "Saturated Fat",
+      "url": "https://www.heart.org/en/healthy-living/healthy-eating/eat-smart/fats/saturated-fats",
+      "section": "American Heart Association Recommendation",
+      "checked_on": "2026-12-14"
+    },
+    "AHA_2026_PATTERN": {
+      "publisher": "American Heart Association",
+      "title": "Dietary Guidance to Improve Cardiovascular Health",
+      "url": "https://professional.heart.org/en/science-news/2026-dietary-guidance-to-improve-cardiovascular-health",
+      "section": "Items 5–9",
+      "checked_on": "2026-12-14"
     }
   },
   "rules": [
     {
       "id": "HTN_SODIUM",
       "condition": "hypertension",
-      "title": "Natri và tăng huyết áp",
+      "title": "Kiểm soát Natri trong tăng huyết áp",
       "tags": ["natri", "muối", "nước chấm"],
       "nutrients": ["sodiumMg"],
       "source_ids": ["NIN_BP", "AHA_SODIUM"],
       "review_status": "source_checked",
-      "content": "Ăn nhiều natri có thể làm tăng huyết áp. Khi xem lượng natri cả ngày, cần tính cả gia vị, nước chấm và món đã chế biến.",
-      "reason_alternative": "Natri đáng theo dõi khi có tăng huyết áp vì ăn nhiều natri có thể làm tăng huyết áp. Lượng trong bữa này chỉ là một phần của tổng cả ngày.",
-      "advice": "Xem lại nước chấm, món muối và gia vị đã dùng để ghi đủ natri, rồi đối chiếu tổng cả ngày với mục tiêu đã được hướng dẫn.",
-      "short_advice": "Ghi cả phần nước chấm đã dùng và đối chiếu tổng natri trong ngày với mục tiêu đã được hướng dẫn.",
-      "action_at_reference": "Nếu cần bớt natri, thử để riêng nước chấm và dùng ít hơn ở bữa tương tự. Kiểm tra món muối và gia vị mặn trước khi quyết định đổi món.",
+      "content": "Ăn mặn giữ nước trong lòng mạch và làm tăng huyết áp; phần lớn natri ẩn trong nước chấm, nước dùng và đồ muối chua.",
+      "reason_alternative": "Natri làm tăng gánh nặng huyết áp; lượng trong bữa này cần được cộng dồn với các bữa còn lại trong ngày.",
+      "advice": "Để riêng nước chấm, húp ít nước dùng mặn và ghi nhận cả gia vị đã nêm để kiểm soát tổng natri dưới mục tiêu ngày.",
+      "short_advice": "Để riêng nước chấm, giảm húp nước dùng và cộng tổng natri cả ngày.",
+      "action_at_reference": "Riêng bữa này đã chạm mốc cả ngày: hãy giảm hoặc để riêng nước chấm, bớt món muối chua và ăn nhạt ở các bữa còn lại.",
       "reference": {
         "nutrient": "sodiumMg",
         "limit": 2000,
         "unit": "mg",
         "period": "day",
         "severity_if_reached": "caution",
-        "message": "Riêng natri ước tính trong bữa này đã chạm hoặc vượt mốc tham khảo cho cả ngày ở người trưởng thành.",
+        "message": "Natri của riêng bữa này đã chạm hoặc vượt mốc tham khảo 2.000 mg/ngày cho người trưởng thành.",
         "excluded_conditions": ["kidney_disease"]
       }
     },
     {
       "id": "DM_CARB",
       "condition": "diabetes",
-      "title": "Carbohydrate trong khẩu phần",
-      "tags": ["carbohydrate", "đái tháo đường", "bột đường"],
+      "title": "Phân bổ Bột đường (Carbohydrate) sau ăn",
+      "tags": ["carbohydrate", "đái tháo đường", "đường huyết"],
       "nutrients": ["carbG"],
       "source_ids": ["NIN_DM", "ADA_2026_MEALS"],
       "review_status": "source_checked",
-      "content": "Chất bột đường có thể làm đường huyết thay đổi sau ăn. Số gram của bữa này giúp bạn xem lại khẩu phần, còn mức phù hợp tùy vào kế hoạch ăn uống của từng người.",
-      "reason_alternative": "Bạn có thể dùng số gram chất bột đường để xem bữa này có phù hợp với kế hoạch ăn uống của mình. Kế hoạch đó phụ thuộc vào cách điều trị và mục tiêu cá nhân.",
-      "advice": "Nếu đã có mục tiêu cho mỗi bữa, hãy so sánh với số gram bên dưới. Khi trao đổi với đội chăm sóc, bạn có thể hỏi món nào nên giữ và nguồn chất bột đường nào nên đổi.",
-      "short_advice": "Đối chiếu số gram bên dưới với kế hoạch ăn uống của bạn. Nếu cần đổi món, hãy hỏi nguồn chất bột đường nào phù hợp với cả các bệnh đang điều trị."
+      "content": "Tổng lượng carbohydrate quyết định trực tiếp mức tăng đường huyết sau ăn; kết hợp thêm chất xơ và đạm giúp đường huyết tăng chậm hơn.",
+      "reason_alternative": "Số gram bột đường giúp đối chiếu trực tiếp với định mức mỗi bữa theo phác đồ thuốc hoặc insulin đang dùng.",
+      "advice": "Đối chiếu lượng bột đường bên dưới với hạn mức bữa của bạn; ưu tiên ăn rau xanh và đạm trước món tinh bột, tránh uống kèm nước ngọt.",
+      "short_advice": "Ăn rau và đạm trước tinh bột; đối chiếu số gram carb với kế hoạch bữa."
     },
     {
       "id": "CKD_K",
       "condition": "kidney_disease",
-      "title": "Kali và chức năng thận",
+      "title": "Theo dõi Kali theo xét nghiệm thận",
       "tags": ["kali", "bệnh thận mạn", "xét nghiệm"],
       "nutrients": ["potassiumMg"],
       "source_ids": ["BM_K", "BM_CKD", "KDIGO_2024_DIET"],
       "review_status": "source_checked",
-      "content": "Lượng kali trong bữa là thông tin về món ăn. Việc có cần điều chỉnh kali khi có bệnh thận mạn còn tùy kết quả xét nghiệm và cách điều trị.",
-      "reason_alternative": "Lượng kali trong món ăn giúp trao đổi về khẩu phần. Để biết cần duy trì hay giảm kali khi có bệnh thận mạn, đội điều trị cần xem cả xét nghiệm và phương pháp điều trị.",
-      "advice": "Dùng số liệu kali của bữa ăn khi trao đổi với đội điều trị. Việc cần giảm hay giữ lượng kali phụ thuộc kết quả xét nghiệm và kế hoạch dinh dưỡng của bạn.",
-      "short_advice": "Trao đổi về số liệu kali cùng kết quả xét nghiệm và kế hoạch dinh dưỡng."
+      "content": "Khi chức năng lọc giảm, kali máu có thể tích tụ gây rối loạn nhịp tim; mức cần kiêng phụ thuộc giai đoạn CKD và xét nghiệm kali máu gần nhất.",
+      "reason_alternative": "Lượng kali trong bữa giúp bác sĩ đối chiếu với xét nghiệm điện giải đồ để quyết định giữ nguyên hay cần tiết chế.",
+      "advice": "Đối chiếu lượng kali bữa này với hướng dẫn của bác sĩ thận; không tự ý dùng muối giảm natri chứa kali (KCl) khi chưa hỏi ý kiến điều trị.",
+      "short_advice": "Đối chiếu kali với xét nghiệm gần nhất; tránh tự dùng muối thay thế chứa kali."
     },
     {
       "id": "CKD_P",
       "condition": "kidney_disease",
-      "title": "Phốt pho trong bữa ăn",
+      "title": "Kiểm soát Phốt pho & phụ gia vô cơ",
       "tags": ["phốt pho", "bệnh thận mạn", "phụ gia"],
       "nutrients": ["phosphorusMg"],
       "source_ids": ["BM_CKD", "KDIGO_2024_DIET"],
       "review_status": "source_checked",
-      "content": "Số phốt pho của bữa này giúp bạn theo dõi những gì đã ăn. Việc cần điều chỉnh bao nhiêu còn tùy giai đoạn bệnh thận và kế hoạch chăm sóc.",
-      "reason_alternative": "Phốt pho trong bữa giúp theo dõi khẩu phần khi có bệnh thận mạn. Mục tiêu phù hợp còn tùy giai đoạn bệnh và kế hoạch điều trị.",
-      "advice": "Nếu có dùng món đóng gói, xem nhãn thành phần và ghi lại phụ gia phốt phát nếu có. Mang thông tin này cùng khẩu phần đến buổi trao đổi với chuyên gia dinh dưỡng.",
-      "short_advice": "Ghi thêm phụ gia phốt phát trên nhãn món đóng gói, nếu có."
+      "content": "Thừa phốt pho lâu ngày gây cường cận giáp và vôi hóa mạch máu ở người bệnh thận; phốt pho phụ gia công nghiệp hấp thu gần 90–100%.",
+      "reason_alternative": "Theo dõi phốt pho giúp bảo vệ xương và mạch máu theo đúng giai đoạn bệnh thận mạn và thuốc gắn phốt pho (nếu có).",
+      "advice": "Hạn chế đồ hộp, xúc xích, nước ngọt sẫm màu có chữ 'phos-' trên nhãn; dùng thuốc gắn phốt pho trong bữa ăn nếu đã được kê đơn.",
+      "short_advice": "Tránh thực phẩm chế biến có phụ gia 'phos-' và đối chiếu với kế hoạch thận."
+    },
+    {
+      "id": "CVD_SAT_FAT",
+      "condition": "cardiovascular_disease",
+      "title": "Giảm Chất béo bão hòa bảo vệ mạch máu",
+      "tags": ["chất béo bão hòa", "tim mạch", "LDL"],
+      "nutrients": ["satFatG"],
+      "source_ids": ["AHA_SAT_FAT", "AHA_2026_PATTERN"],
+      "review_status": "source_checked",
+      "content": "Chất béo bão hòa (mỡ động vật, da, nội tạng, đồ chiên ngập dầu) làm tăng LDL-cholesterol và thúc đẩy xơ vữa động mạch.",
+      "reason_alternative": "AHA khuyến nghị giữ chất béo bão hòa dưới 6% tổng năng lượng ngày và thay bằng chất béo không bão hòa từ cá, hạt, dầu thực vật.",
+      "advice": "Giảm món chiên rán, thịt ba chỉ và nội tạng ở các bữa sau; ưu tiên cá, đậu phụ và chế biến luộc, hấp hoặc áp chảo ít dầu thực vật.",
+      "short_advice": "Giảm mỡ động vật, nội tạng và đồ chiên; ưu tiên cá, đậu phụ, luộc/hấp."
+    },
+    {
+      "id": "CVD_SODIUM",
+      "condition": "cardiovascular_disease",
+      "title": "Kiểm soát Natri giảm tải tim mạch",
+      "tags": ["natri", "tim mạch", "nước chấm"],
+      "nutrients": ["sodiumMg"],
+      "source_ids": ["AHA_SODIUM", "AHA_2026_PATTERN"],
+      "review_status": "source_checked",
+      "content": "Ăn thừa natri làm tăng thể tích tuần hoàn và gánh nặng cho tim; cần tính cả nước mắm, nước tương và nước dùng phở/bún.",
+      "reason_alternative": "Kiểm soát natri trong từng bữa giúp duy trì huyết áp ổn định và giảm nguy cơ biến cố tim mạch.",
+      "advice": "Chấm nhẹ tay, hạn chế húp hết nước dùng mặn và ưu tiên tạo vị bằng hành, tỏi, sả, gừng, chanh thay cho muối mắm.",
+      "short_advice": "Chấm nhẹ tay, bớt nước dùng mặn và ưu tiên gia vị thảo mộc tự nhiên.",
+      "action_at_reference": "Riêng bữa này đã chạm mốc natri tham khảo cả ngày: hãy giảm nước chấm, tránh đồ kho/muối mặn ở các bữa tiếp theo.",
+      "reference": {
+        "nutrient": "sodiumMg",
+        "limit": 2000,
+        "unit": "mg",
+        "period": "day",
+        "severity_if_reached": "caution",
+        "message": "Natri của riêng bữa này đã chạm hoặc vượt mốc tham khảo 2.000 mg/ngày cho người bệnh tim mạch.",
+        "excluded_conditions": ["kidney_disease"]
+      }
     }
   ]
 }

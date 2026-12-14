@@ -31,6 +31,15 @@
         "CKD"
       ],
       "mapping_vi": "Mã kidney_disease cần xác nhận bệnh thận mạn. Tổn thương thận cấp và ghép thận nằm ngoài phạm vi MVP."
+    },
+    {
+      "code": "CVD",
+      "label_vi": "Bệnh tim mạch",
+      "profile_codes": [
+        "cardiovascular_disease",
+        "CVD"
+      ],
+      "mapping_vi": "Áp dụng khi hồ sơ đã xác nhận bệnh tim mạch ổn định; suy tim cần hạn chế dịch theo kế hoạch riêng."
     }
   ],
   "confirmed_meal_contract": {
@@ -172,6 +181,14 @@
       "url": "https://bachmai.gov.vn/bai-viet/khuyen-cao-ve-lieu-phap-dinh-duong-cho-nguoi-mac-benh-than?id=062f64b7-ce17-4043-bd60-db884b3a550f",
       "type": "clinical_education",
       "retrieved_on": "2026-11-21"
+    },
+    {
+      "id": "AHA_SAT_FAT",
+      "organization": "American Heart Association",
+      "title": "Saturated Fat",
+      "url": "https://www.heart.org/en/healthy-living/healthy-eating/eat-smart/fats/saturated-fats",
+      "type": "clinical_education",
+      "retrieved_on": "2026-12-14"
     }
   ],
   "evidence": [
@@ -304,6 +321,21 @@
       ],
       "excerpt_vi": "Nên hạn chế các phụ gia phospho vô cơ",
       "applicability_note_vi": "Mức hấp thu phospho thay đổi theo nguồn thực phẩm. Đánh giá cá nhân cần mục tiêu chuyên gia đã xác nhận."
+    },
+    {
+      "id": "AHA_CVD_SAT_FAT",
+      "source_id": "AHA_SAT_FAT",
+      "locator": "American Heart Association Recommendation",
+      "condition_codes": [
+        "CVD"
+      ],
+      "nutrient_keys": [
+        "sat_fat_g"
+      ],
+      "summary_vi": "Hạn chế chất béo bão hòa và thay thế một phần bằng chất béo không bão hòa giúp giảm nguy cơ tim mạch. Giới hạn cụ thể áp dụng theo kế hoạch cá nhân đã xác nhận.",
+      "required_context": [],
+      "excerpt_vi": "Aim for a dietary pattern that achieves 5% to 6% of calories from saturated fat",
+      "applicability_note_vi": "Tài liệu tham khảo cho người trưởng thành có nguy cơ hoặc bệnh tim mạch ổn định."
     }
   ],
   "rules": [
@@ -621,6 +653,41 @@
           "text_vi": "Xem danh sách thành phần trên bao bì để nhận biết phụ gia có tên phosphate hoặc phosphat. Dùng nhật ký và nhãn thực phẩm khi trao đổi về kế hoạch ăn với chuyên gia.",
           "evidence_ids": [
             "BACH_MAI_CKD_PHOSPHO"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVD_SAT_FAT_DAY_PLAN",
+      "category": "medical",
+      "condition_code": "CVD",
+      "nutrient_key": "sat_fat_g",
+      "period": "day",
+      "target": {
+        "kind": "clinician_upper_limit"
+      },
+      "required_context": [],
+      "precedence": 100,
+      "severity": "warning",
+      "tags": [
+        "tim_mach",
+        "chat_beo_bao_hoa",
+        "nhat_ky_ngay"
+      ],
+      "label_vi": "Chất béo bão hòa vượt giới hạn ngày trong kế hoạch",
+      "message_vi": "Lượng chất béo bão hòa ước tính trong ngày nằm ngoài giới hạn trên của kế hoạch tim mạch đã xác nhận.",
+      "evidence_ids": [
+        "AHA_CVD_SAT_FAT"
+      ],
+      "review_status": "pending_clinical_review",
+      "medical_warning_basis_vi": "Lượng chất béo bão hòa trong nhật ký vượt giới hạn trên của kế hoạch. Món chiên rán, mỡ động vật và nội tạng có thể đóng góp nhiều chất béo bão hòa.",
+      "medical_advice": [
+        {
+          "id": "REVIEW_CVD_SAT_FAT_SOURCES",
+          "kind": "review_intake",
+          "text_vi": "Xem lại các món chiên rán, thịt nhiều mỡ và nội tạng trong ngày. Ưu tiên thay bằng cá, đậu phụ và các phương pháp chế biến luộc hoặc hấp.",
+          "evidence_ids": [
+            "AHA_CVD_SAT_FAT"
           ]
         }
       ]

@@ -6,8 +6,25 @@ def serialize(row, *, expanded=True):
     food_id = row.get("vietfood_food_id")
     food, definitions = vietfood.catalog_record(food_id)
     attributes = vietfood.food_attributes(food_id)
+    entity_type = attributes.get("entity_type") or row.get("entity_type") or "DISH"
+    is_recipe = entity_type == "RECIPE"
+    recipe = vietfood.reference_recipes().get(food_id) if is_recipe else None
+    per_serving = (
+        nutrition_service.catalog_portion(
+            {
+                "values": recipe.get("values", {}),
+                "extra_values": recipe.get("extra_values", {}),
+            },
+            definitions if expanded else {},
+            100,
+        )
+        if recipe
+        else None
+    )
     nutrition = (
-        nutrition_service.display_portion(
+        None
+        if is_recipe
+        else nutrition_service.display_portion(
             nutrition_service.catalog_portion(
                 food["nutrition"], definitions if expanded else {}, 100
             )
@@ -19,12 +36,20 @@ def serialize(row, *, expanded=True):
         "dishId": row["food_id"],
         "name": row["name"],
         "category": row.get("category"),
-        "entityType": attributes.get("entity_type") or row.get("entity_type") or "DISH",
+        "entityType": entity_type,
         "defaultPortionG": float(row["default_portion_g"])
         if row.get("default_portion_g") is not None
         else None,
-        "referencePortion": row.get("entity_type") == "RECIPE",
+        "referencePortion": is_recipe,
+        "servingLabel": (
+            recipe.get("servingLabel")
+            if recipe
+            else food["reference_serving"]["label"]
+            if food
+            else None
+        ),
         "per100g": nutrition,
+        "perServing": per_serving,
         "tastes": attributes.get("tastes", []),
         "mealTypes": attributes.get("meal_types", []),
         "allergens": [
@@ -33,9 +58,17 @@ def serialize(row, *, expanded=True):
             if status in {"contains", "possible"}
         ],
         "source": {
-            "name": row.get("source_name"),
-            "url": row.get("source_url"),
-            "recordId": food["nutrition"]["record_id"] if food else None,
+            "name": (recipe.get("sourceName") if recipe else None)
+            or row.get("source_name"),
+            "url": (recipe.get("sourceUrl") if recipe else None)
+            or row.get("source_url"),
+            "recordId": (
+                recipe.get("sourceRecord")
+                if recipe
+                else food["nutrition"]["record_id"]
+                if food
+                else None
+            ),
         },
     }
 

@@ -250,6 +250,8 @@ def build(catalog, composition_rows, dish_rows):
     for food in catalog["foods"]:
         nutrition = food["nutrition"]
         original = nutrition["values"]
+        if original["energy_kcal"] is None:
+            continue
         target = (
             known.get(nutrition["record_id"])
             if nutrition["source_id"] == "NIN_FOOD"
@@ -362,7 +364,9 @@ def main():
         "--checked-on", required=True, help="Date the feeds were retrieved"
     )
     args = parser.parse_args()
-    foods = read(ROOT / "data/food_kb.json")
+    from vietfood_kb import load_nutrition_csv
+
+    foods = load_nutrition_csv(ROOT / "data/nutrition.csv")
     composition_rows, dish_rows = read(args.composition), read(args.dishes)
     estimates = build(foods, composition_rows, dish_rows)
     display_counts = Counter()

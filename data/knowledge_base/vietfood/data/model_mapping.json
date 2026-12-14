@@ -207,9 +207,6 @@
       "candidate_food_ids": [
         "NIN_F_8020002",
         "NIN_F_8024008",
-        "NIN_F_4007002",
-        "NIN_FOOD_4004002",
-        "NIN_FOOD_4009002",
         "NIN_FOOD_8013002",
         "NIN_FOOD_8013008",
         "NIN_FOOD_8020014"
@@ -308,8 +305,9 @@
       "name_vi": "Cơm",
       "supported_output": true,
       "candidate_food_ids": [
-        "USDA_FDC_2708953",
-        "USDA_FDC_168878"
+        "USDA_FDC_168878",
+        "NIN_DISH_VPF_000006",
+        "USDA_FDC_2708953"
       ],
       "status": "requires_user_variant_selection",
       "automatic_mapping": false
@@ -363,7 +361,7 @@
         "NIN_F_3025002",
         "NIN_F_3027"
       ],
-      "status": "requires_user_variant_selection",
+      "status": "excluded_model_output",
       "automatic_mapping": false
     },
     {
@@ -385,7 +383,7 @@
       "candidate_food_ids": [
         "NIN_F_4027"
       ],
-      "status": "requires_user_variant_selection",
+      "status": "excluded_model_output",
       "automatic_mapping": false
     },
     {
@@ -498,7 +496,7 @@
       "candidate_food_ids": [
         "NIN_F_8040003"
       ],
-      "status": "requires_user_variant_selection",
+      "status": "excluded_model_output",
       "automatic_mapping": false
     },
     {
@@ -521,8 +519,6 @@
       "supported_output": true,
       "candidate_food_ids": [
         "DD2598_oc_buou_hap_sa",
-        "NIN_FOOD_7049002",
-        "NIN_FOOD_7050002",
         "NIN_FOOD_8041002",
         "NIN_FOOD_8043003",
         "NIN_FOOD_8044002",
@@ -628,7 +624,7 @@
         "NIN_F_7085002",
         "NIN_F_7018002"
       ],
-      "status": "requires_user_variant_selection",
+      "status": "excluded_model_output",
       "automatic_mapping": false
     },
     {
@@ -664,7 +660,7 @@
       "candidate_food_ids": [
         "NIN_F_8051002"
       ],
-      "status": "requires_user_variant_selection",
+      "status": "excluded_model_output",
       "automatic_mapping": false
     },
     {
@@ -731,6 +727,7 @@
       "name_vi": "Cơm chiên Dương Châu",
       "supported_output": true,
       "candidate_food_ids": [
+        "CALOBEE_com_chien_duong_chau",
         "NIN_F_15056"
       ],
       "status": "requires_user_variant_selection",

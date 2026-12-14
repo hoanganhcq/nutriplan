@@ -64,14 +64,14 @@ def totals(items, *, allow_partial=False, keys=KEYS):
 
 def catalog_portion(nutrition, definitions, grams):
     result = portion(nutrition["values"], grams, keys=CATALOG_KEYS)
+    extra_values = nutrition.get("extra_values", {})
     result["extraNutrients"] = {
         key: {
             **definition,
-            "value": round(
-                nutrition.get("extra_values", {}).get(key, 0.0) * float(grams) / 100, 4
-            ),
+            "value": round(extra_values[key] * float(grams) / 100, 4),
         }
         for key, definition in definitions.items()
+        if key in extra_values
     }
     return result
 
@@ -138,22 +138,19 @@ def calculate(items, *, include_estimates=False):
             food = catalog.get(item.get("vietfood_food_id"))
             name = food["name_vi"] if food else item.get("name")
             if item.get("reference_servings"):
-                if include_estimates:
-                    recipe = vietfood.reference_recipes()[item["vietfood_food_id"]]
-                    per_serving = recipe["values"].get(kb_key)
-                    if per_serving is None:
-                        missing_names.append(recipe["name"])
-                    else:
-                        estimated.append(
-                            {
-                                "dishName": recipe["name"],
-                                "value": per_serving
-                                * float(item["reference_servings"]),
-                                "method": "reference_recipe",
-                                "sampleCount": 1,
-                                "sourceUrl": recipe["sourceUrl"],
-                            }
+                recipe = vietfood.reference_recipes().get(item.get("vietfood_food_id"))
+                per_serving = recipe["values"].get(kb_key) if recipe else None
+                if per_serving is not None:
+                    amount = float(per_serving) * float(item["reference_servings"])
+                    amounts.append(amount)
+                    if include_estimates and amount > 0:
+                        contributors.append(
+                            {"dishName": recipe["name"], "value": amount}
                         )
+                elif include_estimates:
+                    dish_label = recipe["name"] if recipe else name
+                    if dish_label:
+                        missing_names.append(dish_label)
                 continue
             if not item.get("confirmed_weight_g"):
                 if include_estimates and name:
@@ -223,4 +220,3 @@ def calculate(items, *, include_estimates=False):
                 }
             )
     return metrics
-

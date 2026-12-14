@@ -172,6 +172,15 @@ function DishForm({ dishes, grams, button, onSubmit }) {
   const dish = dishes.find((item) => String(item.dishId) === selected);
   const info = details?.dishId === dish?.dishId ? details : dish;
   const referencePortion = Boolean(info?.referencePortion);
+  const rawGrams = grams != null && grams !== '' ? Number(grams) : null;
+  const refGrams = info?.defaultPortionG;
+  const outlierEstimate = !referencePortion && rawGrams != null && refGrams != null
+    && rawGrams > Math.max(refGrams * 2.5, refGrams + 150);
+  const defaultAmount = referencePortion
+    ? 1
+    : outlierEstimate
+      ? refGrams
+      : grams ?? refGrams ?? '';
 
   useEffect(() => {
     if (!selected || !dish) return;
@@ -207,11 +216,16 @@ function DishForm({ dishes, grams, button, onSubmit }) {
     </label>
     <label>{referencePortion ? 'Số phần theo công thức' : 'Khối lượng (g)'}
       <input name="amount" type="number" required min="0.01" max={referencePortion ? 20 : 10000} step="0.01"
-      value={weight ?? (referencePortion ? 1 : grams ?? info?.defaultPortionG ?? '')} onChange={(event) => setWeight(event.target.value)} /></label>
+      value={weight ?? defaultAmount} onChange={(event) => setWeight(event.target.value)} /></label>
     <button type="submit">{button}</button>
-    {info?.per100g && !referencePortion && <details className="dish-nutrition">
-      <summary>Thành phần dinh dưỡng trong 100 g</summary>
-      <NutritionFacts nutrition={info.per100g} />
+    {outlierEstimate && weight == null && <p className="helper" role="status">
+      Ước lượng từ ảnh ({Math.round(rawGrams)} g) cao bất thường so với khẩu phần thường gặp ({number.format(refGrams)} g) — đã đặt về mức tham chiếu để bạn kiểm tra.
+    </p>}
+    {(referencePortion ? info?.perServing : info?.per100g) && <details className="dish-nutrition">
+      <summary>{referencePortion
+        ? `Thành phần dinh dưỡng cho ${info.servingLabel || '1 phần tham chiếu'}`
+        : 'Thành phần dinh dưỡng trong 100 g'}</summary>
+      <NutritionFacts nutrition={referencePortion ? info.perServing : info.per100g} />
       {info.source?.url && <a href={info.source.url} target="_blank" rel="noreferrer">
         {info.source.name || 'Nguồn dinh dưỡng'}{info.source.recordId && ` · ${info.source.recordId}`}
       </a>}
@@ -567,8 +581,13 @@ export default function CapturePage() {
         <h2 className="capture-draft-heading" ref={!reviewPhoto ? reviewHeading : undefined} tabIndex={-1}>Gợi ý từ ảnh</h2>
         <p>Kiểm tra các vùng trùng nhau, chọn đúng món và xác nhận gram trước khi thêm.</p>
         {suggestions.length > 1 && <button type="button" onClick={() => dismiss(suggestions.map((item) => item.suggestionId))}>Bỏ các gợi ý còn lại</button>}
-        {suggestions.map((item) => <article key={item.suggestionId}>
-          <h3>{item.name}</h3>
+        {suggestions.map((item, idx) => {
+          const sameCount = suggestions.filter((s) => s.name === item.name).length;
+          const dupIndex = sameCount > 1
+            ? suggestions.slice(0, idx + 1).filter((s) => s.name === item.name).length
+            : 0;
+          return <article key={item.suggestionId}>
+          <h3>{item.name}{dupIndex > 0 ? ` (vùng ${dupIndex})` : ''}</h3>
           {item.confidence != null && <p>Điểm nhận diện: {(item.confidence * 100).toFixed(1)}% · không phải độ tin cậy của gram</p>}
           {item.grams != null && <p>Ước lượng từ ảnh {Math.round(item.grams)} g — cần kiểm tra và chỉnh lại theo khẩu phần thực tế.</p>}
           {item.dishes.length > 0
@@ -578,7 +597,7 @@ export default function CapturePage() {
           <button type="button" onClick={() => dismiss([item.suggestionId])}>
             Bỏ gợi ý
           </button>
-        </article>)}
+        </article>; })}
       </section>}
       {!confirmed && (!draftId || meal) && <section className="meal-panel">
         <h2 tabIndex={-1} ref={manualHeading}>Thêm món từ danh mục</h2>

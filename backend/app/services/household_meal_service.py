@@ -56,29 +56,73 @@ def _allowed(profile, candidate, household_allergies):
 
 def _food_score(profile, candidate):
     values = candidate["nutrition"]["values"]
+    est = (
+        nutrition_service._load_estimates()
+        .get("foods", {})
+        .get(candidate.get("vietfood_id"), {})
+    )
     portions = candidate["grams"] / 100
     conditions = profile["selected_conditions"]
+    name_l = (candidate.get("name") or "").lower()
     health = 0.0
     if (profile.get("age") or 0) >= 18:
         if conditions & {"hypertension", "cardiovascular_disease", "kidney_disease"}:
             sodium = values["sodium_mg"]
-            health += -0.8 if sodium is None else 1 / (1 + sodium * portions / 300)
+            est_na = est.get("sodium_mg", {}).get("value")
+            if sodium is not None:
+                health += 1 / (1 + sodium * portions / 300)
+            elif est_na is not None:
+                health += 0.85 / (1 + est_na * portions / 300)
+            else:
+                health += -0.4
         if "cardiovascular_disease" in conditions:
             saturated = values["sat_fat_g"]
-            health += -0.7 if saturated is None else 1 / (1 + saturated * portions / 2)
+            est_sf = est.get("sat_fat_g", {}).get("value")
+            if saturated is not None:
+                health += 1 / (1 + saturated * portions / 2)
+            elif est_sf is not None:
+                health += 0.85 / (1 + est_sf * portions / 2)
+            else:
+                health += -0.35
+            offal_or_fried = (
+                "óc ",
+                "bầu dục",
+                "gan ",
+                "lòng ",
+                "dạ dày",
+                "mề ",
+                "tim ",
+                "tai lợn",
+                "chiên",
+                "rán",
+            )
+            if any(k in name_l for k in offal_or_fried):
+                health -= 0.8
         if "diabetes" in conditions:
             added = values["added_sugar_g"]
-            health += -0.3 if added is None else 1 / (1 + added * portions / 5)
+            sugar = values["sugar_g"]
+            est_added = est.get("added_sugar_g", {}).get("value")
+            if added is not None:
+                health += 1 / (1 + added * portions / 5)
+            elif est_added is not None:
+                health += 0.9 / (1 + est_added * portions / 5)
+            elif sugar is not None:
+                health += 0.8 / (1 + sugar * portions / 8)
+            else:
+                health += -0.2
             if values["fiber_g"] is not None:
                 health += min(values["fiber_g"] * portions, 6) / 12
+            if any(k in name_l for k in ("coca", "nước mía", "bọc đường", "chè ")):
+                health -= 1.0
     taste = len(profile["selected_tastes"].intersection(candidate["tastes"]))
     return health, taste
 
 
-def _options(pool, profiles, meal_type):
+def _options(pool, profiles, meal_type, excluded_ids=frozenset()):
     def rank(candidate):
         scores = [_food_score(profile, candidate) for profile in profiles]
         return (
+            candidate["id"] in excluded_ids,
             -sum(score[0] for score in scores),
             -sum(score[1] for score in scores),
             candidate["id"],
@@ -88,7 +132,7 @@ def _options(pool, profiles, meal_type):
     if meal_type == "snack":
         return [(item,) for item in ranked[:4]]
     roles = {
-        role: [item for item in ranked if item["role"] == role][:5]
+        role: [item for item in ranked if item["role"] == role][:6]
         for role in ("whole", "staple", "protein", "vegetable")
     }
     options = [(item,) for item in roles["whole"]]
@@ -101,9 +145,11 @@ def _options(pool, profiles, meal_type):
 
     def menu_rank(option):
         scores = [rank(item) for item in option]
+        overlap = sum(1 for item in option if item["id"] in excluded_ids)
         return (
-            sum(score[0] for score in scores) / len(scores),
-            sum(score[1] for score in scores),
+            overlap,
+            sum(score[1] for score in scores) / len(scores),
+            sum(score[2] for score in scores),
             tuple(item["id"] for item in option),
         )
 
@@ -130,6 +176,7 @@ def _candidates(db, catalog, attributes, meal_type):
         result.append(
             {
                 "id": row["food_id"],
+                "vietfood_id": food_id,
                 "name": row["name"],
                 "nutrition": nutrition,
                 "grams": food["reference_serving"]["grams"],
@@ -304,15 +351,19 @@ def suggest(db, session_id, payload):
         [food for food in pool if _allowed(profile, food, household_allergies)]
         for profile in profiles
     ]
+    excluded_ids = set(getattr(payload, "exclude_dish_ids", None) or [])
     common_ids = set.intersection(*({food["id"] for food in pool} for pool in eligible))
     common = _options(
-        [food for food in pool if food["id"] in common_ids], profiles, payload.meal_type
+        [food for food in pool if food["id"] in common_ids],
+        profiles,
+        payload.meal_type,
+        excluded_ids,
     )
     if common:
         options = [[option] * len(profiles) for option in common]
     else:
         individual = [
-            _options(pool, [profile], payload.meal_type)
+            _options(pool, [profile], payload.meal_type, excluded_ids)
             for profile, pool in zip(profiles, eligible)
         ]
         options = [

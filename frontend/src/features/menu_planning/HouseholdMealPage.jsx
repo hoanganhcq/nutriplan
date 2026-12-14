@@ -29,11 +29,13 @@ export default function HouseholdMealPage() {
   const [mealType, setMealType] = useState('lunch');
   const [selected, setSelected] = useState({});
   const [result, setResult] = useState(null);
+  const [seenDishes, setSeenDishes] = useState([]);
   const people = family.data ?? [];
   const diners = people.filter((person) => Object.hasOwn(selected, person.id));
 
   function toggle(person) {
     setResult(null);
+    setSeenDishes([]);
     setSelected((previous) => {
       const next = { ...previous };
       if (Object.hasOwn(next, person.id)) delete next[person.id];
@@ -44,6 +46,7 @@ export default function HouseholdMealPage() {
 
   function changeTaste(id, taste) {
     setResult(null);
+    setSeenDishes([]);
     setSelected((previous) => ({
       ...previous,
       [id]: previous[id].includes(taste)
@@ -54,10 +57,15 @@ export default function HouseholdMealPage() {
 
   async function suggest(event) {
     event.preventDefault();
-    setResult(null);
+    const exclude = result ? seenDishes : [];
     const response = await action.run(() => service.suggestMeal(mealType,
-      diners.map((person) => ({ memberId: Number(person.id), tastes: selected[person.id] }))));
-    if (response) setResult(response);
+      diners.map((person) => ({ memberId: Number(person.id), tastes: selected[person.id] })),
+      exclude));
+    if (response) {
+      setResult(response);
+      const picked = response.members.flatMap((m) => m.items.map((i) => i.dishId));
+      setSeenDishes((prev) => [...new Set([...(result ? prev : []), ...picked])].slice(-24));
+    }
   }
 
   return <div className="page menu-page">
@@ -72,6 +80,7 @@ export default function HouseholdMealPage() {
         <label>Bữa muốn gợi ý<select value={mealType} onChange={(event) => {
           setMealType(event.target.value);
           setResult(null);
+          setSeenDishes([]);
         }}>{meals.map((meal) => <option key={meal} value={meal}>{mealLabels[meal]}</option>)}</select></label>
         <fieldset><legend>Ai sẽ ăn bữa này?</legend>
           {people.map((person) => {

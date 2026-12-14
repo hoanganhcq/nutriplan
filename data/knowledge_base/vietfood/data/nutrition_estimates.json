@@ -1,31 +1,31 @@
 {
   "basis_g": 100,
-  "checked_on": "2026-12-06",
+  "checked_on": "2026-12-14",
   "composition_rows_checked": 853,
   "dish_rows_checked": 1092,
   "estimated_values_by_nutrient": {
-    "added_sugar_g": 61,
-    "carb_g": 2,
-    "fat_g": 9,
-    "fiber_g": 16,
-    "phosphorus_mg": 1,
-    "potassium_mg": 38,
-    "sat_fat_g": 15,
-    "sodium_mg": 51,
-    "sugar_g": 14
+    "added_sugar_g": 122,
+    "carb_g": 13,
+    "fat_g": 15,
+    "fiber_g": 64,
+    "phosphorus_mg": 4,
+    "potassium_mg": 53,
+    "sat_fat_g": 31,
+    "sodium_mg": 69,
+    "sugar_g": 29
   },
   "display_coverage_by_nutrient": {
-    "added_sugar_g": 61,
-    "carb_g": 157,
-    "energy_kcal": 163,
-    "fat_g": 158,
-    "fiber_g": 149,
-    "phosphorus_mg": 156,
-    "potassium_mg": 104,
-    "protein_g": 160,
-    "sat_fat_g": 65,
-    "sodium_mg": 118,
-    "sugar_g": 54
+    "added_sugar_g": 122,
+    "carb_g": 286,
+    "energy_kcal": 309,
+    "fat_g": 291,
+    "fiber_g": 266,
+    "phosphorus_mg": 263,
+    "potassium_mg": 189,
+    "protein_g": 307,
+    "sat_fat_g": 135,
+    "sodium_mg": 227,
+    "sugar_g": 95
   },
   "sources": {
     "NIN_FOOD": "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham",
@@ -5124,6 +5124,41 @@
             "value": 0.52
           }
         ]
+      },
+      "sugar_g": {
+        "value": 7.773,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "5010",
+            "value": 7.89
+          },
+          {
+            "code": "5011",
+            "value": 6.2
+          },
+          {
+            "code": "5012",
+            "value": 8.12
+          },
+          {
+            "code": "5016",
+            "value": 8.39
+          },
+          {
+            "code": "5017",
+            "value": 5.9
+          },
+          {
+            "code": "5040",
+            "value": 8.92
+          },
+          {
+            "code": "5056",
+            "value": 8.99
+          }
+        ]
       }
     },
     "NIN_F_5048": {
@@ -5148,6 +5183,61 @@
         "method": "plain_food_assumption",
         "sourceId": "NIN_FOOD",
         "samples": []
+      },
+      "sugar_g": {
+        "value": 9.053,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "5002",
+            "value": 9.35
+          },
+          {
+            "code": "5010",
+            "value": 7.89
+          },
+          {
+            "code": "5015",
+            "value": 9.26
+          },
+          {
+            "code": "5016",
+            "value": 8.39
+          },
+          {
+            "code": "5017",
+            "value": 5.9
+          },
+          {
+            "code": "5023",
+            "value": 9.8
+          },
+          {
+            "code": "5027",
+            "value": 9.92
+          },
+          {
+            "code": "5031",
+            "value": 9.24
+          },
+          {
+            "code": "5040",
+            "value": 8.92
+          },
+          {
+            "code": "5047",
+            "value": 10.58
+          },
+          {
+            "code": "5051",
+            "value": 10.39
+          },
+          {
+            "code": "5056",
+            "value": 8.99
+          }
+        ]
       }
     },
     "NIN_F_5055": {
@@ -5382,7 +5472,7 @@
         "samples": []
       }
     },
-    "NIN_F_15004": {
+    "NIN_FOOD_15004": {
       "sodium_mg": {
         "value": 1.957,
         "method": "dish_energy_ratio_mean",
@@ -5414,7 +5504,7 @@
         ]
       }
     },
-    "NIN_F_15047": {
+    "NIN_FOOD_15047": {
       "sodium_mg": {
         "value": 1.435,
         "method": "dish_energy_ratio_mean",
@@ -5438,7 +5528,647 @@
         ]
       }
     },
-    "NIN_F_4127": {
+    "NIN_FOOD_15075": {
+      "sodium_mg": {
+        "value": 293.565,
+        "method": "dish_energy_ratio_mean",
+        "sourceId": "NIN_DISH",
+        "samples": [
+          {
+            "code": "VPF-000239",
+            "value": 293.565
+          }
+        ]
+      }
+    },
+    "NIN_FOOD_15076": {
+      "sodium_mg": {
+        "value": 327.825,
+        "method": "dish_energy_ratio_mean",
+        "sourceId": "NIN_DISH",
+        "samples": [
+          {
+            "code": "VPF-000240",
+            "value": 327.825
+          }
+        ]
+      }
+    },
+    "NIN_FOOD_15078": {
+      "sodium_mg": {
+        "value": 251.717,
+        "method": "dish_energy_ratio_mean",
+        "sourceId": "NIN_DISH",
+        "samples": [
+          {
+            "code": "HAP-213051",
+            "value": 251.717
+          }
+        ]
+      }
+    },
+    "NIN_FOOD_4001002": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "fat_g": {
+        "value": 0.196,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "4003002",
+            "value": 0.34
+          },
+          {
+            "code": "4004002",
+            "value": 0.13
+          },
+          {
+            "code": "4007002",
+            "value": 0.21
+          },
+          {
+            "code": "4009002",
+            "value": 0.13
+          },
+          {
+            "code": "4010002",
+            "value": 0.33
+          },
+          {
+            "code": "4015002",
+            "value": 0.22
+          },
+          {
+            "code": "4016002",
+            "value": 0.21
+          },
+          {
+            "code": "4021002",
+            "value": 0.23
+          },
+          {
+            "code": "4054002",
+            "value": 0.14
+          },
+          {
+            "code": "4055002",
+            "value": 0.1
+          },
+          {
+            "code": "4066002",
+            "value": 0.11
+          },
+          {
+            "code": "4072002",
+            "value": 0.31
+          },
+          {
+            "code": "4100002",
+            "value": 0.26
+          },
+          {
+            "code": "4108002",
+            "value": 0.11
+          },
+          {
+            "code": "4110002",
+            "value": 0.1
+          },
+          {
+            "code": "4134002",
+            "value": 0.21
+          },
+          {
+            "code": "4135002",
+            "value": 0.2
+          }
+        ]
+      },
+      "sugar_g": {
+        "value": 2.113,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "4010002",
+            "value": 3.89
+          },
+          {
+            "code": "4015002",
+            "value": 1.33
+          },
+          {
+            "code": "4016002",
+            "value": 1.7
+          },
+          {
+            "code": "4021002",
+            "value": 2.91
+          },
+          {
+            "code": "4098002",
+            "value": 2.03
+          },
+          {
+            "code": "4099002",
+            "value": 2.09
+          },
+          {
+            "code": "4100002",
+            "value": 2.63
+          },
+          {
+            "code": "4134002",
+            "value": 1.26
+          },
+          {
+            "code": "4135002",
+            "value": 1.18
+          }
+        ]
+      }
+    },
+    "NIN_FOOD_4004002": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "sugar_g": {
+        "value": 2.654,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "4007002",
+            "value": 4.83
+          },
+          {
+            "code": "4010002",
+            "value": 3.89
+          },
+          {
+            "code": "4011002",
+            "value": 4.25
+          },
+          {
+            "code": "4015002",
+            "value": 1.33
+          },
+          {
+            "code": "4016002",
+            "value": 1.7
+          },
+          {
+            "code": "4019002",
+            "value": 1.63
+          },
+          {
+            "code": "4021002",
+            "value": 2.91
+          },
+          {
+            "code": "4036002",
+            "value": 4.54
+          },
+          {
+            "code": "4096002",
+            "value": 2.89
+          },
+          {
+            "code": "4098002",
+            "value": 2.03
+          },
+          {
+            "code": "4099002",
+            "value": 2.09
+          },
+          {
+            "code": "4100002",
+            "value": 2.63
+          },
+          {
+            "code": "4134002",
+            "value": 1.26
+          },
+          {
+            "code": "4135002",
+            "value": 1.18
+          }
+        ]
+      }
+    },
+    "NIN_FOOD_4009002": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "sat_fat_g": {
+        "value": 0.04,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "4001002",
+            "value": 0
+          },
+          {
+            "code": "4003002",
+            "value": 0.06
+          },
+          {
+            "code": "4004002",
+            "value": 0.04
+          },
+          {
+            "code": "4007002",
+            "value": 0.04
+          },
+          {
+            "code": "4010002",
+            "value": 0.02
+          },
+          {
+            "code": "4011002",
+            "value": 0.04
+          },
+          {
+            "code": "4015002",
+            "value": 0.03
+          },
+          {
+            "code": "4016002",
+            "value": 0.01
+          },
+          {
+            "code": "4019002",
+            "value": 0.04
+          },
+          {
+            "code": "4021002",
+            "value": 0.03
+          },
+          {
+            "code": "4030002",
+            "value": 0.11
+          },
+          {
+            "code": "4036002",
+            "value": 0.05
+          },
+          {
+            "code": "4054002",
+            "value": 0.02
+          },
+          {
+            "code": "4072002",
+            "value": 0.09
+          },
+          {
+            "code": "4076002",
+            "value": 0.07
+          },
+          {
+            "code": "4083002",
+            "value": 0.06
+          },
+          {
+            "code": "4096002",
+            "value": 0.01
+          },
+          {
+            "code": "4098002",
+            "value": 0.03
+          },
+          {
+            "code": "4099002",
+            "value": 0.03
+          },
+          {
+            "code": "4100002",
+            "value": 0.04
+          },
+          {
+            "code": "4134002",
+            "value": 0.03
+          },
+          {
+            "code": "4135002",
+            "value": 0.03
+          }
+        ]
+      },
+      "sugar_g": {
+        "value": 2.654,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "4007002",
+            "value": 4.83
+          },
+          {
+            "code": "4010002",
+            "value": 3.89
+          },
+          {
+            "code": "4011002",
+            "value": 4.25
+          },
+          {
+            "code": "4015002",
+            "value": 1.33
+          },
+          {
+            "code": "4016002",
+            "value": 1.7
+          },
+          {
+            "code": "4019002",
+            "value": 1.63
+          },
+          {
+            "code": "4021002",
+            "value": 2.91
+          },
+          {
+            "code": "4036002",
+            "value": 4.54
+          },
+          {
+            "code": "4096002",
+            "value": 2.89
+          },
+          {
+            "code": "4098002",
+            "value": 2.03
+          },
+          {
+            "code": "4099002",
+            "value": 2.09
+          },
+          {
+            "code": "4100002",
+            "value": 2.63
+          },
+          {
+            "code": "4134002",
+            "value": 1.26
+          },
+          {
+            "code": "4135002",
+            "value": 1.18
+          }
+        ]
+      },
+      "sodium_mg": {
+        "value": 28.22,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "4001002",
+            "value": 2.15
+          },
+          {
+            "code": "4002002",
+            "value": 13.4
+          },
+          {
+            "code": "4003002",
+            "value": 9.44
+          },
+          {
+            "code": "4004002",
+            "value": 2.53
+          },
+          {
+            "code": "4007002",
+            "value": 55.32
+          },
+          {
+            "code": "4010002",
+            "value": 30.76
+          },
+          {
+            "code": "4011002",
+            "value": 29.35
+          },
+          {
+            "code": "4015002",
+            "value": 28.09
+          },
+          {
+            "code": "4016002",
+            "value": 30.43
+          },
+          {
+            "code": "4019002",
+            "value": 10.83
+          },
+          {
+            "code": "4021002",
+            "value": 11.63
+          },
+          {
+            "code": "4029002",
+            "value": 102.9
+          },
+          {
+            "code": "4030002",
+            "value": 5.09
+          },
+          {
+            "code": "4036002",
+            "value": 25.3
+          },
+          {
+            "code": "4054002",
+            "value": 4.17
+          },
+          {
+            "code": "4055002",
+            "value": 5.05
+          },
+          {
+            "code": "4066002",
+            "value": 18.12
+          },
+          {
+            "code": "4072002",
+            "value": 20.41
+          },
+          {
+            "code": "4073002",
+            "value": 56.94
+          },
+          {
+            "code": "4076002",
+            "value": 19.4
+          },
+          {
+            "code": "4080002",
+            "value": 38.27
+          },
+          {
+            "code": "4083002",
+            "value": 38.16
+          },
+          {
+            "code": "4096002",
+            "value": 58.67
+          },
+          {
+            "code": "4098002",
+            "value": 2.2
+          },
+          {
+            "code": "4099002",
+            "value": 17.39
+          },
+          {
+            "code": "4100002",
+            "value": 20
+          },
+          {
+            "code": "4134002",
+            "value": 69.15
+          },
+          {
+            "code": "4135002",
+            "value": 65
+          }
+        ]
+      },
+      "potassium_mg": {
+        "value": 292.609,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "4001002",
+            "value": 161.29
+          },
+          {
+            "code": "4002002",
+            "value": 157.69
+          },
+          {
+            "code": "4003002",
+            "value": 391.57
+          },
+          {
+            "code": "4004002",
+            "value": 291.14
+          },
+          {
+            "code": "4007002",
+            "value": 282.45
+          },
+          {
+            "code": "4010002",
+            "value": 205.98
+          },
+          {
+            "code": "4011002",
+            "value": 264.13
+          },
+          {
+            "code": "4015002",
+            "value": 224.72
+          },
+          {
+            "code": "4016002",
+            "value": 234.89
+          },
+          {
+            "code": "4019002",
+            "value": 213.33
+          },
+          {
+            "code": "4021002",
+            "value": 281.4
+          },
+          {
+            "code": "4029002",
+            "value": 272.58
+          },
+          {
+            "code": "4030002",
+            "value": 198.24
+          },
+          {
+            "code": "4036002",
+            "value": 180.23
+          },
+          {
+            "code": "4054002",
+            "value": 193.06
+          },
+          {
+            "code": "4055002",
+            "value": 298.99
+          },
+          {
+            "code": "4066002",
+            "value": 410.59
+          },
+          {
+            "code": "4072002",
+            "value": 623.47
+          },
+          {
+            "code": "4073002",
+            "value": 485.2
+          },
+          {
+            "code": "4076002",
+            "value": 508.18
+          },
+          {
+            "code": "4080002",
+            "value": 398.78
+          },
+          {
+            "code": "4083002",
+            "value": 337.24
+          },
+          {
+            "code": "4096002",
+            "value": 356.11
+          },
+          {
+            "code": "4098002",
+            "value": 137.36
+          },
+          {
+            "code": "4099002",
+            "value": 303.48
+          },
+          {
+            "code": "4100002",
+            "value": 260.87
+          },
+          {
+            "code": "4134002",
+            "value": 268.09
+          },
+          {
+            "code": "4135002",
+            "value": 252
+          }
+        ]
+      }
+    },
+    "NIN_FOOD_4011002": {
       "added_sugar_g": {
         "value": 0,
         "method": "plain_food_assumption",
@@ -5446,7 +6176,7 @@
         "samples": []
       }
     },
-    "NIN_F_4128": {
+    "NIN_FOOD_4019002": {
       "added_sugar_g": {
         "value": 0,
         "method": "plain_food_assumption",
@@ -5454,7 +6184,2499 @@
         "samples": []
       }
     },
-    "NIN_F_4129": {
+    "NIN_FOOD_4020002": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "sat_fat_g": {
+        "value": 0.053,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "4003002",
+            "value": 0.06
+          },
+          {
+            "code": "4004002",
+            "value": 0.04
+          },
+          {
+            "code": "4007002",
+            "value": 0.04
+          },
+          {
+            "code": "4010002",
+            "value": 0.02
+          },
+          {
+            "code": "4011002",
+            "value": 0.04
+          },
+          {
+            "code": "4015002",
+            "value": 0.03
+          },
+          {
+            "code": "4016002",
+            "value": 0.01
+          },
+          {
+            "code": "4019002",
+            "value": 0.04
+          },
+          {
+            "code": "4021002",
+            "value": 0.03
+          },
+          {
+            "code": "4030002",
+            "value": 0.11
+          },
+          {
+            "code": "4036002",
+            "value": 0.05
+          },
+          {
+            "code": "4054002",
+            "value": 0.02
+          },
+          {
+            "code": "4066002",
+            "value": 0.22
+          },
+          {
+            "code": "4072002",
+            "value": 0.09
+          },
+          {
+            "code": "4076002",
+            "value": 0.07
+          },
+          {
+            "code": "4083002",
+            "value": 0.06
+          },
+          {
+            "code": "4096002",
+            "value": 0.01
+          },
+          {
+            "code": "4099002",
+            "value": 0.03
+          },
+          {
+            "code": "4100002",
+            "value": 0.04
+          }
+        ]
+      },
+      "sugar_g": {
+        "value": 2.972,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "4007002",
+            "value": 4.83
+          },
+          {
+            "code": "4010002",
+            "value": 3.89
+          },
+          {
+            "code": "4011002",
+            "value": 4.25
+          },
+          {
+            "code": "4015002",
+            "value": 1.33
+          },
+          {
+            "code": "4016002",
+            "value": 1.7
+          },
+          {
+            "code": "4019002",
+            "value": 1.63
+          },
+          {
+            "code": "4021002",
+            "value": 2.91
+          },
+          {
+            "code": "4036002",
+            "value": 4.54
+          },
+          {
+            "code": "4096002",
+            "value": 2.89
+          },
+          {
+            "code": "4099002",
+            "value": 2.09
+          },
+          {
+            "code": "4100002",
+            "value": 2.63
+          }
+        ]
+      },
+      "sodium_mg": {
+        "value": 28.33,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "4003002",
+            "value": 9.44
+          },
+          {
+            "code": "4004002",
+            "value": 2.53
+          },
+          {
+            "code": "4007002",
+            "value": 55.32
+          },
+          {
+            "code": "4010002",
+            "value": 30.76
+          },
+          {
+            "code": "4011002",
+            "value": 29.35
+          },
+          {
+            "code": "4015002",
+            "value": 28.09
+          },
+          {
+            "code": "4016002",
+            "value": 30.43
+          },
+          {
+            "code": "4019002",
+            "value": 10.83
+          },
+          {
+            "code": "4021002",
+            "value": 11.63
+          },
+          {
+            "code": "4029002",
+            "value": 102.9
+          },
+          {
+            "code": "4030002",
+            "value": 5.09
+          },
+          {
+            "code": "4036002",
+            "value": 25.3
+          },
+          {
+            "code": "4054002",
+            "value": 4.17
+          },
+          {
+            "code": "4066002",
+            "value": 18.12
+          },
+          {
+            "code": "4072002",
+            "value": 20.41
+          },
+          {
+            "code": "4073002",
+            "value": 56.94
+          },
+          {
+            "code": "4076002",
+            "value": 19.4
+          },
+          {
+            "code": "4083002",
+            "value": 38.16
+          },
+          {
+            "code": "4096002",
+            "value": 58.67
+          },
+          {
+            "code": "4099002",
+            "value": 17.39
+          },
+          {
+            "code": "4100002",
+            "value": 20
+          }
+        ]
+      },
+      "potassium_mg": {
+        "value": 310.422,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "4003002",
+            "value": 391.57
+          },
+          {
+            "code": "4004002",
+            "value": 291.14
+          },
+          {
+            "code": "4007002",
+            "value": 282.45
+          },
+          {
+            "code": "4010002",
+            "value": 205.98
+          },
+          {
+            "code": "4011002",
+            "value": 264.13
+          },
+          {
+            "code": "4015002",
+            "value": 224.72
+          },
+          {
+            "code": "4016002",
+            "value": 234.89
+          },
+          {
+            "code": "4019002",
+            "value": 213.33
+          },
+          {
+            "code": "4021002",
+            "value": 281.4
+          },
+          {
+            "code": "4029002",
+            "value": 272.58
+          },
+          {
+            "code": "4030002",
+            "value": 198.24
+          },
+          {
+            "code": "4036002",
+            "value": 180.23
+          },
+          {
+            "code": "4054002",
+            "value": 193.06
+          },
+          {
+            "code": "4066002",
+            "value": 410.59
+          },
+          {
+            "code": "4072002",
+            "value": 623.47
+          },
+          {
+            "code": "4073002",
+            "value": 485.2
+          },
+          {
+            "code": "4076002",
+            "value": 508.18
+          },
+          {
+            "code": "4083002",
+            "value": 337.24
+          },
+          {
+            "code": "4096002",
+            "value": 356.11
+          },
+          {
+            "code": "4099002",
+            "value": 303.48
+          },
+          {
+            "code": "4100002",
+            "value": 260.87
+          }
+        ]
+      }
+    },
+    "NIN_FOOD_4030002": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "sugar_g": {
+        "value": 3.099,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "4007002",
+            "value": 4.83
+          },
+          {
+            "code": "4010002",
+            "value": 3.89
+          },
+          {
+            "code": "4011002",
+            "value": 4.25
+          },
+          {
+            "code": "4015002",
+            "value": 1.33
+          },
+          {
+            "code": "4019002",
+            "value": 1.63
+          },
+          {
+            "code": "4021002",
+            "value": 2.91
+          },
+          {
+            "code": "4036002",
+            "value": 4.54
+          },
+          {
+            "code": "4096002",
+            "value": 2.89
+          },
+          {
+            "code": "4099002",
+            "value": 2.09
+          },
+          {
+            "code": "4100002",
+            "value": 2.63
+          }
+        ]
+      }
+    },
+    "NIN_FOOD_4054002": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "sugar_g": {
+        "value": 2.532,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "4007002",
+            "value": 4.83
+          },
+          {
+            "code": "4010002",
+            "value": 3.89
+          },
+          {
+            "code": "4015002",
+            "value": 1.33
+          },
+          {
+            "code": "4016002",
+            "value": 1.7
+          },
+          {
+            "code": "4019002",
+            "value": 1.63
+          },
+          {
+            "code": "4021002",
+            "value": 2.91
+          },
+          {
+            "code": "4036002",
+            "value": 4.54
+          },
+          {
+            "code": "4096002",
+            "value": 2.89
+          },
+          {
+            "code": "4098002",
+            "value": 2.03
+          },
+          {
+            "code": "4099002",
+            "value": 2.09
+          },
+          {
+            "code": "4100002",
+            "value": 2.63
+          },
+          {
+            "code": "4134002",
+            "value": 1.26
+          },
+          {
+            "code": "4135002",
+            "value": 1.18
+          }
+        ]
+      }
+    },
+    "NIN_FOOD_4066002": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "sat_fat_g": {
+        "value": 0.037,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "4001002",
+            "value": 0
+          },
+          {
+            "code": "4003002",
+            "value": 0.06
+          },
+          {
+            "code": "4004002",
+            "value": 0.04
+          },
+          {
+            "code": "4007002",
+            "value": 0.04
+          },
+          {
+            "code": "4010002",
+            "value": 0.02
+          },
+          {
+            "code": "4011002",
+            "value": 0.04
+          },
+          {
+            "code": "4015002",
+            "value": 0.03
+          },
+          {
+            "code": "4016002",
+            "value": 0.01
+          },
+          {
+            "code": "4019002",
+            "value": 0.04
+          },
+          {
+            "code": "4021002",
+            "value": 0.03
+          },
+          {
+            "code": "4036002",
+            "value": 0.05
+          },
+          {
+            "code": "4054002",
+            "value": 0.02
+          },
+          {
+            "code": "4072002",
+            "value": 0.09
+          },
+          {
+            "code": "4076002",
+            "value": 0.07
+          },
+          {
+            "code": "4083002",
+            "value": 0.06
+          },
+          {
+            "code": "4096002",
+            "value": 0.01
+          },
+          {
+            "code": "4098002",
+            "value": 0.03
+          },
+          {
+            "code": "4099002",
+            "value": 0.03
+          },
+          {
+            "code": "4100002",
+            "value": 0.04
+          },
+          {
+            "code": "4134002",
+            "value": 0.03
+          },
+          {
+            "code": "4135002",
+            "value": 0.03
+          }
+        ]
+      },
+      "sugar_g": {
+        "value": 1.965,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "4015002",
+            "value": 1.33
+          },
+          {
+            "code": "4016002",
+            "value": 1.7
+          },
+          {
+            "code": "4019002",
+            "value": 1.63
+          },
+          {
+            "code": "4021002",
+            "value": 2.91
+          },
+          {
+            "code": "4096002",
+            "value": 2.89
+          },
+          {
+            "code": "4098002",
+            "value": 2.03
+          },
+          {
+            "code": "4099002",
+            "value": 2.09
+          },
+          {
+            "code": "4100002",
+            "value": 2.63
+          },
+          {
+            "code": "4134002",
+            "value": 1.26
+          },
+          {
+            "code": "4135002",
+            "value": 1.18
+          }
+        ]
+      }
+    },
+    "NIN_FOOD_4072002": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "sugar_g": {
+        "value": 1.965,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "4015002",
+            "value": 1.33
+          },
+          {
+            "code": "4016002",
+            "value": 1.7
+          },
+          {
+            "code": "4019002",
+            "value": 1.63
+          },
+          {
+            "code": "4021002",
+            "value": 2.91
+          },
+          {
+            "code": "4096002",
+            "value": 2.89
+          },
+          {
+            "code": "4098002",
+            "value": 2.03
+          },
+          {
+            "code": "4099002",
+            "value": 2.09
+          },
+          {
+            "code": "4100002",
+            "value": 2.63
+          },
+          {
+            "code": "4134002",
+            "value": 1.26
+          },
+          {
+            "code": "4135002",
+            "value": 1.18
+          }
+        ]
+      }
+    },
+    "NIN_FOOD_4073002": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "sat_fat_g": {
+        "value": 0.052,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "4003002",
+            "value": 0.06
+          },
+          {
+            "code": "4004002",
+            "value": 0.04
+          },
+          {
+            "code": "4007002",
+            "value": 0.04
+          },
+          {
+            "code": "4010002",
+            "value": 0.02
+          },
+          {
+            "code": "4011002",
+            "value": 0.04
+          },
+          {
+            "code": "4015002",
+            "value": 0.03
+          },
+          {
+            "code": "4016002",
+            "value": 0.01
+          },
+          {
+            "code": "4019002",
+            "value": 0.04
+          },
+          {
+            "code": "4021002",
+            "value": 0.03
+          },
+          {
+            "code": "4030002",
+            "value": 0.11
+          },
+          {
+            "code": "4036002",
+            "value": 0.05
+          },
+          {
+            "code": "4054002",
+            "value": 0.02
+          },
+          {
+            "code": "4066002",
+            "value": 0.22
+          },
+          {
+            "code": "4072002",
+            "value": 0.09
+          },
+          {
+            "code": "4076002",
+            "value": 0.07
+          },
+          {
+            "code": "4083002",
+            "value": 0.06
+          },
+          {
+            "code": "4096002",
+            "value": 0.01
+          },
+          {
+            "code": "4098002",
+            "value": 0.03
+          },
+          {
+            "code": "4099002",
+            "value": 0.03
+          },
+          {
+            "code": "4100002",
+            "value": 0.04
+          }
+        ]
+      },
+      "sugar_g": {
+        "value": 2.893,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "4007002",
+            "value": 4.83
+          },
+          {
+            "code": "4010002",
+            "value": 3.89
+          },
+          {
+            "code": "4011002",
+            "value": 4.25
+          },
+          {
+            "code": "4015002",
+            "value": 1.33
+          },
+          {
+            "code": "4016002",
+            "value": 1.7
+          },
+          {
+            "code": "4019002",
+            "value": 1.63
+          },
+          {
+            "code": "4021002",
+            "value": 2.91
+          },
+          {
+            "code": "4036002",
+            "value": 4.54
+          },
+          {
+            "code": "4096002",
+            "value": 2.89
+          },
+          {
+            "code": "4098002",
+            "value": 2.03
+          },
+          {
+            "code": "4099002",
+            "value": 2.09
+          },
+          {
+            "code": "4100002",
+            "value": 2.63
+          }
+        ]
+      }
+    },
+    "NIN_FOOD_4074002": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "sat_fat_g": {
+        "value": 0.052,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "4003002",
+            "value": 0.06
+          },
+          {
+            "code": "4004002",
+            "value": 0.04
+          },
+          {
+            "code": "4007002",
+            "value": 0.04
+          },
+          {
+            "code": "4010002",
+            "value": 0.02
+          },
+          {
+            "code": "4011002",
+            "value": 0.04
+          },
+          {
+            "code": "4015002",
+            "value": 0.03
+          },
+          {
+            "code": "4016002",
+            "value": 0.01
+          },
+          {
+            "code": "4019002",
+            "value": 0.04
+          },
+          {
+            "code": "4021002",
+            "value": 0.03
+          },
+          {
+            "code": "4030002",
+            "value": 0.11
+          },
+          {
+            "code": "4036002",
+            "value": 0.05
+          },
+          {
+            "code": "4054002",
+            "value": 0.02
+          },
+          {
+            "code": "4066002",
+            "value": 0.22
+          },
+          {
+            "code": "4072002",
+            "value": 0.09
+          },
+          {
+            "code": "4076002",
+            "value": 0.07
+          },
+          {
+            "code": "4083002",
+            "value": 0.06
+          },
+          {
+            "code": "4096002",
+            "value": 0.01
+          },
+          {
+            "code": "4098002",
+            "value": 0.03
+          },
+          {
+            "code": "4099002",
+            "value": 0.03
+          },
+          {
+            "code": "4100002",
+            "value": 0.04
+          }
+        ]
+      },
+      "sugar_g": {
+        "value": 2.893,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "4007002",
+            "value": 4.83
+          },
+          {
+            "code": "4010002",
+            "value": 3.89
+          },
+          {
+            "code": "4011002",
+            "value": 4.25
+          },
+          {
+            "code": "4015002",
+            "value": 1.33
+          },
+          {
+            "code": "4016002",
+            "value": 1.7
+          },
+          {
+            "code": "4019002",
+            "value": 1.63
+          },
+          {
+            "code": "4021002",
+            "value": 2.91
+          },
+          {
+            "code": "4036002",
+            "value": 4.54
+          },
+          {
+            "code": "4096002",
+            "value": 2.89
+          },
+          {
+            "code": "4098002",
+            "value": 2.03
+          },
+          {
+            "code": "4099002",
+            "value": 2.09
+          },
+          {
+            "code": "4100002",
+            "value": 2.63
+          }
+        ]
+      },
+      "sodium_mg": {
+        "value": 26.685,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "4003002",
+            "value": 9.44
+          },
+          {
+            "code": "4004002",
+            "value": 2.53
+          },
+          {
+            "code": "4007002",
+            "value": 55.32
+          },
+          {
+            "code": "4010002",
+            "value": 30.76
+          },
+          {
+            "code": "4011002",
+            "value": 29.35
+          },
+          {
+            "code": "4015002",
+            "value": 28.09
+          },
+          {
+            "code": "4016002",
+            "value": 30.43
+          },
+          {
+            "code": "4019002",
+            "value": 10.83
+          },
+          {
+            "code": "4021002",
+            "value": 11.63
+          },
+          {
+            "code": "4029002",
+            "value": 102.9
+          },
+          {
+            "code": "4030002",
+            "value": 5.09
+          },
+          {
+            "code": "4036002",
+            "value": 25.3
+          },
+          {
+            "code": "4054002",
+            "value": 4.17
+          },
+          {
+            "code": "4055002",
+            "value": 5.05
+          },
+          {
+            "code": "4066002",
+            "value": 18.12
+          },
+          {
+            "code": "4072002",
+            "value": 20.41
+          },
+          {
+            "code": "4073002",
+            "value": 56.94
+          },
+          {
+            "code": "4076002",
+            "value": 19.4
+          },
+          {
+            "code": "4080002",
+            "value": 38.27
+          },
+          {
+            "code": "4083002",
+            "value": 38.16
+          },
+          {
+            "code": "4096002",
+            "value": 58.67
+          },
+          {
+            "code": "4098002",
+            "value": 2.2
+          },
+          {
+            "code": "4099002",
+            "value": 17.39
+          },
+          {
+            "code": "4100002",
+            "value": 20
+          }
+        ]
+      },
+      "potassium_mg": {
+        "value": 306.416,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "4003002",
+            "value": 391.57
+          },
+          {
+            "code": "4004002",
+            "value": 291.14
+          },
+          {
+            "code": "4007002",
+            "value": 282.45
+          },
+          {
+            "code": "4010002",
+            "value": 205.98
+          },
+          {
+            "code": "4011002",
+            "value": 264.13
+          },
+          {
+            "code": "4015002",
+            "value": 224.72
+          },
+          {
+            "code": "4016002",
+            "value": 234.89
+          },
+          {
+            "code": "4019002",
+            "value": 213.33
+          },
+          {
+            "code": "4021002",
+            "value": 281.4
+          },
+          {
+            "code": "4029002",
+            "value": 272.58
+          },
+          {
+            "code": "4030002",
+            "value": 198.24
+          },
+          {
+            "code": "4036002",
+            "value": 180.23
+          },
+          {
+            "code": "4054002",
+            "value": 193.06
+          },
+          {
+            "code": "4055002",
+            "value": 298.99
+          },
+          {
+            "code": "4066002",
+            "value": 410.59
+          },
+          {
+            "code": "4072002",
+            "value": 623.47
+          },
+          {
+            "code": "4073002",
+            "value": 485.2
+          },
+          {
+            "code": "4076002",
+            "value": 508.18
+          },
+          {
+            "code": "4080002",
+            "value": 398.78
+          },
+          {
+            "code": "4083002",
+            "value": 337.24
+          },
+          {
+            "code": "4096002",
+            "value": 356.11
+          },
+          {
+            "code": "4098002",
+            "value": 137.36
+          },
+          {
+            "code": "4099002",
+            "value": 303.48
+          },
+          {
+            "code": "4100002",
+            "value": 260.87
+          }
+        ]
+      }
+    },
+    "NIN_FOOD_4076002": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "fat_g": {
+        "value": 0.209,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "4003002",
+            "value": 0.34
+          },
+          {
+            "code": "4004002",
+            "value": 0.13
+          },
+          {
+            "code": "4007002",
+            "value": 0.21
+          },
+          {
+            "code": "4009002",
+            "value": 0.13
+          },
+          {
+            "code": "4010002",
+            "value": 0.33
+          },
+          {
+            "code": "4011002",
+            "value": 0.22
+          },
+          {
+            "code": "4015002",
+            "value": 0.22
+          },
+          {
+            "code": "4016002",
+            "value": 0.21
+          },
+          {
+            "code": "4019002",
+            "value": 0.08
+          },
+          {
+            "code": "4020002",
+            "value": 0.23
+          },
+          {
+            "code": "4021002",
+            "value": 0.23
+          },
+          {
+            "code": "4030002",
+            "value": 0.2
+          },
+          {
+            "code": "4036002",
+            "value": 0.22
+          },
+          {
+            "code": "4054002",
+            "value": 0.14
+          },
+          {
+            "code": "4055002",
+            "value": 0.1
+          },
+          {
+            "code": "4066002",
+            "value": 0.11
+          },
+          {
+            "code": "4072002",
+            "value": 0.31
+          },
+          {
+            "code": "4073002",
+            "value": 0.31
+          },
+          {
+            "code": "4074002",
+            "value": 0.41
+          },
+          {
+            "code": "4100002",
+            "value": 0.26
+          },
+          {
+            "code": "4108002",
+            "value": 0.11
+          },
+          {
+            "code": "4110002",
+            "value": 0.1
+          },
+          {
+            "code": "4134002",
+            "value": 0.21
+          },
+          {
+            "code": "4135002",
+            "value": 0.2
+          }
+        ]
+      },
+      "sugar_g": {
+        "value": 2.316,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "4010002",
+            "value": 3.89
+          },
+          {
+            "code": "4011002",
+            "value": 4.25
+          },
+          {
+            "code": "4015002",
+            "value": 1.33
+          },
+          {
+            "code": "4016002",
+            "value": 1.7
+          },
+          {
+            "code": "4019002",
+            "value": 1.63
+          },
+          {
+            "code": "4021002",
+            "value": 2.91
+          },
+          {
+            "code": "4096002",
+            "value": 2.89
+          },
+          {
+            "code": "4098002",
+            "value": 2.03
+          },
+          {
+            "code": "4099002",
+            "value": 2.09
+          },
+          {
+            "code": "4100002",
+            "value": 2.63
+          },
+          {
+            "code": "4134002",
+            "value": 1.26
+          },
+          {
+            "code": "4135002",
+            "value": 1.18
+          }
+        ]
+      }
+    },
+    "NIN_FOOD_4096002": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "fat_g": {
+        "value": 0.22,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "4003002",
+            "value": 0.34
+          },
+          {
+            "code": "4004002",
+            "value": 0.13
+          },
+          {
+            "code": "4007002",
+            "value": 0.21
+          },
+          {
+            "code": "4009002",
+            "value": 0.13
+          },
+          {
+            "code": "4010002",
+            "value": 0.33
+          },
+          {
+            "code": "4011002",
+            "value": 0.22
+          },
+          {
+            "code": "4015002",
+            "value": 0.22
+          },
+          {
+            "code": "4016002",
+            "value": 0.21
+          },
+          {
+            "code": "4019002",
+            "value": 0.08
+          },
+          {
+            "code": "4020002",
+            "value": 0.23
+          },
+          {
+            "code": "4021002",
+            "value": 0.23
+          },
+          {
+            "code": "4029002",
+            "value": 0.22
+          },
+          {
+            "code": "4030002",
+            "value": 0.2
+          },
+          {
+            "code": "4036002",
+            "value": 0.22
+          },
+          {
+            "code": "4054002",
+            "value": 0.14
+          },
+          {
+            "code": "4055002",
+            "value": 0.1
+          },
+          {
+            "code": "4066002",
+            "value": 0.11
+          },
+          {
+            "code": "4072002",
+            "value": 0.31
+          },
+          {
+            "code": "4073002",
+            "value": 0.31
+          },
+          {
+            "code": "4074002",
+            "value": 0.41
+          },
+          {
+            "code": "4100002",
+            "value": 0.26
+          }
+        ]
+      }
+    },
+    "NIN_FOOD_4098002": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "fat_g": {
+        "value": 0.214,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "4003002",
+            "value": 0.34
+          },
+          {
+            "code": "4004002",
+            "value": 0.13
+          },
+          {
+            "code": "4007002",
+            "value": 0.21
+          },
+          {
+            "code": "4009002",
+            "value": 0.13
+          },
+          {
+            "code": "4010002",
+            "value": 0.33
+          },
+          {
+            "code": "4015002",
+            "value": 0.22
+          },
+          {
+            "code": "4016002",
+            "value": 0.21
+          },
+          {
+            "code": "4021002",
+            "value": 0.23
+          },
+          {
+            "code": "4036002",
+            "value": 0.22
+          },
+          {
+            "code": "4054002",
+            "value": 0.14
+          },
+          {
+            "code": "4055002",
+            "value": 0.1
+          },
+          {
+            "code": "4066002",
+            "value": 0.11
+          },
+          {
+            "code": "4072002",
+            "value": 0.31
+          },
+          {
+            "code": "4073002",
+            "value": 0.31
+          },
+          {
+            "code": "4074002",
+            "value": 0.41
+          },
+          {
+            "code": "4100002",
+            "value": 0.26
+          },
+          {
+            "code": "4108002",
+            "value": 0.11
+          },
+          {
+            "code": "4110002",
+            "value": 0.1
+          },
+          {
+            "code": "4134002",
+            "value": 0.21
+          },
+          {
+            "code": "4135002",
+            "value": 0.2
+          }
+        ]
+      }
+    },
+    "NIN_FOOD_4099002": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "fat_g": {
+        "value": 0.209,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "4003002",
+            "value": 0.34
+          },
+          {
+            "code": "4004002",
+            "value": 0.13
+          },
+          {
+            "code": "4007002",
+            "value": 0.21
+          },
+          {
+            "code": "4009002",
+            "value": 0.13
+          },
+          {
+            "code": "4010002",
+            "value": 0.33
+          },
+          {
+            "code": "4011002",
+            "value": 0.22
+          },
+          {
+            "code": "4015002",
+            "value": 0.22
+          },
+          {
+            "code": "4016002",
+            "value": 0.21
+          },
+          {
+            "code": "4019002",
+            "value": 0.08
+          },
+          {
+            "code": "4020002",
+            "value": 0.23
+          },
+          {
+            "code": "4021002",
+            "value": 0.23
+          },
+          {
+            "code": "4030002",
+            "value": 0.2
+          },
+          {
+            "code": "4036002",
+            "value": 0.22
+          },
+          {
+            "code": "4054002",
+            "value": 0.14
+          },
+          {
+            "code": "4055002",
+            "value": 0.1
+          },
+          {
+            "code": "4066002",
+            "value": 0.11
+          },
+          {
+            "code": "4072002",
+            "value": 0.31
+          },
+          {
+            "code": "4073002",
+            "value": 0.31
+          },
+          {
+            "code": "4074002",
+            "value": 0.41
+          },
+          {
+            "code": "4100002",
+            "value": 0.26
+          },
+          {
+            "code": "4108002",
+            "value": 0.11
+          },
+          {
+            "code": "4110002",
+            "value": 0.1
+          },
+          {
+            "code": "4134002",
+            "value": 0.21
+          },
+          {
+            "code": "4135002",
+            "value": 0.2
+          }
+        ]
+      }
+    },
+    "NIN_FOOD_4109002": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "fat_g": {
+        "value": 0.187,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "4003002",
+            "value": 0.34
+          },
+          {
+            "code": "4004002",
+            "value": 0.13
+          },
+          {
+            "code": "4009002",
+            "value": 0.13
+          },
+          {
+            "code": "4015002",
+            "value": 0.22
+          },
+          {
+            "code": "4016002",
+            "value": 0.21
+          },
+          {
+            "code": "4021002",
+            "value": 0.23
+          },
+          {
+            "code": "4054002",
+            "value": 0.14
+          },
+          {
+            "code": "4055002",
+            "value": 0.1
+          },
+          {
+            "code": "4066002",
+            "value": 0.11
+          },
+          {
+            "code": "4072002",
+            "value": 0.31
+          },
+          {
+            "code": "4100002",
+            "value": 0.26
+          },
+          {
+            "code": "4108002",
+            "value": 0.11
+          },
+          {
+            "code": "4110002",
+            "value": 0.1
+          },
+          {
+            "code": "4134002",
+            "value": 0.21
+          },
+          {
+            "code": "4135002",
+            "value": 0.2
+          }
+        ]
+      },
+      "sat_fat_g": {
+        "value": 0.049,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "4001002",
+            "value": 0
+          },
+          {
+            "code": "4003002",
+            "value": 0.06
+          },
+          {
+            "code": "4004002",
+            "value": 0.04
+          },
+          {
+            "code": "4015002",
+            "value": 0.03
+          },
+          {
+            "code": "4016002",
+            "value": 0.01
+          },
+          {
+            "code": "4021002",
+            "value": 0.03
+          },
+          {
+            "code": "4054002",
+            "value": 0.02
+          },
+          {
+            "code": "4066002",
+            "value": 0.22
+          },
+          {
+            "code": "4072002",
+            "value": 0.09
+          },
+          {
+            "code": "4076002",
+            "value": 0.07
+          },
+          {
+            "code": "4083002",
+            "value": 0.06
+          },
+          {
+            "code": "4098002",
+            "value": 0.03
+          },
+          {
+            "code": "4099002",
+            "value": 0.03
+          },
+          {
+            "code": "4100002",
+            "value": 0.04
+          },
+          {
+            "code": "4134002",
+            "value": 0.03
+          },
+          {
+            "code": "4135002",
+            "value": 0.03
+          }
+        ]
+      },
+      "sugar_g": {
+        "value": 1.746,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "4015002",
+            "value": 1.33
+          },
+          {
+            "code": "4016002",
+            "value": 1.7
+          },
+          {
+            "code": "4098002",
+            "value": 2.03
+          },
+          {
+            "code": "4099002",
+            "value": 2.09
+          },
+          {
+            "code": "4100002",
+            "value": 2.63
+          },
+          {
+            "code": "4134002",
+            "value": 1.26
+          },
+          {
+            "code": "4135002",
+            "value": 1.18
+          }
+        ]
+      },
+      "fiber_g": {
+        "value": 1.466,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "4001002",
+            "value": 1.08
+          },
+          {
+            "code": "4002002",
+            "value": 1.05
+          },
+          {
+            "code": "4003002",
+            "value": 0.79
+          },
+          {
+            "code": "4004002",
+            "value": 1.9
+          },
+          {
+            "code": "4009002",
+            "value": 1.9
+          },
+          {
+            "code": "4015002",
+            "value": 2.02
+          },
+          {
+            "code": "4016002",
+            "value": 1.91
+          },
+          {
+            "code": "4021002",
+            "value": 1.74
+          },
+          {
+            "code": "4054002",
+            "value": 0.69
+          },
+          {
+            "code": "4055002",
+            "value": 1.11
+          },
+          {
+            "code": "4066002",
+            "value": 1.79
+          },
+          {
+            "code": "4072002",
+            "value": 1.63
+          },
+          {
+            "code": "4076002",
+            "value": 1.43
+          },
+          {
+            "code": "4080002",
+            "value": 2.55
+          },
+          {
+            "code": "4083002",
+            "value": 1.02
+          },
+          {
+            "code": "4098002",
+            "value": 1.1
+          },
+          {
+            "code": "4099002",
+            "value": 0.78
+          },
+          {
+            "code": "4100002",
+            "value": 2.78
+          },
+          {
+            "code": "4134002",
+            "value": 1.06
+          },
+          {
+            "code": "4135002",
+            "value": 1
+          }
+        ]
+      },
+      "sodium_mg": {
+        "value": 21.842,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "4001002",
+            "value": 2.15
+          },
+          {
+            "code": "4002002",
+            "value": 13.4
+          },
+          {
+            "code": "4003002",
+            "value": 9.44
+          },
+          {
+            "code": "4004002",
+            "value": 2.53
+          },
+          {
+            "code": "4015002",
+            "value": 28.09
+          },
+          {
+            "code": "4016002",
+            "value": 30.43
+          },
+          {
+            "code": "4021002",
+            "value": 11.63
+          },
+          {
+            "code": "4054002",
+            "value": 4.17
+          },
+          {
+            "code": "4055002",
+            "value": 5.05
+          },
+          {
+            "code": "4066002",
+            "value": 18.12
+          },
+          {
+            "code": "4072002",
+            "value": 20.41
+          },
+          {
+            "code": "4076002",
+            "value": 19.4
+          },
+          {
+            "code": "4080002",
+            "value": 38.27
+          },
+          {
+            "code": "4083002",
+            "value": 38.16
+          },
+          {
+            "code": "4098002",
+            "value": 2.2
+          },
+          {
+            "code": "4099002",
+            "value": 17.39
+          },
+          {
+            "code": "4100002",
+            "value": 20
+          },
+          {
+            "code": "4134002",
+            "value": 69.15
+          },
+          {
+            "code": "4135002",
+            "value": 65
+          }
+        ]
+      },
+      "potassium_mg": {
+        "value": 301.832,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "4001002",
+            "value": 161.29
+          },
+          {
+            "code": "4002002",
+            "value": 157.69
+          },
+          {
+            "code": "4003002",
+            "value": 391.57
+          },
+          {
+            "code": "4004002",
+            "value": 291.14
+          },
+          {
+            "code": "4015002",
+            "value": 224.72
+          },
+          {
+            "code": "4016002",
+            "value": 234.89
+          },
+          {
+            "code": "4021002",
+            "value": 281.4
+          },
+          {
+            "code": "4054002",
+            "value": 193.06
+          },
+          {
+            "code": "4055002",
+            "value": 298.99
+          },
+          {
+            "code": "4066002",
+            "value": 410.59
+          },
+          {
+            "code": "4072002",
+            "value": 623.47
+          },
+          {
+            "code": "4076002",
+            "value": 508.18
+          },
+          {
+            "code": "4080002",
+            "value": 398.78
+          },
+          {
+            "code": "4083002",
+            "value": 337.24
+          },
+          {
+            "code": "4098002",
+            "value": 137.36
+          },
+          {
+            "code": "4099002",
+            "value": 303.48
+          },
+          {
+            "code": "4100002",
+            "value": 260.87
+          },
+          {
+            "code": "4134002",
+            "value": 268.09
+          },
+          {
+            "code": "4135002",
+            "value": 252
+          }
+        ]
+      }
+    },
+    "NIN_FOOD_4110002": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "sat_fat_g": {
+        "value": 0.038,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "4001002",
+            "value": 0
+          },
+          {
+            "code": "4003002",
+            "value": 0.06
+          },
+          {
+            "code": "4015002",
+            "value": 0.03
+          },
+          {
+            "code": "4016002",
+            "value": 0.01
+          },
+          {
+            "code": "4021002",
+            "value": 0.03
+          },
+          {
+            "code": "4054002",
+            "value": 0.02
+          },
+          {
+            "code": "4072002",
+            "value": 0.09
+          },
+          {
+            "code": "4076002",
+            "value": 0.07
+          },
+          {
+            "code": "4083002",
+            "value": 0.06
+          },
+          {
+            "code": "4098002",
+            "value": 0.03
+          },
+          {
+            "code": "4099002",
+            "value": 0.03
+          },
+          {
+            "code": "4100002",
+            "value": 0.04
+          },
+          {
+            "code": "4134002",
+            "value": 0.03
+          },
+          {
+            "code": "4135002",
+            "value": 0.03
+          }
+        ]
+      },
+      "carb_g": {
+        "value": 4.193,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "4001002",
+            "value": 4.19
+          },
+          {
+            "code": "4002002",
+            "value": 3.58
+          },
+          {
+            "code": "4003002",
+            "value": 7.75
+          },
+          {
+            "code": "4015002",
+            "value": 4.94
+          },
+          {
+            "code": "4016002",
+            "value": 4.15
+          },
+          {
+            "code": "4021002",
+            "value": 6.05
+          },
+          {
+            "code": "4054002",
+            "value": 4.86
+          },
+          {
+            "code": "4055002",
+            "value": 4.14
+          },
+          {
+            "code": "4066002",
+            "value": 3.58
+          },
+          {
+            "code": "4072002",
+            "value": 3.06
+          },
+          {
+            "code": "4076002",
+            "value": 4.29
+          },
+          {
+            "code": "4080002",
+            "value": 3.98
+          },
+          {
+            "code": "4083002",
+            "value": 3.57
+          },
+          {
+            "code": "4098002",
+            "value": 5.16
+          },
+          {
+            "code": "4099002",
+            "value": 5.04
+          },
+          {
+            "code": "4100002",
+            "value": 5.29
+          },
+          {
+            "code": "4108002",
+            "value": 2.94
+          },
+          {
+            "code": "4109002",
+            "value": 2.79
+          },
+          {
+            "code": "4134002",
+            "value": 2.32
+          },
+          {
+            "code": "4135002",
+            "value": 2.18
+          }
+        ]
+      },
+      "sugar_g": {
+        "value": 1.891,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "4015002",
+            "value": 1.33
+          },
+          {
+            "code": "4016002",
+            "value": 1.7
+          },
+          {
+            "code": "4021002",
+            "value": 2.91
+          },
+          {
+            "code": "4098002",
+            "value": 2.03
+          },
+          {
+            "code": "4099002",
+            "value": 2.09
+          },
+          {
+            "code": "4100002",
+            "value": 2.63
+          },
+          {
+            "code": "4134002",
+            "value": 1.26
+          },
+          {
+            "code": "4135002",
+            "value": 1.18
+          }
+        ]
+      },
+      "fiber_g": {
+        "value": 1.418,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "4001002",
+            "value": 1.08
+          },
+          {
+            "code": "4002002",
+            "value": 1.05
+          },
+          {
+            "code": "4003002",
+            "value": 0.79
+          },
+          {
+            "code": "4015002",
+            "value": 2.02
+          },
+          {
+            "code": "4016002",
+            "value": 1.91
+          },
+          {
+            "code": "4021002",
+            "value": 1.74
+          },
+          {
+            "code": "4054002",
+            "value": 0.69
+          },
+          {
+            "code": "4055002",
+            "value": 1.11
+          },
+          {
+            "code": "4066002",
+            "value": 1.79
+          },
+          {
+            "code": "4072002",
+            "value": 1.63
+          },
+          {
+            "code": "4076002",
+            "value": 1.43
+          },
+          {
+            "code": "4080002",
+            "value": 2.55
+          },
+          {
+            "code": "4083002",
+            "value": 1.02
+          },
+          {
+            "code": "4098002",
+            "value": 1.1
+          },
+          {
+            "code": "4099002",
+            "value": 0.78
+          },
+          {
+            "code": "4100002",
+            "value": 2.78
+          },
+          {
+            "code": "4134002",
+            "value": 1.06
+          },
+          {
+            "code": "4135002",
+            "value": 1
+          }
+        ]
+      },
+      "sodium_mg": {
+        "value": 22.914,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "4001002",
+            "value": 2.15
+          },
+          {
+            "code": "4002002",
+            "value": 13.4
+          },
+          {
+            "code": "4003002",
+            "value": 9.44
+          },
+          {
+            "code": "4015002",
+            "value": 28.09
+          },
+          {
+            "code": "4016002",
+            "value": 30.43
+          },
+          {
+            "code": "4021002",
+            "value": 11.63
+          },
+          {
+            "code": "4054002",
+            "value": 4.17
+          },
+          {
+            "code": "4055002",
+            "value": 5.05
+          },
+          {
+            "code": "4066002",
+            "value": 18.12
+          },
+          {
+            "code": "4072002",
+            "value": 20.41
+          },
+          {
+            "code": "4076002",
+            "value": 19.4
+          },
+          {
+            "code": "4080002",
+            "value": 38.27
+          },
+          {
+            "code": "4083002",
+            "value": 38.16
+          },
+          {
+            "code": "4098002",
+            "value": 2.2
+          },
+          {
+            "code": "4099002",
+            "value": 17.39
+          },
+          {
+            "code": "4100002",
+            "value": 20
+          },
+          {
+            "code": "4134002",
+            "value": 69.15
+          },
+          {
+            "code": "4135002",
+            "value": 65
+          }
+        ]
+      },
+      "potassium_mg": {
+        "value": 302.426,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "4001002",
+            "value": 161.29
+          },
+          {
+            "code": "4002002",
+            "value": 157.69
+          },
+          {
+            "code": "4003002",
+            "value": 391.57
+          },
+          {
+            "code": "4015002",
+            "value": 224.72
+          },
+          {
+            "code": "4016002",
+            "value": 234.89
+          },
+          {
+            "code": "4021002",
+            "value": 281.4
+          },
+          {
+            "code": "4054002",
+            "value": 193.06
+          },
+          {
+            "code": "4055002",
+            "value": 298.99
+          },
+          {
+            "code": "4066002",
+            "value": 410.59
+          },
+          {
+            "code": "4072002",
+            "value": 623.47
+          },
+          {
+            "code": "4076002",
+            "value": 508.18
+          },
+          {
+            "code": "4080002",
+            "value": 398.78
+          },
+          {
+            "code": "4083002",
+            "value": 337.24
+          },
+          {
+            "code": "4098002",
+            "value": 137.36
+          },
+          {
+            "code": "4099002",
+            "value": 303.48
+          },
+          {
+            "code": "4100002",
+            "value": 260.87
+          },
+          {
+            "code": "4134002",
+            "value": 268.09
+          },
+          {
+            "code": "4135002",
+            "value": 252
+          }
+        ]
+      }
+    },
+    "NIN_FOOD_4134002": {
       "added_sugar_g": {
         "value": 0,
         "method": "plain_food_assumption",
@@ -5462,7 +8684,7 @@
         "samples": []
       }
     },
-    "NIN_F_4130": {
+    "NIN_FOOD_4135002": {
       "added_sugar_g": {
         "value": 0,
         "method": "plain_food_assumption",
@@ -5470,15 +8692,7 @@
         "samples": []
       }
     },
-    "NIN_F_4133": {
-      "added_sugar_g": {
-        "value": 0,
-        "method": "plain_food_assumption",
-        "sourceId": "NIN_FOOD",
-        "samples": []
-      }
-    },
-    "NIN_F_8074002": {
+    "NIN_FOOD_7011003": {
       "added_sugar_g": {
         "value": 0,
         "method": "plain_food_assumption",
@@ -5490,6 +8704,1694 @@
         "method": "plain_food_assumption",
         "sourceId": "NIN_FOOD",
         "samples": []
+      }
+    },
+    "NIN_FOOD_7019002": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "fiber_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      }
+    },
+    "NIN_FOOD_7024002": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "fiber_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      }
+    },
+    "NIN_FOOD_7027002": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "fiber_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      }
+    },
+    "NIN_FOOD_7029002": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "fiber_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      }
+    },
+    "NIN_FOOD_7030002": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "fiber_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      }
+    },
+    "NIN_FOOD_7032002": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "fiber_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "carb_g": {
+        "value": 1.219,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "7030002",
+            "value": 0.41
+          },
+          {
+            "code": "7041002",
+            "value": 2.6
+          },
+          {
+            "code": "7045002",
+            "value": 2
+          },
+          {
+            "code": "7050002",
+            "value": 0.43
+          },
+          {
+            "code": "7054002",
+            "value": 1.3
+          },
+          {
+            "code": "7057002",
+            "value": 1.76
+          },
+          {
+            "code": "7085002",
+            "value": 0.03
+          }
+        ]
+      }
+    },
+    "NIN_FOOD_7034002": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "fiber_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "sat_fat_g": {
+        "value": 1.725,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "7030002",
+            "value": 1.41
+          },
+          {
+            "code": "7041002",
+            "value": 1.52
+          },
+          {
+            "code": "7050002",
+            "value": 2.26
+          },
+          {
+            "code": "7057002",
+            "value": 1.71
+          }
+        ]
+      },
+      "carb_g": {
+        "value": 1.191,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "7030002",
+            "value": 0.41
+          },
+          {
+            "code": "7041002",
+            "value": 2.6
+          },
+          {
+            "code": "7045002",
+            "value": 2
+          },
+          {
+            "code": "7047002",
+            "value": 1
+          },
+          {
+            "code": "7050002",
+            "value": 0.43
+          },
+          {
+            "code": "7054002",
+            "value": 1.3
+          },
+          {
+            "code": "7057002",
+            "value": 1.76
+          },
+          {
+            "code": "7085002",
+            "value": 0.03
+          }
+        ]
+      }
+    },
+    "NIN_FOOD_7040002": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "fiber_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      }
+    },
+    "NIN_FOOD_7041002": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "fiber_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      }
+    },
+    "NIN_FOOD_7042002": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "fiber_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      }
+    },
+    "NIN_FOOD_7044002": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "fiber_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      }
+    },
+    "NIN_FOOD_7045002": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "fiber_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      }
+    },
+    "NIN_FOOD_7048002": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "fiber_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      }
+    },
+    "NIN_FOOD_7049002": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "fiber_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      }
+    },
+    "NIN_FOOD_7050002": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "fiber_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      }
+    },
+    "NIN_FOOD_7054002": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "fiber_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "sat_fat_g": {
+        "value": 1.725,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "7030002",
+            "value": 1.41
+          },
+          {
+            "code": "7041002",
+            "value": 1.52
+          },
+          {
+            "code": "7050002",
+            "value": 2.26
+          },
+          {
+            "code": "7057002",
+            "value": 1.71
+          }
+        ]
+      }
+    },
+    "NIN_FOOD_7055002": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "fiber_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      }
+    },
+    "NIN_FOOD_7056002": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "fiber_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "carb_g": {
+        "value": 1.248,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "7040002",
+            "value": 2.78
+          },
+          {
+            "code": "7048002",
+            "value": 0.77
+          },
+          {
+            "code": "7088002",
+            "value": 1.24
+          },
+          {
+            "code": "7108002",
+            "value": 0.2
+          }
+        ]
+      }
+    },
+    "NIN_FOOD_7057002": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "fiber_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      }
+    },
+    "NIN_FOOD_7083002": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "fiber_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "sat_fat_g": {
+        "value": 3.357,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "7018002",
+            "value": 6.18
+          },
+          {
+            "code": "7030002",
+            "value": 1.41
+          },
+          {
+            "code": "7034002",
+            "value": 5.03
+          },
+          {
+            "code": "7041002",
+            "value": 1.52
+          },
+          {
+            "code": "7050002",
+            "value": 2.26
+          },
+          {
+            "code": "7054002",
+            "value": 5.39
+          },
+          {
+            "code": "7057002",
+            "value": 1.71
+          }
+        ]
+      },
+      "carb_g": {
+        "value": 1.191,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "7030002",
+            "value": 0.41
+          },
+          {
+            "code": "7041002",
+            "value": 2.6
+          },
+          {
+            "code": "7045002",
+            "value": 2
+          },
+          {
+            "code": "7047002",
+            "value": 1
+          },
+          {
+            "code": "7050002",
+            "value": 0.43
+          },
+          {
+            "code": "7054002",
+            "value": 1.3
+          },
+          {
+            "code": "7057002",
+            "value": 1.76
+          },
+          {
+            "code": "7085002",
+            "value": 0.03
+          }
+        ]
+      },
+      "sodium_mg": {
+        "value": 117.183,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "7018002",
+            "value": 46.61
+          },
+          {
+            "code": "7030002",
+            "value": 163.51
+          },
+          {
+            "code": "7032002",
+            "value": 47
+          },
+          {
+            "code": "7034002",
+            "value": 93.75
+          },
+          {
+            "code": "7041002",
+            "value": 142.86
+          },
+          {
+            "code": "7045002",
+            "value": 157.14
+          },
+          {
+            "code": "7050002",
+            "value": 130.43
+          },
+          {
+            "code": "7054002",
+            "value": 191
+          },
+          {
+            "code": "7057002",
+            "value": 82.35
+          }
+        ]
+      },
+      "potassium_mg": {
+        "value": 328.222,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "7018002",
+            "value": 241.53
+          },
+          {
+            "code": "7030002",
+            "value": 527.03
+          },
+          {
+            "code": "7032002",
+            "value": 315
+          },
+          {
+            "code": "7034002",
+            "value": 175
+          },
+          {
+            "code": "7041002",
+            "value": 580.52
+          },
+          {
+            "code": "7045002",
+            "value": 347.14
+          },
+          {
+            "code": "7050002",
+            "value": 280.43
+          },
+          {
+            "code": "7054002",
+            "value": 55
+          },
+          {
+            "code": "7057002",
+            "value": 432.35
+          }
+        ]
+      }
+    },
+    "NIN_FOOD_7084002": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "fiber_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "sat_fat_g": {
+        "value": 1.725,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "7030002",
+            "value": 1.41
+          },
+          {
+            "code": "7041002",
+            "value": 1.52
+          },
+          {
+            "code": "7050002",
+            "value": 2.26
+          },
+          {
+            "code": "7057002",
+            "value": 1.71
+          }
+        ]
+      },
+      "carb_g": {
+        "value": 1.191,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "7030002",
+            "value": 0.41
+          },
+          {
+            "code": "7041002",
+            "value": 2.6
+          },
+          {
+            "code": "7045002",
+            "value": 2
+          },
+          {
+            "code": "7047002",
+            "value": 1
+          },
+          {
+            "code": "7050002",
+            "value": 0.43
+          },
+          {
+            "code": "7054002",
+            "value": 1.3
+          },
+          {
+            "code": "7057002",
+            "value": 1.76
+          },
+          {
+            "code": "7085002",
+            "value": 0.03
+          }
+        ]
+      },
+      "sodium_mg": {
+        "value": 117.183,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "7018002",
+            "value": 46.61
+          },
+          {
+            "code": "7030002",
+            "value": 163.51
+          },
+          {
+            "code": "7032002",
+            "value": 47
+          },
+          {
+            "code": "7034002",
+            "value": 93.75
+          },
+          {
+            "code": "7041002",
+            "value": 142.86
+          },
+          {
+            "code": "7045002",
+            "value": 157.14
+          },
+          {
+            "code": "7050002",
+            "value": 130.43
+          },
+          {
+            "code": "7054002",
+            "value": 191
+          },
+          {
+            "code": "7057002",
+            "value": 82.35
+          }
+        ]
+      },
+      "potassium_mg": {
+        "value": 328.222,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "7018002",
+            "value": 241.53
+          },
+          {
+            "code": "7030002",
+            "value": 527.03
+          },
+          {
+            "code": "7032002",
+            "value": 315
+          },
+          {
+            "code": "7034002",
+            "value": 175
+          },
+          {
+            "code": "7041002",
+            "value": 580.52
+          },
+          {
+            "code": "7045002",
+            "value": 347.14
+          },
+          {
+            "code": "7050002",
+            "value": 280.43
+          },
+          {
+            "code": "7054002",
+            "value": 55
+          },
+          {
+            "code": "7057002",
+            "value": 432.35
+          }
+        ]
+      }
+    },
+    "NIN_FOOD_7087002": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "fiber_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "sat_fat_g": {
+        "value": 2.2,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "7040002",
+            "value": 2.17
+          },
+          {
+            "code": "7048002",
+            "value": 0.68
+          },
+          {
+            "code": "7056002",
+            "value": 3.75
+          }
+        ]
+      },
+      "carb_g": {
+        "value": 1.248,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "7040002",
+            "value": 2.78
+          },
+          {
+            "code": "7048002",
+            "value": 0.77
+          },
+          {
+            "code": "7088002",
+            "value": 1.24
+          },
+          {
+            "code": "7108002",
+            "value": 0.2
+          }
+        ]
+      },
+      "sodium_mg": {
+        "value": 97.1,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "7040002",
+            "value": 98.61
+          },
+          {
+            "code": "7048002",
+            "value": 88.46
+          },
+          {
+            "code": "7056002",
+            "value": 104.23
+          }
+        ]
+      },
+      "potassium_mg": {
+        "value": 339.007,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "7040002",
+            "value": 465.28
+          },
+          {
+            "code": "7048002",
+            "value": 303.85
+          },
+          {
+            "code": "7056002",
+            "value": 247.89
+          }
+        ]
+      }
+    },
+    "NIN_FOOD_7088002": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "fiber_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "sat_fat_g": {
+        "value": 2.2,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "7040002",
+            "value": 2.17
+          },
+          {
+            "code": "7048002",
+            "value": 0.68
+          },
+          {
+            "code": "7056002",
+            "value": 3.75
+          }
+        ]
+      },
+      "sodium_mg": {
+        "value": 97.1,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "7040002",
+            "value": 98.61
+          },
+          {
+            "code": "7048002",
+            "value": 88.46
+          },
+          {
+            "code": "7056002",
+            "value": 104.23
+          }
+        ]
+      },
+      "potassium_mg": {
+        "value": 339.007,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "7040002",
+            "value": 465.28
+          },
+          {
+            "code": "7048002",
+            "value": 303.85
+          },
+          {
+            "code": "7056002",
+            "value": 247.89
+          }
+        ]
+      }
+    },
+    "NIN_FOOD_7090002": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "fiber_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      }
+    },
+    "NIN_FOOD_7094003": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "fiber_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      }
+    },
+    "NIN_FOOD_7095003": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "fiber_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      }
+    },
+    "NIN_FOOD_7105002": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "fiber_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "sat_fat_g": {
+        "value": 2.2,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "7040002",
+            "value": 2.17
+          },
+          {
+            "code": "7048002",
+            "value": 0.68
+          },
+          {
+            "code": "7056002",
+            "value": 3.75
+          }
+        ]
+      },
+      "carb_g": {
+        "value": 1.248,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "7040002",
+            "value": 2.78
+          },
+          {
+            "code": "7048002",
+            "value": 0.77
+          },
+          {
+            "code": "7088002",
+            "value": 1.24
+          },
+          {
+            "code": "7108002",
+            "value": 0.2
+          }
+        ]
+      },
+      "sodium_mg": {
+        "value": 97.1,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "7040002",
+            "value": 98.61
+          },
+          {
+            "code": "7048002",
+            "value": 88.46
+          },
+          {
+            "code": "7056002",
+            "value": 104.23
+          }
+        ]
+      },
+      "potassium_mg": {
+        "value": 339.007,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "7040002",
+            "value": 465.28
+          },
+          {
+            "code": "7048002",
+            "value": 303.85
+          },
+          {
+            "code": "7056002",
+            "value": 247.89
+          }
+        ]
+      }
+    },
+    "NIN_FOOD_7107002": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "fiber_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "sat_fat_g": {
+        "value": 2.2,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "7040002",
+            "value": 2.17
+          },
+          {
+            "code": "7048002",
+            "value": 0.68
+          },
+          {
+            "code": "7056002",
+            "value": 3.75
+          }
+        ]
+      },
+      "carb_g": {
+        "value": 1.248,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "7040002",
+            "value": 2.78
+          },
+          {
+            "code": "7048002",
+            "value": 0.77
+          },
+          {
+            "code": "7088002",
+            "value": 1.24
+          },
+          {
+            "code": "7108002",
+            "value": 0.2
+          }
+        ]
+      },
+      "sodium_mg": {
+        "value": 97.1,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "7040002",
+            "value": 98.61
+          },
+          {
+            "code": "7048002",
+            "value": 88.46
+          },
+          {
+            "code": "7056002",
+            "value": 104.23
+          }
+        ]
+      },
+      "potassium_mg": {
+        "value": 339.007,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "7040002",
+            "value": 465.28
+          },
+          {
+            "code": "7048002",
+            "value": 303.85
+          },
+          {
+            "code": "7056002",
+            "value": 247.89
+          }
+        ]
+      }
+    },
+    "NIN_FOOD_7113003": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "fiber_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      }
+    },
+    "NIN_FOOD_7114002": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "fiber_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "sat_fat_g": {
+        "value": 7.217,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "7028002",
+            "value": 18.36
+          },
+          {
+            "code": "7042002",
+            "value": 1.46
+          },
+          {
+            "code": "7113002",
+            "value": 1.83
+          }
+        ]
+      },
+      "phosphorus_mg": {
+        "value": 228.88,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "7028002",
+            "value": 201.39
+          },
+          {
+            "code": "7042002",
+            "value": 226.92
+          },
+          {
+            "code": "7113002",
+            "value": 258.33
+          }
+        ]
+      }
+    },
+    "NIN_FOOD_7115003": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "fiber_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      }
+    },
+    "NIN_FOOD_7118002": {
+      "sodium_mg": {
+        "value": 635.333,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "7063",
+            "value": 95
+          },
+          {
+            "code": "7064",
+            "value": 339
+          },
+          {
+            "code": "7074",
+            "value": 1472
+          }
+        ]
+      },
+      "potassium_mg": {
+        "value": 314.667,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "7063",
+            "value": 166
+          },
+          {
+            "code": "7064",
+            "value": 407
+          },
+          {
+            "code": "7074",
+            "value": 371
+          }
+        ]
+      },
+      "phosphorus_mg": {
+        "value": 71.66,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "7063",
+            "value": 88
+          },
+          {
+            "code": "7064",
+            "value": 100
+          },
+          {
+            "code": "7065",
+            "value": 44.8
+          },
+          {
+            "code": "7066",
+            "value": 110
+          },
+          {
+            "code": "7074",
+            "value": 15.5
+          }
+        ]
+      }
+    },
+    "NIN_FOOD_8013002": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "fiber_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      }
+    },
+    "NIN_FOOD_8041002": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "fiber_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      }
+    },
+    "NIN_FOOD_8044002": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "fiber_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      }
+    },
+    "NIN_FOOD_8044003": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "fiber_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      }
+    },
+    "NIN_FOOD_8052002": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "fiber_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      }
+    },
+    "NIN_FOOD_8070002": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "fiber_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      }
+    },
+    "NIN_FOOD_8074002": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "fiber_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      }
+    },
+    "NIN_FOOD_8075002": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "fiber_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      }
+    },
+    "NIN_FOOD_8075003": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "fiber_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      }
+    },
+    "NIN_FOOD_8076003": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "fiber_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      }
+    },
+    "NIN_FOOD_8079002": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "fiber_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      }
+    },
+    "NIN_FOOD_8079003": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "fiber_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      }
+    },
+    "NIN_FOOD_8080002": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "fiber_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      }
+    },
+    "NIN_FOOD_8080003": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "fiber_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      }
+    },
+    "NIN_FOOD_8081003": {
+      "added_sugar_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      },
+      "fiber_g": {
+        "value": 0,
+        "method": "plain_food_assumption",
+        "sourceId": "NIN_FOOD",
+        "samples": []
+      }
+    },
+    "NIN_FOOD_4115": {
+      "sodium_mg": {
+        "value": 44.757,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "4050",
+            "value": 4.27
+          },
+          {
+            "code": "4134",
+            "value": 65
+          },
+          {
+            "code": "4135",
+            "value": 65
+          }
+        ]
+      },
+      "potassium_mg": {
+        "value": 244.877,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "4050",
+            "value": 230.63
+          },
+          {
+            "code": "4134",
+            "value": 252
+          },
+          {
+            "code": "4135",
+            "value": 252
+          }
+        ]
+      }
+    },
+    "NIN_FOOD_4117": {
+      "sodium_mg": {
+        "value": 44.757,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "4050",
+            "value": 4.27
+          },
+          {
+            "code": "4134",
+            "value": 65
+          },
+          {
+            "code": "4135",
+            "value": 65
+          }
+        ]
+      },
+      "potassium_mg": {
+        "value": 244.877,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "4050",
+            "value": 230.63
+          },
+          {
+            "code": "4134",
+            "value": 252
+          },
+          {
+            "code": "4135",
+            "value": 252
+          }
+        ]
+      }
+    },
+    "NIN_FOOD_7068": {
+      "carb_g": {
+        "value": 11.193,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "7005018",
+            "value": 4.87
+          },
+          {
+            "code": "7006018",
+            "value": 15.21
+          },
+          {
+            "code": "7143",
+            "value": 13.5
+          }
+        ]
+      }
+    },
+    "NIN_FOOD_7070": {
+      "carb_g": {
+        "value": 7.215,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "7063",
+            "value": 15.4
+          },
+          {
+            "code": "7064",
+            "value": 5.1
+          },
+          {
+            "code": "7066",
+            "value": 0.3
+          },
+          {
+            "code": "7118002",
+            "value": 8.06
+          }
+        ]
+      },
+      "sodium_mg": {
+        "value": 635.333,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "7063",
+            "value": 95
+          },
+          {
+            "code": "7064",
+            "value": 339
+          },
+          {
+            "code": "7074",
+            "value": 1472
+          }
+        ]
+      },
+      "potassium_mg": {
+        "value": 314.667,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "7063",
+            "value": 166
+          },
+          {
+            "code": "7064",
+            "value": 407
+          },
+          {
+            "code": "7074",
+            "value": 371
+          }
+        ]
+      },
+      "phosphorus_mg": {
+        "value": 71.66,
+        "method": "similar_food_mean",
+        "sourceId": "NIN_FOOD",
+        "samples": [
+          {
+            "code": "7063",
+            "value": 88
+          },
+          {
+            "code": "7064",
+            "value": 100
+          },
+          {
+            "code": "7065",
+            "value": 44.8
+          },
+          {
+            "code": "7066",
+            "value": 110
+          },
+          {
+            "code": "7074",
+            "value": 15.5
+          }
+        ]
       }
     }
   }
