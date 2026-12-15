@@ -27,7 +27,6 @@ export default function MenuPage() {
   const [date, setDate] = useState(today);
   const [energy, setEnergy] = useState(null);
   const [plan, setPlan] = useState(null);
-  const [draftHistory, setDraftHistory] = useState([]);
   const [editing, setEditing] = useState(null);
   const resultHeading = useRef(null);
   const focusResult = useRef(false);
@@ -57,7 +56,6 @@ export default function MenuPage() {
     if (result) {
       focusResult.current = true;
       setPlan(result);
-      setDraftHistory([]);
     }
   }
   async function confirm() {
@@ -68,7 +66,6 @@ export default function MenuPage() {
     if (result) {
       focusResult.current = true;
       setPlan(result);
-      setDraftHistory([]);
       plans.refresh();
     }
   }
@@ -92,15 +89,7 @@ export default function MenuPage() {
       : service.getAlternatives(plan.planId, item.itemId));
     if (alternatives) setEditing({ item, alternatives });
   }
-  function undoDraft() {
-    const previous = draftHistory.at(-1);
-    if (!previous) return;
-    setPlan(previous);
-    setDraftHistory((history) => history.slice(0, -1));
-    setEditing(null);
-  }
   function applyDraftAlternative(alternative) {
-    setDraftHistory((history) => [...history, plan]);
     setPlan({
       ...plan,
       days: plan.days.map((day) => ({
@@ -125,17 +114,6 @@ export default function MenuPage() {
     action.setNotice(passed === false
       ? 'Thực đơn vẫn có cảnh báo theo hồ sơ.'
       : 'Đã đối chiếu bộ quy tắc hiện có.');
-  }
-  async function regenerateDraft() {
-    const result = await action.run(
-      () => service.draftMenu(memberId, date, energyGoal),
-      'Đã tạo lại các món chưa khóa.',
-    );
-    if (result) {
-      setDraftHistory((history) => [...history, plan]);
-      setPlan(result);
-      setEditing(null);
-    }
   }
   async function check() {
     const result = await action.run(() => service.validateMenu(plan.planId));
@@ -193,15 +171,11 @@ export default function MenuPage() {
         <p>{resultMember?.name || plan.memberName || 'Thành viên'}{plan.energyGoalKcal != null && ` · Mục tiêu ${numberFormat.format(plan.energyGoalKcal)} kcal`}</p>
         {!isDraft && <div className="card-actions">
           <button className="text-button" disabled={action.busy} onClick={check}>Kiểm tra quy tắc</button>
-          <button className="text-button" disabled={action.busy} onClick={() => modify(() => service.regenerateMenu(plan.planId), 'Đã cập nhật thực đơn.')}>Tạo lại món chưa khóa</button>
-          <button className="text-button" disabled={action.busy || !plan.canUndo} onClick={() => modify(() => service.undoMenu(plan.planId), 'Đã hoàn tác.')}>Hoàn tác</button>
           <button className="text-button" disabled={action.busy} onClick={() => download('pdf')}>Tải PDF</button>
           <button className="text-button text-button--danger" disabled={action.busy} onClick={remove}>Xóa thực đơn</button>
         </div>}
         {isDraft && <div className="card-actions">
           <button className="text-button" disabled={action.busy} onClick={checkDraft}>Kiểm tra quy tắc</button>
-          <button className="text-button" disabled={action.busy} onClick={regenerateDraft}>Tạo lại món chưa khóa</button>
-          <button className="text-button" disabled={action.busy || draftHistory.length === 0} onClick={undoDraft}>Hoàn tác</button>
           <button className="text-button" disabled={action.busy} onClick={() => download('pdf')}>Tải PDF</button>
         </div>}
         {isDraft && <div className="planner-submit">

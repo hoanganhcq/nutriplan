@@ -12,6 +12,7 @@ dependencies = [
     "python-multipart>=0.0.9",
     "jsonschema>=4.23,<5",
     "Pillow>=10",
+    "reportlab>=4.4,<5",
 ]
 
 [build-system]
@@ -24,13 +25,14 @@ dev = [
     "pytest>=8.0.0",
     "httpx>=0.27.0",
     "ruff>=0.6.0",
+    "pymupdf>=1.26,<2",
 ]
 
 [tool.setuptools.packages.find]
 include = ["app*"]
 
 [tool.setuptools.package-data]
-app = ["db/*.sql", "db/*.json", "testing/*.mjs", "testing/static/*"]
+app = ["db/*.sql", "db/*.json", "testing/*.mjs", "testing/static/*", "assets/fonts/*"]
 
 [tool.ruff]
 line-length = 88
