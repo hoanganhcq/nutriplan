@@ -1791,8 +1791,19 @@ def _html_export(plan, include_nutrition, font_scale):
     )
 
 
+def _pdf_repair_text(value):
+    """Repair legacy UTF-8 text accidentally decoded as Latin-1."""
+    if not isinstance(value, str):
+        return value
+    try:
+        repaired = value.encode("latin-1").decode("utf-8")
+    except (UnicodeEncodeError, UnicodeDecodeError):
+        return value
+    return repaired if repaired.count("�") <= value.count("�") else value
+
+
 def _pdf_text_hex(value):
-    return value.encode("utf-16-be").hex().upper()
+    return _pdf_repair_text(value).encode("utf-16-be").hex().upper()
 
 
 def _pdf_number(value, suffix=""):
@@ -1843,6 +1854,7 @@ def _pdf_wrap(value, max_chars):
 
 
 def _pdf_tounicode(texts):
+    texts = [_pdf_repair_text(text) for text in texts]
     codes = sorted(
         {ord(char) for text in texts for char in text if ord(char) <= 0xFFFF}
     )
@@ -1905,13 +1917,13 @@ def _pdf_export(plan_or_lines, font_scale, include_nutrition=True):
         b"/Encoding /Identity-H /DescendantFonts [4 0 R] /ToUnicode 5 0 R >>",
         b"<< /Type /Font /Subtype /CIDFontType2 /BaseFont /DejaVuSans "
         b"/CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> "
-        b"/DW 1000 >>",
+        b"/DW 520 >>",
         b"",
     ]
     page_ids = []
     pages = []
     if rows:
-        column_widths = [75, 215, 75, 75, 75]
+        column_widths = [78, 230, 75, 80, 52]
         headers = ["Bữa ăn", "Món ăn", "Khẩu phần", "Năng lượng", "Natri"]
         pages = [[]]
         current_height = 0
