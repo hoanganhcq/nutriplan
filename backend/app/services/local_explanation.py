@@ -47,6 +47,15 @@ def _use_remote() -> bool:
     )
 
 
+def _strip_json_fences(raw_text: str) -> str:
+    text = (raw_text or "").strip()
+    if text.startswith("```"):
+        lines = text.splitlines()
+        if len(lines) >= 2 and lines[-1].strip().startswith("```"):
+            text = "\n".join(lines[1:-1]).strip()
+    return text
+
+
 def _remote_call(messages, *, max_tokens=56):
     connection = medical_llm._connection()
     if connection is None:
@@ -59,6 +68,8 @@ def _remote_call(messages, *, max_tokens=56):
         "max_tokens": max_tokens,
         "temperature": 0,
     }
+    if "generativelanguage.googleapis.com" in url:
+        payload["reasoning_effort"] = "none"
     body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
     opener = build_opener(medical_llm.NoRedirect())
     for secret in secrets:
@@ -72,14 +83,17 @@ def _remote_call(messages, *, max_tokens=56):
             method="POST",
         )
         try:
-            with opener.open(req, timeout=12) as response:
-                return json.loads(response.read(65536))
+            with opener.open(req, timeout=20) as response:
+                data = json.loads(response.read(65536))
+                content = data["choices"][0]["message"]["content"]
+                data["choices"][0]["message"]["content"] = _strip_json_fences(content)
+                return data
         except HTTPError as error:
             error.close()
             if error.code == 401:
                 continue
             return None
-        except (URLError, OSError, ValueError):
+        except (URLError, OSError, ValueError, KeyError, IndexError, TypeError):
             return None
     return None
 
@@ -116,17 +130,21 @@ def select_menu(context, menus, advice):
 def generate_rag_explanation(context, options, chunk_ids, *, max_words=80):
     """Generate a natural Vietnamese explanation strictly grounded in RAG context."""
     valid_citations = list(dict.fromkeys([*options, *chunk_ids]))
+    target_words = min(int(max_words), 85)
     instruction = (
         f"Bạn là trợ lý giáo dục dinh dưỡng cho người trưởng thành (>=18 tuổi, "
-        f"không mang thai). Hãy diễn giải ngắn gọn bằng tiếng Việt (tối đa "
-        f"{max_words} từ) ý nghĩa bữa ăn dựa DUY NHẤT trên số liệu trong "
-        "context.nutrition và tài liệu RAG trong context.clinicalEvidence / "
-        "context.references. Quy tắc bắt buộc: (1) Không tự bịa bất kỳ con số "
+        f"không mang thai). Hãy viết 2–3 câu ngắn gọn bằng tiếng Việt (tối đa "
+        f"{target_words} từ) nêu ý nghĩa bữa ăn dựa DUY NHẤT trên "
+        "context.nutrition, context.dishAllergens và tài liệu RAG trong "
+        "context.clinicalEvidence / context.references. Nếu context.dishAllergens "
+        "có cảnh báo trạng thái possible do nước mắm hoặc gia vị nêm/chấm, hãy "
+        "nói rõ bản thân rau/thịt không phải dị nguyên mà do nước chấm hoặc gia vị "
+        "tùy cách nấu. Quy tắc bắt buộc: (1) Không tự bịa bất kỳ con số "
         "dinh dưỡng hay mốc giới hạn nào ngoài context; (2) Nếu chỉ số nằm "
         "trong missingNutrients thì không suy đoán giá trị của nó; (3) Không "
         "chẩn đoán bệnh, không kê đơn hay khuyên chỉnh liều thuốc, không cam "
-        "kết món ăn an toàn tuyệt đối; (4) Trả về đúng JSON gồm các khóa "
-        "explanation, primaryAdviceId và citedIds."
+        "kết món ăn an toàn tuyệt đối; (4) Trả về đúng JSON ngắn gọn gồm "
+        "explanation, primaryAdviceId và citedIds (chọn 1–3 mã)."
     )
     messages = [
         {"role": "system", "content": instruction},
@@ -154,7 +172,7 @@ def generate_rag_explanation(context, options, chunk_ids, *, max_words=80):
             _EXPLAIN_CACHE.move_to_end(cache_key)
             return dict(_EXPLAIN_CACHE[cache_key])
 
-    max_tokens = min(320, max(120, int(max_words * 3.2)))
+    max_tokens = min(640, max(260, int(max_words * 4.5)))
     payload = {
         "model": settings.local_llm_model,
         "messages": messages,
@@ -179,12 +197,13 @@ def generate_rag_explanation(context, options, chunk_ids, *, max_words=80):
         "cache_prompt": True,
     }
     try:
+        output = None
         if _use_remote():
             output = _remote_call(messages, max_tokens=max_tokens)
-            if output is None:
+            if output is None and not settings.llm_fallback_local:
                 raise HTTPException("Remote LLM returned no response")
-        else:
-            output = request("/v1/chat/completions", payload=payload, timeout=15)
+        if output is None:
+            output = request("/v1/chat/completions", payload=payload, timeout=25)
         parsed = json.loads(output["choices"][0]["message"]["content"])
         if isinstance(parsed, dict):
             if cache_key is not None:
@@ -194,6 +213,21 @@ def generate_rag_explanation(context, options, chunk_ids, *, max_words=80):
             return parsed
     except (OSError, HTTPException, ValueError, KeyError, IndexError, TypeError):
         pass
+    # Safety net: if free-text JSON failed, ask the active LLM for a compact ID pick.
+    if options:
+        picked = select(
+            {
+                "conditions": context.get("conditions", []),
+                "nutrition": context.get("nutrition", {}),
+                "references": context.get("references", {}),
+            },
+            options,
+        )
+        return {
+            "explanation": context.get("references", {}).get(picked, ""),
+            "primaryAdviceId": picked,
+            "citedIds": [picked],
+        }
     raise AppException(
         "LLM_UNAVAILABLE",
         "Thành phần nêu ý nghĩa yêu cầu LLM nhưng chưa nhận được phản hồi từ LLM.",
@@ -234,11 +268,12 @@ def _choose(context, allowed, instruction):
         "cache_prompt": True,
     }
     try:
+        output = None
         if _use_remote():
             output = _remote_call(messages, max_tokens=56)
-            if output is None:
+            if output is None and not settings.llm_fallback_local:
                 raise HTTPException("Remote LLM returned no response")
-        else:
+        if output is None:
             output = request("/v1/chat/completions", payload=payload, timeout=10)
         choice = json.loads(output["choices"][0]["message"]["content"])
         if (

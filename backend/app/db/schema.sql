@@ -306,3 +306,26 @@ CREATE TABLE IF NOT EXISTS DEMO_DATASET (
     household_id INTEGER UNIQUE,
     FOREIGN KEY (household_id) REFERENCES HOUSEHOLD(household_id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS VISION_TRAINING_SAMPLE (
+    sample_id INT AUTO_INCREMENT PRIMARY KEY,
+    meal_id INT NOT NULL,
+    session_id INT NOT NULL,
+    household_id INT NOT NULL,
+    provider_used VARCHAR(40) NOT NULL,
+    model_version VARCHAR(80) NOT NULL,
+    image_sha256 CHAR(64) NULL,
+    image_relpath VARCHAR(255) NULL,
+    label_relpath VARCHAR(255) NULL,
+    verdict VARCHAR(30) NOT NULL,
+    user_rating TINYINT UNSIGNED NOT NULL,
+    annotations_json JSON NOT NULL,
+    comment VARCHAR(500) NULL,
+    exported_yolo_boxes INT NOT NULL DEFAULT 0,
+    exported_portion_items INT NOT NULL DEFAULT 0,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_vision_sample_meal (meal_id, created_at),
+    INDEX idx_vision_sample_verdict (verdict, provider_used),
+    FOREIGN KEY (meal_id) REFERENCES MEAL(meal_id) ON DELETE CASCADE,
+    FOREIGN KEY (session_id) REFERENCES SESSION(session_id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

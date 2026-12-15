@@ -24,6 +24,7 @@ const routes = [
   [/^\/meals\/[1-9]\d*\/items$/, ['POST']],
   [/^\/meals\/[1-9]\d*\/items\/[1-9]\d*$/, ['PATCH', 'DELETE']],
   [/^\/meals\/[1-9]\d*\/assessments$/, ['GET', 'POST']],
+  [/^\/meals\/[1-9]\d*\/vision-feedback$/, ['GET', 'POST']],
   [/^\/meals\/[1-9]\d*\/(?:confirm|undo|explain|recognition\/dismiss)$/, ['POST']],
   [/^\/assessments\/[1-9]\d*\/explain$/, ['POST']],
   [/^\/menu-plans$/, ['GET']],
@@ -91,7 +92,7 @@ export async function proxyRequest(request, {
     if (!path || /[%\\]/.test(path) || url.search.length > 2048) {
       return failure(404, 'PROXY_ROUTE_DENIED');
     }
-    const isVisionUpload = path === '/meals/analyze' || /^\/meals\/[1-9]\d*\/portion-estimate$/.test(path);
+    const isVisionUpload = path === '/meals/analyze' || /^\/meals\/[1-9]\d*\/(?:portion-estimate|vision-feedback\/image)$/.test(path);
     const route = isVisionUpload
       ? env.ENABLE_VISION_UPLOAD === '1' && [null, ['POST']]
       : routes.find(([pattern]) => pattern.test(path));

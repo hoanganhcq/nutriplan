@@ -16,6 +16,115 @@ import MedicalAdvicePanel from './MedicalAdvicePanel.jsx';
 
 const number = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 });
 
+const SUPPORTED_RECOGNITION_DISHES = [
+  'Bánh canh', 'Bánh chưng', 'Bánh cuốn', 'Bánh khọt', 'Bánh mì', 'Bánh tráng',
+  'Bánh tráng trộn', 'Bánh xèo', 'Bò kho', 'Bò lá lốt', 'Bông cải', 'Bún',
+  'Bún bò Huế', 'Bún chả', 'Bún đậu', 'Bún mắm', 'Bún riêu', 'Cá', 'Cà chua',
+  'Cà pháo muối', 'Canh', 'Chả', 'Chả giò', 'Chanh', 'Cơm', 'Cơm tấm',
+  'Củ kiệu', 'Dưa chua', 'Gỏi cuốn', 'Hamburger', 'Heo quay', 'Hủ tiếu',
+  'Khổ qua thịt', 'Khoai tây chiên', 'Lẩu', 'Lòng heo', 'Mì', 'Nấm', 'Ốc',
+  'Ớt chuông', 'Phở', 'Phô mai', 'Rau', 'Thịt gà', 'Thịt kho', 'Thịt nướng',
+  'Xôi', 'Bánh bèo', 'Cao lầu', 'Mì Quảng', 'Cơm chiên Dương Châu',
+  'Bún chả cá', 'Cơm chiên gà', 'Cháo lòng', 'Nộm hoa chuối', 'Nui xào bò',
+  'Súp cua',
+];
+
+const verdictOptions = [
+  { value: 'correct', label: 'Đúng món và khẩu phần hợp lý' },
+  { value: 'wrong_dish', label: 'Nhầm tên món (đã chọn lại món đúng)' },
+  { value: 'wrong_portion', label: 'Khối lượng gram lệch nhiều' },
+  { value: 'missed_dish', label: 'Bỏ sót món trên mâm (đã khoanh/thêm)' },
+  { value: 'false_positive', label: 'Nhận nhầm vật không phải món ăn' },
+];
+
+function VisionFeedbackPanel({ meal, photoFile }) {
+  const [verdict, setVerdict] = useState('correct');
+  const [rating, setRating] = useState('5');
+  const [comment, setComment] = useState('');
+  const [status, setStatus] = useState({ busy: false, error: '', saved: null });
+
+  async function submitFeedback(event) {
+    event.preventDefault();
+    setStatus({ busy: true, error: '', saved: null });
+    try {
+      let response;
+      if (photoFile) {
+        const form = new FormData();
+        form.set('image', photoFile);
+        form.set('verdict', verdict);
+        form.set('rating', String(Number(rating)));
+        if (comment.trim()) form.set('comment', comment.trim());
+        form.set('imageIndex', '0');
+        try {
+          response = await request(`/meals/${meal.mealId}/vision-feedback/image`, {
+            method: 'POST', body: form,
+          });
+        } catch {
+          response = null;
+        }
+      }
+      if (!response) {
+        response = await request(`/meals/${meal.mealId}/vision-feedback`, {
+          method: 'POST',
+          body: {
+            verdict,
+            rating: Number(rating),
+            ...(comment.trim() ? { comment: comment.trim() } : {}),
+          },
+        });
+      }
+      setComment('');
+      setStatus({ busy: false, error: '', saved: response.data });
+    } catch (err) {
+      setStatus({
+        busy: false,
+        error: err.message || 'Không thể lưu đánh giá lúc này.',
+        saved: null,
+      });
+    }
+  }
+
+  return <details className="meal-medical meal-feedback">
+    <summary>Đánh giá kết quả nhận diện món ăn</summary>
+    <p className="helper">
+      Góp ý của bạn giúp hệ thống nhận diện món ăn và ước lượng khẩu phần chính xác hơn cho các lần sau.
+    </p>
+    <form className="stack-form feedback-form" onSubmit={submitFeedback}>
+      <label>Kết quả nhận diện thực tế
+        <select value={verdict} onChange={(e) => setVerdict(e.target.value)} disabled={status.busy}>
+          {verdictOptions.map((opt) => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
+        </select>
+      </label>
+      <label>Mức độ hài lòng (1–5 sao)
+        <select value={rating} onChange={(e) => setRating(e.target.value)} disabled={status.busy}>
+          <option value="5">5 sao — Rất chính xác</option>
+          <option value="4">4 sao — Khá chính xác, chỉ chỉnh nhẹ</option>
+          <option value="3">3 sao — Tạm ổn, cần chỉnh lại món/gram</option>
+          <option value="2">2 sao — Sai lệch nhiều</option>
+          <option value="1">1 sao — Nhận diện sai hoàn toàn</option>
+        </select>
+      </label>
+      <label>Ghi chú thêm (tùy chọn)
+        <input
+          type="text"
+          maxLength={500}
+          placeholder="VD: Bát phở gà khoảng 420 g nhưng hệ thống gợi ý phở bò..."
+          value={comment}
+          onChange={(e) => setComment(e.target.value)}
+          disabled={status.busy}
+        />
+      </label>
+      <button type="submit" disabled={status.busy}>
+        {status.busy ? 'Đang gửi…' : 'Gửi đánh giá'}
+      </button>
+    </form>
+    {status.error && <p className="meal-error" role="alert">{status.error}</p>}
+    {status.saved && <p className="helper feedback-saved" role="status">
+      Cảm ơn bạn! Đánh giá của bạn đã được ghi nhận để cải thiện độ chính xác.
+    </p>}
+  </details>;
+}
+
 function VisionStatus({ vision, onManualEntry }) {
   const state = !vision ? 'checking' : vision.status === 'available' ? 'ready' : 'unavailable';
   const content = {
@@ -158,8 +267,8 @@ function RegionDishForm({ mealId, region, file, onAdd, onCancel }) {
   return <article className="region-dish">
     <h3 tabIndex={-1} ref={heading}>Món trong vùng đã chọn · Ảnh {region.imageIndex + 1}</h3>
     <p className="helper" role="status">{estimate.error || (estimate.pending ? 'Đang thử ước lượng. Bạn có thể nhập gram của mình.'
-      : estimate.grams == null ? 'Chưa có ước lượng từ model. Hãy chọn món và nhập khối lượng bạn ước lượng.'
-      : 'Model gợi ý khoảng ' + number.format(estimate.grams) + ' g. Kiểm tra và chỉnh trước khi xác nhận.')}</p>
+      : estimate.grams == null ? 'Chưa ước lượng được khối lượng. Hãy chọn món và nhập khối lượng bạn ước lượng.'
+      : 'Hệ thống gợi ý khoảng ' + number.format(estimate.grams) + ' g. Kiểm tra và chỉnh trước khi xác nhận.')}</p>
     {!estimate.error && <DishLookup label="Tìm món trong vùng" grams={estimate.grams} button="Lưu món trong vùng" onSubmit={onAdd} />}
     <button type="button" onClick={onCancel}>Bỏ vùng đã chọn</button>
   </article>;
@@ -383,7 +492,9 @@ export default function CapturePage() {
     body.set('householdId', session.householdId);
     body.set('memberIds', JSON.stringify([Number(memberId)]));
     body.set('mealType', mealType);
-    if (vision?.provider === 'http') body.set('useExternalVision', 'true');
+    if (vision?.provider === 'http') {
+      body.set('useExternalVision', 'true');
+    }
     const analyze = async () => {
       const result = await request('/meals/analyze', { method: 'POST', body });
       setAttachedPhoto({ file, mealId: result.data.mealId, imageIndex: 0 });
@@ -504,11 +615,22 @@ export default function CapturePage() {
   const confirmedTotals = meal && { ...meal.totals, ...Object.fromEntries(missingNutrients.map((key) => [key, null])) };
   const step = explanation ? 3 : canRecord ? 2 : meal ? 1 : 0;
 
+  const supportedDishes = vision?.supportedDishes?.length
+    ? vision.supportedDishes
+    : SUPPORTED_RECOGNITION_DISHES;
+
   return <section className="page capture-page meal-flow">
     <Notice message={action.notice} onClose={() => action.setNotice('')} />
     <div className="page-top">
       <div><span className="eyebrow">LƯU MỘT BỮA ĂN, GIỮ MỘT THÓI QUEN</span><h1>Chụp bữa ăn</h1><p>Tải ảnh, chọn món và xem tổng dinh dưỡng theo khẩu phần.</p></div>
     </div>
+    <aside className="capture-supported-notice" aria-label="Danh sách món hệ thống hỗ trợ nhận diện">
+      <Icon name="info" size={18} />
+      <p>
+        Hệ thống hiện chỉ nhận diện được các món sau đây:{' '}
+        <span>{supportedDishes.join(', ')}</span>, các món khác vui lòng thêm ở dưới để đánh giá dinh dưỡng.
+      </p>
+    </aside>
     <ol className="stepper">{['Chụp ảnh', 'Xác nhận món', 'Dinh dưỡng', 'Nêu ý nghĩa'].map((label, index) =>
       <li key={label} className={index <= step ? 'active' : ''} aria-current={index === step ? 'step' : undefined}>
         <span>{index + 1}</span>{label}
@@ -539,7 +661,8 @@ export default function CapturePage() {
           {!file && vision?.status === 'available' && <p className="helper">Chọn một ảnh để bật nút nhận diện.</p>}
           {vision?.provider === 'http' && <ConsentField kind="send_image_to_ai_provider"
             granted={permissions.data?.consents.send_image_to_ai_provider === true}
-            accepted={allowExternal} onChange={setAllowExternal} disabled={permissions.loading || action.busy} required />}
+            accepted={allowExternal} onChange={setAllowExternal} disabled={permissions.loading || action.busy}
+            required />}
           <label className="upload-zone">
             <input name="images" type="file" accept="image/jpeg,image/png,image/webp" required
               aria-label="Chọn ảnh bữa ăn" disabled={vision?.status !== 'available'}
@@ -588,12 +711,11 @@ export default function CapturePage() {
             : 0;
           return <article key={item.suggestionId}>
           <h3>{item.name}{dupIndex > 0 ? ` (vùng ${dupIndex})` : ''}</h3>
-          {item.confidence != null && <p>Điểm nhận diện: {(item.confidence * 100).toFixed(1)}% · không phải độ tin cậy của gram</p>}
           {item.grams != null && <p>Ước lượng từ ảnh {Math.round(item.grams)} g — cần kiểm tra và chỉnh lại theo khẩu phần thực tế.</p>}
           {item.dishes.length > 0
             ? <DishForm dishes={item.dishes} grams={item.grams?.toFixed(2)} button="Xác nhận món và gram"
                 onSubmit={(dish) => addDish(dish, item.suggestionId)} />
-            : <p>Chưa có món tương ứng trong KB. Có thể tìm trong danh mục bên dưới.</p>}
+            : <p>Chưa có món phù hợp. Bạn có thể tìm và thêm ở danh mục bên dưới.</p>}
           <button type="button" onClick={() => dismiss([item.suggestionId])}>
             Bỏ gợi ý
           </button>
@@ -610,6 +732,7 @@ export default function CapturePage() {
           {item.allergens?.length > 0 && <ul aria-label={`Dị nguyên tham chiếu của ${item.name}`}>
             {item.allergens.map(({ code, status }) => <li key={code}>
               {status === 'contains' ? 'Danh mục ghi nhận có' : 'Danh mục ghi nhận có thể có'} {allergyLabels[code] ?? code}
+              {item.allergenEvidence?.[code] && ` (${item.allergenEvidence[code]})`}
               {profileAllergies.includes(code) && <strong> · Trùng dị ứng trong hồ sơ</strong>}
             </li>)}
           </ul>}
@@ -641,12 +764,6 @@ export default function CapturePage() {
         {canRecord && memberId && <div>
           <button type="button" onClick={explain}>Nêu ý nghĩa</button>
           {explanation && <>
-            {explanation.generatedBy === 'llm' && <p className="helper">
-              {explanation.guardrails?.status === 'remediated'
-                ? 'LLM đã được gọi; Guardrails chống hallucination đã chuẩn hóa lại nội dung sát tài liệu y khoa.'
-                : 'LLM diễn giải dựa trên tài liệu y khoa truy xuất (RAG) và đã qua kiểm chứng Guardrails chống hallucination.'}
-            </p>}
-            {explanation.generatedBy === 'template' && <p className="helper">LLM chưa phản hồi. Đang hiển thị giải thích có sẵn.</p>}
             {explanation.explanation && <p className="meal-explanation-summary">{explanation.explanation}</p>}
             <NutritionAdvice advice={explanation.advice}
               names={Object.fromEntries(meal.items.map((item) => [item.dishId, item.name]))} />
@@ -663,6 +780,7 @@ export default function CapturePage() {
           </button>
           {medical && <MedicalAdvicePanel state={medical} />}
         </details>}
+        {Boolean(meal.imageDigests?.length) && <VisionFeedbackPanel meal={meal} photoFile={mealPhoto?.file ?? null} />}
         {!confirmed && <>
           <button type="button" onClick={confirm} disabled={!canRecord}>Ghi nhận bữa ăn vào nhật ký</button>
           {!canRecord && <p className="helper">Để lưu bữa đã ăn, hãy thêm món và xác nhận gram.</p>}

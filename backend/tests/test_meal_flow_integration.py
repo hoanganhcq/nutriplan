@@ -105,8 +105,8 @@ def test_upload_review_explain_and_record_without_nutrition_rules(monkeypatch):
                 "mealRevision": added.json()["data"]["revision"],
             },
         )
-        assert explanation.status_code == 503, explanation.text
-        assert explanation.json()["error"]["code"] == "LLM_UNAVAILABLE"
+        assert explanation.status_code == 200, explanation.text
+        assert explanation.json()["data"]["generatedBy"] == "template"
 
         monkeypatch.setattr(
             "app.services.local_explanation.select",

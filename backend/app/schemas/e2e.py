@@ -335,6 +335,7 @@ class MealItemOutput(CamelModel):
     is_estimate: bool
     nutrition: MealNutritionOutput
     allergens: list[MealAllergenOutput] = Field(default_factory=list)
+    allergen_evidence: dict[str, str] = Field(default_factory=dict)
 
 
 class RecognitionDish(CamelModel):

@@ -286,23 +286,27 @@ def test_assessment_explanation_calls_llm_with_kb_and_owned_profile(monkeypatch)
     assert len(calls) == 2
 
 
-def test_assessment_explanation_requires_llm_by_default_and_allows_opt_out(monkeypatch):
+def test_assessment_explanation_always_attempts_llm_then_falls_back(monkeypatch):
+    attempted = []
+
     def unavailable(*args):
+        attempted.append(True)
         raise AppException("LLM_UNAVAILABLE", "Test outage", 503)
 
     monkeypatch.setattr("app.services.local_explanation.select", unavailable)
     profile = {"age": 32, "health_conditions": ["kidney_disease"]}
     meal = {"knownTotals": {}, "missingNutrients": []}
+    result = meal_guidance.explain(profile, meal, 80)
+    assert len(attempted) == 1
+    assert result["generatedBy"] == "template"
+    assert "chuyên gia dinh dưỡng thận" in result["explanation"]
+    assert result["sources"]
+
+    monkeypatch.setattr(meal_guidance.settings, "explain_fallback_template", False)
     with pytest.raises(AppException) as caught:
         meal_guidance.explain(profile, meal, 80)
     assert caught.value.code == "LLM_UNAVAILABLE"
     assert caught.value.status_code == 503
-
-    monkeypatch.setattr(meal_guidance.settings, "explain_always_call_llm", False)
-    result = meal_guidance.explain(profile, meal, 80)
-    assert result["generatedBy"] == "template"
-    assert "chuyên gia dinh dưỡng thận" in result["explanation"]
-    assert result["sources"]
 
 
 @pytest.mark.parametrize("items", [[], [{"confirmed_weight_g": None}]])

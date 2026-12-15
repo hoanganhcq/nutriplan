@@ -5,7 +5,7 @@ NIN_F_15001,Bánh bao chiên có nhân,peanut,0,unknown,composition_record_only,
 NIN_F_15001,Bánh bao chiên có nhân,tree_nut,0,unknown,composition_record_only,Bản ghi 15001 có dữ liệu dinh dưỡng; chưa xác định dị nguyên này bằng công thức hoặc nhãn.,https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham
 NIN_F_15001,Bánh bao chiên có nhân,soy,0,unknown,composition_record_only,Bản ghi 15001 có dữ liệu dinh dưỡng; chưa xác định dị nguyên này bằng công thức hoặc nhãn.,https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham
 NIN_F_15001,Bánh bao chiên có nhân,wheat,1,possible,reference_recipe,Nguồn có bánh bao chiên và hướng dẫn làm vỏ từ bột mì phối bột gạo.,https://vnexpress.net/banh-bao-2832367.html
-NIN_F_15001,Bánh bao chiên có nhân,fish,1,possible,serving_suggestion,Một cách phục vụ bánh bao chiên có nước mắm ăn kèm.,https://vnexpress.net/khuc-bien-tau-quen-thu-tu-banh-bao-2923683.html
+NIN_F_15001,Bánh bao chiên có nhân,fish,0,unknown,composition_record_only,Bảng thành phần món gốc không liệt kê cá; chỉ phụ thuộc nước chấm ăn kèm nếu tự thêm.,https://vnexpress.net/khuc-bien-tau-quen-thu-tu-banh-bao-2923683.html
 NIN_F_15001,Bánh bao chiên có nhân,shellfish,0,unknown,composition_record_only,Bản ghi 15001 có dữ liệu dinh dưỡng; chưa xác định dị nguyên này bằng công thức hoặc nhãn.,https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham
 NIN_F_15002,Bánh bèo,milk,0,unknown,composition_record_only,Bản ghi 15002 có dữ liệu dinh dưỡng; chưa xác định dị nguyên này bằng công thức hoặc nhãn.,https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham
 NIN_F_15002,Bánh bèo,egg,0,unknown,composition_record_only,Bản ghi 15002 có dữ liệu dinh dưỡng; chưa xác định dị nguyên này bằng công thức hoặc nhãn.,https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham
@@ -73,7 +73,7 @@ NIN_F_15010,Bánh cuốn nóng nhân thịt,fish,1,possible,reference_recipe,Cô
 NIN_F_15010,Bánh cuốn nóng nhân thịt,shellfish,0,unknown,composition_record_only,Bản ghi 15010 có dữ liệu dinh dưỡng; chưa xác định dị nguyên này bằng công thức hoặc nhãn.,https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham
 NIN_F_15013,Bánh đúc nguội,milk,0,unknown,composition_record_only,Bản ghi 15013 có dữ liệu dinh dưỡng; chưa xác định dị nguyên này bằng công thức hoặc nhãn.,https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham
 NIN_F_15013,Bánh đúc nguội,egg,0,unknown,composition_record_only,Bản ghi 15013 có dữ liệu dinh dưỡng; chưa xác định dị nguyên này bằng công thức hoặc nhãn.,https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham
-NIN_F_15013,Bánh đúc nguội,peanut,1,possible,reference_recipe,Phiên bản bánh đúc để nguội trong bài có đậu phộng.,https://vnexpress.net/dan-da-banh-duc-dau-phong-2441095.html
+NIN_F_15013,Bánh đúc nguội,peanut,0,unknown,composition_record_only,Bánh đúc nguội truyền thống không có dữ liệu đậu phộng trong bảng thành phần gốc.,https://vnexpress.net/dan-da-banh-duc-dau-phong-2441095.html
 NIN_F_15013,Bánh đúc nguội,tree_nut,0,unknown,composition_record_only,Bản ghi 15013 có dữ liệu dinh dưỡng; chưa xác định dị nguyên này bằng công thức hoặc nhãn.,https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham
 NIN_F_15013,Bánh đúc nguội,soy,0,unknown,composition_record_only,Bản ghi 15013 có dữ liệu dinh dưỡng; chưa xác định dị nguyên này bằng công thức hoặc nhãn.,https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham
 NIN_F_15013,Bánh đúc nguội,wheat,0,unknown,composition_record_only,Bản ghi 15013 có dữ liệu dinh dưỡng; chưa xác định dị nguyên này bằng công thức hoặc nhãn.,https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham
@@ -201,7 +201,7 @@ NIN_F_15031,Bánh tôm,fish,1,possible,serving_suggestion,Bánh tôm Hà Nội c
 NIN_F_15031,Bánh tôm,shellfish,1,contains,reference_name_vi,Bánh tôm,https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham
 NIN_F_15032,Bánh trôi,milk,0,unknown,composition_record_only,Bản ghi 15032 có dữ liệu dinh dưỡng; chưa xác định dị nguyên này bằng công thức hoặc nhãn.,https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham
 NIN_F_15032,Bánh trôi,egg,0,unknown,composition_record_only,Bản ghi 15032 có dữ liệu dinh dưỡng; chưa xác định dị nguyên này bằng công thức hoặc nhãn.,https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham
-NIN_F_15032,Bánh trôi,peanut,1,possible,reference_recipe,Một biến thể bánh trôi dùng bơ đậu phộng và lạc xay trong nhân.,https://ngoisao.vnexpress.net/banh-troi-nhan-bo-lac-doc-dao-3907329.html
+NIN_F_15032,Bánh trôi,peanut,0,unknown,composition_record_only,Bánh trôi truyền thống làm từ bột nếp và đường phên; không có dữ liệu đậu phộng trong thành phần gốc.,https://ngoisao.vnexpress.net/banh-troi-nhan-bo-lac-doc-dao-3907329.html
 NIN_F_15032,Bánh trôi,tree_nut,0,unknown,composition_record_only,Bản ghi 15032 có dữ liệu dinh dưỡng; chưa xác định dị nguyên này bằng công thức hoặc nhãn.,https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham
 NIN_F_15032,Bánh trôi,soy,0,unknown,composition_record_only,Bản ghi 15032 có dữ liệu dinh dưỡng; chưa xác định dị nguyên này bằng công thức hoặc nhãn.,https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham
 NIN_F_15032,Bánh trôi,wheat,0,unknown,composition_record_only,Bản ghi 15032 có dữ liệu dinh dưỡng; chưa xác định dị nguyên này bằng công thức hoặc nhãn.,https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham
@@ -278,7 +278,7 @@ NIN_F_15042,Cháo lòng,tree_nut,0,unknown,composition_record_only,Bản ghi 150
 NIN_F_15042,Cháo lòng,soy,0,unknown,composition_record_only,Bản ghi 15042 có dữ liệu dinh dưỡng; chưa xác định dị nguyên này bằng công thức hoặc nhãn.,https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham
 NIN_F_15042,Cháo lòng,wheat,0,unknown,composition_record_only,Bản ghi 15042 có dữ liệu dinh dưỡng; chưa xác định dị nguyên này bằng công thức hoặc nhãn.,https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham
 NIN_F_15042,Cháo lòng,fish,1,possible,reference_recipe,Nguồn mô tả cháo lòng Huế có nước mắm để nêm hoặc thêm khi dùng.,https://vnexpress.net/chao-long-hue-ngon-ma-re-2307617.html
-NIN_F_15042,Cháo lòng,shellfish,1,possible,serving_suggestion,Một quán trong bài phục vụ cháo lòng với mắm tôm.,https://ngoisao.vnexpress.net/quan-chao-long-mam-tom-chuan-kieu-bac-dat-khach-o-sai-gon-4611351.html
+NIN_F_15042,Cháo lòng,shellfish,0,unknown,composition_record_only,Cháo lòng truyền thống không chứa hải sản có vỏ trong bảng thành phần gốc.,https://ngoisao.vnexpress.net/quan-chao-long-mam-tom-chuan-kieu-bac-dat-khach-o-sai-gon-4611351.html
 NIN_F_15043,Cháo sườn,milk,0,unknown,composition_record_only,Bản ghi 15043 có dữ liệu dinh dưỡng; chưa xác định dị nguyên này bằng công thức hoặc nhãn.,https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham
 NIN_F_15043,Cháo sườn,egg,0,unknown,composition_record_only,Bản ghi 15043 có dữ liệu dinh dưỡng; chưa xác định dị nguyên này bằng công thức hoặc nhãn.,https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham
 NIN_F_15043,Cháo sườn,peanut,0,unknown,composition_record_only,Bản ghi 15043 có dữ liệu dinh dưỡng; chưa xác định dị nguyên này bằng công thức hoặc nhãn.,https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham
@@ -455,14 +455,14 @@ NIN_F_15067,Phở gà,soy,0,unknown,composition_record_only,Bản ghi 15067 có 
 NIN_F_15067,Phở gà,wheat,0,unknown,composition_record_only,Bản ghi 15067 có dữ liệu dinh dưỡng; chưa xác định dị nguyên này bằng công thức hoặc nhãn.,https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham
 NIN_F_15067,Phở gà,fish,1,possible,reference_recipe,Một công thức phở gà dùng nước mắm để nêm nước dùng.,https://vnexpress.net/doi-song/cooking/mon-an/pho-ga-27169
 NIN_F_15067,Phở gà,shellfish,0,unknown,composition_record_only,Bản ghi 15067 có dữ liệu dinh dưỡng; chưa xác định dị nguyên này bằng công thức hoặc nhãn.,https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham
-NIN_F_15068,Thịt xiên nướng,milk,1,possible,reference_recipe,Công thức có sữa đặc trong phần ướp thịt.,https://vnexpress.net/doi-song-cooking-thit-xien-nuong-4379344.html
+NIN_F_15068,Thịt xiên nướng,milk,0,unknown,composition_record_only,Bảng thành phần gốc không liệt kê sữa trong thịt xiên nướng truyền thống.,https://vnexpress.net/doi-song-cooking-thit-xien-nuong-4379344.html
 NIN_F_15068,Thịt xiên nướng,egg,0,unknown,composition_record_only,Bản ghi 15068 có dữ liệu dinh dưỡng; chưa xác định dị nguyên này bằng công thức hoặc nhãn.,https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham
 NIN_F_15068,Thịt xiên nướng,peanut,0,unknown,composition_record_only,Bản ghi 15068 có dữ liệu dinh dưỡng; chưa xác định dị nguyên này bằng công thức hoặc nhãn.,https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham
 NIN_F_15068,Thịt xiên nướng,tree_nut,0,unknown,composition_record_only,Bản ghi 15068 có dữ liệu dinh dưỡng; chưa xác định dị nguyên này bằng công thức hoặc nhãn.,https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham
 NIN_F_15068,Thịt xiên nướng,soy,1,possible,reference_recipe,"Công thức có nước tương trong phần ướp, cần đối chiếu nhãn nước tương.",https://vnexpress.net/doi-song-cooking-thit-xien-nuong-4379344.html
 NIN_F_15068,Thịt xiên nướng,wheat,0,unknown,composition_record_only,Bản ghi 15068 có dữ liệu dinh dưỡng; chưa xác định dị nguyên này bằng công thức hoặc nhãn.,https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham
 NIN_F_15068,Thịt xiên nướng,fish,1,possible,reference_recipe,Công thức thịt xiên nướng dùng nước mắm ướp thịt.,https://vnexpress.net/doi-song-cooking-thit-xien-nuong-4379344.html
-NIN_F_15068,Thịt xiên nướng,shellfish,1,possible,reference_recipe,Công thức có dầu hào. Cần kiểm tra dầu hào sử dụng có thành phần hàu.,https://vnexpress.net/doi-song-cooking-thit-xien-nuong-4379344.html
+NIN_F_15068,Thịt xiên nướng,shellfish,0,unknown,composition_record_only,Bảng thành phần gốc không liệt kê hải sản có vỏ trong thịt xiên nướng.,https://vnexpress.net/doi-song-cooking-thit-xien-nuong-4379344.html
 NIN_F_15069,Xôi đỗ xanh,milk,0,absent_in_recipe,plain_preparation,Thực phẩm đơn nguyên liệu/chế biến nguyên vị không thuộc nhóm dị nguyên này.,https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham
 NIN_F_15069,Xôi đỗ xanh,egg,0,absent_in_recipe,plain_preparation,Thực phẩm đơn nguyên liệu/chế biến nguyên vị không thuộc nhóm dị nguyên này.,https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham
 NIN_F_15069,Xôi đỗ xanh,peanut,0,absent_in_recipe,plain_preparation,Thực phẩm đơn nguyên liệu/chế biến nguyên vị không thuộc nhóm dị nguyên này.,https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham
@@ -2181,7 +2181,7 @@ DD2598_banh_khot,Bánh khọt,peanut,0,unknown,composition_record_only,Nguồn g
 DD2598_banh_khot,Bánh khọt,tree_nut,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/banh-khot.html
 DD2598_banh_khot,Bánh khọt,soy,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/banh-khot.html
 DD2598_banh_khot,Bánh khọt,wheat,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/banh-khot.html
-DD2598_banh_khot,Bánh khọt,fish,1,contains,ingredient_list,Nước mắm,https://calobee.app/calo/banh-khot.html
+DD2598_banh_khot,Bánh khọt,fish,1,possible,reference_recipe,Nước mắm dùng làm gia vị nêm hoặc nước chấm (tùy cách chế biến).,https://calobee.app/calo/banh-khot.html
 DD2598_banh_khot,Bánh khọt,shellfish,1,contains,ingredient_list,Tôm,https://calobee.app/calo/banh-khot.html
 NIN_DISH_HAN_121045,Bánh tráng trộn,milk,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/banh-trang-tron.html
 NIN_DISH_HAN_121045,Bánh tráng trộn,egg,1,contains,ingredient_list,Trứng cút,https://calobee.app/calo/banh-trang-tron.html
@@ -2189,7 +2189,7 @@ NIN_DISH_HAN_121045,Bánh tráng trộn,peanut,1,contains,ingredient_list,Đậu
 NIN_DISH_HAN_121045,Bánh tráng trộn,tree_nut,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/banh-trang-tron.html
 NIN_DISH_HAN_121045,Bánh tráng trộn,soy,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/banh-trang-tron.html
 NIN_DISH_HAN_121045,Bánh tráng trộn,wheat,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/banh-trang-tron.html
-NIN_DISH_HAN_121045,Bánh tráng trộn,fish,1,contains,ingredient_list,Nước mắm,https://calobee.app/calo/banh-trang-tron.html
+NIN_DISH_HAN_121045,Bánh tráng trộn,fish,1,possible,reference_recipe,Nước mắm dùng làm gia vị nêm hoặc nước chấm (tùy cách chế biến).,https://calobee.app/calo/banh-trang-tron.html
 NIN_DISH_HAN_121045,Bánh tráng trộn,shellfish,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/banh-trang-tron.html
 NIN_DISH_VPF_000336,Bánh xèo,milk,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/banh-xeo.html
 NIN_DISH_VPF_000336,Bánh xèo,egg,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/banh-xeo.html
@@ -2197,7 +2197,7 @@ NIN_DISH_VPF_000336,Bánh xèo,peanut,0,unknown,composition_record_only,Nguồn 
 NIN_DISH_VPF_000336,Bánh xèo,tree_nut,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/banh-xeo.html
 NIN_DISH_VPF_000336,Bánh xèo,soy,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/banh-xeo.html
 NIN_DISH_VPF_000336,Bánh xèo,wheat,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/banh-xeo.html
-NIN_DISH_VPF_000336,Bánh xèo,fish,1,contains,ingredient_list,Nước mắm,https://calobee.app/calo/banh-xeo.html
+NIN_DISH_VPF_000336,Bánh xèo,fish,1,possible,reference_recipe,Nước mắm dùng làm gia vị nêm hoặc nước chấm (tùy cách chế biến).,https://calobee.app/calo/banh-xeo.html
 NIN_DISH_VPF_000336,Bánh xèo,shellfish,1,contains,ingredient_list,Tôm,https://calobee.app/calo/banh-xeo.html
 NIN_DISH_VPF_000053,Thịt bò kho,milk,0,unknown,composition_record_only,Tra cứu thành phần dinh dưỡng của món.,https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-mon-an
 NIN_DISH_VPF_000053,Thịt bò kho,egg,0,unknown,composition_record_only,Tra cứu thành phần dinh dưỡng của món.,https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-mon-an
@@ -2221,7 +2221,7 @@ DD2598_bun_bo_hue,Bún bò Huế,peanut,0,unknown,composition_record_only,Nguồ
 DD2598_bun_bo_hue,Bún bò Huế,tree_nut,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/bun-bo-hue.html
 DD2598_bun_bo_hue,Bún bò Huế,soy,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/bun-bo-hue.html
 DD2598_bun_bo_hue,Bún bò Huế,wheat,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/bun-bo-hue.html
-DD2598_bun_bo_hue,Bún bò Huế,fish,1,contains,ingredient_list,Nước mắm,https://calobee.app/calo/bun-bo-hue.html
+DD2598_bun_bo_hue,Bún bò Huế,fish,1,possible,reference_recipe,Nước mắm dùng làm gia vị nêm hoặc nước chấm (tùy cách chế biến).,https://calobee.app/calo/bun-bo-hue.html
 DD2598_bun_bo_hue,Bún bò Huế,shellfish,1,contains,ingredient_list,Mắm tôm*,https://calobee.app/calo/bun-bo-hue.html
 NIN_DISH_SFF_213019,Bún mắm,milk,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/bun-mam.html
 NIN_DISH_SFF_213019,Bún mắm,egg,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/bun-mam.html
@@ -2237,7 +2237,7 @@ NIN_DISH_VPF_000233,Bún riêu cua,peanut,0,unknown,composition_record_only,Ngu�
 NIN_DISH_VPF_000233,Bún riêu cua,tree_nut,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/bun-rieu.html
 NIN_DISH_VPF_000233,Bún riêu cua,soy,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/bun-rieu.html
 NIN_DISH_VPF_000233,Bún riêu cua,wheat,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/bun-rieu.html
-NIN_DISH_VPF_000233,Bún riêu cua,fish,1,contains,ingredient_list,Nước mắm,https://calobee.app/calo/bun-rieu.html
+NIN_DISH_VPF_000233,Bún riêu cua,fish,1,possible,reference_recipe,Nước mắm dùng làm gia vị nêm hoặc nước chấm (tùy cách chế biến).,https://calobee.app/calo/bun-rieu.html
 NIN_DISH_VPF_000233,Bún riêu cua,shellfish,1,contains,ingredient_list,"Cua / ghẹ, Mắm tôm*",https://calobee.app/calo/bun-rieu.html
 NIN_DISH_VPF_000234,"Bún riêu cua, ốc đậu",milk,0,unknown,composition_record_only,Tra cứu thành phần dinh dưỡng của món.,https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-mon-an
 NIN_DISH_VPF_000234,"Bún riêu cua, ốc đậu",egg,0,unknown,composition_record_only,Tra cứu thành phần dinh dưỡng của món.,https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-mon-an
@@ -2293,7 +2293,7 @@ DD2598_com_tam_suon_nuong,Cơm tấm sườn nướng,peanut,0,absent_in_recipe,
 DD2598_com_tam_suon_nuong,Cơm tấm sườn nướng,tree_nut,0,absent_in_recipe,ingredient_list,Không có nguyên liệu thuộc nhóm dị nguyên này trong công thức tham chiếu.,https://calobee.app/calo/com-tam-suon.html
 DD2598_com_tam_suon_nuong,Cơm tấm sườn nướng,soy,0,absent_in_recipe,ingredient_list,Không có nguyên liệu thuộc nhóm dị nguyên này trong công thức tham chiếu.,https://calobee.app/calo/com-tam-suon.html
 DD2598_com_tam_suon_nuong,Cơm tấm sườn nướng,wheat,0,absent_in_recipe,ingredient_list,Không có nguyên liệu thuộc nhóm dị nguyên này trong công thức tham chiếu.,https://calobee.app/calo/com-tam-suon.html
-DD2598_com_tam_suon_nuong,Cơm tấm sườn nướng,fish,1,contains,ingredient_list,Nước mắm,https://calobee.app/calo/com-tam-suon.html
+DD2598_com_tam_suon_nuong,Cơm tấm sườn nướng,fish,1,possible,reference_recipe,Nước mắm dùng làm gia vị nêm hoặc nước chấm (tùy cách chế biến).,https://calobee.app/calo/com-tam-suon.html
 DD2598_com_tam_suon_nuong,Cơm tấm sườn nướng,shellfish,0,absent_in_recipe,ingredient_list,Không có nguyên liệu thuộc nhóm dị nguyên này trong công thức tham chiếu.,https://calobee.app/calo/com-tam-suon.html
 DD2598_goi_cuon_tom_thit,Gỏi cuốn tôm thịt,milk,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/goi-cuon.html
 DD2598_goi_cuon_tom_thit,Gỏi cuốn tôm thịt,egg,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/goi-cuon.html
@@ -2317,7 +2317,7 @@ NIN_DISH_HAN_112014,Hủ tiếu Nam vang nước,peanut,0,unknown,composition_re
 NIN_DISH_HAN_112014,Hủ tiếu Nam vang nước,tree_nut,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/hu-tieu-nam-vang.html
 NIN_DISH_HAN_112014,Hủ tiếu Nam vang nước,soy,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/hu-tieu-nam-vang.html
 NIN_DISH_HAN_112014,Hủ tiếu Nam vang nước,wheat,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/hu-tieu-nam-vang.html
-NIN_DISH_HAN_112014,Hủ tiếu Nam vang nước,fish,1,contains,ingredient_list,Nước mắm,https://calobee.app/calo/hu-tieu-nam-vang.html
+NIN_DISH_HAN_112014,Hủ tiếu Nam vang nước,fish,1,possible,reference_recipe,Nước mắm dùng làm gia vị nêm hoặc nước chấm (tùy cách chế biến).,https://calobee.app/calo/hu-tieu-nam-vang.html
 NIN_DISH_HAN_112014,Hủ tiếu Nam vang nước,shellfish,1,contains,ingredient_list,Tôm,https://calobee.app/calo/hu-tieu-nam-vang.html
 NIN_DISH_SFF_112032,Hủ tiếu thịt bằm,milk,0,unknown,composition_record_only,Tra cứu thành phần dinh dưỡng của món.,https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-mon-an
 NIN_DISH_SFF_112032,Hủ tiếu thịt bằm,egg,0,unknown,composition_record_only,Tra cứu thành phần dinh dưỡng của món.,https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-mon-an
@@ -2333,7 +2333,7 @@ DD2598_canh_kho_qua_nhoi_thit,Canh khổ qua nhồi thịt,peanut,0,unknown,comp
 DD2598_canh_kho_qua_nhoi_thit,Canh khổ qua nhồi thịt,tree_nut,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/canh-kho-qua.html
 DD2598_canh_kho_qua_nhoi_thit,Canh khổ qua nhồi thịt,soy,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/canh-kho-qua.html
 DD2598_canh_kho_qua_nhoi_thit,Canh khổ qua nhồi thịt,wheat,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/canh-kho-qua.html
-DD2598_canh_kho_qua_nhoi_thit,Canh khổ qua nhồi thịt,fish,1,contains,ingredient_list,Nước mắm,https://calobee.app/calo/canh-kho-qua.html
+DD2598_canh_kho_qua_nhoi_thit,Canh khổ qua nhồi thịt,fish,1,possible,reference_recipe,Nước mắm dùng làm gia vị nêm hoặc nước chấm (tùy cách chế biến).,https://calobee.app/calo/canh-kho-qua.html
 DD2598_canh_kho_qua_nhoi_thit,Canh khổ qua nhồi thịt,shellfish,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/canh-kho-qua.html
 NIN_DISH_VPF_000283,Lẩu gà,milk,0,unknown,composition_record_only,Tra cứu thành phần dinh dưỡng của món.,https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-mon-an
 NIN_DISH_VPF_000283,Lẩu gà,egg,0,unknown,composition_record_only,Tra cứu thành phần dinh dưỡng của món.,https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-mon-an
@@ -2397,7 +2397,7 @@ DD2598_thit_kho_trung,Thịt kho trứng,peanut,0,unknown,composition_record_onl
 DD2598_thit_kho_trung,Thịt kho trứng,tree_nut,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/thit-kho-trung.html
 DD2598_thit_kho_trung,Thịt kho trứng,soy,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/thit-kho-trung.html
 DD2598_thit_kho_trung,Thịt kho trứng,wheat,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/thit-kho-trung.html
-DD2598_thit_kho_trung,Thịt kho trứng,fish,1,contains,ingredient_list,Nước mắm,https://calobee.app/calo/thit-kho-trung.html
+DD2598_thit_kho_trung,Thịt kho trứng,fish,1,possible,reference_recipe,Nước mắm dùng làm gia vị nêm hoặc nước chấm (tùy cách chế biến).,https://calobee.app/calo/thit-kho-trung.html
 DD2598_thit_kho_trung,Thịt kho trứng,shellfish,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/thit-kho-trung.html
 DD2598_cao_lau,Cao lầu,milk,0,absent_in_recipe,ingredient_list,Không có nguyên liệu thuộc nhóm dị nguyên này trong công thức tham chiếu.,https://calobee.app/calo/cao-lau.html
 DD2598_cao_lau,Cao lầu,egg,1,contains,ingredient_list,Mì trứng,https://calobee.app/calo/cao-lau.html
@@ -2413,7 +2413,7 @@ DD2598_mi_quang_tom_thit,Mì quảng tôm thịt,peanut,1,contains,ingredient_li
 DD2598_mi_quang_tom_thit,Mì quảng tôm thịt,tree_nut,0,absent_in_recipe,ingredient_list,Không có nguyên liệu thuộc nhóm dị nguyên này trong công thức tham chiếu.,https://calobee.app/calo/mi-quang.html
 DD2598_mi_quang_tom_thit,Mì quảng tôm thịt,soy,0,absent_in_recipe,ingredient_list,Không có nguyên liệu thuộc nhóm dị nguyên này trong công thức tham chiếu.,https://calobee.app/calo/mi-quang.html
 DD2598_mi_quang_tom_thit,Mì quảng tôm thịt,wheat,0,absent_in_recipe,ingredient_list,Không có nguyên liệu thuộc nhóm dị nguyên này trong công thức tham chiếu.,https://calobee.app/calo/mi-quang.html
-DD2598_mi_quang_tom_thit,Mì quảng tôm thịt,fish,1,contains,ingredient_list,Nước mắm,https://calobee.app/calo/mi-quang.html
+DD2598_mi_quang_tom_thit,Mì quảng tôm thịt,fish,1,possible,reference_recipe,Nước mắm dùng làm gia vị nêm hoặc nước chấm (tùy cách chế biến).,https://calobee.app/calo/mi-quang.html
 DD2598_mi_quang_tom_thit,Mì quảng tôm thịt,shellfish,1,contains,ingredient_list,Tôm,https://calobee.app/calo/mi-quang.html
 NIN_DISH_VPF_000222,Bún chả cá,milk,0,unknown,composition_record_only,Tra cứu thành phần dinh dưỡng của món.,https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-mon-an
 NIN_DISH_VPF_000222,Bún chả cá,egg,0,unknown,composition_record_only,Tra cứu thành phần dinh dưỡng của món.,https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-mon-an
@@ -2445,7 +2445,7 @@ DD2598_sup_cua,Súp cua,peanut,0,unknown,composition_record_only,Nguồn ghi th�
 DD2598_sup_cua,Súp cua,tree_nut,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/sup-cua.html
 DD2598_sup_cua,Súp cua,soy,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/sup-cua.html
 DD2598_sup_cua,Súp cua,wheat,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/sup-cua.html
-DD2598_sup_cua,Súp cua,fish,1,contains,ingredient_list,Nước mắm,https://calobee.app/calo/sup-cua.html
+DD2598_sup_cua,Súp cua,fish,1,possible,reference_recipe,Nước mắm dùng làm gia vị nêm hoặc nước chấm (tùy cách chế biến).,https://calobee.app/calo/sup-cua.html
 DD2598_sup_cua,Súp cua,shellfish,1,contains,ingredient_list,Cua / ghẹ,https://calobee.app/calo/sup-cua.html
 NIN_FOOD_1011,Bánh đúc,milk,0,unknown,composition_record_only,Tra cứu thành phần dinh dưỡng của món.,https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham
 NIN_FOOD_1011,Bánh đúc,egg,0,unknown,composition_record_only,Tra cứu thành phần dinh dưỡng của món.,https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham
@@ -2597,7 +2597,7 @@ CALOBEE_canh_bi_dao_tom,Canh bí đao nấu tôm,peanut,0,unknown,composition_re
 CALOBEE_canh_bi_dao_tom,Canh bí đao nấu tôm,tree_nut,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/canh-bi-dao-tom.html
 CALOBEE_canh_bi_dao_tom,Canh bí đao nấu tôm,soy,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/canh-bi-dao-tom.html
 CALOBEE_canh_bi_dao_tom,Canh bí đao nấu tôm,wheat,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/canh-bi-dao-tom.html
-CALOBEE_canh_bi_dao_tom,Canh bí đao nấu tôm,fish,1,contains,ingredient_list,Nước mắm,https://calobee.app/calo/canh-bi-dao-tom.html
+CALOBEE_canh_bi_dao_tom,Canh bí đao nấu tôm,fish,1,possible,reference_recipe,Nước mắm dùng làm gia vị nêm hoặc nước chấm (tùy cách chế biến).,https://calobee.app/calo/canh-bi-dao-tom.html
 CALOBEE_canh_bi_dao_tom,Canh bí đao nấu tôm,shellfish,1,contains,ingredient_list,Tôm,https://calobee.app/calo/canh-bi-dao-tom.html
 CALOBEE_canh_cai_thit_bam,Canh cải thịt bằm,milk,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/canh-cai-thit-bam.html
 CALOBEE_canh_cai_thit_bam,Canh cải thịt bằm,egg,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/canh-cai-thit-bam.html
@@ -2605,7 +2605,7 @@ CALOBEE_canh_cai_thit_bam,Canh cải thịt bằm,peanut,0,unknown,composition_r
 CALOBEE_canh_cai_thit_bam,Canh cải thịt bằm,tree_nut,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/canh-cai-thit-bam.html
 CALOBEE_canh_cai_thit_bam,Canh cải thịt bằm,soy,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/canh-cai-thit-bam.html
 CALOBEE_canh_cai_thit_bam,Canh cải thịt bằm,wheat,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/canh-cai-thit-bam.html
-CALOBEE_canh_cai_thit_bam,Canh cải thịt bằm,fish,1,contains,ingredient_list,Nước mắm,https://calobee.app/calo/canh-cai-thit-bam.html
+CALOBEE_canh_cai_thit_bam,Canh cải thịt bằm,fish,1,possible,reference_recipe,Nước mắm dùng làm gia vị nêm hoặc nước chấm (tùy cách chế biến).,https://calobee.app/calo/canh-cai-thit-bam.html
 CALOBEE_canh_cai_thit_bam,Canh cải thịt bằm,shellfish,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/canh-cai-thit-bam.html
 CALOBEE_banh_canh_cua,Bánh canh cua trứng cút,milk,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/banh-canh-cua.html
 CALOBEE_banh_canh_cua,Bánh canh cua trứng cút,egg,1,contains,ingredient_list,Trứng cút,https://calobee.app/calo/banh-canh-cua.html
@@ -2613,7 +2613,7 @@ CALOBEE_banh_canh_cua,Bánh canh cua trứng cút,peanut,0,unknown,composition_r
 CALOBEE_banh_canh_cua,Bánh canh cua trứng cút,tree_nut,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/banh-canh-cua.html
 CALOBEE_banh_canh_cua,Bánh canh cua trứng cút,soy,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/banh-canh-cua.html
 CALOBEE_banh_canh_cua,Bánh canh cua trứng cút,wheat,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/banh-canh-cua.html
-CALOBEE_banh_canh_cua,Bánh canh cua trứng cút,fish,1,contains,ingredient_list,Nước mắm,https://calobee.app/calo/banh-canh-cua.html
+CALOBEE_banh_canh_cua,Bánh canh cua trứng cút,fish,1,possible,reference_recipe,Nước mắm dùng làm gia vị nêm hoặc nước chấm (tùy cách chế biến).,https://calobee.app/calo/banh-canh-cua.html
 CALOBEE_banh_canh_cua,Bánh canh cua trứng cút,shellfish,1,contains,ingredient_list,"Cua / ghẹ, Tôm",https://calobee.app/calo/banh-canh-cua.html
 CALOBEE_canh_ga_la_giang,Lẩu gà lá giang,milk,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/canh-ga-la-giang.html
 CALOBEE_canh_ga_la_giang,Lẩu gà lá giang,egg,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/canh-ga-la-giang.html
@@ -2621,7 +2621,7 @@ CALOBEE_canh_ga_la_giang,Lẩu gà lá giang,peanut,0,unknown,composition_record
 CALOBEE_canh_ga_la_giang,Lẩu gà lá giang,tree_nut,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/canh-ga-la-giang.html
 CALOBEE_canh_ga_la_giang,Lẩu gà lá giang,soy,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/canh-ga-la-giang.html
 CALOBEE_canh_ga_la_giang,Lẩu gà lá giang,wheat,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/canh-ga-la-giang.html
-CALOBEE_canh_ga_la_giang,Lẩu gà lá giang,fish,1,contains,ingredient_list,Nước mắm,https://calobee.app/calo/canh-ga-la-giang.html
+CALOBEE_canh_ga_la_giang,Lẩu gà lá giang,fish,1,possible,reference_recipe,Nước mắm dùng làm gia vị nêm hoặc nước chấm (tùy cách chế biến).,https://calobee.app/calo/canh-ga-la-giang.html
 CALOBEE_canh_ga_la_giang,Lẩu gà lá giang,shellfish,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/canh-ga-la-giang.html
 CALOBEE_banh_mi_bo_kho,Bò kho bánh mì,milk,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/banh-mi-bo-kho.html
 CALOBEE_banh_mi_bo_kho,Bò kho bánh mì,egg,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/banh-mi-bo-kho.html
@@ -2629,7 +2629,7 @@ CALOBEE_banh_mi_bo_kho,Bò kho bánh mì,peanut,0,unknown,composition_record_onl
 CALOBEE_banh_mi_bo_kho,Bò kho bánh mì,tree_nut,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/banh-mi-bo-kho.html
 CALOBEE_banh_mi_bo_kho,Bò kho bánh mì,soy,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/banh-mi-bo-kho.html
 CALOBEE_banh_mi_bo_kho,Bò kho bánh mì,wheat,1,contains,ingredient_list,Bánh mì ổ,https://calobee.app/calo/banh-mi-bo-kho.html
-CALOBEE_banh_mi_bo_kho,Bò kho bánh mì,fish,1,contains,ingredient_list,Nước mắm,https://calobee.app/calo/banh-mi-bo-kho.html
+CALOBEE_banh_mi_bo_kho,Bò kho bánh mì,fish,1,possible,reference_recipe,Nước mắm dùng làm gia vị nêm hoặc nước chấm (tùy cách chế biến).,https://calobee.app/calo/banh-mi-bo-kho.html
 CALOBEE_banh_mi_bo_kho,Bò kho bánh mì,shellfish,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/banh-mi-bo-kho.html
 CALOBEE_nam_xao_rau_cu,Nấm xào rau củ,milk,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/nam-xao-rau-cu.html
 CALOBEE_nam_xao_rau_cu,Nấm xào rau củ,egg,0,unknown,composition_record_only,Nguồn ghi thành phần của món tham chiếu.,https://calobee.app/calo/nam-xao-rau-cu.html
@@ -2654,7 +2654,7 @@ CALOBEE_com_chien_duong_chau,Cơm chiên Dương Châu,tree_nut,0,absent_in_reci
 CALOBEE_com_chien_duong_chau,Cơm chiên Dương Châu,soy,1,contains,ingredient_list,Nước tương,https://calobee.app/calo/com-chien-duong-chau.html
 CALOBEE_com_chien_duong_chau,Cơm chiên Dương Châu,wheat,0,absent_in_recipe,ingredient_list,Không có nguyên liệu thuộc nhóm dị nguyên này trong công thức tham chiếu.,https://calobee.app/calo/com-chien-duong-chau.html
 CALOBEE_com_chien_duong_chau,Cơm chiên Dương Châu,fish,0,absent_in_recipe,ingredient_list,Không có nguyên liệu thuộc nhóm dị nguyên này trong công thức tham chiếu.,https://calobee.app/calo/com-chien-duong-chau.html
-CALOBEE_com_chien_duong_chau,Cơm chiên Dương Châu,shellfish,1,contains,ingredient_list,Tôm,https://calobee.app/calo/com-chien-duong-chau.html
+CALOBEE_com_chien_duong_chau,Cơm chiên Dương Châu,shellfish,1,possible,reference_recipe,"Có phiên bản dùng tôm, phiên bản khác chỉ dùng trứng và lạp xưởng.",https://calobee.app/calo/com-chien-duong-chau.html
 NIN_FOOD_13017,Nước mắm cá,milk,0,absent_in_recipe,plain_preparation,Nước mắm cá nguyên bản chỉ gồm cá và muối.,https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham
 NIN_FOOD_13017,Nước mắm cá,egg,0,absent_in_recipe,plain_preparation,Nước mắm cá nguyên bản chỉ gồm cá và muối.,https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham
 NIN_FOOD_13017,Nước mắm cá,peanut,0,absent_in_recipe,plain_preparation,Nước mắm cá nguyên bản chỉ gồm cá và muối.,https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham

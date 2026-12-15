@@ -67,6 +67,8 @@ def _item(row):
             definitions,
             float(servings) * 100,
         )
+    statuses = vietfood.allergen_statuses(food_id)
+    evidences = vietfood.allergen_evidence(food_id)
     return {
         "itemId": row["meal_item_id"],
         "dishId": row["food_id"],
@@ -85,9 +87,14 @@ def _item(row):
         "_knownNutrition": known,
         "allergens": [
             {"code": code, "status": status}
-            for code, status in vietfood.allergen_statuses(food_id).items()
+            for code, status in statuses.items()
             if status in {"contains", "possible"}
         ],
+        "allergenEvidence": {
+            code: evidences[code]
+            for code, status in statuses.items()
+            if status in {"contains", "possible"} and code in evidences
+        },
     }
 
 
@@ -245,9 +252,11 @@ def analyze(
             db, session_id, household_id, "send_image_to_ai_provider"
         )
     recognition = None
+    used_local_vietfood = False
     if vision_service.mode() == "vietfood":
         recognition, warnings = vietfood.recognize(db, images)
         detections = []
+        used_local_vietfood = True
     elif vision_service.uses_vietfood_http():
         recognition, warnings = vietfood.recognize_remote(db, images)
         detections = []
@@ -258,6 +267,9 @@ def analyze(
         if detections and all("vietfoodClassId" in d for d in detections):
             recognition = vietfood.http_suggestions(db, detections)
             detections = []
+    if recognition and used_local_vietfood:
+        for item in recognition:
+            item.setdefault("provider", "vietfood_local")
     meal_id = meal_repository.create(
         db,
         household_id,
@@ -274,7 +286,7 @@ def analyze(
         meal_repository.add_member(db, meal_id, member_id)
     if (
         recognition
-        and vision_service.mode() == "vietfood"
+        and (vision_service.mode() == "vietfood" or used_local_vietfood)
         and vision_feedback.enabled()
     ):
         vision_feedback.record_suggestions(db, session_id, meal_id, recognition)
@@ -429,12 +441,19 @@ def add_item(db, session_id, meal_id, payload):
             )
         regions = suggestion.get("regions", [])
     _save_revision(db, meal_id, row, "add_item")
+    predicted_grams = (
+        suggestion.get("grams")
+        if (suggestion and suggestion.get("grams") is not None)
+        else payload.grams
+    )
+    predicted_conf = suggestion.get("confidence") if suggestion else None
     item_id = meal_repository.add_item(
         db,
         meal_id,
         payload.dish_id,
-        payload.grams,
+        predicted_grams,
         payload.seasoning,
+        confidence=predicted_conf,
         image_regions=json.dumps(regions) if regions else None,
     )
     if payload.confirm_weight or payload.reference_servings is not None:

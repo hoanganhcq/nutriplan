@@ -63,6 +63,27 @@ def allergen_statuses(food_id):
     return kb["allergens"].get(food_id, {})
 
 
+@lru_cache(maxsize=1)
+def _allergen_evidence_map():
+    import csv
+
+    path = KB_DIR / "data/food_allergens.csv"
+    if not path.is_file():
+        return {}
+    mapping = defaultdict(dict)
+    with path.open(encoding="utf-8-sig", newline="") as stream:
+        for row in csv.DictReader(stream):
+            if row.get("status") in {"contains", "possible"} and row.get("evidence"):
+                mapping[row["food_id"]][row["allergen_code"]] = row["evidence"].strip()
+    return dict(mapping)
+
+
+def allergen_evidence(food_id):
+    if not food_id:
+        return {}
+    return _allergen_evidence_map().get(food_id, {})
+
+
 def nutrition_values(food_id):
     if not food_id:
         return None
@@ -82,6 +103,17 @@ def food_attributes(food_id):
     if not food_id:
         return {}
     return _catalog()[1]["attributes"].get(food_id, {})
+
+
+@lru_cache(maxsize=1)
+def supported_dish_labels() -> tuple[str, ...]:
+    """Return the Vietnamese dish class labels recognized by the VietFood model."""
+    _, kb, _, _ = _catalog()
+    return tuple(
+        entry["name_vi"]
+        for entry in kb["mapping"]["entries"]
+        if entry.get("supported_output", False)
+    )
 
 
 CLINICAL_CODE_MAP = {

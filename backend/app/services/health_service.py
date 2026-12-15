@@ -10,7 +10,12 @@ from app.core.vision_http import urlopen
 from app.db.database import get_connection
 from app.repositories import health_repository
 from app.schemas.health import HealthResponse, ServiceHealth
-from app.services import local_explanation, medical_llm, vietfood, vision_service
+from app.services import (
+    local_explanation,
+    medical_llm,
+    vietfood,
+    vision_service,
+)
 
 # On-demand, process-wide coalescing: at most one tunnel probe per five minutes
 # for a fixed provider configuration, regardless of tabs or /health callers.

@@ -23,7 +23,9 @@ class Settings(BaseSettings):
     auth_policy_version: str = "0.1"
     database_connect_timeout_seconds: int = Field(default=5, ge=1, le=30)
     database_ssl_ca: str | None = None
-    vision_provider: Literal["unavailable", "http", "vietfood", "mock"] = "unavailable"
+    vision_provider: Literal["unavailable", "http", "vietfood", "mock"] = (
+        "unavailable"
+    )
     vision_url: str | None = None
     vision_http_contract: Literal["detections", "vietfood-v1"] = "detections"
     vision_api_key: str | None = None
@@ -34,7 +36,10 @@ class Settings(BaseSettings):
     medical_llm_model: str | None = None
     medical_llm_api_key: SecretStr | None = None
     llm_provider: str | None = None
+    llm_fallback_local: bool = True
     explain_always_call_llm: bool = True
+    explain_fallback_template: bool = True
+    continuous_learning_dir: str = "data/continuous_learning/vision_dataset"
     local_medical_llm_api_key: SecretStr | None = None
     local_llm_host: str = "127.0.0.1"
     local_llm_port: int = Field(default=8081, ge=1, le=65535)

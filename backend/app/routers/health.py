@@ -1,7 +1,8 @@
 from fastapi import APIRouter, Response
 
+from app.core.config import settings
 from app.schemas.health import HealthResponse
-from app.services import health_service, local_explanation
+from app.services import health_service, local_explanation, medical_llm
 
 router = APIRouter(tags=["Health"])
 
@@ -21,10 +22,12 @@ def readiness(response: Response):
 
 @router.get("/services/explanation")
 def explanation_status():
+    remote_ok = medical_llm.configured()
+    local_ok = local_explanation.status() == "ok"
     return {
-        "status": "available" if local_explanation.status() == "ok" else "unavailable",
-        "provider": "local_llama",
-        "processing": "local",
+        "status": "available" if (remote_ok or local_ok) else "unavailable",
+        "provider": settings.llm_provider or "local_llama",
+        "processing": "hybrid" if remote_ok else "local",
         "usesLlm": True,
     }
 
@@ -55,6 +58,7 @@ def vision_status():
         "provider": mode,
         "processing": "local" if mode == "vietfood" else "external",
         "maxImages": 1 if vietfood_contract else 5,
+        "supportedDishes": list(health_service.vietfood.supported_dish_labels()),
         "supports": {
             "referenceObject": not vietfood_contract,
             "portionConfidence": not vietfood_contract,

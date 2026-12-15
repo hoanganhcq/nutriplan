@@ -166,6 +166,17 @@ def explain(profile, meal, max_words):
         "nutrition": clean_nutrition,
         "references": references,
     }
+    dish_allergens = [
+        {
+            "dish": item.get("name"),
+            "code": entry["code"],
+            "status": entry["status"],
+            "evidence": (item.get("allergenEvidence") or {}).get(entry["code"]),
+        }
+        for item in items
+        if item.get("name")
+        for entry in item.get("allergens", ())
+    ]
     rag_context = {
         **base_context,
         "allergies": sorted(allergies),
@@ -176,6 +187,7 @@ def explain(profile, meal, max_words):
             for item in items
             if item.get("name")
         ],
+        **({"dishAllergens": dish_allergens} if dish_allergens else {}),
         "clinicalEvidence": {
             chunk["chunkId"]: chunk["text"] for chunk in rag_chunks
         },
@@ -231,7 +243,9 @@ def explain(profile, meal, max_words):
                 "citedIds": verified["citedIds"] or [chosen],
             }
     except AppException as exc:
-        if exc.code != "LLM_UNAVAILABLE" or settings.explain_always_call_llm:
+        if exc.code != "LLM_UNAVAILABLE" or (
+            settings.explain_always_call_llm and not settings.explain_fallback_template
+        ):
             raise
         chosen = options[0]
         generated_by = "template"

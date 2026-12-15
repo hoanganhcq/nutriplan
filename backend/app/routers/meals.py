@@ -28,7 +28,13 @@ from app.schemas.e2e import (
     UndoInput,
 )
 from app.schemas.error import ErrorResponse
-from app.services import assessment_service, meal_service, medical_advice, vietfood
+from app.services import (
+    assessment_service,
+    continuous_learning,
+    meal_service,
+    medical_advice,
+    vietfood,
+)
 
 router = APIRouter(
     prefix="/meals",
@@ -47,6 +53,18 @@ class MealAdviceInput(BaseModel):
     member_id: int = Field(alias="memberId", gt=0)
     revision: int | None = Field(default=None, ge=0)
     explain_with_llm: bool = Field(default=True, alias="explainWithLlm")
+
+
+class VisionFeedbackInput(BaseModel):
+    verdict: Literal[
+        "correct",
+        "wrong_dish",
+        "wrong_portion",
+        "missed_dish",
+        "false_positive",
+    ]
+    rating: int = Field(ge=1, le=5)
+    comment: str | None = Field(default=None, max_length=500)
 
 
 class PortionEstimate(BaseModel):
@@ -330,6 +348,70 @@ def answer_clarification(
         raise AppException("MEAL_LOCKED", "Confirmed meal cannot be edited", 409)
     meal_repository.increment_revision(db, meal_id)
     return {"data": meal_service.detail(db, session["session_id"], meal_id)}
+
+
+@router.get("/{meal_id}/vision-feedback")
+def get_vision_feedback(
+    meal_id: int,
+    session=Depends(get_current_session),
+    db=Depends(get_db),
+):
+    return {
+        "data": continuous_learning.list_meal_feedback(
+            db, session["session_id"], meal_id
+        )
+    }
+
+
+@router.post("/{meal_id}/vision-feedback", status_code=201)
+def create_vision_feedback(
+    meal_id: int,
+    payload: VisionFeedbackInput,
+    session=Depends(get_current_session),
+    db=Depends(get_db),
+):
+    return {
+        "data": continuous_learning.submit_feedback(
+            db,
+            session["session_id"],
+            meal_id,
+            verdict=payload.verdict,
+            rating=payload.rating,
+            comment=payload.comment,
+        )
+    }
+
+
+@router.post("/{meal_id}/vision-feedback/image", status_code=201)
+async def create_vision_feedback_with_image(
+    meal_id: int,
+    image: UploadFile = File(...),
+    verdict: Literal[
+        "correct",
+        "wrong_dish",
+        "wrong_portion",
+        "missed_dish",
+        "false_positive",
+    ] = Form(...),
+    rating: int = Form(..., ge=1, le=5),
+    comment: str | None = Form(None, max_length=500),
+    image_index: int = Form(0, alias="imageIndex", ge=0, lt=5),
+    session=Depends(get_current_session),
+    db=Depends(get_db),
+):
+    ((_, content),) = await meal_service.validate_images([image])
+    return {
+        "data": continuous_learning.submit_feedback(
+            db,
+            session["session_id"],
+            meal_id,
+            verdict=verdict,
+            rating=rating,
+            comment=comment,
+            image_bytes=content,
+            image_index=image_index,
+        )
+    }
 
 
 @router.delete("/{meal_id}", status_code=204)

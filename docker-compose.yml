@@ -1,0 +1,108 @@
+services:
+  mysql:
+    image: mysql:9.4
+    container_name: nutriplan-mysql
+    command: --lower-case-table-names=1
+    env_file:
+      - ./backend/.env.mysql
+    ports:
+      - "3308:3306"
+    volumes:
+      - nutriplan_mysql_data:/var/lib/mysql
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "mysqladmin ping -h 127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD --silent",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  db-init:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: nutriplan-db-init
+    depends_on:
+      mysql:
+        condition: service_healthy
+    env_file:
+      - ./backend/.env
+    environment:
+      DATABASE_URL: mysql://nutriplan_user:vanh2810@mysql:3306/nutriplan
+    command: >
+      sh -c "python -m app.db.schema_admin --apply &&
+             python -m app.db.vietfood_catalog"
+    restart: "no"
+
+  vision:
+    build:
+      context: .
+      dockerfile: deploy/vision.Dockerfile
+    container_name: nutriplan-vision
+    environment:
+      VISION_API_KEY: ${DOCKER_VISION_API_KEY:-nutriplan-docker-vision-fallback-key-2026}
+      YOLO_DEVICE: cpu
+    ports:
+      - "8001:8000"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready')",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: nutriplan-backend
+    depends_on:
+      mysql:
+        condition: service_healthy
+      db-init:
+        condition: service_completed_successfully
+    env_file:
+      - ./backend/.env
+    environment:
+      DATABASE_URL: mysql://nutriplan_user:vanh2810@mysql:3306/nutriplan
+      VISION_PROVIDER: http
+      VISION_URL: http://vision:8000/predict
+      VISION_HEALTH_URL: http://vision:8000/health/ready
+      VISION_HTTP_CONTRACT: vietfood-v1
+      VISION_API_KEY: ${DOCKER_VISION_API_KEY:-nutriplan-docker-vision-fallback-key-2026}
+    volumes:
+      - ./data/continuous_learning:/app/data/continuous_learning
+    ports:
+      - "8000:8000"
+
+  frontend:
+    image: node:20-alpine
+    container_name: nutriplan-frontend
+    working_dir: /app
+    depends_on:
+      - backend
+    environment:
+      DEV_API_TARGET: http://backend:8000
+      CI: "1"
+    volumes:
+      - ./frontend:/app
+      - nutriplan_frontend_modules:/app/node_modules
+    ports:
+      - "5173:5173"
+    command: >
+      sh -c "if [ ! -d /app/node_modules/.vite ] && [ ! -f /app/node_modules/vite/bin/vite.js ]; then
+               npm ci --no-audit --no-fund;
+             fi &&
+             npx vite --host 0.0.0.0 --port 5173 --strictPort"
+
+volumes:
+  nutriplan_mysql_data:
+  nutriplan_frontend_modules:
+

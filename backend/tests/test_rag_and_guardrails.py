@@ -129,6 +129,50 @@ def test_free_text_llm_passes_guardrails_when_strictly_grounded(monkeypatch):
     assert any(a["adviceId"] == "ALLERGY_FISH" for a in result["advice"])
 
 
+def test_allergen_evidence_passed_to_meal_item_and_llm_context(monkeypatch):
+    from app.services import meal_service
+
+    item = meal_service._item(
+        {
+            "meal_item_id": 1,
+            "food_id": 99,
+            "vietfood_food_id": "CALOBEE_canh_cai_thit_bam",
+            "name": "Canh cải thịt bằm",
+            "confirmed_weight_g": 300,
+        }
+    )
+    assert {"code": "fish", "status": "possible"} in item["allergens"]
+    assert "Nước mắm" in item["allergenEvidence"]["fish"]
+
+    captured = {}
+
+    def fake_request(path, *, payload=None, timeout):
+        user_msg = json.loads(payload["messages"][1]["content"])
+        captured["context"] = user_msg["context"]
+        content = json.dumps(
+            {
+                "explanation": (
+                    "Bản thân Canh cải thịt bằm không phải cá, nhưng danh mục "
+                    "ghi nhận có thể có cá vì công thức thường nêm nước mắm."
+                ),
+                "primaryAdviceId": "ALLERGY_FISH",
+                "citedIds": ["ALLERGY_FISH", "ALLERGY_FISH_CLINICAL"],
+            },
+            ensure_ascii=False,
+        )
+        return {"choices": [{"message": {"content": content}}]}
+
+    monkeypatch.setattr(local_explanation, "request", fake_request)
+    result = meal_guidance.explain(
+        {"age": 35, "health_conditions": [], "allergies": ["fish"]},
+        {"knownTotals": {"kcal": 180.0}, "missingNutrients": [], "items": [item]},
+        90,
+    )
+    assert captured["context"]["dishAllergens"][0]["dish"] == "Canh cải thịt bằm"
+    assert "Nước mắm" in captured["context"]["dishAllergens"][0]["evidence"]
+    assert result["guardrails"]["passed"] is True
+
+
 def test_guardrails_block_hallucinated_numbers_missing_claims_and_unsafe_advice(
     monkeypatch,
 ):

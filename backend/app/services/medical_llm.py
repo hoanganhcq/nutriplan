@@ -122,6 +122,8 @@ def explain(evidence, *, simulated=False):
     }
     if local:
         payload.update(max_tokens=256, temperature=0)
+    elif "generativelanguage.googleapis.com" in url:
+        payload["reasoning_effort"] = "none"
     body = json.dumps(payload).encode("utf-8")
     opener = (
         build_opener(NoRedirect(), ProxyHandler({}))
@@ -139,20 +141,66 @@ def explain(evidence, *, simulated=False):
             method="POST",
         )
         try:
-            with opener.open(request, timeout=30 if local else 8) as response:
+            with opener.open(request, timeout=30 if local else 20) as response:
                 output = json.loads(response.read(65536))
-            selection = json.loads(output["choices"][0]["message"]["content"])
+            raw_content = (output["choices"][0]["message"]["content"] or "").strip()
+            if raw_content.startswith("```"):
+                lines = raw_content.splitlines()
+                if len(lines) >= 2 and lines[-1].strip().startswith("```"):
+                    raw_content = "\n".join(lines[1:-1]).strip()
+            selection = json.loads(raw_content)
         except HTTPError as error:
             error.close()
             if error.code == 401:
                 continue
-            return None
+            break
         except (URLError, OSError, ValueError, KeyError, IndexError, TypeError):
-            return None
+            break
         if local:
             return _local_explanations(selection, evidence)
         return _validated_explanations(selection, evidence)
+    if not local and settings.llm_fallback_local:
+        key = settings.local_medical_llm_api_key
+        secret = key.get_secret_value().strip() if key else ""
+        if secret:
+            return _explain_local_fallback(evidence, secret)
     return None
+
+
+def _explain_local_fallback(evidence, secret):
+    instructions = (
+        "Select the best reason and action for each rule using "
+        "the comparison, nutrition and clinical excerpt. The lists reasons and "
+        "actions start at index 0. Return one JSON object keyed by rule ID. "
+        "Each value contains the integer indices reason and action."
+    )
+    payload = {
+        "model": settings.local_llm_model,
+        "messages": [
+            {"role": "system", "content": instructions},
+            {"role": "user", "content": json.dumps(evidence, ensure_ascii=False)},
+        ],
+        "response_format": _local_response_format(evidence),
+        "max_tokens": 256,
+        "temperature": 0,
+    }
+    req = Request(
+        local_url(),
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {secret}",
+        },
+        method="POST",
+    )
+    opener = build_opener(NoRedirect(), ProxyHandler({}))
+    try:
+        with opener.open(req, timeout=15) as response:
+            output = json.loads(response.read(65536))
+        selection = json.loads(output["choices"][0]["message"]["content"])
+    except (HTTPError, URLError, OSError, ValueError, KeyError, IndexError, TypeError):
+        return None
+    return _local_explanations(selection, evidence)
 
 
 def _local_response_format(evidence):
