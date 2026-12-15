@@ -206,3 +206,62 @@ def test_draft_mode_still_blocks_real_health_rule_violations():
 def test_saved_daily_energy_does_not_follow_later_profile_edits():
     plan = {"generation_json": '{"energyGoalKcal":2100}'}
     assert menu_plan_service._plan_goal(plan, {"energy_target_kcal": 2500}) == 2100
+
+
+def test_seed_health_rules_cover_general_and_all_conditions_with_one_version():
+    from app.db.health_rules import REQUIRED_ENABLED_SOURCE_KEYS, load_seed_rules
+
+    rules = load_seed_rules()
+    enabled = [rule for rule in rules if rule.get("enabled")]
+    assert enabled
+    assert len({rule["version"] for rule in enabled}) == 1
+    conditions = {rule["condition"].casefold() for rule in enabled}
+    assert {"general", "htn", "cvd", "t2d", "ckd"} <= conditions
+    for rule in enabled:
+        source = rule.get("source") or {}
+        assert all(source.get(key) for key in REQUIRED_ENABLED_SOURCE_KEYS)
+
+
+def test_select_menu_prefers_complete_nutrient_candidates_for_enabled_rules():
+    profile = {"health_conditions": "[]", "allergies": "[]"}
+    rules = [
+        {
+            "rule_id": "rule_general_sodium_day",
+            "condition_name": "general",
+            "nutrient": "sodium_mg",
+            "scope": "day",
+            "operator": "lte",
+            "threshold": 2000,
+            "unit": "mg",
+            "version": "2026.12.1",
+            "source_org": "WHO",
+            "source_title": "Sodium reduction",
+            "source_year": 2025,
+            "source_applicability": "Adults",
+            "source_updated_at": date(2026, 12, 10),
+            "source_url": "https://www.who.int/news-room/fact-sheets/detail/sodium-reduction",
+        }
+    ]
+    incomplete = [_dish(i, kcal=160) | {"default_portion_g": 150} for i in range(1, 5)]
+    complete = [
+        _dish(i, kcal=120 + (i % 5) * 15)
+        | {"default_portion_g": 150, "sodium_mg_per_100g": 80}
+        for i in range(10, 22)
+    ]
+    selected = menu_plan_service._select_menu(
+        None,
+        profile,
+        date(2026, 12, 16),
+        ["breakfast", "lunch", "dinner"],
+        incomplete + complete,
+        2000,
+        rules,
+        set(),
+        random.Random(17),
+        "draft",
+    )
+    validation = menu_plan_service._validate_plan(
+        None, profile, selected, date(2026, 12, 16), 1, rules, 2000
+    )
+    assert validation["hardConstraintsPassed"] is True
+    assert validation["assessmentStatus"] == "ASSESSED"

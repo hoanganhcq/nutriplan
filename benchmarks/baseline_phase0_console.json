@@ -1,0 +1,299 @@
+{
+  "run_id": "4ae8a5d2a58d4c2fa1d62c13f4949aff",
+  "target": "all",
+  "status": "passed",
+  "started_at": 1797359638.5881987,
+  "finished_at": 1797360023.149474,
+  "nodes": {
+    "kb_validate": {
+      "status": "passed",
+      "seconds": 0.776,
+      "counts": null,
+      "exit_code": 0
+    },
+    "vietfood_schema": {
+      "status": "passed",
+      "seconds": 1.3,
+      "counts": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "exit_code": 0
+    },
+    "kb_integrity_sha256": {
+      "status": "passed",
+      "seconds": 1.04,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "exit_code": 0
+    },
+    "allergen_invariants": {
+      "status": "passed",
+      "seconds": 1.043,
+      "counts": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "exit_code": 0
+    },
+    "nutrient_invariants": {
+      "status": "passed",
+      "seconds": 1.042,
+      "counts": {
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0
+      },
+      "exit_code": 0
+    },
+    "ai_contract_ci": {
+      "status": "passed",
+      "seconds": 62.376,
+      "counts": {
+        "passed": 56,
+        "failed": 0,
+        "skipped": 0
+      },
+      "exit_code": 0
+    },
+    "vision_contract": {
+      "status": "passed",
+      "seconds": 1.839,
+      "counts": {
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0
+      },
+      "exit_code": 0
+    },
+    "vision_local_yolo": {
+      "status": "passed",
+      "seconds": 20.44,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "exit_code": 0
+    },
+    "vision_http_providers": {
+      "status": "passed",
+      "seconds": 21.482,
+      "counts": {
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0
+      },
+      "exit_code": 0
+    },
+    "class_to_kb_mapping": {
+      "status": "passed",
+      "seconds": 1.045,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "exit_code": 0
+    },
+    "continuous_learning": {
+      "status": "passed",
+      "seconds": 13.837,
+      "counts": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "exit_code": 0
+    },
+    "clinical_index": {
+      "status": "passed",
+      "seconds": 1.549,
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "exit_code": 0
+    },
+    "medical_advice_scope": {
+      "status": "passed",
+      "seconds": 1.551,
+      "counts": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      },
+      "exit_code": 0
+    },
+    "llm_guardrails": {
+      "status": "passed",
+      "seconds": 1.552,
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "exit_code": 0
+    },
+    "nutrition_math": {
+      "status": "passed",
+      "seconds": 2.057,
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "exit_code": 0
+    },
+    "allergen_leakage": {
+      "status": "passed",
+      "seconds": 2.316,
+      "counts": {
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0
+      },
+      "exit_code": 0
+    },
+    "household_meal": {
+      "status": "passed",
+      "seconds": 1.548,
+      "counts": {
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0
+      },
+      "exit_code": 0
+    },
+    "menu_plans": {
+      "status": "passed",
+      "seconds": 13.054,
+      "counts": {
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0
+      },
+      "exit_code": 0
+    },
+    "api_contracts": {
+      "status": "passed",
+      "seconds": 3.372,
+      "counts": {
+        "passed": 47,
+        "failed": 0,
+        "skipped": 0
+      },
+      "exit_code": 0
+    },
+    "auth_consent": {
+      "status": "passed",
+      "seconds": 26.092,
+      "counts": {
+        "passed": 33,
+        "failed": 0,
+        "skipped": 0
+      },
+      "exit_code": 0
+    },
+    "upload_security": {
+      "status": "passed",
+      "seconds": 3.088,
+      "counts": {
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0
+      },
+      "exit_code": 0
+    },
+    "ruff_backend": {
+      "status": "passed",
+      "seconds": 0.264,
+      "counts": null,
+      "exit_code": 0
+    },
+    "mysql_migration": {
+      "status": "passed",
+      "seconds": 10.214,
+      "counts": null,
+      "exit_code": 0
+    },
+    "backend_mysql": {
+      "status": "passed",
+      "seconds": 52.399,
+      "counts": {
+        "passed": 312,
+        "failed": 0,
+        "skipped": 0
+      },
+      "exit_code": 0
+    },
+    "meal_flow_api": {
+      "status": "passed",
+      "seconds": 13.097,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "exit_code": 0
+    },
+    "linux_image": {
+      "status": "passed",
+      "seconds": 65.45,
+      "counts": null,
+      "exit_code": 0
+    },
+    "proxy_security": {
+      "status": "passed",
+      "seconds": 0.524,
+      "counts": {
+        "passed": 26,
+        "failed": 0,
+        "skipped": 0
+      },
+      "exit_code": 0
+    },
+    "fe_unit": {
+      "status": "passed",
+      "seconds": 1.035,
+      "counts": {
+        "passed": 52,
+        "failed": 0,
+        "skipped": 0
+      },
+      "exit_code": 0
+    },
+    "fe_build": {
+      "status": "passed",
+      "seconds": 0.792,
+      "counts": null,
+      "exit_code": 0
+    },
+    "e2e_browser": {
+      "status": "passed",
+      "seconds": 16.677,
+      "counts": {
+        "passed": 28,
+        "failed": 0,
+        "skipped": 0
+      },
+      "exit_code": 0
+    },
+    "e2e_live": {
+      "status": "passed",
+      "seconds": 41.186,
+      "counts": {
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0
+      },
+      "exit_code": 0
+    }
+  }
+}

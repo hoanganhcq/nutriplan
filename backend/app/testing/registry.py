@@ -389,7 +389,7 @@ _NODES = (
         "live_browser",
         timeout_s=720,
         tier=5,
-        requires=("mysql", "node", "vite", "playwright", "real_vision", "groq"),
+        requires=("mysql", "node", "vite", "playwright", "local_vision", "groq"),
     ),
     TestNode(
         "linux_image",

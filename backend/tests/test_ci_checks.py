@@ -98,7 +98,7 @@ def test_repository_relative_kb_remains_valid_and_catalog_size_is_enforced(monke
     monkeypatch.setattr(
         "check_ci_image_assets._catalog", lambda: (None, {"attributes": {}}, {}, {})
     )
-    with pytest.raises(RuntimeError, match="expected 300 dishes, got 0"):
+    with pytest.raises(RuntimeError, match="expected at least 300 dishes, got 0"):
         verify_catalog()
 
 

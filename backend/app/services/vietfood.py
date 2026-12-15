@@ -1,8 +1,10 @@
 import json
 import logging
 import os
+import time
 from collections import defaultdict
 from functools import lru_cache
+from hashlib import sha256
 from importlib.util import find_spec, module_from_spec, spec_from_file_location
 from pathlib import Path
 from threading import Lock
@@ -15,8 +17,87 @@ AI = ROOT / "ai"
 MODEL_DIR = AI / "models/vietfood"
 KB_DIR = ROOT / "data/knowledge_base/vietfood"
 LOCK = Lock()
+_KB_LOCK = Lock()
+_KB_WATCHED_FILES = (
+    "data/clinical_kb.json",
+    "data/nutrition_advice.json",
+    "data/meal_advice_kb.json",
+    "data/sources.json",
+    "data/nutrition.csv",
+    "data/food_allergens.csv",
+    "data/food_attributes.json",
+    "data/model_mapping.json",
+    "data/reference_recipes.json",
+)
+_LOADED_KB_SIG: tuple | None = None
+_LOADED_KB_REV: str = ""
+_LAST_STAT_AT: float = 0.0
+_STAT_TTL_S: float = 0.25
 logger = logging.getLogger(__name__)
 _ready = False
+
+
+def kb_signature() -> tuple:
+    """Fast mtime+size signature of KB files for instant cache invalidation."""
+    sig = []
+    for rel in _KB_WATCHED_FILES:
+        path = KB_DIR / rel
+        try:
+            st = os.stat(path)
+            sig.append((st.st_mtime_ns, st.st_size))
+        except OSError:
+            sig.append((0, 0))
+    return tuple(sig)
+
+
+def _sync_kb_freshness() -> str:
+    global _LOADED_KB_SIG, _LOADED_KB_REV, _LAST_STAT_AT
+    now = time.monotonic()
+    if _LOADED_KB_REV and (now - _LAST_STAT_AT) < _STAT_TTL_S:
+        return _LOADED_KB_REV
+    sig = kb_signature()
+    _LAST_STAT_AT = now
+    if sig == _LOADED_KB_SIG and _LOADED_KB_REV:
+        return _LOADED_KB_REV
+    with _KB_LOCK:
+        if sig == _LOADED_KB_SIG and _LOADED_KB_REV:
+            return _LOADED_KB_REV
+        prev = _LOADED_KB_SIG
+        _LOADED_KB_SIG = sig
+        _LOADED_KB_REV = sha256(repr(sig).encode()).hexdigest()[:16]
+        if prev is not None:
+            _clear_kb_caches()
+        return _LOADED_KB_REV
+
+
+def _clear_kb_caches():
+    _catalog_cached.cache_clear()
+    _allergen_evidence_map.cache_clear()
+    supported_dish_labels.cache_clear()
+    reference_recipes.cache_clear()
+    _retrieve_rag_chunks_cached.cache_clear()
+    try:
+        from app.services import llm_providers, local_explanation
+
+        llm_providers.clear_cache()
+        local_explanation.clear_cache()
+    except Exception:
+        pass
+
+
+def reload_kb() -> str:
+    """Force reload of all in-memory KB, RAG, and LLM caches."""
+    global _LOADED_KB_SIG, _LOADED_KB_REV, _LAST_STAT_AT
+    with _KB_LOCK:
+        _LOADED_KB_SIG = None
+        _LOADED_KB_REV = ""
+        _LAST_STAT_AT = 0.0
+        _clear_kb_caches()
+    return _sync_kb_freshness()
+
+
+def kb_revision() -> str:
+    return _sync_kb_freshness()
 
 
 def _load_module(name, path):
@@ -27,13 +108,21 @@ def _load_module(name, path):
 
 
 @lru_cache(maxsize=1)
-def _catalog():
+def _catalog_cached(_kb_rev: str):
     tools = _load_module("vietfood_kb", AI / "src/rag/vietfood_kb.py")
     kb = tools.load_kb(KB_DIR)
     tools.validate(kb)
+    tools._build_clinical_index(kb)
     foods = {food["food_id"]: food for food in kb["food"]["foods"]}
     sources = {source["source_id"]: source for source in kb["sources"]["sources"]}
     return tools, kb, foods, sources
+
+
+def _catalog():
+    return _catalog_cached(_sync_kb_freshness())
+
+
+_catalog.cache_clear = _catalog_cached.cache_clear
 
 
 def _import_food(db, food, sources, *, refresh_nutrition=False):
@@ -81,6 +170,7 @@ def _allergen_evidence_map():
 def allergen_evidence(food_id):
     if not food_id:
         return {}
+    _sync_kb_freshness()
     return _allergen_evidence_map().get(food_id, {})
 
 
@@ -130,51 +220,68 @@ CLINICAL_CODE_MAP = {
 
 
 @lru_cache(maxsize=256)
-def retrieve_rag_chunks(
+def _retrieve_rag_chunks_cached(
+    kb_rev: str,
     conditions: tuple[str, ...],
     allergies: tuple[str, ...],
     age_years: int = 30,
     query: str = "",
     limit: int = 6,
 ) -> tuple[dict, ...]:
-    """Low-latency in-memory RAG lookup across adult conditions and 8 allergens."""
-    tools, kb, _, sources = _catalog()
+    """Fast in-memory RAG lookup across conditions, general diet & 8 allergens."""
+    tools, kb, _, sources = _catalog_cached(kb_rev)
     index = tools._build_clinical_index(kb)
-    mapped_conds = {
+    mapped_conds = frozenset(
         CLINICAL_CODE_MAP[c] for c in conditions if c in CLINICAL_CODE_MAP
-    }
-    wanted_allergies = set(allergies)
-    if not mapped_conds and not wanted_allergies:
+    )
+    wanted_allergies = frozenset(allergies)
+    if age_years < 18 and not wanted_allergies:
         return ()
 
     candidate_ids: set[int] = set()
-    for cond in mapped_conds:
-        candidate_ids.update(index["by_cond"].get(cond, ()))
-    if age_years < 18:
-        # Pediatric profiles keep allergen safety chunks while excluding adult NCD rules
-        candidate_ids.clear()
+    if age_years >= 18:
+        for cond in mapped_conds:
+            candidate_ids.update(index["by_cond"].get(cond, ()))
+        if not mapped_conds:
+            candidate_ids.update(index.get("by_general", ()))
     for alg in wanted_allergies:
         candidate_ids.update(index["by_allergen"].get(alg, ()))
+    if not candidate_ids:
+        return ()
 
     q_tokens = frozenset(tools.norm(query).split()) if query else frozenset()
-    denom = max(1, len(q_tokens))
+    idf = index.get("idf") or {}
+    q_weights = {t: idf.get(t, 1.0) for t in q_tokens}
+    denom = max(1.0, sum(q_weights.values()))
     scored = []
     for idx in sorted(candidate_ids):
         entry = index["entries"][idx]
         chunk = entry["chunk"]
         allergens = chunk.get("allergens", [])
-        if chunk["conditions"] and age_years < 18:
+        if (chunk["conditions"] or not allergens) and age_years < 18:
             continue
-        # Exclude dialysis-specific chunks for general outpatient adult guidance
+        if entry.get("is_comorbidity") and not entry["conds_set"].issubset(
+            mapped_conds
+        ):
+            continue
+        # Exclude dialysis or SGLT2-only chunks for general outpatient guidance
         applies = chunk.get("applies_to", {})
         if applies.get("dialysis") in ("hemodialysis", "peritoneal_dialysis"):
             continue
-        spec_bonus = (
-            0.2
-            if (allergens and len(allergens) == 1 and allergens[0] in wanted_allergies)
+        if applies.get("sglt2_inhibitor") is True:
+            continue
+        spec_bonus = 0.0
+        if entry.get("is_comorbidity"):
+            spec_bonus += 0.35
+        elif allergens and len(allergens) == 1 and allergens[0] in wanted_allergies:
+            spec_bonus += 0.30
+        elif allergens and wanted_allergies.intersection(allergens):
+            spec_bonus += 0.15
+        overlap = (
+            sum(w for t, w in q_weights.items() if t in entry["tokens"]) / denom
+            if q_weights
             else 0.0
         )
-        overlap = (len(q_tokens & entry["tokens"]) / denom) if q_tokens else 0.0
         src = sources[chunk["source_id"]]
         scored.append(
             {
@@ -194,8 +301,18 @@ def retrieve_rag_chunks(
 
     ranked = sorted(scored, key=lambda item: (-item["score"], item["chunkId"]))
     selected = []
+    for r in ranked:
+        if len(r["conditions"]) >= 2 and r not in selected:
+            selected.append(r)
     for cond in sorted(mapped_conds):
-        best = next((r for r in ranked if cond in r["conditions"]), None)
+        best = next(
+            (
+                r
+                for r in ranked
+                if cond in r["conditions"] and len(r["conditions"]) == 1
+            ),
+            None,
+        ) or next((r for r in ranked if cond in r["conditions"]), None)
         if best and best not in selected:
             selected.append(best)
     for alg in sorted(wanted_allergies):
@@ -210,6 +327,23 @@ def retrieve_rag_chunks(
             selected.append(r)
     cap = max(limit, len(mapped_conds) + len(wanted_allergies))
     return tuple(selected[:cap])
+
+
+def retrieve_rag_chunks(
+    conditions: tuple[str, ...],
+    allergies: tuple[str, ...],
+    age_years: int = 30,
+    query: str = "",
+    limit: int = 6,
+) -> tuple[dict, ...]:
+    """Fresh, low-latency RAG retrieval automatically invalidated on KB edits."""
+    kb_rev = _sync_kb_freshness()
+    return _retrieve_rag_chunks_cached(
+        kb_rev, conditions, allergies, age_years, query, limit
+    )
+
+
+retrieve_rag_chunks.cache_clear = _retrieve_rag_chunks_cached.cache_clear
 
 
 def _assets_present():
@@ -432,10 +566,17 @@ def _suggestions(db, prediction, *, image_index=0):
 
 
 @lru_cache(maxsize=1)
-def reference_recipes():
+def _reference_recipes_cached(_kb_rev: str):
     return json.loads(
         (KB_DIR / "data/reference_recipes.json").read_text(encoding="utf-8")
     )
+
+
+def reference_recipes():
+    return _reference_recipes_cached(_sync_kb_freshness())
+
+
+reference_recipes.cache_clear = _reference_recipes_cached.cache_clear
 
 
 def estimate_region(content, bbox):

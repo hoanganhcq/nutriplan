@@ -1,6 +1,5 @@
 import json
 from datetime import date
-from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
@@ -93,9 +92,21 @@ class KnowledgeBase(BaseModel):
         return self
 
 
-@lru_cache(maxsize=1)
+_MEAL_ADVICE_KB_CACHE: tuple[tuple[int, int] | None, KnowledgeBase] | None = None
+
+
 def load_kb():
-    return KnowledgeBase.model_validate_json(KB.read_bytes())
+    global _MEAL_ADVICE_KB_CACHE
+    try:
+        st = KB.stat()
+        sig = (st.st_mtime_ns, st.st_size)
+    except OSError:
+        sig = None
+    if _MEAL_ADVICE_KB_CACHE is not None and _MEAL_ADVICE_KB_CACHE[0] == sig:
+        return _MEAL_ADVICE_KB_CACHE[1]
+    kb = KnowledgeBase.model_validate_json(KB.read_bytes())
+    _MEAL_ADVICE_KB_CACHE = (sig, kb)
+    return kb
 
 
 ALLERGY_LABELS = {
@@ -524,7 +535,15 @@ def for_meal(
         }
         evidence = [entry | shared for entry in evidence]
     explanations = medical_llm.explain(
-        evidence, simulated=simulated, cache_scope=member_id
+        evidence,
+        simulated=simulated,
+        cache_scope=(
+            member_id,
+            profile.get("profile_version", 1),
+            meal_id,
+            meal["revision"],
+            vietfood.kb_revision(),
+        ),
     )
     if explanations is None:
         return result | {"llmStatus": "unavailable"}

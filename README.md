@@ -113,7 +113,7 @@ $python = 'backend/.venv/Scripts/python.exe'
 & $python -m pip install -r ai/requirements.txt
 ```
 
-Để nhận diện món ăn trên máy, đổi trong `backend/.env` thành `VISION_PROVIDER=vietfood`, sau đó nhập danh mục 300 món và 33 nguyên liệu vào MySQL:
+Để nhận diện món ăn trên máy, đổi trong `backend/.env` thành `VISION_PROVIDER=vietfood`, sau đó nhập toàn bộ danh mục 335 món/nguyên liệu chuẩn 100 g và 12 quy tắc dinh dưỡng lâm sàng vào MySQL:
 
 ```powershell
 Set-Location backend

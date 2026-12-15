@@ -324,3 +324,149 @@ def test_unified_explain_includes_clinical_overview_and_grounds_macros(monkeypat
     assert ov["macroDistribution"]["proteinPct"] == 20
     assert ov["comorbidityNote"]
     assert ov["allergenAlerts"][0]["evidence"] == "Nước mắm nêm (tùy chọn)"
+    assert ov["notes"]
+
+
+def test_grouped_allergy_notices_and_per_dish_metrics_grounding(monkeypatch):
+    captured = {}
+
+    def fake_request(path, *, payload=None, timeout):
+        user_msg = json.loads(payload["messages"][1]["content"])
+        captured["context"] = user_msg["context"]
+        content = json.dumps(
+            {
+                "explanation": (
+                    "Bữa ăn đạt 671 kcal, trong đó Phở bò chín chiếm 380 kcal và "
+                    "920 mg natri nên bạn nên ăn bớt nước dùng. Với hồ sơ dị ứng cá, "
+                    "bản thân rau và thịt không phải cá nhưng hãy dặn không nêm nước "
+                    "mắm và bỏ nước chấm khi ăn."
+                ),
+                "primaryAdviceId": "ALLERGY_POSSIBLE",
+                "citedIds": ["ALLERGY_POSSIBLE", "ALLERGY_FISH_CLINICAL"],
+            },
+            ensure_ascii=False,
+        )
+        return {"choices": [{"message": {"content": content}}]}
+
+    monkeypatch.setattr(local_explanation, "request", fake_request)
+    profile = {
+        "age": 25,
+        "energy_goal_kcal": 2000,
+        "health_conditions": ["hypertension"],
+        "allergies": list(ALL_EIGHT_ALLERGENS),
+    }
+    meal = {
+        "mealType": "lunch",
+        "knownTotals": {
+            "kcal": 671.0,
+            "proteinG": 55.8,
+            "carbG": 75.0,
+            "fatG": 16.0,
+            "fiberG": 7.8,
+            "sodiumMg": 1350.0,
+        },
+        "missingNutrients": [],
+        "items": [
+            {
+                "dishId": 1,
+                "name": "Canh cải thịt bằm",
+                "grams": 200.0,
+                "nutrition": {"kcal": 110.0, "sodiumMg": 280.0},
+                "allergens": [{"code": "fish", "status": "possible"}],
+                "allergenEvidence": {"fish": "Nước mắm dùng làm gia vị nêm."},
+            },
+            {
+                "dishId": 2,
+                "name": "Rau muống, luộc",
+                "grams": 150.0,
+                "nutrition": {"kcal": 41.0, "sodiumMg": 50.0},
+                "allergens": [{"code": "fish", "status": "possible"}],
+                "allergenEvidence": {"fish": "Có thể chấm nước mắm."},
+            },
+            {
+                "dishId": 3,
+                "name": "Phở bò chín",
+                "grams": 400.0,
+                "nutrition": {"kcal": 380.0, "sodiumMg": 920.0},
+                "allergens": [{"code": "fish", "status": "possible"}],
+                "allergenEvidence": {"fish": "Công thức nước dùng có nước mắm."},
+            },
+        ],
+    }
+    res = meal_guidance.explain(profile, meal, 160)
+    assert res["generatedBy"] == "llm"
+    assert res["guardrails"]["passed"] is True
+    # Per-dish metrics were passed to LLM context and grounded by guardrails
+    pho = next(d for d in captured["context"]["dishes"] if d["dish"] == "Phở bò chín")
+    assert pho["kcal"] == 380.0 and pho["sodiumMg"] == 920.0
+    # 3 possible-fish dishes collapse into ONE ALLERGY_POSSIBLE entry
+    possible_entries = [a for a in res["advice"] if a["adviceId"] == "ALLERGY_POSSIBLE"]
+    assert len(possible_entries) == 1
+    assert len(possible_entries[0]["dishNames"]) == 3
+    # Unmatched allergens (milk, peanut, wheat...) do not spam advice list
+    advice_ids = {a["adviceId"] for a in res["advice"]}
+    assert "ALLERGY_FISH" in advice_ids
+    assert "ALLERGY_PEANUT" not in advice_ids
+    # Concise notes include grouped allergy basis + sodium top dish basis
+    notes = res["clinicalOverview"]["notes"]
+    allergy_notes = [n for n in notes if n["kind"] == "allergy"]
+    assert len(allergy_notes) == 1
+    assert "Phở bò chín" in allergy_notes[0]["basis"]
+    assert any("920 mg" in n["basis"] for n in notes if n["kind"] == "nutrient")
+
+
+def test_rag_covers_general_comorbidity_and_invalidates_stale_cache(monkeypatch):
+    from app.services import llm_providers
+
+    # 1. Healthy adult retrieves WHO general chunks (no longer empty)
+    gen = vietfood.retrieve_rag_chunks(
+        (), (), age_years=30, query="phở bò natri muối nước dùng", limit=4
+    )
+    gen_ids = [c["chunkId"] for c in gen]
+    assert gen_ids and gen_ids[0] == "GENERAL_SODIUM_WHO"
+
+    # 2. Comorbidity chunks match exact pair and never leak to single-condition profiles
+    htn_only = {
+        c["chunkId"]
+        for c in vietfood.retrieve_rag_chunks(
+            ("hypertension",), (), age_years=50, query="natri muối", limit=8
+        )
+    }
+    assert "COMORBID_HTN_CKD" not in htn_only
+    assert "COMORBID_HTN_CVD" not in htn_only
+
+    htn_ckd = [
+        c["chunkId"]
+        for c in vietfood.retrieve_rag_chunks(
+            ("hypertension", "kidney_disease"),
+            (),
+            age_years=60,
+            query="natri kali nước dùng",
+            limit=6,
+        )
+    ]
+    assert htn_ckd[0] == "COMORBID_HTN_CKD"
+
+    # 3. Standard outpatient T2DM never receives drug-specific DM_SGLT2
+    t2d_ids = {
+        c["chunkId"]
+        for c in vietfood.retrieve_rag_chunks(
+            ("diabetes",), (), age_years=45, query="cơm trắng tinh bột", limit=8
+        )
+    }
+    assert "DM_SGLT2" not in t2d_ids
+    assert "T2DM_VIET_STARCH_BALANCE" in t2d_ids
+
+    # 4. File signature change invalidates KB, RAG, and LLM caches (zero stale data)
+    local_explanation._EXPLAIN_CACHE["stale_key"] = {"explanation": "old"}
+    llm_providers._CACHE["stale_llm"] = (1e18, "old")
+    rev1 = vietfood.kb_revision()
+    monkeypatch.setattr(vietfood, "kb_signature", lambda: (("changed", 1),))
+    monkeypatch.setattr(vietfood, "_LAST_STAT_AT", 0.0)
+    rev2 = vietfood.kb_revision()
+    assert rev2 != rev1
+    assert "stale_key" not in local_explanation._EXPLAIN_CACHE
+    assert "stale_llm" not in llm_providers._CACHE
+    # Restore real signature cleanly
+    monkeypatch.undo()
+    vietfood.reload_kb()

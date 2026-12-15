@@ -49,21 +49,32 @@ async def validate_images(files):
 
 def _item(row):
     servings = row.get("reference_servings")
-    grams = (
-        None
-        if servings
-        else float(row["confirmed_weight_g"] or row.get("estimated_weight_g") or 0)
-    )
-    confidence = float(row["confidence"]) if row.get("confidence") is not None else None
     food_id = row.get("vietfood_food_id")
     record, definitions = vietfood.catalog_record(food_id)
+    recipe = vietfood.reference_recipes().get(food_id) if servings else None
+    if servings and not recipe:
+        ref_g = (
+            float(record["reference_serving"]["grams"])
+            if record and record.get("reference_serving", {}).get("grams")
+            else float(row.get("default_portion_g") or 100)
+        )
+        grams = round(float(servings) * ref_g, 2)
+        servings = None
+    else:
+        grams = (
+            None
+            if servings
+            else float(row["confirmed_weight_g"] or row.get("estimated_weight_g") or 0)
+        )
+    confidence = float(row["confidence"]) if row.get("confidence") is not None else None
     known = (
         nutrition_service.catalog_portion(record["nutrition"], definitions, grams)
-        if record
-        else nutrition_service.portion(row, grams, keys=nutrition_service.LEGACY_KEYS)
+        if record and grams is not None
+        else nutrition_service.portion(
+            row, grams or 0, keys=nutrition_service.LEGACY_KEYS
+        )
     )
-    if servings:
-        recipe = vietfood.reference_recipes().get(food_id, {})
+    if servings and recipe:
         known = nutrition_service.catalog_portion(
             {
                 "values": recipe.get("values", {}),
@@ -387,10 +398,17 @@ def change_item(db, session_id, meal_id, item_id, payload):
     food_id = payload.dish_id or current["food_id"]
     changed_dish = food_id != current["food_id"]
     grams, servings = payload.grams, payload.reference_servings
+    if grams is not None:
+        servings = None
     if grams is None and servings is None and not changed_dish:
         servings = current.get("reference_servings")
-        if servings is None:
+        if servings is None or not vietfood.reference_recipes():
             grams = current["confirmed_weight_g"] or current["estimated_weight_g"]
+            if grams is None and servings is not None:
+                dish_row = dish_repository.find(db, food_id)
+                ref_g = float((dish_row or {}).get("default_portion_g") or 100)
+                grams = round(float(servings) * ref_g, 2)
+            servings = None
     _require_portion(db, food_id, grams, servings)
     _save_revision(db, meal_id, row, "update_item")
     meal_repository.update_item(

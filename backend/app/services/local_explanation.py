@@ -17,6 +17,11 @@ _EXPLAIN_CACHE: OrderedDict[str, dict] = OrderedDict()
 _CACHE_MAX = 128
 
 
+def clear_cache():
+    """Flush local explanation cache when KB or context changes."""
+    _EXPLAIN_CACHE.clear()
+
+
 def request(path, *, payload=None, timeout):
     headers = {}
     key = settings.local_medical_llm_api_key
@@ -135,24 +140,30 @@ def generate_rag_explanation(
     valid_citations = list(dict.fromkeys([*options, *chunk_ids]))
     target_words = min(int(max_words), 160)
     instruction = (
-        "Bạn là chuyên gia tư vấn dinh dưỡng thân thiện cho người trưởng thành "
-        "(>=18 tuổi, không mang thai). Hãy viết 3–5 câu tiếng Việt tự nhiên, "
-        f"mạch lạc và dễ hiểu (tối đa {target_words} từ) kết hợp hài hòa 2 ý: "
-        "(a) giải thích ý nghĩa các chỉ số dinh dưỡng nổi bật của bữa ăn (năng "
-        "lượng kcal, cân đối đạm–bột đường–béo, chất xơ, natri/đường/kali...) "
-        "dựa trên context.nutrition và context.clinicalOverview; "
-        "(b) đưa ra lời khuyên thiết thực theo bệnh lý và dị ứng dựa DUY NHẤT "
-        "trên context.clinicalEvidence, context.references và "
-        "context.dishAllergens. Nếu có cảnh báo dị ứng trạng thái possible do "
-        "nước mắm hoặc gia vị nêm/chấm, hãy nói rõ bản thân rau/thịt không phải "
-        "dị nguyên mà tùy cách chế biến. Quy tắc bắt buộc: (1) Không tự bịa "
-        "bất kỳ con số hay mốc giới hạn nào ngoài context. Nếu nêu lượng dinh "
-        "dưỡng, sao đúng giá trị và đơn vị từ context.nutrition, không ước đoán "
-        "hay quy đổi; có thể giải thích định tính. (2) Nếu chỉ số nằm "
-        "trong missingNutrients thì không suy đoán giá trị của nó; (3) Không "
-        "chẩn đoán bệnh, không kê đơn hay khuyên chỉnh liều thuốc, không cam kết "
-        "an toàn tuyệt đối; (4) Trả về đúng JSON ngắn gọn gồm explanation, "
-        "primaryAdviceId và citedIds (chọn 1–3 mã)."
+        "Bạn là chuyên gia dinh dưỡng đang trực tiếp tư vấn cho người trưởng thành "
+        "(>=18 tuổi, không mang thai). Hãy viết 3–4 câu tiếng Việt tự nhiên theo đúng "
+        f"văn phong lời khuyên thực tế, gần gũi và hữu ích (tối đa {target_words} từ), "
+        "không viết kiểu liệt kê khô khan:\n"
+        "(a) Nhận xét nhanh giá trị dinh dưỡng chính của bữa ăn kèm số liệu thật từ "
+        "context.nutrition, context.dishes và context.clinicalOverview (nêu tổng kcal, "
+        "cơ cấu đạm–bột đường–béo/chất xơ và chỉ tên món đóng góp chính nếu có);\n"
+        "(b) Đưa ra lời khuyên hành động cụ thể dựa trên bệnh lý (nếu có) và dị ứng "
+        "trong hồ sơ (dùng DUY NHẤT kiến thức trong context.clinicalEvidence, "
+        "context.references và context.dishAllergens): nói rõ bạn nên điều chỉnh cách "
+        "ăn món nào ở bữa này (ví dụ: bớt nước dùng/nước chấm, tăng rau, chọn cách "
+        "nêm không nước mắm, tránh món có dị nguyên) và gợi ý cân bằng cho bữa tiếp "
+        "theo trong ngày.\n"
+        "Nếu cảnh báo dị ứng ở trạng thái possible do nước mắm hoặc gia vị nêm/chấm, "
+        "hãy khuyên rõ bản thân rau/thịt không phải cá mà cần dặn không nêm nước mắm "
+        "hoặc bỏ nước chấm trước khi ăn.\n"
+        "Quy tắc chống ảo giác bắt buộc: "
+        "(1) Chỉ sử dụng con số có trong context.nutrition, context.dishes, "
+        "context.clinicalOverview, context.clinicalEvidence hoặc context.references; "
+        "không tự bịa, ước lượng hay tự cộng trừ số mới. "
+        "(2) Không suy đoán giá trị cho chỉ số nằm trong missingNutrients. "
+        "(3) Không chẩn đoán bệnh, không kê đơn hay khuyên chỉnh liều thuốc, "
+        "không cam kết an toàn tuyệt đối. "
+        "(4) Trả về đúng JSON gồm explanation, primaryAdviceId và citedIds (1–3 mã)."
     )
     messages = [
         {"role": "system", "content": instruction},
@@ -182,7 +193,7 @@ def generate_rag_explanation(
         "required": ["explanation", "primaryAdviceId", "citedIds"],
         "additionalProperties": False,
     }
-    max_tokens = min(640, max(260, int(max_words * 4.5)))
+    max_tokens = min(520, max(240, int(max_words * 3.4)))
     if llm_providers.enabled():
 
         def shape(answer):
@@ -206,7 +217,7 @@ def generate_rag_explanation(
     cache_key = None
     if request is DEFAULT_REQUEST and not _use_remote():
         cache_key = json.dumps(
-            [messages[1]["content"], max_words],
+            [cache_scope, messages[1]["content"], max_words],
             ensure_ascii=False,
             separators=(",", ":"),
         )

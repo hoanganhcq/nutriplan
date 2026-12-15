@@ -75,7 +75,9 @@ def _payload(member_id, dish_ids):
 
 def test_daily_menu_can_be_previewed_then_confirmed_and_saved(daily_menu_client):
     client, _, member_id, dish_ids = daily_menu_client
-    draft_response = client.post("/menu-plans/draft", json=_payload(member_id, dish_ids))
+    draft_response = client.post(
+        "/menu-plans/draft", json=_payload(member_id, dish_ids)
+    )
     assert draft_response.status_code == 200, draft_response.text
     draft = draft_response.json()["data"]
     assert "planId" not in draft

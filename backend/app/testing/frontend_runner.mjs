@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -24,12 +25,15 @@ const options = {
 
 if (browserTest) {
   const { chromium } = await import(pathToFileURL(join(frontend, 'node_modules/playwright/index.mjs')));
-  try {
-    const browser = await chromium.launch();
-    await browser.close();
-  } catch (error) {
-    if (error.message.includes("Executable doesn't exist")) process.exit(78);
-    throw error;
+  const executable = chromium.executablePath();
+  if (!executable || !existsSync(executable)) {
+    try {
+      const browser = await chromium.launch();
+      await browser.close();
+    } catch (error) {
+      if (error.message.includes("Executable doesn't exist")) process.exit(78);
+      throw error;
+    }
   }
 }
 
@@ -59,7 +63,7 @@ if (browserTest) {
 export default { ...config, webServer: undefined, ...${JSON.stringify({
       testDir: join(frontend, 'tests/browser'),
       outputDir: join(scratch, 'playwright-results'),
-      workers: 1,
+      workers: live ? 1 : 2,
       ...(live ? { testMatch: liveSpec } : { testIgnore: liveSpec }),
       reporter: [['junit', { outputFile: junitReport ?? join(scratch, 'junit.xml') }]],
       use: { ...configBase.use, baseURL, trace: 'off' },

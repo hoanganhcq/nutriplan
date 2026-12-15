@@ -38,6 +38,7 @@ _STATE_LOCK = Lock()
 _CACHE: OrderedDict = OrderedDict()
 _MODELS: OrderedDict = OrderedDict()
 _CIRCUITS: dict = {}
+_MODEL_COOLDOWNS: dict = {}
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -82,12 +83,52 @@ class Provider(ABC):
 class GroqProvider(Provider):
     name = "groq"
 
-    def request_options(self, max_tokens, timeout):
-        model = _discover_groq_model(self, timeout)
+    def _options_for_model(self, model, max_tokens):
         options = {"model": model, "max_completion_tokens": max_tokens}
         if model.startswith("openai/gpt-oss-"):
             options["reasoning_effort"] = "low"
         return options
+
+    def request_options(self, max_tokens, timeout):
+        model = _discover_groq_model(self, timeout)
+        return self._options_for_model(model, max_tokens)
+
+    def chat(self, messages, max_tokens, deadline, schema):
+        models = _discover_groq_models(self, _request_timeout(deadline))
+        now = time.monotonic()
+        with _STATE_LOCK:
+            ready = [
+                m
+                for m in models
+                if _MODEL_COOLDOWNS.get((self.identity, m), 0) <= now
+            ]
+        ordered = ready or list(models)
+        last_error = None
+        for index, model in enumerate(ordered):
+            options = self._options_for_model(model, max_tokens)
+            payload = {
+                **options,
+                "messages": messages,
+                "response_format": self.response_format(model, schema),
+                "temperature": 0,
+            }
+            try:
+                reply = _exchange(
+                    self, self.endpoint, payload, _request_timeout(deadline)
+                )
+                return model, _decode(reply, self.keys)
+            except ProviderError as exc:
+                last_error = exc
+                if exc.reason == "rate_limited" and len(models) > 1:
+                    wait_s = max(_COOLDOWN_SECONDS, min(exc.retry_after, 900))
+                    with _STATE_LOCK:
+                        _MODEL_COOLDOWNS[(self.identity, model)] = (
+                            time.monotonic() + wait_s
+                        )
+                    if index + 1 < len(ordered) and time.monotonic() < deadline:
+                        continue
+                raise
+        raise last_error or ProviderError("model_not_available")
 
     def response_format(self, model, schema):
         if schema is None or model not in GROQ_AUTO_MODELS:
@@ -365,10 +406,16 @@ def _cached(cache, key, max_age):
     return None
 
 
-def _discover_groq_model(service, timeout):
+def clear_cache():
+    """Flush in-memory LLM response cache (e.g., when KB files change)."""
+    with _STATE_LOCK:
+        _CACHE.clear()
+
+
+def _discover_groq_models(service, timeout):
     key = service.identity, service.model
     if found := _cached(_MODELS, key, _MODEL_SECONDS):
-        return found
+        return (found,) if isinstance(found, str) else found
     raw = _exchange(
         service, service.endpoint.removesuffix(_CHAT_PATH) + "/models", None, timeout
     )
@@ -382,11 +429,15 @@ def _discover_groq_model(service, timeout):
         and item.get("active") is not False
     }
     choices = GROQ_AUTO_MODELS if service.model == "auto" else (service.model,)
-    selected = next((name for name in choices if name in available), None)
-    if selected is None:
+    selected = tuple(name for name in choices if name in available)
+    if not selected:
         raise ProviderError("model_not_available")
     _remember(_MODELS, key, selected)
     return selected
+
+
+def _discover_groq_model(service, timeout):
+    return _discover_groq_models(service, timeout)[0]
 
 
 def _blocked(key):

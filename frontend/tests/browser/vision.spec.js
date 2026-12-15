@@ -181,3 +181,56 @@ test('checking readiness does not report a service failure prematurely', async (
   } finally { release(); }
   await expect(page.getByText('Nhận diện ảnh đã sẵn sàng', { exact: true })).toBeVisible();
 });
+
+test('can cumulatively add up to 5 images, remove one, and render boxes per image', async ({ page }) => {
+  const tinyPng = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jS5sAAAAASUVORK5CYII=', 'base64');
+  await page.addInitScript(() => localStorage.setItem('nutriplan-session', JSON.stringify({
+    token: 'multi-photo-fixture', householdId: 1, name: 'Test family', account: { accountId: 1 },
+  })));
+  let uploadedNames = [];
+  await page.route('**/api/**', async (route) => {
+    const request = route.request();
+    const path = new URL(request.url()).pathname;
+    if (path === '/api/households/1') return route.fulfill({ json: { data: { householdId: 1, name: 'Test family' } } });
+    if (path === '/api/consents') return route.fulfill({ json: { data: { consents: {} } } });
+    if (path === '/api/services/vision') return route.fulfill({ json: { status: 'available', provider: 'vietfood', processing: 'local' } });
+    if (path === '/api/members') return route.fulfill({ json: { data: [{ memberId: 2, name: 'An' }] } });
+    if (path === '/api/dishes') return route.fulfill({ json: { data: [{ dishId: 4, name: 'Cơm trắng' }], meta: { nextCursor: null } } });
+    if (path === '/api/meals/analyze') {
+      const form = await new Response(request.postDataBuffer(), {
+        headers: { 'content-type': request.headers()['content-type'] },
+      }).formData();
+      uploadedNames = form.getAll('images').map((item) => item.name);
+      return route.fulfill({
+        status: 201,
+        json: {
+          data: {
+            mealId: 55, memberIds: [2], items: [], status: 'draft', totals: {}, revision: 1,
+            imageDigests: ['d0', 'd1', 'd2'],
+            recognition: [
+              { suggestionId: 1, name: 'Cơm', confidence: 0.9, grams: 150, dishes: [{ dishId: 4, name: 'Cơm trắng' }], regions: [{ imageIndex: 0, bbox: [0.1, 0.1, 0.5, 0.5] }] },
+              { suggestionId: 2, name: 'Phở', confidence: 0.88, grams: 300, dishes: [{ dishId: 4, name: 'Cơm trắng' }], regions: [{ imageIndex: 2, bbox: [0.2, 0.2, 0.8, 0.8] }] },
+            ],
+          },
+        },
+      });
+    }
+    return route.fulfill({ status: 500, json: { error: { message: `Unexpected ${path}` } } });
+  });
+  await page.goto('/chup-bua-an');
+  const input = page.getByLabel('Chọn ảnh bữa ăn', { exact: true });
+  await input.setInputFiles({ name: 'photo-1.png', mimeType: 'image/png', buffer: tinyPng });
+  await input.setInputFiles({ name: 'photo-2.png', mimeType: 'image/png', buffer: tinyPng });
+  await input.setInputFiles([
+    { name: 'photo-3.png', mimeType: 'image/png', buffer: tinyPng },
+    { name: 'photo-4.png', mimeType: 'image/png', buffer: tinyPng },
+  ]);
+  await expect(page.getByRole('list', { name: 'Danh sách ảnh đã chọn' }).getByRole('listitem')).toHaveCount(4);
+  await page.getByRole('button', { name: 'Bỏ ảnh 2' }).click();
+  await expect(page.getByRole('list', { name: 'Danh sách ảnh đã chọn' }).getByRole('listitem')).toHaveCount(3);
+  await page.getByRole('button', { name: 'Nhận diện món ăn' }).click();
+  expect(uploadedNames).toEqual(['photo-1.png', 'photo-3.png', 'photo-4.png']);
+  await expect(page.getByRole('region', { name: 'Ảnh bữa ăn 1' }).locator('.detection-box--suggested')).toHaveCount(1);
+  await expect(page.getByRole('region', { name: 'Ảnh bữa ăn 2' }).locator('.detection-box--suggested')).toHaveCount(0);
+  await expect(page.getByRole('region', { name: 'Ảnh bữa ăn 3' }).locator('.detection-box--suggested')).toHaveCount(1);
+});

@@ -26,8 +26,18 @@ from app.testing.registry import LINUX_SCRIPT, MYSQL_SCRIPT, ROOT
 FRONTEND = ROOT / "frontend"
 VITE = FRONTEND / "node_modules/vite/dist/node/index.js"
 PLAYWRIGHT = FRONTEND / "node_modules/@playwright/test/cli.js"
-VISION_FIXTURE = ROOT / "tests/fixtures/vietfood_demo.jpg"
-LIVE_FIXTURE = ROOT / "data/FE_images/an-gi-94-16715878747321412948503.jpg"
+VISION_FIXTURE = Path("data/FE_images/an-gi-94-16715878747321412948503.jpg")
+VISION_PACKAGE = Path("ai/models/vietfood")
+VISION_FILES = (
+    VISION_FIXTURE,
+    VISION_PACKAGE / "classes.json",
+    VISION_PACKAGE / "config.json",
+    VISION_PACKAGE / "manifest.json",
+    VISION_PACKAGE / "models/food_detector.pt",
+    VISION_PACKAGE / "models/portion_foodcnn_v2.pt",
+)
+VISION_MODULES = ("torch", "torchvision", "ultralytics", "PIL", "jsonschema")
+VISION_OPTIONAL_NODES = {"ai_contract_ci", "backend_mysql", "vision_http_providers"}
 MAX_REPORT_BYTES = 12 * 1024 * 1024
 SAFE_NAME = re.compile(r"^[\w. /&+():,'–-]{1,160}$", re.ASCII)
 CODE_LOCATION = re.compile(r"\b([A-Za-z0-9_.-]+\.(?:py|m?js)):(\d{1,6})\b")
@@ -36,22 +46,28 @@ REDACTED_TITLES = re.compile(
 )
 
 
-def _local_vision_ready():
-    model_dir = ROOT / "ai/models/vietfood/models"
-    return (
-        VISION_FIXTURE.is_file()
-        and (model_dir / "food_detector.pt").is_file()
-        and (model_dir / "portion_foodcnn_v2.pt").is_file()
-        and all(find_spec(module) is not None for module in ("torch", "torchvision"))
-    )
-
-
-def _real_vision_ready():
-    return _local_vision_ready() and LIVE_FIXTURE.is_file()
-
-
 def diagnostic(cause, reason, action):
     return {"cause": cause, "reason": reason, "action": action}
+
+
+def _vision_blocker():
+    missing_files = [
+        path.as_posix() for path in VISION_FILES if not (ROOT / path).is_file()
+    ]
+    if missing_files:
+        return diagnostic(
+            "L2",
+            f"Checkout thiếu tệp VietFood {', '.join(missing_files)}.",
+            "Khôi phục các tệp trên từ Git của nhánh đang kiểm thử rồi chạy lại.",
+        )
+    missing_modules = [module for module in VISION_MODULES if find_spec(module) is None]
+    if missing_modules:
+        return diagnostic(
+            "L2",
+            f"Venv backend thiếu module Vision {', '.join(missing_modules)}.",
+            "Cài gói Vision theo docs/RUNNING.md vào backend/.venv rồi chạy lại.",
+        )
+    return None
 
 
 _REQUIREMENTS = {
@@ -85,16 +101,6 @@ _REQUIREMENTS = {
         "Thiếu Playwright trong frontend/node_modules.",
         "Chạy npm ci rồi npx playwright install chromium trong frontend/.",
     ),
-    "local_vision": (
-        _local_vision_ready,
-        "Thiếu checkpoint, thư viện hoặc ảnh VietFood.",
-        "Đặt checkpoint VietFood và cài phụ thuộc inference trong venv dự án.",
-    ),
-    "real_vision": (
-        _real_vision_ready,
-        "Thiếu checkpoint, thư viện hoặc ảnh E2E VietFood.",
-        "Đối chiếu checkpoint, torch, torchvision và ảnh mẫu E2E trong checkout.",
-    ),
     "groq": (
         lambda: llm_providers.provider("groq"),
         "Thiếu cấu hình Groq hợp lệ cho E2E.",
@@ -120,6 +126,10 @@ def blocked_diagnostic(node):
             "Chạy trong môi trường riêng với xác nhận của người quản lý dữ liệu.",
         )
     for requirement in node.requires:
+        if requirement == "local_vision":
+            if blocker := _vision_blocker():
+                return blocker
+            continue
         if requirement == "api_key":
             if reason := llm_providers.smoke_blocker():
                 return diagnostic(
@@ -168,16 +178,11 @@ def _child_environment():
 
 def command_for(node, directory):
     env = _child_environment()
-    if node.id in {"vision_http_providers", "backend_mysql", "ai_contract_ci"} and (
-        _real_vision_ready()
-    ):
+    run_vision = node.id in VISION_OPTIONAL_NODES and _vision_blocker() is None
+    if run_vision:
         env["RUN_VISION_REAL"] = "1"
-    if (
-        node.id == "ai_contract_ci"
-        and sys.platform == "win32"
-        and _local_vision_ready()
-    ):
-        env["RUN_VISION_LIFECYCLE"] = "1"
+        if node.id == "ai_contract_ci" and sys.platform == "win32":
+            env["RUN_VISION_LIFECYCLE"] = "1"
     report = directory / "junit.xml"
     targets = [str(ROOT / target) for target in node.targets]
     if node.tool == "kb":
@@ -227,10 +232,10 @@ def command_for(node, directory):
             command.extend(
                 ["--pytest-target", str(Path(target).relative_to("backend"))]
             )
-        if node.selection == "local_vision" or (
-            node.id == "backend_mysql" and _local_vision_ready()
-        ):
-            env.update(RUN_VIETFOOD_TESTS="1", VIETFOOD_TEST_IMAGE=str(VISION_FIXTURE))
+        if node.selection == "local_vision" or run_vision:
+            env.update(
+                RUN_VIETFOOD_TESTS="1", VIETFOOD_TEST_IMAGE=str(ROOT / VISION_FIXTURE)
+            )
         return [*command, "--junitxml", str(report)], env, report
     if node.tool == "linux_image":
         return (
@@ -283,7 +288,7 @@ def _case_name(case):
     return "Ca kiểm thử"
 
 
-def _skip_diagnostic(element):
+def _skip_diagnostic(element, vision_blocker):
     message = (element.get("message") or "").removeprefix("Skipped: ").strip()
     if message in {
         "Local model opt-in",
@@ -291,6 +296,8 @@ def _skip_diagnostic(element):
         "opt-in real model E2E",
         "opt-in real model lifecycle",
     }:
+        if vision_blocker:
+            return vision_blocker
         return diagnostic(
             "L2",
             message,
@@ -309,7 +316,7 @@ def _skip_diagnostic(element):
     )
 
 
-def read_junit(report):
+def read_junit(report, *, vision_blocker=None):
     if report.stat().st_size > MAX_REPORT_BYTES:
         raise ValueError("Too many results to publish")
     root = ET.parse(report).getroot()
@@ -349,7 +356,11 @@ def read_junit(report):
                 "status": status,
                 "seconds": round(seconds, 3) if _finite(seconds) else 0,
                 "locations": list(dict.fromkeys(locations[-3:])),
-                **(_skip_diagnostic(skipped) if skipped is not None else {}),
+                **(
+                    _skip_diagnostic(skipped, vision_blocker)
+                    if skipped is not None
+                    else {}
+                ),
             }
         )
     # Failure and skip evidence takes priority over passed cases.
@@ -473,14 +484,19 @@ def _exit_diagnostic(node, directory, exit_code):
     return None
 
 
-def _junit_result(report, exit_code):
-    counts, cases = read_junit(report)
+def _junit_result(report, exit_code, *, vision_blocker=None):
+    counts, cases = read_junit(report, vision_blocker=vision_blocker)
     details = {}
     if exit_code or counts["failed"]:
         status = "failed"
+        reason = f"Bộ kiểm thử có {counts['failed']} ca lỗi, mã thoát {exit_code}."
+        if first_failure := next(
+            (case for case in cases if case["status"] == "failed"), None
+        ):
+            reason += f" Ca lỗi đầu tiên là {first_failure['name']}."
         details = diagnostic(
             "L1",
-            f"Bộ kiểm thử có {counts['failed']} ca lỗi, mã thoát {exit_code}.",
+            reason,
             "Chạy lại ca lỗi theo tên và vị trí mã trong báo cáo.",
         )
     elif counts["skipped"]:
@@ -547,6 +563,11 @@ def execute(node, cancelled):
     ):
         directory = Path(scratch)
         command, environment, report = command_for(node, directory)
+        vision_blocker = (
+            _vision_blocker()
+            if node.id in VISION_OPTIONAL_NODES and "RUN_VISION_REAL" not in environment
+            else None
+        )
         if os.name != "nt" and (nice := shutil.which("nice")):
             command = [nice, "-n", "10", *command]
         with subprocess.Popen(
@@ -572,7 +593,9 @@ def execute(node, cancelled):
                 if failure := _exit_diagnostic(node, directory, process.returncode):
                     return failure | {"exit_code": process.returncode}
                 if report and report.is_file():
-                    return _junit_result(report, process.returncode)
+                    return _junit_result(
+                        report, process.returncode, vision_blocker=vision_blocker
+                    )
                 if report:
                     return {
                         "status": "failed",

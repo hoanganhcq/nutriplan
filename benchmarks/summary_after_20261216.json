@@ -1,0 +1,81 @@
+{
+  "run_id": "after_20261216",
+  "phase": "after",
+  "commit": "edc4bcf",
+  "seed": 2026,
+  "T1_T2": {
+    "T1": {
+      "run_id": "after_20261216",
+      "timestamp": "2026-12-15T18:50:49+00:00",
+      "commit": "edc4bcf",
+      "phase": "after",
+      "metric": "T1_mAP50",
+      "status": "not_measurable",
+      "sample_size": 0,
+      "value": "",
+      "leakage_check": "not_possible_empty_test_set",
+      "model": "YOLO11m (57/68 classes)",
+      "note": "reference/test images=0, labels=0, review-gold images=0, continuous_learning rows=0. Thiếu tập kiểm thử giữ riêng có nhãn bounding box cho 57 lớp."
+    },
+    "T2": {
+      "run_id": "after_20261216",
+      "timestamp": "2026-12-15T18:50:49+00:00",
+      "commit": "edc4bcf",
+      "phase": "after",
+      "metric": "T2_calorie_MAE_pct",
+      "status": "not_measurable",
+      "sample_size": 0,
+      "value": "",
+      "leakage_check": "not_applicable_empty_ground_truth",
+      "model": "YOLO11m + FoodCNNv2 (unvalidated_estimate)",
+      "note": "portion_ground_truth files=0. Thiếu tập bữa ăn có khối lượng gram cân thật (ground truth) để tính kcal_thật."
+    }
+  },
+  "T3": {
+    "expert_status": "not_measurable_awaiting_clinician",
+    "proxy_kb_alignment_pct": 100.0,
+    "proxy_sample_size": 30,
+    "template_csv": "benchmarks\\t3_expert_review_template.csv"
+  },
+  "T4": {
+    "total": 100,
+    "passed": 100,
+    "pass_rate_pct": 100.0,
+    "allergen_leaks": 0,
+    "soup_violations": 0,
+    "repeat_violations": 0,
+    "other_violations": 0,
+    "sample_failures": []
+  },
+  "T5": {
+    "n_warm": 50,
+    "cold_ms": 213.96,
+    "p50_ms": 28.95,
+    "p95_ms": 140.55,
+    "max_ms": 151.9,
+    "rejected_count": 0,
+    "passed_p95_le_3s": true
+  },
+  "T6": {
+    "capture_n": 50,
+    "capture_p50_ms": 1403.83,
+    "capture_p95_ms": 2565.89,
+    "capture_p99_ms": 2901.36,
+    "capture_max_ms": 3074.17,
+    "capture_llm_only_p95_ms": 2721.5,
+    "capture_vision_p50_ms": 513.77,
+    "capture_vision_p95_ms": 588.37,
+    "capture_item_p95_ms": 60.97,
+    "capture_explain_p50_ms": 847.25,
+    "capture_explain_p95_ms": 2004.53,
+    "llm_real_count": 21,
+    "template_fallback_count": 29,
+    "fallback_rate_pct": 58.0,
+    "error_count": 0,
+    "menu_http_n": 50,
+    "menu_http_p50_ms": 62.5,
+    "menu_http_p95_ms": 85.52,
+    "menu_http_max_ms": 123.86,
+    "pace_s": 5.5
+  }
+}

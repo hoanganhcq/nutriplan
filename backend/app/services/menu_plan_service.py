@@ -665,12 +665,27 @@ def _candidate_pool(db, profile, excluded, max_effort):
     return candidates, reasons
 
 
+SOUP_WORDS = ("canh", "súp", "sup ", "lẩu", "cháo")
+SOUP_CAP_G = 450.0
+
+
+def _is_soupy_dish(dish):
+    name = (dish.get("name") or "").lower()
+    return any(word in name for word in SOUP_WORDS)
+
+
 def _portion_for_energy(dish, target):
     default = float(dish["default_portion_g"])
     kcal_100 = float(dish["kcal_per_100g"])
     requested = target * 100 / kcal_100
-    upper = min(default * 1.5, 450.0) if kcal_100 < 60 else default * 2
-    return round(max(0.1, min(10000, upper, max(default * 0.5, requested))), 1)
+    is_soup = _is_soupy_dish(dish)
+    if is_soup or kcal_100 < 60:
+        upper = min(default * 1.5, SOUP_CAP_G)
+        lower = min(default * 0.5, upper)
+    else:
+        upper = default * 2
+        lower = default * 0.5
+    return round(max(0.1, min(10000, upper, max(lower, requested))), 1)
 
 
 def _meal_targets(meal_types, goal):
@@ -679,11 +694,31 @@ def _meal_targets(meal_types, goal):
     return {meal: goal * weight / total_weight for meal, weight in weights.items()}
 
 
-def _slot_penalties(row, meal, meal_items, total_meal_slots, profile_conditions):
+def _required_rule_columns(profile, enabled_rules):
+    if not enabled_rules:
+        return set()
+    conditions, codes = _condition_codes(profile)
+    if conditions is None:
+        return set()
+    columns = set()
+    for rule in enabled_rules:
+        cond = rule["condition_name"].casefold()
+        if cond == "general" or cond in codes:
+            nutrient = RULE_NUTRIENTS.get(rule["nutrient"], rule["nutrient"])
+            if column := NUTRIENTS.get(nutrient):
+                columns.add(column)
+    return columns
+
+
+def _slot_penalties(
+    row, meal, meal_items, total_meal_slots, profile_conditions, attrs_map=None
+):
     fid = row.get("vietfood_food_id")
     if not fid:
         return 0, 0
-    attrs = vietfood.food_attributes(fid)
+    attrs = (
+        attrs_map.get(fid) if attrs_map is not None else vietfood.food_attributes(fid)
+    )
     if not attrs:
         return 0, 0
     allowed_meals = attrs.get("meal_types", [])
@@ -697,7 +732,11 @@ def _slot_penalties(row, meal, meal_items, total_meal_slots, profile_conditions)
         culinary += 10
 
     used_roles = [
-        vietfood.food_attributes(m.get("vietfood_food_id")).get("role")
+        (
+            attrs_map.get(m.get("vietfood_food_id"), {})
+            if attrs_map is not None
+            else vietfood.food_attributes(m.get("vietfood_food_id"))
+        ).get("role")
         for m in meal_items
     ]
     if total_meal_slots == 1:
@@ -838,6 +877,30 @@ def _search_day(
         for c in (_json_list(profile.get("health_conditions")) or [])
         if c != "none"
     }
+    required_columns = _required_rule_columns(profile, enabled_rules)
+    _, profile_codes = _condition_codes(profile)
+    upper_day_limits = []
+    upper_meal_limits = []
+    for rule in enabled_rules:
+        cond = rule["condition_name"].casefold()
+        if cond != "general" and cond not in profile_codes:
+            continue
+        if rule["operator"] not in {"lt", "lte"}:
+            continue
+        nutrient = RULE_NUTRIENTS.get(rule["nutrient"], rule["nutrient"])
+        column = NUTRIENTS.get(nutrient)
+        if not column:
+            continue
+        limit_spec = (column, rule["operator"], float(rule["threshold"]))
+        if rule["scope"] == "day":
+            upper_day_limits.append(limit_spec)
+        elif rule["scope"] == "meal":
+            upper_meal_limits.append(limit_spec)
+    attrs_map = {
+        fid: vietfood.food_attributes(fid)
+        for row in (*candidates, *fixed_items)
+        if (fid := row.get("vietfood_food_id"))
+    }
     meal_slot_counts = {m: meal_types.count(m) for m in set(meal_types)}
     chosen = []
     last_violations = []
@@ -887,31 +950,59 @@ def _search_day(
 
         used_in_meal = {item["food_id"] for item in meal_items}
         chosen_ids = {item["food_id"] for item in chosen}
+        lunch_ids = {item["food_id"] for item in trial if item["meal_type"] == "lunch"}
+        enforce_no_ld_repeat = meal == "dinner" and len(candidates) > (
+            meal_slot_counts.get("lunch", 0) + meal_slot_counts.get("dinner", 0)
+        )
 
         def candidate_order(row):
             portion = _portion_for_energy(row, target)
             kcal = float(row["kcal_per_100g"]) * portion / 100
+            missing_required = sum(
+                1 for col in required_columns if row.get(col) is None
+            )
             culinary_pen, clinical_pen = _slot_penalties(
                 row,
                 meal,
                 meal_items,
                 meal_slot_counts.get(meal, 1),
                 profile_conditions,
+                attrs_map,
             )
+            rule_pressure = 0
+            if profile_conditions & {"diabetes", "t2d"}:
+                carb_val = _as_float(row.get("carb_per_100g"))
+                if carb_val is not None and carb_val * portion / 100 > 55:
+                    rule_pressure += 2
+            if profile_conditions & {
+                "hypertension",
+                "htn",
+                "cardiovascular_disease",
+                "cvd",
+                "kidney_disease",
+                "ckd",
+            }:
+                na_val = _as_float(row.get("sodium_mg_per_100g"))
+                if na_val is not None and na_val * portion / 100 > 350:
+                    rule_pressure += 2
             return (
                 row["food_id"] not in preferred_ids,
+                missing_required,
                 culinary_pen,
-                clinical_pen,
+                clinical_pen + rule_pressure,
                 row["food_id"] in used_dishes,
                 row["food_id"] in chosen_ids,
                 round(abs(kcal - target)),
                 rank[row["food_id"]],
             )
 
-        for row in sorted(candidates, key=candidate_order)[:15]:
+        branch_limit = 8 if len(meal_types) >= 7 and slot >= 2 else 15
+        for row in sorted(candidates, key=candidate_order)[:branch_limit]:
             if nodes[0] >= max_nodes:
                 break
             if meal_targets is not None and row["food_id"] in used_in_meal:
+                continue
+            if enforce_no_ld_repeat and row["food_id"] in lunch_ids:
                 continue
             portion_g = _portion_for_energy(row, target)
             if (
@@ -922,16 +1013,42 @@ def _search_day(
                 <= meal_targets.get("dinner", 0) * 0.96
             ):
                 continue
-            chosen.append(
-                {
-                    **row,
-                    "food_id": row["food_id"],
-                    "portion_g": portion_g,
-                    "meal_type": meal,
-                    "day_index": day_index,
-                    "locked": False,
-                }
-            )
+            candidate_item = {
+                **row,
+                "food_id": row["food_id"],
+                "portion_g": portion_g,
+                "meal_type": meal,
+                "day_index": day_index,
+                "locked": False,
+            }
+            if upper_day_limits or upper_meal_limits:
+                day_trial = [*trial, candidate_item]
+                meal_trial = [*meal_items, candidate_item]
+                pruned = False
+                for col, op, limit in upper_day_limits:
+                    vals = [
+                        float(it[col]) * float(it["portion_g"]) / 100
+                        for it in day_trial
+                        if it.get(col) is not None
+                    ]
+                    if len(vals) == len(day_trial) and _violated(op, sum(vals), limit):
+                        pruned = True
+                        break
+                if not pruned:
+                    for col, op, limit in upper_meal_limits:
+                        vals = [
+                            float(it[col]) * float(it["portion_g"]) / 100
+                            for it in meal_trial
+                            if it.get(col) is not None
+                        ]
+                        if len(vals) == len(meal_trial) and _violated(
+                            op, sum(vals), limit
+                        ):
+                            pruned = True
+                            break
+                if pruned:
+                    continue
+            chosen.append(candidate_item)
             result = search(slot + 1)
             if result is not None:
                 return result
@@ -1196,43 +1313,58 @@ def _select_menu(
     db, profile, start_date, meal_types, candidates, goal, rules, preferred, rng, mode
 ):
     meal_targets = _meal_targets(meal_types, goal)
-    layouts = list(product(*(MAIN_MEAL_COUNTS.get(meal, (1,)) for meal in meal_types)))
+    layouts = sorted(
+        product(*(MAIN_MEAL_COUNTS.get(meal, (1,)) for meal in meal_types)),
+        key=lambda counts: (sum(counts), counts),
+    )
+    required_columns = _required_rule_columns(profile, rules)
+    pools = [candidates]
+    if required_columns:
+        complete = [
+            row
+            for row in candidates
+            if all(row.get(col) is not None for col in required_columns)
+        ]
+        if complete and len(complete) < len(candidates):
+            pools = [complete, candidates]
     violations = []
-    for counts in layouts:
-        if max(counts) > len(candidates):
-            continue
-        slots = [meal for meal, count in zip(meal_types, counts) for _ in range(count)]
-        selected, issues = _search_day(
-            db,
-            profile,
-            start_date,
-            1,
-            slots,
-            candidates,
-            [],
-            set(),
-            preferred,
-            goal,
-            rules,
-            rng,
-            mode,
-            meal_targets,
-            max_nodes=MAX_SEARCH_NODES // len(layouts),
-        )
-        if selected is not None:
-            return selected
-        if not violations:
-            violations = issues
-    else:
-        raise AppException(
-            "CONSTRAINT_UNSATISFIABLE",
-            "Không tìm được thực đơn đạt số món và tổng calo với danh mục hiện có.",
-            422,
-            details={
-                "violations": violations
-                or ["Không đủ tổ hợp món và khẩu phần phù hợp với mức calo đã nhập."],
-            },
-        )
+    for pool in pools:
+        for counts in layouts:
+            if max(counts) > len(pool):
+                continue
+            slots = [
+                meal for meal, count in zip(meal_types, counts) for _ in range(count)
+            ]
+            selected, issues = _search_day(
+                db,
+                profile,
+                start_date,
+                1,
+                slots,
+                pool,
+                [],
+                set(),
+                preferred,
+                goal,
+                rules,
+                rng,
+                mode,
+                meal_targets,
+                max_nodes=MAX_SEARCH_NODES // len(layouts),
+            )
+            if selected is not None:
+                return selected
+            if not violations:
+                violations = issues
+    raise AppException(
+        "CONSTRAINT_UNSATISFIABLE",
+        "Không tìm được thực đơn đạt số món và tổng calo với danh mục hiện có.",
+        422,
+        details={
+            "violations": violations
+            or ["Không đủ tổ hợp món và khẩu phần phù hợp với mức calo đã nhập."],
+        },
+    )
 
 
 def _save_generated_menu(
@@ -1389,6 +1521,7 @@ def _alternatives_for(db, profile, plan, all_items, current, limit, enabled_rule
         set(generation.get("preferDishIds", [])),
         generation.get("maxCookingEffort"),
     )["total"]
+    required_columns = _required_rule_columns(profile, enabled_rules)
     choices = []
     for dish in candidates:
         if dish.get("category") != current.get("category"):
@@ -1424,31 +1557,38 @@ def _alternatives_for(db, profile, plan, all_items, current, limit, enabled_rule
         reason = "Cùng nhóm món; khẩu phần được tính lại theo năng lượng món cũ."
         if sodium_delta is not None and sodium_delta < 0:
             reason = "Cùng nhóm món, lượng natri tính được thấp hơn món cũ."
+        missing_required = sum(1 for col in required_columns if dish.get(col) is None)
         choices.append(
-            {
-                "dishId": dish["food_id"],
-                "name": dish["name"],
-                "grams": replacement["portion_g"],
-                "nutrition": _item_nutrition(replacement),
-                "source": {
-                    "name": dish.get("source_name"),
-                    "url": dish.get("source_url"),
+            (
+                missing_required,
+                {
+                    "dishId": dish["food_id"],
+                    "name": dish["name"],
+                    "grams": replacement["portion_g"],
+                    "nutrition": _item_nutrition(replacement),
+                    "source": {
+                        "name": dish.get("source_name"),
+                        "url": dish.get("source_url"),
+                    },
+                    "nutritionDelta": {
+                        "energyKcal": (
+                            round(
+                                new_totals["energyKcal"] - old_totals["energyKcal"],
+                                2,
+                            )
+                            if new_totals["energyKcal"] is not None
+                            and old_totals["energyKcal"] is not None
+                            else None
+                        ),
+                        "sodiumMg": sodium_delta,
+                    },
+                    "softScoreDelta": round(new_score - old_score, 2),
+                    "reason": reason,
                 },
-                "nutritionDelta": {
-                    "energyKcal": (
-                        round(new_totals["energyKcal"] - old_totals["energyKcal"], 2)
-                        if new_totals["energyKcal"] is not None
-                        and old_totals["energyKcal"] is not None
-                        else None
-                    ),
-                    "sodiumMg": sodium_delta,
-                },
-                "softScoreDelta": round(new_score - old_score, 2),
-                "reason": reason,
-            }
+            )
         )
-    choices.sort(key=lambda row: row["softScoreDelta"], reverse=True)
-    return choices[:limit]
+    choices.sort(key=lambda item: (item[0], -item[1]["softScoreDelta"]))
+    return [item[1] for item in choices[:limit]]
 
 
 def alternatives(db, session_id, plan_id, item_id, limit):

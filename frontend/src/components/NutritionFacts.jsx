@@ -34,12 +34,15 @@ export function NutritionFacts({ nutrition, expanded = true }) {
 export function NutritionAdvice({ advice, names = {} }) {
   if (!advice?.length) return null;
   return <ul className="nutrition-advice" aria-label="Lời khuyên và nguồn">
-    {advice.map(({ adviceId, text, severity, source, dishId }) => <li key={`${adviceId}-${dishId ?? ''}`}>
-      <span className={`nutrition-advice__tag nutrition-advice__tag--${severity}`}>{alertLabels[severity]}</span>
-      {dishId && names[dishId] && <strong> {names[dishId]}</strong>}
-      <p>{text}</p>
-      <small><code>{adviceId}</code> · <a href={source.url} target="_blank" rel="noreferrer">{source.title}</a>
-        {source.locator && <> · {source.locator}</>}</small>
-    </li>)}
+    {advice.map(({ adviceId, text, severity, source, dishId, dishNames }) => {
+      const label = dishNames?.length ? dishNames.join(', ') : (dishId && names[dishId]);
+      return <li key={`${adviceId}-${dishId ?? ''}`}>
+        <span className={`nutrition-advice__tag nutrition-advice__tag--${severity}`}>{alertLabels[severity]}</span>
+        {label && <strong> {label}</strong>}
+        <p>{text}</p>
+        <small><code>{adviceId}</code> · <a href={source.url} target="_blank" rel="noreferrer">{source.title}</a>
+          {source.locator && <> · {source.locator}</>}</small>
+      </li>;
+    })}
   </ul>;
 }

@@ -1,0 +1,25 @@
+{
+  "run_id": "after_final_20261216",
+  "phase": "after_final",
+  "commit": "edc4bcf",
+  "seed": 2026,
+  "T4": {
+    "total": 100,
+    "passed": 100,
+    "pass_rate_pct": 100.0,
+    "allergen_leaks": 0,
+    "soup_violations": 0,
+    "repeat_violations": 0,
+    "other_violations": 0,
+    "sample_failures": []
+  },
+  "T5": {
+    "n_warm": 50,
+    "cold_ms": 200.65,
+    "p50_ms": 29.39,
+    "p95_ms": 52.53,
+    "max_ms": 116.55,
+    "rejected_count": 0,
+    "passed_p95_le_3s": true
+  }
+}

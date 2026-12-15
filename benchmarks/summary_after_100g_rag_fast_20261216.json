@@ -1,0 +1,25 @@
+{
+  "run_id": "after_100g_rag_fast_20261216",
+  "phase": "after_100g_rag_fast",
+  "commit": "edc4bcf",
+  "seed": 2026,
+  "T4": {
+    "total": 100,
+    "passed": 100,
+    "pass_rate_pct": 100.0,
+    "allergen_leaks": 0,
+    "soup_violations": 0,
+    "repeat_violations": 0,
+    "other_violations": 0,
+    "sample_failures": []
+  },
+  "T5": {
+    "n_warm": 50,
+    "cold_ms": 272.04,
+    "p50_ms": 30.36,
+    "p95_ms": 166.39,
+    "max_ms": 478.63,
+    "rejected_count": 0,
+    "passed_p95_le_3s": true
+  }
+}

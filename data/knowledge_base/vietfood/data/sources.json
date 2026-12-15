@@ -212,6 +212,16 @@
       "retrieved_on": "2026-12-15",
       "locator": "Patient recognition of systemic allergic reactions and emergency action plan",
       "verification": "source_read"
+    },
+    {
+      "source_id": "WHO_HEALTHY_DIET",
+      "title": "Healthy diet — WHO Fact Sheet",
+      "url": "https://www.who.int/news-room/fact-sheets/detail/healthy-diet",
+      "organization": "WHO",
+      "kind": "clinical_guidance",
+      "retrieved_on": "2026-12-16",
+      "locator": "Key facts and practical advice on maintaining a healthy adult diet",
+      "verification": "source_read"
     }
   ]
 }

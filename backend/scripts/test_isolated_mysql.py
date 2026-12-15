@@ -66,11 +66,15 @@ def main():
                 f"--port={port}",
                 "--bind-address=127.0.0.1",
                 "--mysqlx=OFF",
+                "--skip-log-bin",
+                "--innodb-flush-log-at-trx-commit=0",
+                "--innodb-doublewrite=0",
+                "--performance-schema=OFF",
                 f"--log-error={log}",
             ],
             cwd=datadir,
         )
-        for _ in range(120):
+        for _ in range(300):
             if server.poll() is not None:
                 raise RuntimeError("Temporary mysqld exited during startup")
             try:
@@ -83,7 +87,7 @@ def main():
                 )
                 break
             except mysql.connector.Error:
-                time.sleep(0.25)
+                time.sleep(0.1)
         else:
             raise RuntimeError("Temporary MySQL startup timeout")
         try:

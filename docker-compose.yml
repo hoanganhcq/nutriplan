@@ -1,12 +1,18 @@
 services:
   mysql:
-    image: mysql:9.4
+    image: mysql:8.4
     container_name: nutriplan-mysql
     command: --lower-case-table-names=1
     env_file:
-      - ./backend/.env.mysql
+      - path: ./backend/.env.mysql
+        required: false
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-nutriplan_root_dev}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-nutriplan}
+      MYSQL_USER: ${MYSQL_USER:-nutriplan_user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-nutriplan_dev_pass}
     ports:
-      - "3308:3306"
+      - "${MYSQL_PORT:-3308}:3306"
     volumes:
       - nutriplan_mysql_data:/var/lib/mysql
     healthcheck:
@@ -28,9 +34,11 @@ services:
       mysql:
         condition: service_healthy
     env_file:
-      - ./backend/.env
+      - path: ./backend/.env
+        required: false
     environment:
-      DATABASE_URL: mysql://nutriplan_user:vanh2810@mysql:3306/nutriplan
+      ENVIRONMENT: development
+      DATABASE_URL: mysql://${MYSQL_USER:-nutriplan_user}:${MYSQL_PASSWORD:-nutriplan_dev_pass}@mysql:3306/${MYSQL_DATABASE:-nutriplan}
     command: >
       sh -c "python -m app.db.schema_admin --apply &&
              python -m app.db.vietfood_catalog"
@@ -69,9 +77,12 @@ services:
       db-init:
         condition: service_completed_successfully
     env_file:
-      - ./backend/.env
+      - path: ./backend/.env
+        required: false
     environment:
-      DATABASE_URL: mysql://nutriplan_user:vanh2810@mysql:3306/nutriplan
+      ENVIRONMENT: development
+      DATABASE_URL: mysql://${MYSQL_USER:-nutriplan_user}:${MYSQL_PASSWORD:-nutriplan_dev_pass}@mysql:3306/${MYSQL_DATABASE:-nutriplan}
+      CORS_ORIGINS: '["http://localhost:5173","http://127.0.0.1:5173"]'
       VISION_PROVIDER: http
       VISION_URL: http://vision:8000/predict
       VISION_HEALTH_URL: http://vision:8000/health/ready
@@ -83,21 +94,22 @@ services:
       - "8000:8000"
 
   frontend:
-    image: node:20-alpine
+    image: node:22-alpine
     container_name: nutriplan-frontend
-    working_dir: /app
+    working_dir: /app/frontend
     depends_on:
       - backend
     environment:
       DEV_API_TARGET: http://backend:8000
       CI: "1"
     volumes:
-      - ./frontend:/app
-      - nutriplan_frontend_modules:/app/node_modules
+      - ./frontend:/app/frontend
+      - ./data/FE_images:/app/data/FE_images:ro
+      - nutriplan_frontend_modules:/app/frontend/node_modules
     ports:
       - "5173:5173"
     command: >
-      sh -c "if [ ! -d /app/node_modules/.vite ] && [ ! -f /app/node_modules/vite/bin/vite.js ]; then
+      sh -c "if [ ! -d /app/frontend/node_modules/.vite ] && [ ! -f /app/frontend/node_modules/vite/bin/vite.js ]; then
                npm ci --no-audit --no-fund;
              fi &&
              npx vite --host 0.0.0.0 --port 5173 --strictPort"
@@ -105,4 +117,3 @@ services:
 volumes:
   nutriplan_mysql_data:
   nutriplan_frontend_modules:
-

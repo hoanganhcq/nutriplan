@@ -75,6 +75,42 @@ def test_commands_keep_production_env_and_shell_out(tmp_path, monkeypatch):
     assert linux_env["DATABASE_URL"].startswith("disabled://")
 
 
+def test_vision_runner_does_not_require_an_untracked_photo(tmp_path, monkeypatch):
+    monkeypatch.setattr(execution, "ROOT", tmp_path)
+    monkeypatch.setattr(execution, "find_spec", lambda _name: object())
+    image = tmp_path / "data/FE_images/an-gi-94-16715878747321412948503.jpg"
+    package = tmp_path / "ai/models/vietfood"
+    detector = package / "models/food_detector.pt"
+    for path in (
+        image,
+        detector,
+        package / "models/portion_foodcnn_v2.pt",
+        package / "classes.json",
+        package / "config.json",
+        package / "manifest.json",
+    ):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.touch()
+
+    assert execution._vision_blocker() is None
+    for node_id in ("ai_contract_ci", "backend_mysql", "vision_http_providers"):
+        _, env, _ = execution.command_for(registry.NODES[node_id], tmp_path)
+        assert env["RUN_VISION_REAL"] == "1"
+    for node_id in ("vision_local_yolo", "backend_mysql"):
+        _, env, _ = execution.command_for(registry.NODES[node_id], tmp_path)
+        assert env["RUN_VIETFOOD_TESTS"] == "1"
+        assert Path(env["VIETFOOD_TEST_IMAGE"]) == image
+
+    detector.unlink()
+    blocker = execution._vision_blocker()
+    assert blocker["cause"] == "L2"
+    assert "ai/models/vietfood/models/food_detector.pt" in blocker["reason"]
+    assert blocker["action"]
+    _, env, _ = execution.command_for(registry.NODES["backend_mysql"], tmp_path)
+    assert "RUN_VISION_REAL" not in env
+    assert "RUN_VIETFOOD_TESTS" not in env
+
+
 def test_junit_reports_only_case_metadata(tmp_path):
     report = tmp_path / "report.xml"
     report.write_text(
@@ -278,3 +314,17 @@ def test_llm_smoke_requires_key_and_records_only_metadata(monkeypatch):
     assert result["llm"]["llm_provider"] == "groq"
     assert result["llm"]["latency_ms"] == 180
     assert "synthetic content" not in json.dumps(result)
+
+
+def test_linux_image_docker_resource_name_sanitizes_underscores():
+    import re
+    import sys
+
+    scripts = str(registry.ROOT / "backend/scripts")
+    if scripts not in sys.path:
+        sys.path.insert(0, scripts)
+    import test_isolated_linux_image as linux_script
+
+    for raw in ("nutriplan-console-abc1234_", "nutriplan-console-_abc1234"):
+        name = linux_script.docker_resource_name(raw)
+        assert re.fullmatch(r"nutriplan-console-[a-z0-9]{8}", name)

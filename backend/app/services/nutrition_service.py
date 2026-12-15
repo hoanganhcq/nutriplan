@@ -1,5 +1,4 @@
 import json
-from functools import lru_cache
 
 from app.services import vietfood
 
@@ -112,10 +111,22 @@ METRICS = {
 }
 
 
-@lru_cache(maxsize=1)
+_ESTIMATES_CACHE: tuple[tuple[int, int] | None, dict] | None = None
+
+
 def _load_estimates():
+    global _ESTIMATES_CACHE
     path = vietfood.KB_DIR / "data/nutrition_estimates.json"
-    return json.loads(path.read_text(encoding="utf-8"))
+    try:
+        st = path.stat()
+        sig = (st.st_mtime_ns, st.st_size)
+    except OSError:
+        sig = None
+    if _ESTIMATES_CACHE is not None and _ESTIMATES_CACHE[0] == sig:
+        return _ESTIMATES_CACHE[1]
+    data = json.loads(path.read_text(encoding="utf-8"))
+    _ESTIMATES_CACHE = (sig, data)
+    return data
 
 
 def quantity_confirmed(item):
@@ -139,20 +150,31 @@ def calculate(items, *, include_estimates=False):
             name = food["name_vi"] if food else item.get("name")
             if item.get("reference_servings"):
                 recipe = vietfood.reference_recipes().get(item.get("vietfood_food_id"))
-                per_serving = recipe["values"].get(kb_key) if recipe else None
-                if per_serving is not None:
-                    amount = float(per_serving) * float(item["reference_servings"])
-                    amounts.append(amount)
-                    if include_estimates and amount > 0:
-                        contributors.append(
-                            {"dishName": recipe["name"], "value": amount}
-                        )
-                elif include_estimates:
-                    dish_label = recipe["name"] if recipe else name
-                    if dish_label:
-                        missing_names.append(dish_label)
-                continue
-            if not item.get("confirmed_weight_g"):
+                if recipe:
+                    per_serving = recipe["values"].get(kb_key)
+                    if per_serving is not None:
+                        amount = float(per_serving) * float(item["reference_servings"])
+                        amounts.append(amount)
+                        if include_estimates and amount > 0:
+                            contributors.append(
+                                {"dishName": recipe["name"], "value": amount}
+                            )
+                    elif include_estimates:
+                        dish_label = recipe["name"] if recipe else name
+                        if dish_label:
+                            missing_names.append(dish_label)
+                    continue
+                if food:
+                    grams = float(item["reference_servings"]) * float(
+                        food["reference_serving"]["grams"]
+                    )
+                else:
+                    if include_estimates and name:
+                        missing_names.append(name)
+                    continue
+            else:
+                grams = item.get("confirmed_weight_g")
+            if not grams:
                 if include_estimates and name:
                     missing_names.append(name)
                 continue
@@ -165,7 +187,7 @@ def calculate(items, *, include_estimates=False):
             else:
                 value = None
             if value is not None:
-                amount = float(value) * float(item["confirmed_weight_g"]) / basis
+                amount = float(value) * float(grams) / basis
                 amounts.append(amount)
                 if include_estimates and name and amount > 0:
                     contributors.append({"dishName": name, "value": amount})
@@ -181,7 +203,7 @@ def calculate(items, *, include_estimates=False):
                         {
                             "dishName": name,
                             "value": entry["value"]
-                            * float(item["confirmed_weight_g"])
+                            * float(grams)
                             / estimates["basis_g"],
                             "method": entry["method"],
                             "sampleCount": len(entry["samples"]),

@@ -86,7 +86,7 @@ def wait_for_mysql(database):
             return
         if state == "unhealthy":
             break
-        time.sleep(1)
+        time.sleep(0.5)
     raise RuntimeError("Temporary MySQL did not become ready")
 
 
@@ -145,12 +145,16 @@ def verify(image, database, api, network, run_id, directory):
         "--health-cmd",
         "mysqladmin ping -h 127.0.0.1",
         "--health-interval",
-        "2s",
+        "1s",
         "--health-timeout",
         "3s",
         "--health-retries",
-        "60",
+        "90",
         "mysql:8.4",
+        "--skip-log-bin",
+        "--innodb-flush-log-at-trx-commit=0",
+        "--innodb-doublewrite=0",
+        "--performance-schema=OFF",
         env=child,
         timeout=180,
     )
@@ -253,6 +257,10 @@ def verify(image, database, api, network, run_id, directory):
     subprocess.run([*smoke, "--database", "down"], env=child, timeout=65, check=True)
 
 
+def docker_resource_name(run_id):
+    return run_id.replace("_", "0")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run-id", required=True)
@@ -262,10 +270,11 @@ def main():
         parser.error("Expected a dedicated Testing Console run id")
     if requirement := docker_requirement():
         return requirement
-    image = f"{args.run_id}:qa"
-    database = f"{args.run_id}-mysql"
-    api = f"{args.run_id}-api"
-    network = args.run_id
+    resource_id = docker_resource_name(args.run_id)
+    image = f"{resource_id}:qa"
+    database = f"{resource_id}-mysql"
+    api = f"{resource_id}-api"
+    network = resource_id
     resources = (
         ("container", api),
         ("container", database),

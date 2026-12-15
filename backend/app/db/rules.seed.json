@@ -1,5 +1,140 @@
 [
   {
+    "ruleId": "rule_general_sodium_day",
+    "condition": "general",
+    "nutrient": "sodium_mg",
+    "scope": "day",
+    "operator": "lte",
+    "threshold": 2000,
+    "unit": "mg",
+    "severityWhenViolated": "YELLOW",
+    "enabled": true,
+    "version": "2026.12.1",
+    "source": {
+      "org": "WHO",
+      "title": "Sodium reduction",
+      "year": 2025,
+      "applicability": "Người trưởng thành (>= 18 tuổi)",
+      "url": "https://www.who.int/news-room/fact-sheets/detail/sodium-reduction",
+      "updatedAt": "2026-12-10"
+    },
+    "rationale": "WHO khuyến nghị người trưởng thành tiêu thụ dưới 2.000 mg natri/ngày (tương đương dưới 5 g muối/ngày).",
+    "changeLog": [
+      {
+        "version": "2026.12.1",
+        "change": "Kích hoạt bộ quy tắc người trưởng thành dựa trên nguồn WHO đã kiểm chứng."
+      }
+    ]
+  },
+  {
+    "ruleId": "rule_general_sodium_meal",
+    "condition": "general",
+    "nutrient": "sodium_mg",
+    "scope": "meal",
+    "operator": "lte",
+    "threshold": 900,
+    "unit": "mg",
+    "severityWhenViolated": "YELLOW",
+    "enabled": true,
+    "version": "2026.12.1",
+    "source": {
+      "org": "WHO",
+      "title": "Sodium reduction",
+      "year": 2025,
+      "applicability": "Người trưởng thành (>= 18 tuổi), phân bổ theo bữa chính",
+      "url": "https://www.who.int/news-room/fact-sheets/detail/sodium-reduction",
+      "updatedAt": "2026-12-10"
+    },
+    "rationale": "Giới hạn mỗi bữa chính không vượt quá 900 mg natri (~45% hạn mức ngày WHO 2.000 mg) để tránh dồn muối vào một bữa.",
+    "changeLog": [
+      {
+        "version": "2026.12.1",
+        "change": "Bổ sung ngưỡng phân bổ natri theo bữa dựa trên hạn mức ngày của WHO."
+      }
+    ]
+  },
+  {
+    "ruleId": "rule_htn_sodium_day",
+    "condition": "HTN",
+    "nutrient": "sodium_mg",
+    "scope": "day",
+    "operator": "lte",
+    "threshold": 2000,
+    "unit": "mg",
+    "severityWhenViolated": "RED",
+    "enabled": true,
+    "version": "2026.12.1",
+    "source": {
+      "org": "WHO",
+      "title": "Sodium reduction",
+      "year": 2025,
+      "applicability": "Người trưởng thành tăng huyết áp",
+      "url": "https://www.who.int/news-room/fact-sheets/detail/sodium-reduction",
+      "updatedAt": "2026-12-10"
+    },
+    "rationale": "Giảm natri dưới 2.000 mg/ngày hỗ trợ kiểm soát huyết áp ở người trưởng thành tăng huyết áp.",
+    "changeLog": [
+      {
+        "version": "2026.12.1",
+        "change": "Kích hoạt ngưỡng natri/ngày cho tăng huyết áp theo khuyến nghị WHO."
+      }
+    ]
+  },
+  {
+    "ruleId": "rule_htn_sodium_meal",
+    "condition": "HTN",
+    "nutrient": "sodium_mg",
+    "scope": "meal",
+    "operator": "lte",
+    "threshold": 800,
+    "unit": "mg",
+    "severityWhenViolated": "YELLOW",
+    "enabled": true,
+    "version": "2026.12.1",
+    "source": {
+      "org": "American Heart Association",
+      "title": "How Much Sodium Should I Eat Per Day?",
+      "year": 2024,
+      "applicability": "Người trưởng thành tăng huyết áp",
+      "url": "https://www.heart.org/en/healthy-living/healthy-eating/eat-smart/sodium/how-much-sodium-should-i-eat-per-day",
+      "updatedAt": "2026-11-18"
+    },
+    "rationale": "Phân bổ natri tối đa 800 mg/bữa giúp duy trì tổng natri cả ngày dưới ngưỡng an toàn cho người tăng huyết áp.",
+    "changeLog": [
+      {
+        "version": "2026.12.1",
+        "change": "Kích hoạt ngưỡng natri/bữa cho tăng huyết áp theo hướng dẫn AHA."
+      }
+    ]
+  },
+  {
+    "ruleId": "rule_cvd_sodium_day",
+    "condition": "CVD",
+    "nutrient": "sodium_mg",
+    "scope": "day",
+    "operator": "lte",
+    "threshold": 2000,
+    "unit": "mg",
+    "severityWhenViolated": "RED",
+    "enabled": true,
+    "version": "2026.12.1",
+    "source": {
+      "org": "American Heart Association",
+      "title": "How Much Sodium Should I Eat Per Day?",
+      "year": 2024,
+      "applicability": "Người trưởng thành mắc bệnh tim mạch",
+      "url": "https://www.heart.org/en/healthy-living/healthy-eating/eat-smart/sodium/how-much-sodium-should-i-eat-per-day",
+      "updatedAt": "2026-11-18"
+    },
+    "rationale": "Kiểm soát natri cả ngày không vượt 2.000 mg giúp giảm gánh nặng tim mạch ở người trưởng thành.",
+    "changeLog": [
+      {
+        "version": "2026.12.1",
+        "change": "Kích hoạt ngưỡng natri/ngày cho bệnh tim mạch theo hướng dẫn AHA."
+      }
+    ]
+  },
+  {
     "ruleId": "rule_cvd_sodium_meal",
     "condition": "CVD",
     "nutrient": "sodium_mg",
@@ -8,10 +143,184 @@
     "threshold": 800,
     "unit": "mg",
     "severityWhenViolated": "YELLOW",
-    "enabled": false,
-    "version": "2026.11.1",
-    "source": null,
-    "rationale": "Ngưỡng minh hoạ trong đặc tả; chưa có nguồn xác minh, không dùng để đánh giá y khoa.",
-    "changeLog": []
+    "enabled": true,
+    "version": "2026.12.1",
+    "source": {
+      "org": "American Heart Association",
+      "title": "2026 Dietary Guidance — Top Things to Know",
+      "year": 2026,
+      "applicability": "Người trưởng thành mắc bệnh tim mạch",
+      "url": "https://professional.heart.org/en/science-news/2026-dietary-guidance-to-improve-cardiovascular-health/top-things-to-know",
+      "updatedAt": "2026-11-18"
+    },
+    "rationale": "Hạn chế natri mỗi bữa không quá 800 mg hỗ trợ tuân thủ chế độ ăn ít muối theo khuyến nghị AHA.",
+    "changeLog": [
+      {
+        "version": "2026.12.1",
+        "change": "Cập nhật nguồn AHA đã xác minh và kích hoạt quy tắc natri/bữa cho bệnh tim mạch."
+      }
+    ]
+  },
+  {
+    "ruleId": "rule_cvd_fat_day",
+    "condition": "CVD",
+    "nutrient": "fat_g",
+    "scope": "day",
+    "operator": "lte",
+    "threshold": 78,
+    "unit": "g",
+    "severityWhenViolated": "YELLOW",
+    "enabled": true,
+    "version": "2026.12.1",
+    "source": {
+      "org": "American Heart Association",
+      "title": "2026 Dietary Guidance — Top Things to Know",
+      "year": 2026,
+      "applicability": "Người trưởng thành mắc bệnh tim mạch",
+      "url": "https://professional.heart.org/en/science-news/2026-dietary-guidance-to-improve-cardiovascular-health/top-things-to-know",
+      "updatedAt": "2026-11-18"
+    },
+    "rationale": "Kiểm soát tổng chất béo trong ngày ở mức hợp lý (~<= 35% năng lượng 2.000 kcal) và ưu tiên nguồn chất béo không bão hòa.",
+    "changeLog": [
+      {
+        "version": "2026.12.1",
+        "change": "Bổ sung ngưỡng tổng chất béo/ngày cho hồ sơ tim mạch theo khuyến nghị AHA."
+      }
+    ]
+  },
+  {
+    "ruleId": "rule_t2d_sodium_day",
+    "condition": "T2D",
+    "nutrient": "sodium_mg",
+    "scope": "day",
+    "operator": "lte",
+    "threshold": 2300,
+    "unit": "mg",
+    "severityWhenViolated": "YELLOW",
+    "enabled": true,
+    "version": "2026.12.1",
+    "source": {
+      "org": "American Diabetes Association",
+      "title": "Standards of Care in Diabetes 2026, Section 5",
+      "year": 2026,
+      "applicability": "Người trưởng thành đái tháo đường típ 2",
+      "url": "https://doi.org/10.2337/dc26-S005",
+      "updatedAt": "2026-11-18"
+    },
+    "rationale": "ADA 2026 khuyến nghị người trưởng thành đái tháo đường giữ lượng natri dưới 2.300 mg/ngày để bảo vệ tim mạch và huyết áp.",
+    "changeLog": [
+      {
+        "version": "2026.12.1",
+        "change": "Kích hoạt ngưỡng natri/ngày cho đái tháo đường theo ADA 2026 Section 5."
+      }
+    ]
+  },
+  {
+    "ruleId": "rule_t2d_carb_meal",
+    "condition": "T2D",
+    "nutrient": "carb_g",
+    "scope": "meal",
+    "operator": "lte",
+    "threshold": 120,
+    "unit": "g",
+    "severityWhenViolated": "YELLOW",
+    "enabled": true,
+    "version": "2026.12.1",
+    "source": {
+      "org": "American Diabetes Association",
+      "title": "Standards of Care in Diabetes 2026, Section 5",
+      "year": 2026,
+      "applicability": "Người trưởng thành đái tháo đường típ 2",
+      "url": "https://doi.org/10.2337/dc26-S005",
+      "updatedAt": "2026-11-18"
+    },
+    "rationale": "Phân bổ lượng bột đường đều giữa các bữa và tránh vượt quá 120 g trong một bữa để hạn chế tăng đường huyết sau ăn.",
+    "changeLog": [
+      {
+        "version": "2026.12.1",
+        "change": "Bổ sung ngưỡng phân bổ bột đường theo bữa dựa trên ADA 2026 Meal Planning."
+      }
+    ]
+  },
+  {
+    "ruleId": "rule_ckd_sodium_day",
+    "condition": "CKD",
+    "nutrient": "sodium_mg",
+    "scope": "day",
+    "operator": "lte",
+    "threshold": 2000,
+    "unit": "mg",
+    "severityWhenViolated": "RED",
+    "enabled": true,
+    "version": "2026.12.1",
+    "source": {
+      "org": "KDIGO",
+      "title": "KDIGO 2024 CKD Executive Summary",
+      "year": 2024,
+      "applicability": "Người trưởng thành bệnh thận mạn không lọc máu",
+      "url": "https://kdigo.org/wp-content/uploads/2017/02/KDIGO-2024-CKD-Guideline-Executive-Summary.pdf",
+      "updatedAt": "2026-11-18"
+    },
+    "rationale": "KDIGO 2024 khuyến nghị hạn chế natri dưới 2.000 mg/ngày ở người trưởng thành mắc bệnh thận mạn.",
+    "changeLog": [
+      {
+        "version": "2026.12.1",
+        "change": "Kích hoạt ngưỡng natri/ngày cho bệnh thận mạn theo KDIGO 2024."
+      }
+    ]
+  },
+  {
+    "ruleId": "rule_ckd_sodium_meal",
+    "condition": "CKD",
+    "nutrient": "sodium_mg",
+    "scope": "meal",
+    "operator": "lte",
+    "threshold": 800,
+    "unit": "mg",
+    "severityWhenViolated": "YELLOW",
+    "enabled": true,
+    "version": "2026.12.1",
+    "source": {
+      "org": "KDIGO",
+      "title": "KDIGO 2024 CKD Executive Summary",
+      "year": 2024,
+      "applicability": "Người trưởng thành bệnh thận mạn không lọc máu",
+      "url": "https://kdigo.org/wp-content/uploads/2017/02/KDIGO-2024-CKD-Guideline-Executive-Summary.pdf",
+      "updatedAt": "2026-11-18"
+    },
+    "rationale": "Phân bổ natri tối đa 800 mg/bữa giúp duy trì tổng natri cả ngày dưới ngưỡng 2.000 mg của KDIGO 2024.",
+    "changeLog": [
+      {
+        "version": "2026.12.1",
+        "change": "Bổ sung ngưỡng phân bổ natri/bữa cho bệnh thận mạn theo KDIGO 2024."
+      }
+    ]
+  },
+  {
+    "ruleId": "rule_ckd_protein_day",
+    "condition": "CKD",
+    "nutrient": "protein_g",
+    "scope": "day",
+    "operator": "lte",
+    "threshold": 105,
+    "unit": "g",
+    "severityWhenViolated": "YELLOW",
+    "enabled": true,
+    "version": "2026.12.1",
+    "source": {
+      "org": "KDIGO",
+      "title": "KDIGO 2024 CKD Executive Summary",
+      "year": 2024,
+      "applicability": "Người trưởng thành bệnh thận mạn không lọc máu (tránh đạm cao > 1,3 g/kg/ngày)",
+      "url": "https://kdigo.org/wp-content/uploads/2017/02/KDIGO-2024-CKD-Guideline-Executive-Summary.pdf",
+      "updatedAt": "2026-11-18"
+    },
+    "rationale": "KDIGO 2024 mục 3.3.1 khuyến nghị người trưởng thành bệnh thận mạn tránh nạp đạm quá cao (> 1,3 g/kg/ngày); kali và phốt pho được cá thể hóa theo xét nghiệm.",
+    "changeLog": [
+      {
+        "version": "2026.12.1",
+        "change": "Áp dụng ngưỡng tránh nạp đạm quá cao/ngày cho bệnh thận mạn theo KDIGO 2024 mục 3.3.1."
+      }
+    ]
   }
 ]

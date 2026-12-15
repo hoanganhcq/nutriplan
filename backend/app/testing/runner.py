@@ -202,6 +202,18 @@ class TestingRunner:
                 started = time.monotonic()
                 try:
                     result.update(execute(node, cancelled))
+                except PermissionError:
+                    logger.warning(
+                        "Testing command %s stopped: PermissionError", node_id
+                    )
+                    result.update(
+                        status="failed",
+                        **diagnostic(
+                            "L2",
+                            "Runner bị từ chối quyền (PermissionError).",
+                            "Kiểm tra quyền ghi thư mục tạm và khởi chạy tiến trình.",
+                        ),
+                    )
                 except Exception as exc:
                     logger.warning(
                         "Testing command %s stopped: %s", node_id, type(exc).__name__

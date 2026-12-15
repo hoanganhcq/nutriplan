@@ -31,6 +31,7 @@ def managed_llm(monkeypatch):
     monkeypatch.setattr(llm, "_CACHE", OrderedDict())
     monkeypatch.setattr(llm, "_MODELS", OrderedDict())
     monkeypatch.setattr(llm, "_CIRCUITS", {})
+    monkeypatch.setattr(llm, "_MODEL_COOLDOWNS", {})
 
 
 def _reply(content):
@@ -72,6 +73,32 @@ def test_authenticated_discovery_and_repeat_cache(managed_llm, monkeypatch):
     assert repeated.value == different_profile.value == first.value
     assert repeated.latency_ms == 0
     assert requests == ["models", "completions", "completions"]
+
+
+def test_groq_auto_model_fails_over_to_secondary_on_rate_limit(
+    managed_llm, monkeypatch
+):
+    attempted = []
+
+    def exchange(service, endpoint, payload, timeout):
+        if payload is None:
+            return {
+                "data": [
+                    {"id": llm.GROQ_AUTO_MODELS[0], "active": True},
+                    {"id": llm.GROQ_AUTO_MODELS[1], "active": True},
+                ]
+            }
+        attempted.append(payload["model"])
+        if payload["model"] == llm.GROQ_AUTO_MODELS[0]:
+            raise llm.ProviderError("rate_limited", 600)
+        return _reply({"message": "Xin chào"})
+
+    monkeypatch.setattr(llm, "_exchange", exchange)
+    result = llm.complete("fixture", MESSAGES, lambda x: x.get("message"))
+    assert result.llm_provider == "groq"
+    assert result.llm_model == llm.GROQ_AUTO_MODELS[1]
+    assert result.value == "Xin chào"
+    assert attempted == list(llm.GROQ_AUTO_MODELS)
 
 
 @pytest.mark.parametrize(

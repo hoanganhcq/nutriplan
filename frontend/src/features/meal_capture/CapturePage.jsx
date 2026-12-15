@@ -10,32 +10,155 @@ import { runWithConsent } from '../../services/consent.js';
 import { useResource } from '../../hooks/useResource.js';
 import { Notice, ResourceState } from '../../components/Feedback.jsx';
 import { allergyLabels } from '../family_profiles/conditions.js';
-import { NutritionAdvice, NutritionFacts } from '../../components/NutritionFacts.jsx';
+import { NutritionFacts } from '../../components/NutritionFacts.jsx';
 
-function ClinicalSummary({ overview }) {
-  if (!overview) return null;
-  const { macroDistribution: macro, allergenAlerts = [], comorbidityNote, highlights = [] } = overview;
-  if (!macro && !allergenAlerts.length && !comorbidityNote && !highlights.length) return null;
+const severityLabels = { avoid: 'Tránh', caution: 'Cần lưu ý', info: 'Tham khảo' };
 
-  return <div className="advice-overview" aria-label="Tổng quan dinh dưỡng và lưu ý">
-    {allergenAlerts.length > 0 && <div className="advice-alert" role="alert">
-      <strong>Lưu ý dị ứng trong hồ sơ:</strong>{' '}
-      {allergenAlerts.map((a) =>
-        `${a.dishName} (${a.status === 'contains' ? 'có chứa' : 'có thể có'} ${a.label.toLowerCase()}${a.evidence ? ` — ${a.evidence}` : ''})`,
-      ).join(' · ')}.
-    </div>}
-    {macro && <p className="advice-macros">
-      <strong>Cơ cấu bữa ăn:</strong>{' '}
-      Đạm {number.format(macro.proteinG)} g ({macro.proteinPct}% năng lượng) ·{' '}
-      Bột đường {number.format(macro.carbG)} g ({macro.carbPct}% năng lượng) ·{' '}
-      Béo {number.format(macro.fatG)} g ({macro.fatPct}% năng lượng)
-      {macro.fiberG != null && ` · Chất xơ ${number.format(macro.fiberG)} g`}
-    </p>}
-    {comorbidityNote && <p className="advice-comorbidity"><strong>Lưu ý đa bệnh lý:</strong> {comorbidityNote}</p>}
-    {highlights.length > 0 && <ul className="advice-highlights">
-      {highlights.map((item) => <li key={item}>{item}</li>)}
-    </ul>}
-  </div>;
+function UnifiedMealNotes({ overview, advice = [], dishNames = {} }) {
+  const macro = overview?.macroDistribution;
+  const backendNotes = overview?.notes ?? [];
+  const allergenAlerts = overview?.allergenAlerts ?? [];
+  const highlights = overview?.highlights ?? [];
+  const comorbidityNote = overview?.comorbidityNote;
+
+  const groupedAdvice = [];
+  const byAdviceId = new Map();
+  for (const entry of advice) {
+    const existing = byAdviceId.get(entry.adviceId);
+    const namesFromEntry = entry.dishNames?.length
+      ? entry.dishNames
+      : entry.dishId && dishNames[entry.dishId]
+        ? [dishNames[entry.dishId]]
+        : [];
+    if (existing) {
+      for (const name of namesFromEntry) {
+        if (!existing.dishNames.includes(name)) existing.dishNames.push(name);
+      }
+    } else {
+      const cloned = { ...entry, dishNames: [...namesFromEntry] };
+      byAdviceId.set(entry.adviceId, cloned);
+      groupedAdvice.push(cloned);
+    }
+  }
+
+  const absorbedAdviceIds = new Set();
+  const rows = [];
+
+  if (backendNotes.length > 0) {
+    for (const note of backendNotes) {
+      if (note.kind === 'macro') continue;
+      let linkedAdvice = null;
+      if (note.kind === 'allergy') {
+        const targetId = note.severity === 'avoid' ? 'ALLERGY_AVOID' : 'ALLERGY_POSSIBLE';
+        linkedAdvice = byAdviceId.get(targetId) ?? null;
+        if (linkedAdvice) absorbedAdviceIds.add(targetId);
+      }
+      rows.push({
+        key: `${note.kind}-${note.title}-${note.basis}`,
+        severity: note.severity || 'info',
+        title: note.title,
+        basis: note.basis,
+        detail: note.detail,
+        adviceId: linkedAdvice?.adviceId,
+        source: linkedAdvice?.source,
+      });
+    }
+  } else {
+    const groupedAlerts = new Map();
+    for (const alert of allergenAlerts) {
+      const key = `${alert.status}:${alert.code}`;
+      const existing = groupedAlerts.get(key) ?? {
+        status: alert.status,
+        label: alert.label,
+        dishes: [],
+        evidence: alert.evidence || '',
+      };
+      if (!existing.dishes.includes(alert.dishName)) existing.dishes.push(alert.dishName);
+      groupedAlerts.set(key, existing);
+    }
+    for (const [key, item] of groupedAlerts) {
+      const targetId = item.status === 'contains' ? 'ALLERGY_AVOID' : 'ALLERGY_POSSIBLE';
+      const linkedAdvice = byAdviceId.get(targetId) ?? null;
+      if (linkedAdvice) absorbedAdviceIds.add(targetId);
+      rows.push({
+        key: `alert-${key}`,
+        severity: item.status === 'contains' ? 'avoid' : 'caution',
+        title: item.status === 'contains'
+          ? `Tránh món có ${item.label.toLowerCase()}`
+          : `Có thể có ${item.label.toLowerCase()} tùy cách nấu`,
+        basis: `${item.dishes.join(', ')}${item.evidence ? ` (${item.evidence})` : ''}`,
+        detail: item.status === 'contains'
+          ? 'Trùng dị ứng trong hồ sơ — không nên dùng món này.'
+          : 'Xác nhận nguyên liệu/gia vị hoặc bỏ nước chấm trước khi ăn.',
+        adviceId: linkedAdvice?.adviceId,
+        source: linkedAdvice?.source,
+      });
+    }
+    if (comorbidityNote) {
+      rows.push({
+        key: 'comorbidity',
+        severity: 'caution',
+        title: 'Đa bệnh lý',
+        basis: 'Hồ sơ nhiều bệnh lý nền',
+        detail: comorbidityNote,
+      });
+    }
+    for (const line of highlights) {
+      rows.push({
+        key: `highlight-${line}`,
+        severity: 'info',
+        title: 'Chỉ số nổi bật',
+        basis: '',
+        detail: line,
+      });
+    }
+  }
+
+  const macroNote = backendNotes.find((item) => item.kind === 'macro');
+  if (macro) {
+    rows.push({
+      key: 'macro-summary',
+      severity: 'info',
+      title: 'Cơ cấu bữa ăn',
+      basis: macroNote?.basis || '',
+      detail: `Đạm ${number.format(macro.proteinG)} g (${macro.proteinPct}% năng lượng) · Bột đường ${number.format(macro.carbG)} g (${macro.carbPct}% năng lượng) · Béo ${number.format(macro.fatG)} g (${macro.fatPct}% năng lượng)${macro.fiberG != null ? ` · Chất xơ ${number.format(macro.fiberG)} g` : ''}`,
+    });
+  }
+
+  for (const entry of groupedAdvice) {
+    if (absorbedAdviceIds.has(entry.adviceId)) continue;
+    rows.push({
+      key: `advice-${entry.adviceId}`,
+      severity: entry.severity || 'info',
+      title: entry.dishNames.length ? entry.dishNames.join(', ') : '',
+      basis: '',
+      detail: entry.text,
+      adviceId: entry.adviceId,
+      source: entry.source,
+    });
+  }
+
+  if (!rows.length) return null;
+
+  return <section className="meal-unified-notes" aria-label="Lưu ý cần chú ý">
+    <h4 className="meal-unified-notes__title">Lưu ý cần chú ý</h4>
+    <ul className="meal-unified-notes__list">
+      {rows.map((row) => <li key={row.key} className={`meal-unified-notes__item meal-unified-notes__item--${row.severity}`}>
+        <div className="meal-unified-notes__head">
+          <span className={`nutrition-advice__tag nutrition-advice__tag--${row.severity}`}>
+            {severityLabels[row.severity] || 'Tham khảo'}
+          </span>
+          {row.title && <strong>{row.title}</strong>}
+          {row.basis && <span className="meal-unified-notes__basis">· {row.basis}</span>}
+        </div>
+        <p className="meal-unified-notes__detail">{row.detail}</p>
+        {row.adviceId && row.source && <small className="meal-unified-notes__source">
+          <code>{row.adviceId}</code> · <a href={row.source.url} target="_blank" rel="noreferrer">{row.source.title}</a>
+          {row.source.locator && <> · {row.source.locator}</>}
+        </small>}
+      </li>)}
+    </ul>
+  </section>;
 }
 
 const number = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 });
@@ -74,7 +197,7 @@ function VisionStatus({ vision, onManualEntry }) {
 const clamp = (value) => Math.min(1, Math.max(0, value));
 const rectangle = ([x1, y1], [x2, y2]) => [Math.min(x1, x2), Math.min(y1, y2), Math.max(x1, x2), Math.max(y1, y2)];
 
-function PhotoPreview({ url, imageIndex, regions, disabled, onChooseRegion, selectedRegion, reviewRef, children }) {
+function PhotoPreview({ url, imageIndex, totalPhotos = 1, regions, disabled, onChooseRegion, selectedRegion, reviewRef, children }) {
   const [drawing, setDrawing] = useState(false);
   const [anchor, setAnchor] = useState(null);
   const [cursor, setCursor] = useState([.5, .5]);
@@ -146,8 +269,12 @@ function PhotoPreview({ url, imageIndex, regions, disabled, onChooseRegion, sele
     }}>{name && <span>{name}</span>}</div>;
   }
 
-  return <section className="preview-panel panel capture-draft-heading" aria-label="Ảnh bữa ăn" ref={reviewRef} tabIndex={reviewRef ? -1 : undefined}>
+  return <section className="preview-panel panel capture-draft-heading" aria-label={totalPhotos > 1 ? `Ảnh bữa ăn ${imageIndex + 1}` : 'Ảnh bữa ăn'} ref={reviewRef} tabIndex={reviewRef ? -1 : undefined}>
     <div className="photo-preview">
+      {totalPhotos > 1 && <div className="photo-preview__header">
+        <strong>Ảnh {imageIndex + 1} / {totalPhotos}</strong>
+        <span>{boxes.length > 0 ? `${boxes.length} vùng nhận diện` : 'Chưa có vùng nhận diện'}</span>
+      </div>}
       <div ref={imageFrame} className={'photo-preview__image' + (isDrawing ? ' photo-preview__image--drawing' : '')}
         tabIndex={onChooseRegion ? 0 : undefined} onKeyDown={keyboard} onPointerDown={pointerDown}
         onPointerMove={(event) => { if (isDrawing && !disabled && anchor && event.isPrimary) setCursor(point(event)); }}
@@ -273,7 +400,12 @@ function DishForm({ dishes, grams, button, onSubmit }) {
   </form>;
 }
 
-async function loadDishes(query, signal) {
+let baseDishesCache = null;
+let baseDishesCachedAt = 0;
+let baseDishesPending = null;
+const DISH_CACHE_TTL_MS = 30000;
+
+async function fetchDishes(query, signal) {
   const dishes = [];
   let cursor = 0;
   do {
@@ -283,6 +415,23 @@ async function loadDishes(query, signal) {
     cursor = result.meta.nextCursor;
   } while (cursor != null);
   return dishes;
+}
+
+async function loadDishes(query, signal) {
+  if (query) return fetchDishes(query, signal);
+  if (baseDishesCache && Date.now() - baseDishesCachedAt < DISH_CACHE_TTL_MS) return baseDishesCache;
+  if (!baseDishesPending) {
+    baseDishesPending = fetchDishes('', undefined)
+      .then((dishes) => {
+        if (dishes.length > 0) {
+          baseDishesCache = dishes;
+          baseDishesCachedAt = Date.now();
+        }
+        return dishes;
+      })
+      .finally(() => { baseDishesPending = null; });
+  }
+  return baseDishesPending;
 }
 
 function DishLookup({ label, grams, button, onSubmit }) {
@@ -453,6 +602,27 @@ export default function CapturePage() {
     if (!draftId) setParams({ draft: next.mealId }, { replace: true });
   }
 
+  function addSelectedFiles(selected) {
+    if (!selected.length) return;
+    if (selected.some((item) => item.size > 3 * 1024 * 1024)) {
+      setFileError('Ảnh tối đa 3 MiB. Chọn JPEG, PNG hoặc WebP.');
+      return;
+    }
+    const merged = [...files, ...selected];
+    if (merged.length > 5) {
+      setFiles(merged.slice(0, 5));
+      setFileError('Chỉ gửi tối đa 5 ảnh cho mỗi bữa ăn (đã giữ 5 ảnh đầu tiên).');
+      return;
+    }
+    setFiles(merged);
+    setFileError('');
+  }
+
+  function removeSelectedFile(removeIndex) {
+    setFiles((previous) => previous.filter((_, index) => index !== removeIndex));
+    setFileError('');
+  }
+
   function upload(event) {
     event.preventDefault();
     if (action.busy || !memberId || !files.length || vision?.status !== 'available') return;
@@ -611,7 +781,7 @@ export default function CapturePage() {
         <span>{supportedDishes.join(', ')}</span>, các món khác vui lòng thêm ở dưới để đánh giá dinh dưỡng.
       </p>
     </aside>
-    <ol className="stepper">{['Chụp ảnh', 'Xác nhận món', 'Dinh dưỡng', 'Ý nghĩa & lời khuyên'].map((label, index) =>
+    <ol className="stepper">{['Chụp ảnh', 'Xác nhận món', 'Dinh dưỡng', 'Phân tích & lời khuyên'].map((label, index) =>
       <li key={label} className={index <= step ? 'active' : ''} aria-current={index === step ? 'step' : undefined}>
         <span>{index + 1}</span>{label}
       </li>)}
@@ -625,7 +795,10 @@ export default function CapturePage() {
       <section className="panel meal-panel">
         <h2 ref={uploadHeading} tabIndex={-1}>{meal ? 'Thông tin bữa ăn' : 'Tải ảnh bữa ăn'}</h2>
         <label>Thành viên
-          <select value={memberId} disabled={Boolean(meal)} onChange={(event) => setMemberId(event.target.value)}>
+          <select value={memberId} disabled={Boolean(meal)} onChange={(event) => {
+            setMemberId(event.target.value);
+            setExplanation(null);
+          }}>
             {members.map((person) => <option key={person.memberId} value={person.memberId}>{person.name}</option>)}
           </select>
         </label>
@@ -645,26 +818,28 @@ export default function CapturePage() {
             granted={permissions.data?.consents.send_image_to_ai_provider === true}
             accepted={allowExternal} onChange={setAllowExternal} disabled={permissions.loading || action.busy}
             required />}
-          <label className="upload-zone">
-            <input name="images" type="file" multiple accept="image/jpeg,image/png,image/webp" required
-              aria-label="Chọn ảnh bữa ăn" disabled={vision?.status !== 'available'}
+          <label className={`upload-zone${vision?.status !== 'available' || files.length >= 5 ? ' upload-zone--unavailable' : ''}`}>
+            <input name="images" type="file" multiple accept="image/jpeg,image/png,image/webp"
+              aria-label="Chọn ảnh bữa ăn" disabled={vision?.status !== 'available' || files.length >= 5}
               onChange={(event) => {
                 const selected = Array.from(event.target.files || []);
-                if (selected.length > 5) {
-                  setFiles([]);
-                  setFileError('Chỉ gửi tối đa 5 ảnh cho mỗi bữa ăn.');
-                  event.target.value = '';
-                  return;
-                }
-                const tooLarge = selected.some((item) => item.size > 3 * 1024 * 1024);
-                setFiles(tooLarge ? [] : selected);
-                setFileError(tooLarge ? 'Ảnh tối đa 3 MiB. Chọn JPEG, PNG hoặc WebP.' : '');
-                if (tooLarge) event.target.value = '';
+                event.target.value = '';
+                addSelectedFiles(selected);
               }} />
             <span className="upload-icon"><Icon name="camera" size={32} /></span>
-            <b>{files.length === 0 ? 'Chọn ảnh bữa ăn (tối đa 5 ảnh)' : files.length === 1 ? files[0].name : `Đã chọn ${files.length} ảnh bữa ăn`}</b>
-            <small>JPEG, PNG hoặc WebP · Tối đa 3 MiB/ảnh · Tối đa 5 ảnh</small>
+            <b>{files.length === 0 ? 'Chọn ảnh bữa ăn (tối đa 5 ảnh)'
+              : files.length < 5 ? `Thêm ảnh bữa ăn (${files.length}/5 ảnh đã chọn)`
+                : 'Đã chọn đủ 5/5 ảnh bữa ăn'}</b>
+            <small>{files.length >= 5
+              ? 'Bỏ bớt ảnh nếu muốn đổi ảnh khác · Tối đa 3 MiB/ảnh'
+              : 'JPEG, PNG hoặc WebP · Tối đa 3 MiB/ảnh · Có thể chọn thêm từng ảnh (tối đa 5 ảnh)'}</small>
           </label>
+          {files.length > 0 && <ul className="capture-selected-list" aria-label="Danh sách ảnh đã chọn">
+            {files.map((item, index) => <li key={`${item.name}-${item.size}-${item.lastModified}-${index}`}>
+              <span><b>Ảnh {index + 1}:</b> {item.name}</span>
+              <button type="button" onClick={() => removeSelectedFile(index)} aria-label={`Bỏ ảnh ${index + 1}`}>Bỏ ảnh</button>
+            </li>)}
+          </ul>}
           {fileError && <p role="alert">{fileError}</p>}
           <button className="button button--primary capture-submit" type="submit" disabled={action.busy || !memberId || !files.length || vision?.status !== 'available' || (vision?.provider === 'http' && (permissions.loading || !!permissions.error))}>
             {action.busy ? 'Đang nhận diện…' : 'Nhận diện món ăn'}
@@ -674,7 +849,7 @@ export default function CapturePage() {
       {mealPhotos.length > 0 && previews.length > 0 ? <div className="capture-preview-stack">
         {previews.map((item, idx) => (
           <PhotoPreview key={`${meal.mealId}-${item.imageIndex}`} url={item.url}
-            imageIndex={item.imageIndex} regions={regions} selectedRegion={selectedRegion} disabled={action.busy}
+            imageIndex={item.imageIndex} totalPhotos={previews.length} regions={regions} selectedRegion={selectedRegion} disabled={action.busy}
             reviewRef={reviewPhoto && idx === 0 ? reviewHeading : undefined}
             onChooseRegion={!confirmed && canRestorePhoto ? setSelectedRegion : undefined}>
             {selectedRegion?.imageIndex === item.imageIndex && <RegionDishForm key={selectedRegion.bbox.join(',')} mealId={meal.mealId}
@@ -695,7 +870,13 @@ export default function CapturePage() {
         {fileError && <p role="alert">{fileError}</p>}
       </section> : !meal && !draftId && <div className={`preview-panel panel${previews.length ? ' preview-panel--grid' : ' preview-panel--inspiration'}`}>
         {previews.length > 0 ? <div className="capture-preview-grid">
-          {previews.map((item) => <img key={item.imageIndex} src={item.url} alt={`Ảnh bữa ăn đã chọn ${item.imageIndex + 1}`} />)}
+          {previews.map((item) => <figure className="capture-preview-card" key={`${item.imageIndex}-${item.file.name}`}>
+            <img src={item.url} alt={`Ảnh bữa ăn đã chọn ${item.imageIndex + 1}`} />
+            <figcaption>
+              <span>Ảnh {item.imageIndex + 1}</span>
+              <button type="button" onClick={() => removeSelectedFile(item.imageIndex)}>Bỏ</button>
+            </figcaption>
+          </figure>)}
         </div>
           : <div className="capture-inspiration"><FoodPhoto variant="colorful" /><span className="capture-inspiration__label">Ảnh minh họa</span><div><Icon name="camera" size={25} /><h2>Mỗi bữa ăn có một câu chuyện.</h2><p>Chọn ảnh của bạn để bắt đầu ghi lại. Ảnh đã chọn sẽ hiển thị ở đây.</p></div></div>}
       </div>}
@@ -713,6 +894,9 @@ export default function CapturePage() {
             : 0;
           return <article key={item.suggestionId}>
           <h3>{item.name}{dupIndex > 0 ? ` (vùng ${dupIndex})` : ''}</h3>
+          {(meal?.imageDigests?.length ?? 0) > 1 && item.regions?.[0]?.imageIndex != null && (
+            <p className="helper">Nhận diện từ Ảnh {item.regions[0].imageIndex + 1}</p>
+          )}
           {item.grams != null && <p>Ước lượng từ ảnh {Math.round(item.grams)} g — cần kiểm tra và chỉnh lại theo khẩu phần thực tế.</p>}
           {item.dishes.length > 0
             ? <DishForm dishes={item.dishes} grams={item.grams?.toFixed(2)} button="Xác nhận món và gram"
@@ -763,15 +947,17 @@ export default function CapturePage() {
           {hasEstimates && <p className="helper">Tổng dinh dưỡng tính từ những món đã xác nhận gram.</p>}
           {suggestions.length > 0 && <p className="helper">Còn {suggestions.length} gợi ý từ ảnh để chọn hoặc bỏ qua.</p>}
         </>}
-        {canRecord && memberId && <section className="meal-guidance-unified" aria-label="Ý nghĩa bữa ăn và lời khuyên">
+        {canRecord && memberId && <section className="meal-guidance-unified" aria-label="Phân tích bữa ăn và lời khuyên">
           <button type="button" className="button button--primary" onClick={explain}>
-            Ý nghĩa bữa ăn và lời khuyên
+            Phân tích bữa ăn và lời khuyên
           </button>
           {explanation && <div className="meal-guidance-unified__body">
-            <ClinicalSummary overview={explanation.clinicalOverview} />
             {explanation.explanation && <p className="meal-explanation-summary">{explanation.explanation}</p>}
-            <NutritionAdvice advice={explanation.advice}
-              names={Object.fromEntries(meal.items.map((item) => [item.dishId, item.name]))} />
+            <UnifiedMealNotes
+              overview={explanation.clinicalOverview}
+              advice={explanation.advice}
+              dishNames={Object.fromEntries(meal.items.map((item) => [item.dishId, item.name]))}
+            />
             {explanation.disclaimer && <p className="helper">{explanation.disclaimer}</p>}
           </div>}
         </section>}

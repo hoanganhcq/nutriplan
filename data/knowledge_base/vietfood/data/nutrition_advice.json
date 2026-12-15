@@ -222,5 +222,77 @@
     "source_id": "EAACI_ANAPHYLAXIS",
     "locator": "EAACI Anaphylaxis Guideline — Emergency Recognition and Immediate Management",
     "text_vi": "Nếu sau ăn có nổi mày đay lan nhanh, sưng môi/lưỡi, khó thở hoặc choáng váng, hãy ngừng ăn ngay và liên hệ cấp cứu y tế khẩn cấp."
+  },
+  "HTN_CKD_PLAN": {
+    "condition": "hypertension_kidney",
+    "nutrient": "sodiumMg",
+    "severity": "caution",
+    "source_id": "KDIGO_2024",
+    "locator": "Section 3.3.2 — Sodium and Potassium Safety in Adults with HTN and CKD",
+    "text_vi": "Đồng mắc tăng huyết áp và bệnh thận mạn: giữ tổng natri dưới 2.000 mg/ngày theo mục tiêu điều trị và tuyệt đối không tự dùng muối thay thế chứa kali (KCl)."
+  },
+  "DM_CVD_PLAN": {
+    "condition": "diabetes_cardiovascular",
+    "nutrient": "satFatG",
+    "severity": "caution",
+    "source_id": "AHA_2026_PATTERN",
+    "locator": "Dietary Guidance for Cardiometabolic Risk in Adults",
+    "text_vi": "Đồng mắc đái tháo đường và tim mạch: khi tiết chế tinh bột tinh chế, không bù bằng thịt mỡ hay đồ chiên; ưu tiên cá, đậu phụ, rau xanh và dầu thực vật."
+  },
+  "HTN_CVD_PLAN": {
+    "condition": "hypertension_cardiovascular",
+    "nutrient": "sodiumMg",
+    "severity": "caution",
+    "source_id": "AHA_SODIUM",
+    "locator": "Sodium and Saturated Fat Reduction in Adults with HTN and CVD",
+    "text_vi": "Đồng mắc tăng huyết áp và tim mạch: giảm đồng thời natri từ nước chấm/nước dùng và chất béo bão hòa từ mỡ động vật, nội tạng, món chiên."
+  },
+  "HTN_MEAL_COMPENSATION": {
+    "condition": "hypertension",
+    "nutrient": "sodiumMg",
+    "severity": "info",
+    "source_id": "NIN_VN_NCD",
+    "locator": "Thực hành giảm muối theo bữa cho người trưởng thành tăng huyết áp",
+    "text_vi": "Khi bữa này có món nước hoặc kho mặn, hãy để riêng nước chấm, bớt húp nước dùng và chủ động ăn nhạt hơn ở các bữa còn lại trong ngày."
+  },
+  "DM_VIET_STARCH": {
+    "condition": "diabetes",
+    "nutrient": "carbG",
+    "severity": "info",
+    "source_id": "ADA_2026_S5",
+    "locator": "Section 5 — Practical Carbohydrate Distribution and Glycemic Control",
+    "text_vi": "Với bữa ăn giàu cơm/bún/phở/xôi, hãy kiểm soát khẩu phần tinh bột đều giữa các bữa và ăn rau xanh, đạm nạc trước để ổn định đường huyết sau ăn."
+  },
+  "CKD_BROTH_LEACHING": {
+    "condition": "kidney_disease",
+    "nutrient": "potassiumMg",
+    "severity": "info",
+    "source_id": "NIDDK_CKD",
+    "locator": "Potassium and Cooking Preparation in Adults with CKD",
+    "text_vi": "Khi cần hạn chế kali theo xét nghiệm thận, ưu tiên luộc bỏ nước rau củ và hạn chế húp nước dùng hầm xương hay nước lẩu đậm đặc."
+  },
+  "CVD_SOLUBLE_FIBER": {
+    "condition": "cardiovascular_disease",
+    "nutrient": "fiberG",
+    "severity": "info",
+    "source_id": "AHA_2026_PATTERN",
+    "locator": "Items 2–6 — Fiber, Whole Grains and Limiting Saturated Fat",
+    "text_vi": "Bổ sung rau xanh, đậu đỗ và ngũ cốc nguyên hạt giàu chất xơ hòa tan giúp hỗ trợ kiểm soát LDL-cholesterol và bảo vệ mạch máu."
+  },
+  "GENERAL_SUGAR": {
+    "condition": "general",
+    "nutrient": "addedSugarG",
+    "severity": "info",
+    "source_id": "WHO_HEALTHY_DIET",
+    "locator": "Healthy diet for adults — Free sugars",
+    "text_vi": "Giới hạn đường tự do dưới 10% tổng năng lượng ngày; ưu tiên nước lọc và trái cây tươi thay cho đồ uống ngọt."
+  },
+  "GENERAL_FIBER_COOKING": {
+    "condition": "general",
+    "nutrient": "satFatG",
+    "severity": "info",
+    "source_id": "WHO_HEALTHY_DIET",
+    "locator": "Healthy diet for adults — Fats and cooking methods",
+    "text_vi": "Ưu tiên phương pháp luộc, hấp, áp chảo ít dầu thực vật và duy trì rau xanh đủ để giữ chất béo bão hòa dưới 10% năng lượng ngày."
   }
 }

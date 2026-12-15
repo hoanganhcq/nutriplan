@@ -11,22 +11,28 @@ test.setTimeout(90000);
 
 async function signedIn(page, profiles) {
   const suffix = randomUUID();
-  const register = await page.request.post('/api/auth/register', { data: {
-    email: 'live-' + suffix + '@example.test', password: 'Disposable run ' + suffix,
-    householdName: 'Gia đình kiểm thử', termsAccepted: true,
-  } });
+  const register = await page.request.post('/api/auth/register', {
+    data: {
+      email: 'live-' + suffix + '@example.test', password: 'Disposable run ' + suffix,
+      householdName: 'Gia đình kiểm thử', termsAccepted: true,
+    }
+  });
   expect(register.ok()).toBeTruthy();
   const { data: session } = await register.json();
   const headers = { Authorization: 'Bearer ' + session.token };
-  const consent = await page.request.put('/api/consents', { headers, data: {
-    householdId: session.householdId, policyVersion: '0.1', consents: { store_health_profile: true },
-  } });
+  const consent = await page.request.put('/api/consents', {
+    headers, data: {
+      householdId: session.householdId, policyVersion: '0.1', consents: { store_health_profile: true },
+    }
+  });
   expect(consent.ok(), `PUT /consents returned ${consent.status()}`).toBeTruthy();
   const members = [];
   for (const profile of profiles) {
-    const created = await page.request.post('/api/members', { headers, data: {
-      householdId: session.householdId, age: 35, ...profile,
-    } });
+    const created = await page.request.post('/api/members', {
+      headers, data: {
+        householdId: session.householdId, age: 35, ...profile,
+      }
+    });
     expect(created.ok(), `POST /members returned ${created.status()}`).toBeTruthy();
     members.push((await created.json()).data);
   }
@@ -73,11 +79,11 @@ test('real photo recognition, persisted variant, nutrition, live LLM and diary',
   );
   await expect(page.getByRole('button', { name: 'Đánh giá dinh dưỡng' })).toHaveCount(0);
   const explanation = waitForPost(page, '/explain');
-  await page.getByRole('button', { name: 'Ý nghĩa bữa ăn và lời khuyên' }).click();
+  await page.getByRole('button', { name: 'Phân tích bữa ăn và lời khuyên' }).click();
   const advice = await explanation;
   expect(advice.generatedBy).toBe('llm');
   expect(advice.mealRevision).toBe(confirmedPortion.revision);
-  expect(advice.advice[0].source.url).toMatch(/^https:\/\/www\.nhlbi\.nih\.gov\//);
+  expect(advice.advice[0].source.url).toMatch(/^https:\/\/(www\.nhlbi\.nih\.gov|viendinhduong\.vn|www\.who\.int)\//);
   await expect(page.getByText(advice.advice[0].adviceId, { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Ghi nhận bữa ăn vào nhật ký' }).click();
   await expect(page.getByRole('heading', { name: 'Bữa ăn đã ghi nhận' })).toBeVisible();
@@ -160,14 +166,18 @@ test('real bounding boxes and manual labels stay tied to the original photo', as
   await expect(preview.locator('.detection-box--pending')).toHaveCount(0);
 
   const path = `/api/meals/${draft.mealId}`;
-  const replay = await page.request.post(`${path}/items`, { headers, data: {
-    dishId: saved.dishId, grams: 125, confirmWeight: true, region, expectedRevision: draft.revision,
-  } });
+  const replay = await page.request.post(`${path}/items`, {
+    headers, data: {
+      dishId: saved.dishId, grams: 125, confirmWeight: true, region, expectedRevision: draft.revision,
+    }
+  });
   expect(replay.status()).toBe(409);
-  const wrongPhoto = await page.request.post(`${path}/portion-estimate`, { headers, multipart: {
-    image: { name: 'other.png', mimeType: 'image/png', buffer: Buffer.from('89504e470d0a1a0a', 'hex') },
-    bbox: JSON.stringify(region.bbox), imageIndex: '0',
-  } });
+  const wrongPhoto = await page.request.post(`${path}/portion-estimate`, {
+    headers, multipart: {
+      image: { name: 'other.png', mimeType: 'image/png', buffer: Buffer.from('89504e470d0a1a0a', 'hex') },
+      bbox: JSON.stringify(region.bbox), imageIndex: '0',
+    }
+  });
   expect(wrongPhoto.status()).toBe(422);
   expect((await wrongPhoto.json()).error.code).toBe('MEAL_IMAGE_MISMATCH');
 

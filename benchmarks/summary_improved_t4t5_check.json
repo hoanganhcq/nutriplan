@@ -1,0 +1,25 @@
+{
+  "run_id": "improved_t4t5_check",
+  "phase": "improved",
+  "commit": "edc4bcf",
+  "seed": 2026,
+  "T4": {
+    "total": 100,
+    "passed": 100,
+    "pass_rate_pct": 100.0,
+    "allergen_leaks": 0,
+    "soup_violations": 0,
+    "repeat_violations": 0,
+    "other_violations": 0,
+    "sample_failures": []
+  },
+  "T5": {
+    "n_warm": 50,
+    "cold_ms": 243.5,
+    "p50_ms": 29.92,
+    "p95_ms": 145.06,
+    "max_ms": 190.69,
+    "rejected_count": 0,
+    "passed_p95_le_3s": true
+  }
+}

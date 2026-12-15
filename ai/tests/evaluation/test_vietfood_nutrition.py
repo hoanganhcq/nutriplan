@@ -20,7 +20,8 @@ class NutritionTests(unittest.TestCase):
   with self.assertRaises(ValidationError):Draft202012Validator(self.kb['schema']).validate({'anything':1})
  def test_schema_and_links(self):
   self.assertGreaterEqual(validate(self.kb)['foods'], 300)
-  self.assertEqual(sum(meta['entity_type']=='DISH' for meta in self.kb['attributes'].values()),300)
+  self.assertEqual(sum(meta['entity_type']=='DISH' for meta in self.kb['attributes'].values()),326)
+  self.assertEqual(sum(meta['entity_type']=='RECIPE' for meta in self.kb['attributes'].values()),0)
  def test_allergens_cover_every_food_without_implying_absence(self):
   mappings=self.kb['allergens']
   self.assertEqual(set(mappings),{food['food_id'] for food in self.kb['food']['foods']})

@@ -114,6 +114,7 @@ def collect_allowed_numbers(
     nutrition: dict[str, float | int],
     rag_texts: list[str],
     item_grams: list[float] | None = None,
+    extra_numbers: list[float] | None = None,
 ) -> set[float]:
     allowed = extract_numbers_from_texts(rag_texts)
     for value in (nutrition or {}).values():
@@ -121,10 +122,11 @@ def collect_allowed_numbers(
             allowed.add(float(value))
             allowed.add(float(round(value)))
             allowed.add(float(round(value, 1)))
-    for grams in item_grams or ():
-        if isinstance(grams, (int, float)):
-            allowed.add(float(grams))
-            allowed.add(float(round(grams)))
+    for value in (*(item_grams or ()), *(extra_numbers or ())):
+        if isinstance(value, (int, float)):
+            allowed.add(float(value))
+            allowed.add(float(round(value)))
+            allowed.add(float(round(value, 1)))
     return allowed
 
 
@@ -166,6 +168,7 @@ def verify_explanation(
     rag_texts: list[str],
     max_words: int,
     item_grams: list[float] | None = None,
+    extra_numbers: list[float] | None = None,
 ) -> dict:
     """Validate free-text LLM output against retrieved RAG evidence and meal facts."""
     violations: list[str] = []
@@ -203,7 +206,9 @@ def verify_explanation(
 
     text = (raw_text or "").strip()
     if text:
-        allowed_numbers = collect_allowed_numbers(nutrition, rag_texts, item_grams)
+        allowed_numbers = collect_allowed_numbers(
+            nutrition, rag_texts, item_grams, extra_numbers
+        )
         for match in NUTRIENT_UNIT_RE.finditer(text):
             num = parse_vi_number(match.group("num"))
             if num is not None and not _number_is_grounded(num, allowed_numbers):

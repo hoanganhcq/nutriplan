@@ -359,35 +359,52 @@ def test_reference_recipes_end_to_end_serialization_and_nutrition():
     from app.schemas.e2e import DishOutput
     from app.services import dish_service, vietfood
 
-    recipes = vietfood.reference_recipes()
-    assert len(recipes) >= 24
-    for food_id, recipe in recipes.items():
+    _, kb, foods, sources = vietfood._catalog()
+    assert vietfood.reference_recipes() == {}
+    assert all(
+        meta.get("entity_type") != "RECIPE" for meta in kb["attributes"].values()
+    )
+    converted_ids = (
+        "DD2598_com_tam_suon_nuong",
+        "DD2598_cao_lau",
+        "DD2598_mi_quang_tom_thit",
+        "NIN_DISH_VPF_000216",
+        "NIN_DISH_VPF_000283",
+        "NIN_DISH_VPF_000380",
+    )
+    for food_id in converted_ids:
+        food = foods[food_id]
+        src = sources[food["nutrition"]["source_id"]]
         row = {
             "food_id": 500,
             "vietfood_food_id": food_id,
-            "name": recipe["name"],
-            "category": recipe.get("category", "Món ăn Việt Nam"),
-            "entity_type": "RECIPE",
-            "source_name": recipe["sourceName"],
-            "source_url": recipe["sourceUrl"],
+            "name": food["name_vi"],
+            "category": food["category"],
+            "entity_type": "DISH",
+            "default_portion_g": food["reference_serving"]["grams"],
+            "source_name": src["organization"],
+            "source_url": food["nutrition"]["record_url"],
         }
         serialized = dish_service.serialize(row)
         validated = DishOutput.model_validate(serialized).model_dump(by_alias=True)
-        assert validated["referencePortion"] is True
-        assert validated["per100g"] is None
-        assert validated["perServing"]["kcal"] > 0
-        assert validated["servingLabel"]
+        assert validated["referencePortion"] is False
+        assert validated["per100g"]["kcal"] > 0
+        assert validated["perServing"] is None
+        assert validated["defaultPortionG"] > 0
         item = meal_service._item(
             {
                 "meal_item_id": 1,
                 "food_id": 500,
                 "vietfood_food_id": food_id,
-                "name": recipe["name"],
-                "entity_type": "RECIPE",
-                "reference_servings": 1.0,
+                "name": food["name_vi"],
+                "entity_type": "DISH",
+                "confirmed_weight_g": 200.0,
             }
         )
-        assert item["nutrition"]["kcal"] == round(recipe["values"]["energy_kcal"], 2)
+        expected_kcal = round(food["nutrition"]["values"]["energy_kcal"] * 2.0, 2)
+        assert item["nutrition"]["kcal"] == pytest.approx(expected_kcal, abs=0.05)
+        assert item["grams"] == 200.0
+        assert item["referenceServings"] is None
         assert item["isEstimate"] is False
 
 
@@ -427,14 +444,14 @@ def test_recipe_sodium_triggers_medical_caution_and_clinical_overview():
         "allergies": ["fish"],
     }
     items = [
-        {"vietfood_food_id": "DD2598_com_tam_suon_nuong", "reference_servings": 1.0},
+        {"vietfood_food_id": "DD2598_com_tam_suon_nuong", "confirmed_weight_g": 451.0},
         {"vietfood_food_id": "NIN_FOOD_13017", "confirmed_weight_g": 15},
     ]
     evaluated = medical_advice.evaluate(profile, items)
     assert evaluated["level"] == "caution"
     htn = next(entry for entry in evaluated["advice"] if entry["id"] == "HTN_SODIUM")
     assert htn["kind"] == "threshold_reached"
-    assert htn["comparison"]["observed"] == 2672.0
+    assert htn["comparison"]["observed"] == pytest.approx(2672.0, abs=0.2)
     overview = evaluated["clinicalOverview"]
     assert overview["energySharePct"] == 36.6
     assert overview["macroDistribution"]["carbPct"] > 0

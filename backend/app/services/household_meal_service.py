@@ -240,23 +240,35 @@ def _meal_target(profile, meal_type):
     return round(daily * MEAL_SHARES.get(meal_type, 0), 1) if daily > 0 else None
 
 
+def _is_soupy(food):
+    return any(word in (food.get("name") or "").lower() for word in SOUPY)
+
+
 def _scaled_grams(option, target):
     """Scale portions toward the meal kcal target within realistic bounds.
 
-    Soups and vegetables (< 60 kcal/100 g) are never shrunk below the reference
-    portion and are capped at 450 g. Other dishes share one ratio, bounded per
-    dish: staples 0.5-2x, proteins 0.5-1.6x, bowls and soupy dishes
-    (reference >= 250 g) 0.6-1.3x and at most 650 g.
+    Soups and low-density vegetables (< 60 kcal/100 g or soupy dishes) are
+    capped strictly at SOUP_CAP_G (450 g). Other dishes share one ratio,
+    bounded per dish: staples 0.5-2x, proteins 0.5-1.6x, bowls (reference
+    >= 250 g) 0.6-1.3x and at most BOWL_CAP_G (650 g).
     """
-    base = [float(food["grams"]) for food in option]
+    base = [
+        min(float(food["grams"]), SOUP_CAP_G)
+        if _is_soupy(food)
+        else float(food["grams"])
+        for food in option
+    ]
     density = [food["nutrition"]["values"]["energy_kcal"] / 100 for food in option]
     energy = sum(grams * kcal for grams, kcal in zip(base, density))
     if not target or energy <= 0:
-        return base
-    low = [kcal * 100 < LOW_DENSITY_KCAL and len(option) > 1 for kcal in density]
+        return [round(g, 1) for g in base]
+    low = [
+        (_is_soupy(food) or kcal * 100 < LOW_DENSITY_KCAL) and len(option) > 1
+        for food, kcal in zip(option, density)
+    ]
     low_ratio = max(1.0, min(1.5, target / energy))
     fixed = [
-        min(grams * low_ratio, max(grams, SOUP_CAP_G)) if is_low else None
+        min(grams * low_ratio, SOUP_CAP_G) if is_low else None
         for grams, is_low in zip(base, low)
     ]
     remaining = target - sum(
@@ -264,8 +276,10 @@ def _scaled_grams(option, target):
     )
     bounds = []
     for food, grams in zip(option, base):
-        if food.get("role") == "whole" or grams >= 250:
-            bounds.append((0.6, min(1.3, max(1.0, BOWL_CAP_G / grams))))
+        if _is_soupy(food):
+            bounds.append((0.6, min(1.3, SOUP_CAP_G / max(grams, 1.0))))
+        elif food.get("role") == "whole" or grams >= 250:
+            bounds.append((0.6, min(1.3, max(0.6, BOWL_CAP_G / max(grams, 1.0)))))
         elif food.get("role") == "protein":
             bounds.append((0.5, 1.6))
         else:

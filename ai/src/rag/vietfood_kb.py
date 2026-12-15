@@ -373,58 +373,94 @@ def _build_clinical_index(kb):
     sources = {s['source_id']: s for s in kb['sources']['sources']}
     by_cond = {}
     by_allergen = {}
+    by_general = []
+    postings = {}
+    doc_freq = {}
     entries = []
     for c in kb['clinical']['chunks']:
         if c['source_id'] == 'SYSTEM_V2':
             continue
+        tokens = frozenset(
+            norm(
+                c['text_vi']
+                + ' '
+                + c['topic'].replace('_', ' ')
+                + ' '
+                + ' '.join(n.replace('_', ' ') for n in c['nutrients'])
+                + ' '
+                + ' '.join(c.get('allergens', ()))
+            ).split()
+        )
+        conds = tuple(c['conditions'])
+        algs = tuple(c.get('allergens', ()))
         entry = {
             'chunk': c,
-            'tokens': frozenset(
-                norm(
-                    c['text_vi']
-                    + ' '
-                    + c['topic']
-                    + ' '
-                    + ' '.join(c['nutrients'])
-                    + ' '
-                    + ' '.join(c.get('allergens', ()))
-                ).split()
-            ),
+            'tokens': tokens,
+            'conds_set': frozenset(conds),
+            'is_comorbidity': len(conds) >= 2,
             'source_url': sources[c['source_id']]['url'],
         }
         idx = len(entries)
         entries.append(entry)
-        for cond in c['conditions']:
+        for tok in tokens:
+            postings.setdefault(tok, []).append(idx)
+            doc_freq[tok] = doc_freq.get(tok, 0) + 1
+        for cond in conds:
             by_cond.setdefault(cond, []).append(idx)
-        for alg in c.get('allergens', ()):
+        for alg in algs:
             by_allergen.setdefault(alg, []).append(idx)
-    cached = {'entries': entries, 'by_cond': by_cond, 'by_allergen': by_allergen}
+        if not conds and not algs:
+            by_general.append(idx)
+    total_docs = max(1, len(entries))
+    idf = {
+        tok: round(math.log((total_docs + 1) / (df + 1)) + 1.0, 4)
+        for tok, df in doc_freq.items()
+    }
+    cached = {
+        'entries': entries,
+        'by_cond': {k: tuple(v) for k, v in by_cond.items()},
+        'by_allergen': {k: tuple(v) for k, v in by_allergen.items()},
+        'by_general': tuple(by_general),
+        'postings': {k: frozenset(v) for k, v in postings.items()},
+        'idf': idf,
+    }
     kb['_clinical_index'] = cached
     return cached
 
 def retrieve_clinical(kb,query,profile,limit=6):
     validate_document(kb,profile,'Profile')
-    wanted_conds=set(profile.get('conditions') or [])
-    wanted_allergies=set(profile.get('allergies') or [])
-    if not wanted_conds and not wanted_allergies:
-        return []
+    wanted_conds=frozenset(profile.get('conditions') or ())
+    wanted_allergies=frozenset(profile.get('allergies') or ())
     index=_build_clinical_index(kb)
     candidate_ids=set()
     for cond in wanted_conds:
         candidate_ids.update(index['by_cond'].get(cond, ()))
     for alg in wanted_allergies:
         candidate_ids.update(index['by_allergen'].get(alg, ()))
+    if not wanted_conds and not wanted_allergies:
+        candidate_ids.update(index['by_general'])
+    if not candidate_ids:
+        return []
     tokens=frozenset(norm(query).split())
-    denom=max(1,len(tokens))
+    idf=index['idf']
+    q_weights={t: idf.get(t, 1.0) for t in tokens}
+    denom=max(1.0, sum(q_weights.values()))
     results=[]
     for idx in sorted(candidate_ids):
         entry=index['entries'][idx]
         c=entry['chunk']
+        if entry['is_comorbidity'] and not entry['conds_set'].issubset(wanted_conds):
+            continue
         app=applicability(c,profile)
         if app!='applicable':continue
         allergens=c.get('allergens', [])
-        specificity=0.15 if (allergens and len(allergens)==1 and allergens[0] in wanted_allergies) else 0.0
-        score=len(tokens&entry['tokens'])/denom + specificity
+        specificity=0.0
+        if entry['is_comorbidity']:
+            specificity+=0.3
+        elif allergens and len(allergens)==1 and allergens[0] in wanted_allergies:
+            specificity+=0.15
+        matched_w=sum(w for t, w in q_weights.items() if t in entry['tokens'])
+        score=matched_w/denom + specificity
         results.append({'chunk_id':c['chunk_id'],'text_vi':c['text_vi'],'source_id':c['source_id'],
                         'source_url':entry['source_url'],'locator':c['locator'],
                         'conditions':c['conditions'],'allergens':allergens,
@@ -432,8 +468,11 @@ def retrieve_clinical(kb,query,profile,limit=6):
     ranked=sorted(results,key=lambda r:(-r['retrieval_score'],r['chunk_id']))
     selected=[]
     # Guarantee coverage across multimorbidity AND every reported food allergy.
+    for r in ranked:
+        if len(r['conditions'])>=2 and r not in selected:
+            selected.append(r)
     for condition in sorted(wanted_conds):
-        best=next((r for r in ranked if condition in r['conditions']),None)
+        best=next((r for r in ranked if condition in r['conditions'] and len(r['conditions'])==1),None) or next((r for r in ranked if condition in r['conditions']),None)
         if best and best not in selected:selected.append(best)
     for alg in sorted(wanted_allergies):
         best=next((r for r in ranked if r['allergens']==[alg]),None) or next((r for r in ranked if alg in r['allergens']),None)

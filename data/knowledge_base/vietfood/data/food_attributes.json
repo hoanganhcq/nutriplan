@@ -3244,7 +3244,7 @@
     "texture": "normal"
   },
   "NIN_DISH_VPF_000216": {
-    "entity_type": "RECIPE",
+    "entity_type": "DISH",
     "role": "whole",
     "meal_types": [
       "breakfast",
@@ -3257,7 +3257,7 @@
     "texture": "soft"
   },
   "NIN_DISH_VPF_000215": {
-    "entity_type": "RECIPE",
+    "entity_type": "DISH",
     "role": "whole",
     "meal_types": [
       "breakfast",
@@ -3270,7 +3270,7 @@
     "texture": "soft"
   },
   "NIN_DISH_HAN_113064": {
-    "entity_type": "RECIPE",
+    "entity_type": "DISH",
     "role": "whole",
     "meal_types": [
       "breakfast",
@@ -3359,7 +3359,7 @@
     "texture": "normal"
   },
   "NIN_DISH_VPF_000053": {
-    "entity_type": "RECIPE",
+    "entity_type": "DISH",
     "role": "protein",
     "meal_types": [
       "lunch",
@@ -3372,7 +3372,7 @@
     "texture": "normal"
   },
   "DD2598_bo_la_lot": {
-    "entity_type": "RECIPE",
+    "entity_type": "DISH",
     "role": "protein",
     "meal_types": [
       "lunch",
@@ -3466,7 +3466,7 @@
     "texture": "soft"
   },
   "NIN_DISH_VPF_000234": {
-    "entity_type": "RECIPE",
+    "entity_type": "DISH",
     "role": "whole",
     "meal_types": [
       "breakfast",
@@ -3480,7 +3480,7 @@
     "texture": "soft"
   },
   "NIN_DISH_VPF_000035": {
-    "entity_type": "RECIPE",
+    "entity_type": "DISH",
     "role": "vegetable",
     "meal_types": [
       "lunch",
@@ -3492,7 +3492,7 @@
     "texture": "soft"
   },
   "NIN_DISH_VPF_000021": {
-    "entity_type": "RECIPE",
+    "entity_type": "DISH",
     "role": "vegetable",
     "meal_types": [
       "lunch",
@@ -3518,7 +3518,7 @@
     "texture": "soft"
   },
   "NIN_DISH_VPF_000036": {
-    "entity_type": "RECIPE",
+    "entity_type": "DISH",
     "role": "vegetable",
     "meal_types": [
       "lunch",
@@ -3530,7 +3530,7 @@
     "texture": "soft"
   },
   "NIN_DISH_VPF_000037": {
-    "entity_type": "RECIPE",
+    "entity_type": "DISH",
     "role": "vegetable",
     "meal_types": [
       "lunch",
@@ -3543,7 +3543,7 @@
     "texture": "soft"
   },
   "DD2598_com_tam_suon_nuong": {
-    "entity_type": "RECIPE",
+    "entity_type": "DISH",
     "role": "whole",
     "meal_types": [
       "breakfast",
@@ -3590,7 +3590,7 @@
     "texture": "normal"
   },
   "DD2598_heo_quay": {
-    "entity_type": "RECIPE",
+    "entity_type": "DISH",
     "role": "protein",
     "meal_types": [
       "lunch",
@@ -3627,7 +3627,7 @@
     "texture": "soft"
   },
   "NIN_DISH_SFF_112032": {
-    "entity_type": "RECIPE",
+    "entity_type": "DISH",
     "role": "whole",
     "meal_types": [
       "breakfast",
@@ -3661,7 +3661,7 @@
     "texture": "soft"
   },
   "NIN_DISH_VPF_000283": {
-    "entity_type": "RECIPE",
+    "entity_type": "DISH",
     "role": "protein",
     "meal_types": [
       "lunch",
@@ -3674,7 +3674,7 @@
     "texture": "normal"
   },
   "NIN_DISH_VPF_000284": {
-    "entity_type": "RECIPE",
+    "entity_type": "DISH",
     "role": "protein",
     "meal_types": [
       "lunch",
@@ -3687,7 +3687,7 @@
     "texture": "normal"
   },
   "DD2598_nam_rom_xao": {
-    "entity_type": "RECIPE",
+    "entity_type": "DISH",
     "role": "vegetable",
     "meal_types": [
       "lunch",
@@ -3699,7 +3699,7 @@
     "texture": "normal"
   },
   "NIN_DISH_VPF_000253": {
-    "entity_type": "RECIPE",
+    "entity_type": "DISH",
     "role": "vegetable",
     "meal_types": [
       "lunch",
@@ -3711,7 +3711,7 @@
     "texture": "soft"
   },
   "DD2598_oc_buou_hap_sa": {
-    "entity_type": "RECIPE",
+    "entity_type": "DISH",
     "role": "protein",
     "meal_types": [
       "lunch",
@@ -3738,7 +3738,7 @@
     "texture": "soft"
   },
   "NIN_DISH_VPF_000380": {
-    "entity_type": "RECIPE",
+    "entity_type": "DISH",
     "role": "protein",
     "meal_types": [
       "breakfast",
@@ -3769,7 +3769,7 @@
     "texture": "soft"
   },
   "DD2598_cao_lau": {
-    "entity_type": "RECIPE",
+    "entity_type": "DISH",
     "role": "whole",
     "meal_types": [
       "breakfast",
@@ -3793,7 +3793,7 @@
     "texture": "soft"
   },
   "DD2598_mi_quang_tom_thit": {
-    "entity_type": "RECIPE",
+    "entity_type": "DISH",
     "role": "whole",
     "meal_types": [
       "breakfast",
@@ -3820,7 +3820,7 @@
     "texture": "soft"
   },
   "NIN_DISH_VPF_000222": {
-    "entity_type": "RECIPE",
+    "entity_type": "DISH",
     "role": "whole",
     "meal_types": [
       "breakfast",
@@ -3833,7 +3833,7 @@
     "texture": "soft"
   },
   "NIN_DISH_VPF_000210": {
-    "entity_type": "RECIPE",
+    "entity_type": "DISH",
     "role": "protein",
     "meal_types": [
       "lunch",
@@ -3846,7 +3846,7 @@
     "texture": "soft"
   },
   "DD2598_nui_xao_bo": {
-    "entity_type": "RECIPE",
+    "entity_type": "DISH",
     "role": "whole",
     "meal_types": [
       "breakfast",
@@ -4286,7 +4286,7 @@
     "texture": "liquid"
   },
   "NIN_DISH_VPF_000226": {
-    "entity_type": "RECIPE",
+    "entity_type": "DISH",
     "role": "whole",
     "meal_types": [
       "breakfast",
@@ -4300,7 +4300,7 @@
     "texture": "soft"
   },
   "NIN_DISH_VPF_000006": {
-    "entity_type": "RECIPE",
+    "entity_type": "DISH",
     "role": "staple",
     "meal_types": [
       "breakfast",

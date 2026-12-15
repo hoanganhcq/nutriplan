@@ -14,6 +14,9 @@ export default defineConfig(({ command, mode }) => {
   return {
     plugins: [react()],
     server: {
+      fs: {
+        allow: ['..'],
+      },
       proxy: {
         '/api': {
           target: env.DEV_API_TARGET || 'http://127.0.0.1:8000',

@@ -41,9 +41,9 @@ def verify_catalog():
         kb["attributes"].get(food_id, {}).get("entity_type") == "DISH"
         for food_id in foods
     )
-    if dishes != 300:
+    if dishes < 300:
         raise RuntimeError(
-            f"Repository-relative KB: expected 300 dishes, got {dishes}"
+            f"Repository-relative KB: expected at least 300 dishes, got {dishes}"
         )
     return len(foods)
 

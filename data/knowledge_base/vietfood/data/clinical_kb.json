@@ -1,7 +1,7 @@
 {
   "kb_type": "clinical",
   "kb_version": "2.0.0",
-  "updated_on": "2026-12-15",
+  "updated_on": "2026-12-16",
   "clinical_review_status": "not_clinically_reviewed",
   "scope": "adult nutrition education and source-grounded draft alerts; no diagnosis or treatment prescribing",
   "conditions": [
@@ -910,6 +910,239 @@
         "population": "adults"
       },
       "evidence_grade": "A",
+      "review_status": "source_checked_not_clinically_reviewed"
+    },
+    {
+      "chunk_id": "COMORBID_T2DM_CKD",
+      "conditions": [
+        "T2DM",
+        "CKD"
+      ],
+      "topic": "comorbidity_diabetes_kidney",
+      "text_vi": "Đồng mắc đái tháo đường típ 2 và bệnh thận mạn: cân đối đồng thời bột đường (carb) và khoáng chất (natri, kali, phốt pho); hạn chế đồ ngọt, thực phẩm chế biến có phụ gia phosphat và không tự ý dùng muối thay thế chứa kali (KCl) khi chưa có chỉ định của bác sĩ thận.",
+      "nutrients": [
+        "carb_g",
+        "sodium_mg",
+        "potassium_mg",
+        "phosphorus_mg",
+        "protein_g"
+      ],
+      "source_id": "CDC_DIABETES_CKD",
+      "locator": "Diabetes and Kidney Disease: Foods to Limit and Meal Balance",
+      "applies_to": {
+        "population": "adults"
+      },
+      "evidence_grade": null,
+      "review_status": "source_checked_not_clinically_reviewed"
+    },
+    {
+      "chunk_id": "COMORBID_HTN_CKD",
+      "conditions": [
+        "HTN",
+        "CKD"
+      ],
+      "topic": "comorbidity_hypertension_kidney",
+      "text_vi": "Đồng mắc tăng huyết áp và bệnh thận mạn: kiểm soát tổng natri dưới 2.000 mg/ngày theo hướng dẫn KDIGO (hoặc mức cá nhân hóa của bác sĩ), hạn chế nước dùng mặn và tuyệt đối không tự dùng muối giảm natri có chứa kali (KCl) vì nguy cơ tăng kali máu.",
+      "nutrients": [
+        "sodium_mg",
+        "potassium_mg"
+      ],
+      "source_id": "KDIGO_2024",
+      "locator": "Section 3.3.2 — Sodium and Potassium Safety in Adults with HTN and CKD",
+      "applies_to": {
+        "population": "adults"
+      },
+      "evidence_grade": "2C",
+      "review_status": "source_checked_not_clinically_reviewed"
+    },
+    {
+      "chunk_id": "COMORBID_T2DM_CVD",
+      "conditions": [
+        "T2DM",
+        "CVD"
+      ],
+      "topic": "comorbidity_diabetes_cvd",
+      "text_vi": "Đồng mắc đái tháo đường típ 2 và bệnh tim mạch: khi giảm tinh bột tinh chế và đường bổ sung, không bù bằng thịt mỡ, nội tạng hoặc món chiên ngập dầu; ưu tiên cá, đậu phụ, rau xanh giàu chất xơ và chất béo không bão hòa từ dầu thực vật/hạt.",
+      "nutrients": [
+        "carb_g",
+        "sat_fat_g",
+        "fiber_g",
+        "added_sugar_g"
+      ],
+      "source_id": "AHA_2026_PATTERN",
+      "locator": "Dietary Guidance for Cardiometabolic Risk in Adults",
+      "applies_to": {
+        "population": "adults"
+      },
+      "evidence_grade": "A",
+      "review_status": "source_checked_not_clinically_reviewed"
+    },
+    {
+      "chunk_id": "COMORBID_HTN_CVD",
+      "conditions": [
+        "HTN",
+        "CVD"
+      ],
+      "topic": "comorbidity_hypertension_cvd",
+      "text_vi": "Đồng mắc tăng huyết áp và bệnh tim mạch: cần giảm kép cả natri (nước mắm, nước tương, nước dùng, dưa muối) dưới 2.000 mg/ngày (tối ưu 1.500 mg theo AHA nếu phù hợp) và chất béo bão hòa dưới 6% năng lượng ngày; ưu tiên món hấp, luộc, cá và rau quả tươi.",
+      "nutrients": [
+        "sodium_mg",
+        "sat_fat_g",
+        "fiber_g"
+      ],
+      "source_id": "AHA_SODIUM",
+      "locator": "Sodium and Saturated Fat Reduction in Adults with HTN and CVD",
+      "applies_to": {
+        "population": "adults"
+      },
+      "evidence_grade": "A",
+      "review_status": "source_checked_not_clinically_reviewed"
+    },
+    {
+      "chunk_id": "HTN_MEAL_COMPENSATION",
+      "conditions": [
+        "HTN"
+      ],
+      "topic": "sodium_meal_compensation",
+      "text_vi": "Khi một bữa ăn có lượng natri cao từ nước dùng phở/bún, món kho mặn hoặc đồ muối chua, người tăng huyết áp nên để riêng nước chấm, không húp hết nước dùng và chủ động chọn bữa tiếp theo trong ngày thật nhạt, tăng rau xanh luộc/hấp.",
+      "nutrients": [
+        "sodium_mg"
+      ],
+      "source_id": "NIN_VN_NCD",
+      "locator": "Thực hành giảm muối theo bữa cho người trưởng thành tăng huyết áp",
+      "applies_to": {
+        "population": "adults"
+      },
+      "evidence_grade": null,
+      "review_status": "source_checked_not_clinically_reviewed"
+    },
+    {
+      "chunk_id": "T2DM_VIET_STARCH_BALANCE",
+      "conditions": [
+        "T2DM"
+      ],
+      "topic": "vietnamese_starch_control",
+      "text_vi": "Với bữa ăn Việt giàu tinh bột dễ hấp thu (cơm trắng, bún, phở, xôi, chè ngọt), người đái tháo đường típ 2 nên kiểm soát khẩu phần tinh bột đều giữa các bữa, ăn rau xanh và đạm nạc trước tinh bột và tránh bỏ bữa đột ngột khi đang dùng thuốc hạ đường huyết.",
+      "nutrients": [
+        "carb_g",
+        "fiber_g",
+        "sugar_g"
+      ],
+      "source_id": "ADA_2026_S5",
+      "locator": "Section 5 — Practical Carbohydrate Distribution and Glycemic Control",
+      "applies_to": {
+        "population": "adults"
+      },
+      "evidence_grade": "B",
+      "review_status": "source_checked_not_clinically_reviewed"
+    },
+    {
+      "chunk_id": "CKD_COOKING_POTASSIUM_LEACHING",
+      "conditions": [
+        "CKD"
+      ],
+      "topic": "potassium_cooking_practice",
+      "text_vi": "Ở người bệnh thận mạn cần kiểm soát kali theo xét nghiệm máu: thái nhỏ, ngâm rửa và luộc bỏ nước giúp giảm bớt kali trong rau củ; hạn chế húp nước dùng hầm xương, nước lẩu đậm đặc giàu kali, natri và phốt pho hòa tan.",
+      "nutrients": [
+        "potassium_mg",
+        "sodium_mg",
+        "phosphorus_mg"
+      ],
+      "source_id": "NIDDK_CKD",
+      "locator": "Potassium and Cooking Preparation in Adults with CKD",
+      "applies_to": {
+        "population": "adults"
+      },
+      "evidence_grade": null,
+      "review_status": "source_checked_not_clinically_reviewed"
+    },
+    {
+      "chunk_id": "CVD_SOLUBLE_FIBER_LDL",
+      "conditions": [
+        "CVD"
+      ],
+      "topic": "soluble_fiber_cholesterol",
+      "text_vi": "Tăng cường chất xơ hòa tan từ rau xanh, đậu đỗ, ngũ cốc nguyên hạt và trái cây tươi giúp giảm hấp thu cholesterol LDL; hạn chế nội tạng, mỡ da động vật, đồ chiên ngập dầu và thực phẩm siêu chế biến.",
+      "nutrients": [
+        "fiber_g",
+        "sat_fat_g",
+        "fat_g"
+      ],
+      "source_id": "AHA_2026_PATTERN",
+      "locator": "Items 2–6 — Fiber, Whole Grains and Limiting Saturated Fat",
+      "applies_to": {
+        "population": "adults"
+      },
+      "evidence_grade": "A",
+      "review_status": "source_checked_not_clinically_reviewed"
+    },
+    {
+      "chunk_id": "GENERAL_BALANCED_PLATE",
+      "conditions": [],
+      "topic": "general_balance",
+      "text_vi": "Chế độ ăn lành mạnh cho người trưởng thành cần cân đối năng lượng với nhu cầu hằng ngày, kết hợp tinh bột ít tinh chế, đạm nạc/cá/đậu và ít nhất 400 g rau củ quả mỗi ngày để bảo đảm chất xơ và vi chất.",
+      "nutrients": [
+        "energy_kcal",
+        "protein_g",
+        "carb_g",
+        "fiber_g"
+      ],
+      "source_id": "WHO_HEALTHY_DIET",
+      "locator": "Healthy diet for adults — Fruits, vegetables and balanced energy",
+      "applies_to": {
+        "population": "adults"
+      },
+      "evidence_grade": "Strong",
+      "review_status": "source_checked_not_clinically_reviewed"
+    },
+    {
+      "chunk_id": "GENERAL_SODIUM_WHO",
+      "conditions": [],
+      "topic": "general_sodium",
+      "text_vi": "WHO khuyến nghị người trưởng thành tiêu thụ dưới 2.000 mg natri mỗi ngày (dưới 5 g muối/ngày); cần lưu ý lượng natri ẩn trong nước mắm, nước tương, bột canh và nước dùng các món bún/phở.",
+      "nutrients": [
+        "sodium_mg"
+      ],
+      "source_id": "WHO_SODIUM",
+      "locator": "Recommendations for reducing sodium in adults",
+      "applies_to": {
+        "population": "adults"
+      },
+      "evidence_grade": "Strong",
+      "review_status": "source_checked_not_clinically_reviewed"
+    },
+    {
+      "chunk_id": "GENERAL_FREE_SUGARS_WHO",
+      "conditions": [],
+      "topic": "general_sugar",
+      "text_vi": "WHO khuyến nghị giới hạn đường tự do dưới 10% tổng năng lượng ngày (hướng tới dưới 5% để tăng thêm lợi ích sức khỏe); ưu tiên nước lọc, trái cây tươi thay cho nước ngọt và món tráng miệng nhiều đường.",
+      "nutrients": [
+        "sugar_g",
+        "added_sugar_g"
+      ],
+      "source_id": "WHO_HEALTHY_DIET",
+      "locator": "Healthy diet for adults — Free sugars",
+      "applies_to": {
+        "population": "adults"
+      },
+      "evidence_grade": "Strong",
+      "review_status": "source_checked_not_clinically_reviewed"
+    },
+    {
+      "chunk_id": "GENERAL_HEALTHY_COOKING",
+      "conditions": [],
+      "topic": "general_fats",
+      "text_vi": "WHO khuyến nghị chất béo bão hòa dưới 10% tổng năng lượng ngày và tránh chất béo chuyển hóa công nghiệp; ưu tiên luộc, hấp, nướng/áp chảo ít dầu thực vật thay vì chiên ngập dầu.",
+      "nutrients": [
+        "fat_g",
+        "sat_fat_g"
+      ],
+      "source_id": "WHO_HEALTHY_DIET",
+      "locator": "Healthy diet for adults — Fats and cooking methods",
+      "applies_to": {
+        "population": "adults"
+      },
+      "evidence_grade": "Strong",
       "review_status": "source_checked_not_clinically_reviewed"
     }
   ],

@@ -22,7 +22,8 @@ Chọn ô trong cây để xem lệnh đã đăng ký, chạy từng ô, nhóm, 
 
 | Ô | Điều kiện và phạm vi |
 | --- | --- |
-| `backend_mysql`, `ai_contract_ci`, `vision_http_providers` | Runner tự bật ca model thật khi tìm thấy checkpoint, ảnh mẫu và thư viện inference. Điều kiện vòng đời Windows dùng PowerShell `RemoteSigned` ở tiến trình kiểm thử. |
+| `vision_local_yolo` | Chạy YOLO11m và FoodCNNv2 trên CPU với ảnh mẫu có sẵn trong `data/FE_images/` và MySQL tạm. Nếu thiếu tệp hoặc thư viện, panel nêu tên và cách bổ sung. |
+| `backend_mysql`, `ai_contract_ci`, `vision_http_providers` | Runner tự bật ca model thật khi có cùng ảnh mẫu, checkpoint và thư viện Vision. Kiểm thử vòng đời Windows dùng PowerShell `RemoteSigned` ở tiến trình kiểm thử. |
 | `e2e_browser` | Dùng Chromium và Vite preview với các fixture trình duyệt. Các ca dùng dịch vụ thật nằm trong ô `e2e_live`. |
 | `e2e_live` | Dựng API, MySQL tạm và Vite preview trên loopback. Cần checkpoint VietFood, Chromium và `GROQ_API_KEY` trong `backend/.env`. Runner nhập danh mục và giao tiếp với Groq bằng dữ liệu tổng hợp. |
 | `linux_image` | Dùng Docker Linux cục bộ để dựng ảnh API và mở MySQL 8.4 trong mạng riêng. Runner kiểm tra schema, staging gate, asset trong ảnh và readiness sau khi dừng database tạm. Nếu máy QA thiếu Docker Linux, dùng job `linux-image` trong CI. |

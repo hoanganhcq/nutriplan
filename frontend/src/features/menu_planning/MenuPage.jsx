@@ -191,11 +191,19 @@ export default function MenuPage() {
             <Icon name="check" size={18} />{action.busy ? 'Đang lưu…' : 'Xác nhận và lưu thực đơn'}
           </button>
         </div>}
-        {(plan.validation?.hardConstraintsPassed === false || resultAllergies.length > 0) && <div className="menu-evidence">
-          <strong>{plan.validation?.hardConstraintsPassed === false ? 'Bản dự thảo · Chưa đạt kiểm tra theo hồ sơ' : 'Lưu ý theo hồ sơ'}</strong>
-          {resultAllergies.length > 0 && <p>Dị ứng: {resultAllergies.join(', ')}. Kiểm tra nguyên liệu thực tế và khả năng tiếp xúc chéo khi chế biến.</p>}
-          {validationMessages.length > 0 && <ul>{validationMessages.map((message) => <li key={message}>{message}</li>)}</ul>}
-        </div>}
+        {(plan.validation?.hardConstraintsPassed != null || resultAllergies.length > 0) && (
+          <div className={`menu-evidence${plan.validation?.hardConstraintsPassed ? ' menu-evidence--passed' : ''}`}>
+            <strong>
+              {plan.validation?.hardConstraintsPassed === false
+                ? 'Bản dự thảo · Chưa đạt kiểm tra theo hồ sơ'
+                : plan.validation?.hardConstraintsPassed
+                  ? `Đã đạt kiểm tra theo hồ sơ${plan.validation?.rulesetVersion ? ` (${plan.validation.rulesetVersion})` : ''}`
+                  : 'Lưu ý theo hồ sơ'}
+            </strong>
+            {resultAllergies.length > 0 && <p>Dị ứng: {resultAllergies.join(', ')}. Kiểm tra nguyên liệu thực tế và khả năng tiếp xúc chéo khi chế biến.</p>}
+            {validationMessages.length > 0 && <ul>{validationMessages.map((message) => <li key={message}>{message}</li>)}</ul>}
+          </div>
+        )}
       </section>
       {plan.days.map((day) => <section key={day.date}>
         <div className="section-head"><h2>{plan.days.length > 1 ? dateFormat.format(new Date(day.date)) : 'Các bữa trong ngày'}</h2>{day.dayTotals.energyKcal != null && <strong>{numberFormat.format(day.dayTotals.energyKcal)} kcal cả ngày</strong>}</div>
