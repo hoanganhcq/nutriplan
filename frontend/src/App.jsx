@@ -23,22 +23,26 @@ function Protected() {
 
 export default function App() {
   const { session } = useSession();
-  return <Routes>
-    <Route path="/welcome" element={session ? <Navigate to="/" replace /> : <LandingPage />} />
-    <Route path="/dang-nhap" element={session ? <Navigate to="/" replace /> : <LoginPage />} />
-    <Route path="/dang-ky" element={session ? <Navigate to="/" replace /> : <RegisterPage />} />
-    <Route path="/dieu-khoan" element={<TermsPage />} />
-    <Route element={<Protected />}>
-      <Route index element={<HomePage />} />
-      <Route path="chup-bua-an" element={<CapturePage />} />
-      <Route path="thuc-don" element={<MenuPage />} />
-      <Route path="thuc-don/hom-nay" element={<HouseholdMealPage />} />
-      <Route path="nhat-ky" element={<DiaryPage />} />
-      <Route path="gia-dinh" element={<FamilyPage />} />
-      <Route path="gia-dinh/:memberId" element={<FamilyPage />} />
-      <Route path="cai-dat" element={<SettingsPage />} />
-      <Route path="demo" element={<ComponentsDemo />} />
-    </Route>
-    <Route path="*" element={<Navigate to="/" replace />} />
-  </Routes>;
+  return (
+    <Routes>
+      <Route path="/welcome" element={session ? <Navigate to="/" replace /> : <LandingPage />} />
+      <Route path="/dang-nhap" element={session ? <Navigate to="/" replace /> : <LoginPage />} />
+      <Route path="/login" element={session ? <Navigate to="/" replace /> : <LoginPage />} />
+      <Route path="/dang-ky" element={session ? <Navigate to="/" replace /> : <RegisterPage />} />
+      <Route path="/register" element={session ? <Navigate to="/" replace /> : <RegisterPage />} />
+      <Route path="/dieu-khoan" element={<TermsPage />} />
+      <Route element={<Protected />}>
+        <Route index element={<HomePage />} />
+        <Route path="chup-bua-an" element={<CapturePage />} />
+        <Route path="thuc-don" element={<MenuPage />} />
+        <Route path="thuc-don/hom-nay" element={<HouseholdMealPage />} />
+        <Route path="nhat-ky" element={<DiaryPage />} />
+        <Route path="gia-dinh" element={<FamilyPage />} />
+        <Route path="gia-dinh/:memberId" element={<FamilyPage />} />
+        <Route path="cai-dat" element={<SettingsPage />} />
+        <Route path="demo" element={<ComponentsDemo />} />
+      </Route>
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
 }

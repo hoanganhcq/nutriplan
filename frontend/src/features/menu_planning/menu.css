@@ -1,0 +1,531 @@
+/* ==========================================================================
+   Màn hình Đề xuất thực đơn 3 ngày (/thuc-don)
+   Đồng nhất bảng màu Kem Đào - Nâu Chocolate - Cam Cháy với các trang trước
+   ========================================================================== */
+
+.menu-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+}
+
+/* ---------- Dải tiêu đề tràn ngang thẳng hàng tuyệt đối ---------- */
+.menu-banner {
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-top: calc((var(--space-xxl) + 72px) * -1);
+  padding: 120px 0 42px;
+  background: linear-gradient(145deg, #fff6ea 0%, #fdebd5 100%);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.menu-banner__inner {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding-inline: var(--space-xl);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.menu-banner__title {
+  font-family: 'Be Vietnam Pro', var(--font-sans);
+  font-size: clamp(2rem, 3.2vw, 2.65rem);
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -0.03em;
+  color: var(--color-ink);
+}
+
+.menu-banner__subtitle {
+  font-family: 'Be Vietnam Pro', var(--font-sans);
+  font-size: var(--fs-md);
+  font-weight: 500;
+  line-height: 1.6;
+  color: var(--color-muted);
+  max-width: 62ch;
+}
+
+/* ---------- Bố cục 2 cột (Thực đơn bên trái + Đi chợ & Hồ sơ bên phải) ---------- */
+.menu-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(300px, 0.85fr);
+  gap: var(--space-xl);
+  align-items: start;
+}
+
+.menu-main-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  min-width: 0;
+}
+
+.menu-section-title {
+  font-family: 'Be Vietnam Pro', var(--font-sans);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  color: var(--color-ink);
+  line-height: 1.3;
+}
+
+.menu-section-desc {
+  margin-top: 4px;
+  font-size: var(--fs-base);
+  color: var(--color-muted);
+  line-height: 1.55;
+}
+
+/* ---------- Thẻ chọn hướng ăn uống & tab 3 ngày ---------- */
+.menu-controls-card {
+  padding: var(--space-xl);
+  border-radius: var(--radius-lg);
+  background: #ffffff;
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-airbnb);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.menu-mode-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+}
+
+.menu-controls-card .chip {
+  border-color: var(--color-border);
+  background: var(--color-bg);
+  color: var(--color-ink);
+}
+
+.menu-controls-card .chip:hover:not(:disabled) {
+  background: var(--color-bg-alt);
+  border-color: var(--color-border-warm);
+}
+
+.menu-controls-card .chip--on {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.menu-days {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-md);
+  padding-top: var(--space-base);
+  border-top: 1px solid var(--color-border);
+}
+
+.menu-day-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--color-border);
+  background: var(--color-bg);
+  color: var(--color-ink);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.menu-day-tab:hover {
+  background: var(--color-bg-alt);
+  border-color: var(--color-border-warm);
+}
+
+.menu-day-tab--active {
+  background: var(--color-peach-soft);
+  border-color: var(--color-accent);
+  box-shadow: 0 4px 14px rgba(200, 80, 21, 0.12);
+}
+
+.menu-day-tab__num {
+  font-family: 'Be Vietnam Pro', var(--font-sans);
+  font-size: var(--fs-md);
+  font-weight: 800;
+  color: var(--color-ink);
+}
+
+.menu-day-tab--active .menu-day-tab__num {
+  color: var(--color-accent-hover);
+}
+
+.menu-day-tab__theme {
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--color-muted);
+  line-height: 1.35;
+}
+
+/* ---------- 3 thẻ bữa ăn (Sáng, Trưa, Tối) ---------- */
+.menu-meals {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.meal-plan-card {
+  padding: var(--space-xl);
+  border-radius: var(--radius-lg);
+  background: #ffffff;
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-airbnb);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+}
+
+.meal-plan-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-base);
+  flex-wrap: wrap;
+}
+
+.meal-plan-card__slot {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+  background: var(--color-peach-soft);
+  color: var(--color-accent-hover);
+  font-family: 'Be Vietnam Pro', var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.meal-plan-card__title {
+  font-family: 'Be Vietnam Pro', var(--font-sans);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  color: var(--color-ink);
+  line-height: 1.3;
+}
+
+.meal-plan-card__swap {
+  min-height: 44px;
+  padding: 8px 18px;
+  font-size: 0.96rem;
+}
+
+.meal-plan-card__dishes {
+  margin: 0;
+  padding-left: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: var(--fs-base);
+  color: var(--color-ink);
+  line-height: 1.5;
+}
+
+.meal-plan-card__metrics {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.menu-sep {
+  color: var(--color-border-warm);
+}
+
+/* Khối giải thích đơn giản */
+.meal-explain {
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  background: var(--color-bg-alt);
+  border: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.meal-explain__why,
+.meal-explain__tip {
+  font-size: var(--fs-base);
+  color: var(--color-body);
+  line-height: 1.6;
+}
+
+.meal-explain__why strong,
+.meal-explain__tip strong {
+  color: var(--color-ink);
+}
+
+/* ---------- Tổng hợp dinh dưỡng trong ngày ---------- */
+.menu-day-summary {
+  padding: var(--space-xl);
+  border-radius: var(--radius-lg);
+  background: #ffffff;
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-airbnb);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.menu-day-totals {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+
+.menu-total-tile {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--color-bg-alt);
+  border: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.menu-total-tile__label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.menu-total-tile__val {
+  font-family: 'Be Vietnam Pro', var(--font-sans);
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+}
+
+.menu-total-tile__val span {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+.menu-day-summary__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding-top: var(--space-base);
+  border-top: 1px solid var(--color-border);
+  flex-wrap: wrap;
+}
+
+.menu-save-btn {
+  padding-inline: 28px;
+  box-shadow: 0 10px 24px rgba(200, 80, 21, 0.24);
+}
+
+.menu-save-btn:hover:not(:disabled) {
+  box-shadow: 0 14px 28px rgba(166, 63, 14, 0.3);
+  transform: translateY(-1px);
+}
+
+/* ---------- Cột bên phải: Hồ sơ & Danh sách đi chợ ---------- */
+.menu-aside {
+  position: sticky;
+  top: 102px;
+}
+
+.menu-aside__card {
+  background: #ffffff;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-lg);
+  box-shadow: var(--shadow-airbnb);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.menu-aside__block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.menu-aside__block + .menu-aside__block {
+  padding-top: var(--space-base);
+  border-top: 1px solid var(--color-border);
+}
+
+.menu-aside__block--soft {
+  padding: 14px 16px;
+  border-top: none;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-alt);
+  border: 1px solid var(--color-border);
+}
+
+.menu-aside__kicker {
+  font-family: 'Be Vietnam Pro', var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--color-accent);
+}
+
+.menu-aside__name {
+  font-family: 'Be Vietnam Pro', var(--font-sans);
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  color: var(--color-ink);
+  line-height: 1.3;
+}
+
+.menu-aside__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.menu-aside__title {
+  font-family: 'Be Vietnam Pro', var(--font-sans);
+  font-size: var(--fs-md);
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+.menu-aside__count {
+  font-family: 'Be Vietnam Pro', var(--font-sans);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--color-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.menu-aside__text {
+  font-size: 0.96rem;
+  color: var(--color-muted);
+  line-height: 1.5;
+}
+
+.menu-aside__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  font-family: 'Be Vietnam Pro', var(--font-sans);
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  width: fit-content;
+}
+
+.menu-aside__link:hover {
+  color: var(--color-accent-hover);
+}
+
+.menu-grocery-list {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.menu-grocery-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  font-size: 0.96rem;
+  color: var(--color-ink);
+  cursor: pointer;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.menu-grocery-item:hover {
+  background: var(--color-bg-alt);
+  border-color: var(--color-border-warm);
+}
+
+.menu-grocery-item--done {
+  background: var(--color-bg-alt);
+  color: var(--color-muted);
+  text-decoration: line-through;
+}
+
+.menu-grocery-checkbox {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--color-accent);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.menu-aside__disclaimer {
+  font-size: 0.94rem;
+  color: var(--color-muted);
+  line-height: 1.55;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1120px) {
+  .menu-banner {
+    margin-top: calc((var(--space-xl) + 120px) * -1);
+    padding: 150px 0 36px;
+  }
+
+  .menu-banner__inner {
+    padding-inline: var(--space-lg);
+  }
+}
+
+@media (max-width: 980px) {
+  .menu-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .menu-aside {
+    position: static;
+  }
+
+  .menu-day-totals {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .menu-controls-card,
+  .meal-plan-card,
+  .menu-day-summary {
+    padding: var(--space-lg);
+  }
+
+  .menu-days {
+    grid-template-columns: 1fr;
+  }
+
+  .menu-day-totals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .menu-day-summary__actions {
+    justify-content: stretch;
+  }
+
+  .menu-day-summary__actions .btn {
+    flex: 1;
+  }
+}

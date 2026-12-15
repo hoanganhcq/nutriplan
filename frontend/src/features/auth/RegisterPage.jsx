@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Button, Input, Notice } from '../../components';
 import { useSession } from '../../hooks/sessionContext.js';
 import { useAction } from '../../hooks/useAction.js';
 import { service } from '../../services/nutriplan.js';
-import Icon from '../../components/Icon.jsx';
-import { FoodPhoto } from '../../components/FoodPhotography.jsx';
+import './auth.css';
 
 export default function RegisterPage() {
   const [method, setMethod] = useState('email');
@@ -14,45 +14,189 @@ export default function RegisterPage() {
   const [confirmation, setConfirmation] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [accepted, setAccepted] = useState(false);
+  const [errors, setErrors] = useState({});
   const { setSession } = useSession();
   const action = useAction();
 
-  async function submit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
-    if (password !== confirmation) return action.setError('Mật khẩu nhập lại chưa khớp.');
-    const result = await action.run(() => service.register({
-      householdName: householdName.trim(), password,
-      ...(method === 'email' ? { email: contact.trim() } : { phoneNumber: contact.trim() }),
-      termsAccepted: accepted, policyVersion: '0.1',
-    }));
+    const next = {};
+    if (!householdName.trim()) next.householdName = 'Hãy nhập tên gia đình.';
+    if (!contact.trim()) {
+      next.contact = method === 'email' ? 'Hãy nhập email.' : 'Hãy nhập số điện thoại.';
+    }
+    if (!password || password.length < 8) {
+      next.password = 'Mật khẩu cần ít nhất 8 ký tự.';
+    }
+    if (confirmation !== password) {
+      next.confirmation = 'Mật khẩu nhập lại chưa khớp.';
+    }
+    if (!accepted) {
+      next.accepted = 'Cần đồng ý điều khoản và quyền riêng tư để tiếp tục.';
+    }
+    setErrors(next);
+    if (Object.keys(next).length > 0) return;
+
+    const result = await action.run(() =>
+      service.register({
+        householdName: householdName.trim(),
+        password,
+        ...(method === 'email' ? { email: contact.trim() } : { phoneNumber: contact.trim() }),
+        termsAccepted: accepted,
+        policyVersion: '0.1',
+      }),
+    );
     if (result) setSession(result);
   }
 
-  return <div className="auth-page auth-page--photographic">
-    <Link className="brand" to="/welcome"><span className="brand__mark"><Icon name="logo" size={22} /></span> NutriPlan</Link>
-    <div className="auth-photo-layout">
-      <div className="auth-photo"><FoodPhoto variant="family" loading="eager" /><div><span className="feature-kicker">CÙNG NHAU BẮT ĐẦU</span><h2>Mỗi bữa ăn,<br />một chút quan tâm.</h2><p>Tạo tài khoản để lưu và mở lại không gian gia đình của bạn.</p></div></div>
-      <div className="auth-card">
-        <span className="eyebrow">CHÀO MỪNG ĐẾN VỚI NUTRIPLAN</span>
-        <h1>Đăng ký</h1><p>Chọn email hoặc số điện thoại để tạo tài khoản.</p>
-        <fieldset className="auth-methods" disabled={action.busy}><legend>Đăng ký bằng</legend>
-          {[['email', 'Email'], ['phone', 'Số điện thoại']].map(([value, label]) => <label key={value} className={method === value ? 'is-selected' : ''}>
-            <input type="radio" name="register-method" value={value} checked={method === value} onChange={() => { setMethod(value); setContact(''); action.setError(''); }} />{label}
-          </label>)}
-        </fieldset>
-        <form onSubmit={submit}>
-          <label>Tên gia đình<input required maxLength={100} value={householdName} autoComplete="organization" onChange={(event) => setHouseholdName(event.target.value)} /></label>
-          <label>{method === 'email' ? 'Email' : 'Số điện thoại'}<input key={method} type={method === 'email' ? 'email' : 'tel'} required maxLength={method === 'email' ? 255 : 30} autoComplete={method === 'email' ? 'email' : 'tel'} autoCapitalize="none" spellCheck={false} placeholder={method === 'phone' ? '0901234567 hoặc +84901234567' : 'ban@example.com'} value={contact} onChange={(event) => setContact(event.target.value)} /></label>
-          <label>Mật khẩu<input type={showPassword ? 'text' : 'password'} required minLength={12} maxLength={128} autoComplete="new-password" aria-describedby="register-password-help" value={password} onChange={(event) => setPassword(event.target.value)} /></label>
-          <p className="helper" id="register-password-help">Mật khẩu từ 12 đến 128 ký tự.</p>
-          <label>Nhập lại mật khẩu<input type={showPassword ? 'text' : 'password'} required minLength={12} maxLength={128} autoComplete="new-password" value={confirmation} onChange={(event) => setConfirmation(event.target.value)} /></label>
-          <label className="auth-checkbox"><input type="checkbox" checked={showPassword} onChange={(event) => setShowPassword(event.target.checked)} />Hiện mật khẩu</label>
-          <label className="auth-checkbox"><input type="checkbox" required checked={accepted} onChange={(event) => setAccepted(event.target.checked)} /><span>Tôi đồng ý với <Link to="/dieu-khoan" target="_blank" rel="noopener noreferrer">điều khoản sử dụng và quyền riêng tư</Link>.</span></label>
-          {action.error && <p className="form-error" role="alert">{action.error}</p>}
-          <button className="button button--primary button--full" disabled={action.busy}>{action.busy ? 'Đang tạo tài khoản…' : 'Tạo tài khoản'}</button>
-        </form>
-        <p className="auth-switch">Đã có tài khoản? <Link to="/dang-nhap">Đăng nhập</Link></p>
-      </div>
+  return (
+    <div className="auth-page">
+      <section className="auth-shell" aria-labelledby="register-heading">
+        <header className="auth-shell__header">
+          <Link to="/welcome" className="auth-shell__title" style={{ textDecoration: 'none' }}>
+            NutriPlan · Đăng ký
+          </Link>
+        </header>
+
+        <div className="auth-shell__body">
+          <div className="auth-shell__intro">
+            <h1 id="register-heading" className="auth-shell__heading">
+              Tạo tài khoản NutriPlan
+            </h1>
+            <p className="auth-shell__subtitle">
+              Lưu hồ sơ sức khỏe gia đình và theo dõi dinh dưỡng mỗi ngày.
+            </p>
+          </div>
+
+          <form className="auth-form" onSubmit={handleSubmit} noValidate>
+            <div className="auth-row-between" style={{ gap: '8px' }}>
+              <Button
+                type="button"
+                variant={method === 'email' ? 'primary' : 'secondary'}
+                onClick={() => setMethod('email')}
+              >
+                Dùng Email
+              </Button>
+              <Button
+                type="button"
+                variant={method === 'phone' ? 'primary' : 'secondary'}
+                onClick={() => setMethod('phone')}
+              >
+                Dùng Số điện thoại
+              </Button>
+            </div>
+
+            <Input
+              label="Tên gia đình"
+              name="householdName"
+              type="text"
+              placeholder="VD: Gia đình Minh Anh"
+              value={householdName}
+              onChange={(e) => {
+                setHouseholdName(e.target.value);
+                setErrors((p) => ({ ...p, householdName: undefined }));
+              }}
+              error={errors.householdName}
+              required
+            />
+
+            <Input
+              label={method === 'email' ? 'Email' : 'Số điện thoại'}
+              name="contact"
+              type={method === 'email' ? 'email' : 'tel'}
+              autoComplete={method === 'email' ? 'email' : 'tel'}
+              placeholder={method === 'email' ? 'ten@email.com' : '0912345678'}
+              value={contact}
+              onChange={(e) => {
+                setContact(e.target.value);
+                setErrors((p) => ({ ...p, contact: undefined }));
+              }}
+              error={errors.contact}
+              required
+            />
+
+            <Input
+              label="Mật khẩu"
+              name="password"
+              type={showPassword ? 'text' : 'password'}
+              autoComplete="new-password"
+              placeholder="Ít nhất 8 ký tự"
+              value={password}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                setErrors((p) => ({ ...p, password: undefined }));
+              }}
+              error={errors.password}
+              required
+              action={
+                <button
+                  type="button"
+                  className="input-action"
+                  onClick={() => setShowPassword((v) => !v)}
+                >
+                  {showPassword ? 'Ẩn' : 'Hiện'}
+                </button>
+              }
+            />
+
+            <Input
+              label="Nhập lại mật khẩu"
+              name="confirmation"
+              type={showPassword ? 'text' : 'password'}
+              autoComplete="new-password"
+              placeholder="Nhập lại mật khẩu ở trên"
+              value={confirmation}
+              onChange={(e) => {
+                setConfirmation(e.target.value);
+                setErrors((p) => ({ ...p, confirmation: undefined }));
+              }}
+              error={errors.confirmation}
+              required
+            />
+
+            <div className="field">
+              <label className={`auth-consent${errors.accepted ? ' auth-consent--error' : ''}`}>
+                <input
+                  type="checkbox"
+                  className="auth-consent__checkbox"
+                  checked={accepted}
+                  onChange={(e) => {
+                    setAccepted(e.target.checked);
+                    setErrors((p) => ({ ...p, accepted: undefined }));
+                  }}
+                />
+                <span className="auth-consent__text">
+                  Tôi đồng ý với <Link to="/dieu-khoan">điều khoản sử dụng và quyền riêng tư</Link>.
+                </span>
+              </label>
+              {errors.accepted && (
+                <p className="field__error" role="alert">
+                  {errors.accepted}
+                </p>
+              )}
+            </div>
+
+            {action.error && (
+              <Notice tone="error" title="Không tạo được tài khoản">
+                {action.error}
+              </Notice>
+            )}
+
+            <Button type="submit" variant="primary" size="lg" fullWidth disabled={action.busy}>
+              {action.busy ? 'Đang tạo tài khoản…' : 'Đăng ký'}
+            </Button>
+          </form>
+
+          <hr className="auth-divider" />
+
+          <div className="auth-switch">
+            <span>Đã có tài khoản?</span>
+            <Link to="/dang-nhap" className="auth-switch__link">
+              Đăng nhập
+            </Link>
+          </div>
+        </div>
+      </section>
     </div>
-  </div>;
+  );
 }
