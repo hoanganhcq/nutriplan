@@ -100,12 +100,15 @@ def render_menu_pdf(plan_or_lines, font_scale, include_nutrition=True):
             if include_nutrition:
                 titles += ["Năng lượng (kcal)", "Natri (mg)"]
             rows = [[paragraph(title, header) for title in titles]]
+            meal_spans = []
             for meal in day["meals"]:
+                first_row = len(rows)
                 for item in meal["items"]:
                     name = item["name"]
                     if item.get("locked"):
                         name += " (đã khóa)"
-                    values = [MEALS.get(meal["mealType"], meal["mealType"]), name,
+                    label = MEALS.get(meal["mealType"], meal["mealType"])
+                    values = [label if len(rows) == first_row else "", name,
                               f"{_number(item.get('grams'))} g"]
                     if include_nutrition:
                         nutrition = item.get("nutrition") or {}
@@ -115,7 +118,32 @@ def render_menu_pdf(plan_or_lines, font_scale, include_nutrition=True):
                         paragraph(value, numeric if index > 1 else body)
                         for index, value in enumerate(values)
                     ])
-            table = LongTable(rows, colWidths=widths, repeatRows=1, hAlign="LEFT")
+                # Bound merged blocks so unusually long meals can span pages.
+                block_start = first_row
+                block_height = 0
+                for row_index in range(first_row, len(rows)):
+                    height = max(
+                        cell.wrap(width - 14, 10000)[1]
+                        for cell, width in zip(rows[row_index], widths)
+                    ) + 18
+                    if block_height and block_height + height > 400:
+                        meal_spans.append(
+                            ("SPAN", (0, block_start), (0, row_index - 1))
+                        )
+                        block_start = row_index
+                        rows[row_index][0] = paragraph(label)
+                        block_height = 0
+                    block_height += height
+                if len(rows) > first_row:
+                    meal_spans.extend([
+                        ("SPAN", (0, block_start), (0, len(rows) - 1)),
+                        ("VALIGN", (0, first_row), (0, len(rows) - 1), "MIDDLE"),
+                        ("BACKGROUND", (0, first_row), (0, len(rows) - 1),
+                         colors.HexColor("#f0f5f2")),
+                    ])
+            table = LongTable(
+                rows, colWidths=widths, repeatRows=1, hAlign="LEFT", splitInRow=1
+            )
             table.setStyle(TableStyle([
                 ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#e4eee8")),
                 ("ROWBACKGROUNDS", (0, 1), (-1, -1),
@@ -126,8 +154,9 @@ def render_menu_pdf(plan_or_lines, font_scale, include_nutrition=True):
                 ("RIGHTPADDING", (0, 0), (-1, -1), 7),
                 ("TOPPADDING", (0, 0), (-1, -1), 9),
                 ("BOTTOMPADDING", (0, 0), (-1, -1), 9),
+                *meal_spans,
             ]))
-            story.extend([table, Spacer(1, 16)])
+            story.append(table)
 
     def draw_footer(canvas, document):
         canvas.saveState()
