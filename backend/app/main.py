@@ -1,6 +1,7 @@
 import asyncio
 import logging
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.encoders import jsonable_encoder
@@ -46,11 +47,20 @@ async def lifespan(_app):
         workers.append(asyncio.create_task(vision_feedback.run_worker(stop)))
     if settings.continuous_learning_enabled:
         workers.append(asyncio.create_task(region_learning.run_worker(stop)))
+    testing_runner = None
+    if settings.testing_console_enabled:
+        from app.testing.runner import TestingRunner
+
+        root = Path(__file__).resolve().parents[2]
+        testing_runner = TestingRunner(root / settings.testing_console_dir)
+        _app.state.testing_runner = testing_runner
     try:
         yield
     finally:
         stop.set()
         await asyncio.gather(*workers)
+        if testing_runner is not None:
+            await run_in_threadpool(testing_runner.close)
 
 
 # 1. Khởi tạo FastAPI
@@ -112,7 +122,9 @@ async def http_exception_handler(request: Request, exc: StarletteHTTPException):
 @app.exception_handler(RequestValidationError)
 async def validation_exception_handler(request: Request, exc: RequestValidationError):
     errors = exc.errors()
-    if request.url.path.startswith("/auth/"):
+    if request.url.path.startswith("/internal/testing/"):
+        errors = [{"type": item["type"], "msg": item["msg"]} for item in errors]
+    elif request.url.path.startswith("/auth/"):
         errors = [
             {
                 key: value
@@ -168,3 +180,8 @@ app.include_router(rules_router)
 if settings.environment != "production":
     app.include_router(dev_router)
 app.include_router(events_router)
+if settings.testing_console_enabled:
+    from app.routers import testing
+
+    app.add_exception_handler(testing.QAAuthenticationRequired, testing.challenge)
+    app.include_router(testing.router)

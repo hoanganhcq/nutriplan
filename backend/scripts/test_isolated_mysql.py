@@ -1,5 +1,6 @@
 """Run tests on a new local mysqld process; never reads existing DB credentials."""
 
+import argparse
 import os
 import shutil
 import socket
@@ -13,10 +14,21 @@ import mysql.connector
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--schema-only", action="store_true")
+    parser.add_argument("--pytest-target", action="append")
+    parser.add_argument("--junitxml", type=Path)
+    args = parser.parse_args()
+    if args.schema_only and (args.pytest_target or args.junitxml):
+        parser.error("Schema-only mode does not run pytest")
+
     binary = shutil.which("mysqld")
     if not binary:
         raise SystemExit("BLOCKED: mysqld not on PATH; use the Ubuntu CI MySQL service")
     backend = Path(__file__).resolve().parents[1]
+    targets = [backend / path for path in (args.pytest_target or ["tests"])]
+    if any(not path.resolve().is_relative_to(backend / "tests") for path in targets):
+        parser.error("Targets must be under backend/tests")
     temp_root = Path(tempfile.gettempdir()).resolve()
     temp = tempfile.TemporaryDirectory(prefix="nutriplan_mysql_", dir=temp_root)
     datadir = Path(temp.name).resolve()
@@ -74,11 +86,14 @@ def main():
             "VISION_PROVIDER": "unavailable",
             "RUN_MYSQL_SUPPORT_TESTS": "1",
             "NUTRIPLAN_CI_DATABASE": "1",
+            "PYTHONPATH": os.pathsep.join(map(str, (backend, backend.parent))),
+            "TESTING_CONSOLE_ENABLED": "false",
+            "CONTINUOUS_LEARNING_ENABLED": "false",
         }
         env.pop("TEST_DATABASE_URL", None)
         subprocess.run(
-            [sys.executable, "scripts/check_account_upgrade.py"],
-            cwd=backend,
+            [sys.executable, str(backend / "scripts/check_account_upgrade.py")],
+            cwd=datadir,
             env=env,
             check=True,
             timeout=60,
@@ -86,14 +101,28 @@ def main():
         for flag in ["--apply", "--apply", "--check"]:
             subprocess.run(
                 [sys.executable, "-m", "app.db.schema_admin", flag],
-                cwd=backend,
+                cwd=datadir,
                 env=env,
                 check=True,
                 timeout=60,
             )
+        if args.schema_only:
+            return 0
+        command = [
+            sys.executable,
+            "-m",
+            "pytest",
+            "-q",
+            "-p",
+            "no:cacheprovider",
+            "-c",
+            str(backend / "pyproject.toml"),
+        ]
+        if args.junitxml:
+            command.extend(["--junitxml", str(args.junitxml.resolve())])
         result = subprocess.run(
-            [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider"],
-            cwd=backend,
+            [*command, *map(str, targets)],
+            cwd=datadir,
             env=env,
             timeout=180,
         )

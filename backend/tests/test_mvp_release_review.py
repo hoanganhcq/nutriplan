@@ -318,7 +318,9 @@ def test_manual_meal_with_insufficient_evidence_survives_commit(audit_context):
     )
     assert result.json()["data"]["assessments"][0]["level"] == "NUTRITION_SUMMARY"
     confirmed = client.post(
-        f"/meals/{mid}/confirm", headers=owner["headers"], json={"eatenBy": [owner["mid"]]}
+        f"/meals/{mid}/confirm",
+        headers=owner["headers"],
+        json={"eatenBy": [owner["mid"]]},
     )
     assert confirmed.status_code == 200, confirmed.text
     assert confirmed.json()["data"]["journalEntries"][0]["level"] == "NUTRITION_SUMMARY"
