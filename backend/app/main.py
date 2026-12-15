@@ -37,7 +37,9 @@ logger = logging.getLogger(__name__)
 
 @asynccontextmanager
 async def lifespan(_app):
-    if settings.vision_provider == "vietfood":
+    if settings.vision_provider == "vietfood" or (
+        settings.vision_provider == "http" and settings.vision_http_fallback_local
+    ):
         from app.services import vietfood
 
         await run_in_threadpool(vietfood.initialize)

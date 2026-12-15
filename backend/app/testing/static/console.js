@@ -102,7 +102,9 @@ function resultDetails(result) {
   const content = [];
   if (result.seconds !== undefined) content.push(element('p', 'muted',
     `${numbers.format(result.seconds)} giây${result.exit_code === undefined ? '' : ` · Mã thoát ${result.exit_code}`}`));
-  if (result.reason) content.push(element('p', 'flag', result.reason));
+  if (result.reason) content.push(element('p', 'flag',
+    result.cause ? `${result.cause} · ${result.reason}` : result.reason));
+  if (result.action) content.push(element('p', 'muted', result.action));
   if (result.counts) {
     content.push(element('div', 'counts', Object.entries(result.counts).map(([status, amount]) =>
       element('span', `badge status ${status}`, `${amount} ${statusLabel(status).toLowerCase()}`))));
@@ -110,7 +112,8 @@ function resultDetails(result) {
   if (result.cases?.length) {
     content.push(table(['Ca kiểm thử', 'Kết quả', 'Giây'], result.cases.map((entry) => [
       element('span', '', [element('code', '', entry.name),
-        entry.locations.length ? element('small', 'source mono', entry.locations.join(' · ')) : null]),
+        entry.locations.length ? element('small', 'source mono', entry.locations.join(' · ')) : null,
+        entry.reason ? element('small', 'source', entry.reason) : null]),
       badge(entry.status), numbers.format(entry.seconds),
     ])));
   }
@@ -158,7 +161,6 @@ function groupPage(group) {
     element('p', 'muted', entry.description_vi), element('code', 'source mono', entry.file_path),
     element('p', 'muted', `Tầng ${entry.tier} · Tối đa ${entry.timeout_s} giây`),
     element('code', 'source mono', entry.runner.command),
-    entry.blocked_reason ? element('p', 'flag', entry.blocked_reason) : null,
     element('div', 'button-row', [runButton('Chạy ô này', entry.id, Boolean(entry.blocked_reason)),
       button('Lịch sử ô', 'nodeHistory', entry.id),
       latest.run_id ? button('Xem lượt chạy', 'report', latest.run_id) : null]),

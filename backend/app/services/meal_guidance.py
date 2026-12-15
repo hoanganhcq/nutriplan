@@ -417,7 +417,11 @@ def explain(profile, meal, max_words):
                     chosen = options[0]
                     free_text = None
                     verified["citedIds"] = [chosen]
-                llm_providers.record("meal_explain", completion.verified(accepted))
+                llm_providers.record(
+                    "meal_explain",
+                    completion.verified(accepted),
+                    violations=verified["violations"],
+                )
             guardrail_report = {
                 "passed": verified["passed"],
                 "status": verified["status"],

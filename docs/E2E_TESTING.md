@@ -103,12 +103,13 @@ Gọi `POST /menu-plans/generate` với `days: 1`, `energyGoalKcal` riêng cho n
 
 Trên frontend, bật **Lưu hồ sơ sức khỏe**, thêm thành viên rồi đi theo luồng
 **Tải ảnh → Xác nhận món và gram → Tổng dinh dưỡng → Nêu ý nghĩa → Nhật ký**.
-Từ trang chủ, mở **Hôm nay ăn gì?** để thử món chung, món riêng và trường hợp
+Từ trang chủ, mở **Gợi ý thực đơn** để thử món chung, món riêng và trường hợp
 một thành viên cần điều chỉnh lựa chọn.
 
-Các ca Playwright dùng backend và model thật cần MySQL dành riêng cho kiểm thử,
-danh mục đã nhập, backend có VietFood và llama.cpp, cùng frontend dev kết nối
-đến backend đó. Sau khi build frontend, đặt `LIVE_NUTRIPLAN_UI_URL` trỏ tới
-frontend kiểm thử, rồi chạy `npm.cmd --prefix frontend run test:e2e -- --workers=1`.
-Các ca này tạo tài khoản và bữa ăn kiểm thử trong cơ sở dữ liệu đích.
+Chạy ô **Trình duyệt với dịch vụ thật** trong Testing Console hoặc chạy
+`backend/.venv/Scripts/python.exe backend/scripts/test_isolated_mysql.py --browser-e2e`
+từ thư mục gốc. Launcher mở MySQL mới trên loopback, nhập danh mục, khởi động API
+và chạy Playwright qua Vite preview. Cần cài Chromium, chuẩn bị checkpoint
+VietFood và điền `GROQ_API_KEY` trong `backend/.env` để các ca kiểm thử gọi Groq
+bằng dữ liệu tổng hợp.
 

@@ -115,9 +115,11 @@ def save_revision(db, meal_id, revision, action, snapshot_json):
 
 
 def get_revision(db, meal_id, revision):
+    # Undo has already locked the meal. Read its revision from the current
+    # transaction state rather than the snapshot opened by authentication.
     return db.execute(
         """SELECT snapshot_json FROM MEAL_REVISION_HISTORY
-           WHERE meal_id = %s AND revision_no = %s""",
+           WHERE meal_id = %s AND revision_no = %s FOR UPDATE""",
         (meal_id, revision),
     ).fetchone()
 

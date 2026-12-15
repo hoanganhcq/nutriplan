@@ -1,4 +1,5 @@
 import json
+import logging
 from datetime import UTC, datetime
 from hashlib import sha256
 
@@ -15,6 +16,8 @@ from app.services import (
     vision_service,
 )
 from app.services.ownership import member
+
+logger = logging.getLogger("uvicorn.error").getChild("vision")
 
 MAGIC = {
     "image/jpeg": lambda b: b.startswith(b"\xff\xd8\xff"),
@@ -246,7 +249,8 @@ def analyze(
     for member_id in member_ids:
         if member(db, session_id, member_id)["household_id"] != household_id:
             raise AppException("NOT_FOUND", "Member not found", 404)
-    if vision_service.mode() == "http":
+    mode = vision_service.mode()
+    if mode == "http":
         if not use_external_vision:
             raise AppException(
                 "VISION_UNAVAILABLE", "External vision was not requested", 503
@@ -255,21 +259,35 @@ def analyze(
             db, session_id, household_id, "send_image_to_ai_provider"
         )
     recognition = None
-    used_local_vietfood = False
-    if vision_service.mode() == "vietfood":
+    used_local_vietfood = mode == "vietfood"
+    if used_local_vietfood:
         recognition, warnings = vietfood.recognize(db, images)
         detections = []
-        used_local_vietfood = True
-    elif vision_service.uses_vietfood_http():
-        recognition, warnings = vietfood.recognize_remote(db, images)
-        detections = []
     else:
-        detections, warnings = vision_service.recognize(
-            images, reference_object, portion_method
-        )
-        if detections and all("vietfoodClassId" in d for d in detections):
-            recognition = vietfood.http_suggestions(db, detections)
+        try:
+            if vision_service.uses_vietfood_http():
+                recognition, warnings = vietfood.recognize_remote(db, images)
+                detections = []
+            else:
+                detections, warnings = vision_service.recognize(
+                    images, reference_object, portion_method
+                )
+                if detections and all("vietfoodClassId" in d for d in detections):
+                    recognition = vietfood.http_suggestions(db, detections)
+                    detections = []
+        except AppException as error:
+            if (
+                error.code != "VISION_UNAVAILABLE"
+                or not vision_service.local_fallback_ready()
+            ):
+                raise
+            recognition, warnings = vietfood.recognize(db, images)
             detections = []
+            used_local_vietfood = True
+            logger.info(
+                "Vision fallback provider=vietfood_local fallback_reason=%s",
+                vision_service.http_failure_reason(error),
+            )
     if recognition and used_local_vietfood:
         for item in recognition:
             item.setdefault("provider", "vietfood_local")

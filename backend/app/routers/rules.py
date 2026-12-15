@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, Path, Query
 
 from app.core.config import settings
 from app.core.exceptions import AppException
-from app.dependencies import get_db
+from app.dependencies import database_transaction, get_db
 from app.schemas.rules import RuleEvaluationInput, RuleScope
 from app.services import rules_service
 
@@ -25,7 +25,7 @@ def list_rules(
     enabled: bool = True,
     limit: int = Query(default=20, ge=1, le=100),
     cursor: int = Query(default=0, ge=0),
-    db=Depends(get_db),
+    db=database_transaction,
 ):
     return rules_service.list_rules(
         db, condition, nutrient, scope, enabled, limit, cursor
@@ -33,13 +33,15 @@ def list_rules(
 
 
 @router.post("/evaluate")
-def evaluate_rules(payload: RuleEvaluationInput, db=Depends(get_evaluation_db)):
+def evaluate_rules(
+    payload: RuleEvaluationInput, db=Depends(get_evaluation_db, scope="function")
+):
     return rules_service.evaluate(db, payload)
 
 
 @router.get("/{ruleId}")
 def get_rule(
     rule_id: Annotated[str, Path(alias="ruleId", min_length=1, max_length=80)],
-    db=Depends(get_db),
+    db=database_transaction,
 ):
     return rules_service.get_rule(db, rule_id)

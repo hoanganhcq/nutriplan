@@ -33,6 +33,7 @@ def cached_vision_status():
         settings.vision_health_url,
         settings.vision_api_key,
         settings.vision_health_timeout_seconds,
+        vision_service.local_fallback_ready(),
     )
     with _vision_readiness_lock:
         if _vision_readiness_cache is not None:
@@ -97,9 +98,11 @@ def vision_status():
         with urlopen(
             request, timeout=settings.vision_health_timeout_seconds
         ) as response:
-            return "ok" if 200 <= response.status < 300 else "down"
+            if 200 <= response.status < 300:
+                return "ok"
     except (URLError, OSError, ValueError):
-        return "down"
+        pass
+    return "ok" if vision_service.local_fallback_ready() else "down"
 
 
 def health_check() -> HealthResponse:

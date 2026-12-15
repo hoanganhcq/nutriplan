@@ -21,13 +21,13 @@ async function signedIn(page, profiles) {
   const consent = await page.request.put('/api/consents', { headers, data: {
     householdId: session.householdId, policyVersion: '0.1', consents: { store_health_profile: true },
   } });
-  expect(consent.ok()).toBeTruthy();
+  expect(consent.ok(), `PUT /consents returned ${consent.status()}`).toBeTruthy();
   const members = [];
   for (const profile of profiles) {
     const created = await page.request.post('/api/members', { headers, data: {
       householdId: session.householdId, age: 35, ...profile,
     } });
-    expect(created.ok()).toBeTruthy();
+    expect(created.ok(), `POST /members returned ${created.status()}`).toBeTruthy();
     members.push((await created.json()).data);
   }
   await page.addInitScript((saved) => localStorage.setItem('nutriplan-session', JSON.stringify(saved)), session);
@@ -137,7 +137,7 @@ test('real bounding boxes and manual labels stay tied to the original photo', as
   await preview.getByRole('searchbox', { name: 'Tìm món trong vùng' }).fill('com trang');
   await preview.getByRole('combobox', { name: 'Món', exact: true }).selectOption({ label: 'Cơm trắng chín, gạo hạt dài' });
   await preview.getByLabel('Khối lượng (g)').fill('125');
-  const save = waitForPost(page, '/items');
+  const save = waitForPost(page, '/items/region');
   await preview.getByRole('button', { name: 'Lưu món trong vùng' }).click();
   const saved = (await save).items[0];
   const [region] = saved.regions;
@@ -218,7 +218,8 @@ test('home menu uses tastes, live LLM and the shared and partial flows', async (
     { name: 'Chi', allergies: ['soy', 'fish', 'wheat'], texture: 'other' },
   ]);
   await page.goto('/');
-  await page.getByRole('link', { name: /Hôm nay ăn gì/ }).click();
+  await page.getByRole('main').getByRole('link', { name: 'Gợi ý thực đơn', exact: true }).click();
+  await expect(page).toHaveURL(/\/thuc-don$/);
   await page.getByRole('checkbox', { name: 'An', exact: true }).check();
   await expect(page.getByRole('group', { name: 'Khẩu vị của An' }).getByRole('checkbox', { name: 'Chua' })).toBeChecked();
   await page.getByRole('checkbox', { name: 'Bình', exact: true }).check();

@@ -14,6 +14,27 @@ def mode():
     return settings.vision_provider
 
 
+def local_fallback_ready():
+    if mode() != "http" or not settings.vision_http_fallback_local:
+        return False
+    from app.services import vietfood
+
+    return vietfood.available()
+
+
+def http_failure_reason(error):
+    upstream = error.__cause__
+    if isinstance(upstream, HTTPError):
+        return f"http_{upstream.code}"
+    if isinstance(upstream, URLError):
+        upstream = upstream.reason
+    if isinstance(upstream, TimeoutError):
+        return "timeout"
+    if isinstance(upstream, ValueError):
+        return "invalid_response"
+    return "vision_unavailable"
+
+
 def recognize(images, reference_object=None, portion_method=None):
     """Return provider detections; never invent food labels in production."""
     if settings.vision_provider == "mock" and settings.environment in {"test", "demo"}:
@@ -60,8 +81,11 @@ def request_prediction(images, reference_object=None, portion_method=None):
         },
         method="POST",
     )
+    timeout = settings.vision_timeout_seconds
+    if local_fallback_ready():
+        timeout = min(timeout, 8)
     try:
-        with urlopen(request, timeout=settings.vision_timeout_seconds) as response:
+        with urlopen(request, timeout=timeout) as response:
             raw = response.read(1024 * 1024 + 1)
             if len(raw) > 1024 * 1024:
                 raise ValueError("Vision response too large")

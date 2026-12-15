@@ -26,6 +26,7 @@ class Settings(BaseSettings):
     vision_provider: Literal["unavailable", "http", "vietfood", "mock"] = "unavailable"
     vision_url: str | None = None
     vision_http_contract: Literal["detections", "vietfood-v1"] = "detections"
+    vision_http_fallback_local: bool = False
     vision_api_key: str | None = None
     vision_mock_detections: str = "[]"
     vision_health_url: str | None = None

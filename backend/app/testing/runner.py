@@ -9,7 +9,7 @@ from contextlib import closing, contextmanager
 from threading import Event
 from uuid import uuid4
 
-from app.testing.execution import execute
+from app.testing.execution import diagnostic, execute
 from app.testing.registry import NODES, TARGETS
 
 logger = logging.getLogger(__name__)
@@ -208,7 +208,11 @@ class TestingRunner:
                     )
                     result.update(
                         status="failed",
-                        reason="Không thể hoàn tất tiến trình kiểm thử.",
+                        **diagnostic(
+                            "L1",
+                            f"Runner dừng với lỗi {type(exc).__name__}.",
+                            "Kiểm tra dependency và lệnh đã đăng ký trong panel của ô.",
+                        ),
                     )
                 result["seconds"] = round(time.monotonic() - started, 3)
                 self._log(run, f"{node.title_vi} · {result['status']}.")

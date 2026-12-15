@@ -10,6 +10,7 @@ MEAL_TESTS = "backend/tests/test_e2e_unit.py"
 MENU_TESTS = "backend/tests/test_menu_plans.py"
 HOUSEHOLD_TESTS = "backend/tests/test_household_meal.py"
 MYSQL_SCRIPT = "backend/scripts/test_isolated_mysql.py"
+LINUX_SCRIPT = "backend/scripts/test_isolated_linux_image.py"
 FRONTEND_TESTS = (
     "frontend/tests/api.test.js",
     "frontend/tests/api.test.mjs",
@@ -65,7 +66,9 @@ class Flow:
     system: bool = False
 
 
-def _pytest(identifier, group, title, description, *paths, selection="", tier=2):
+def _pytest(
+    identifier, group, title, description, *paths, selection="", tier=2, timeout=60
+):
     return TestNode(
         identifier,
         group,
@@ -76,6 +79,7 @@ def _pytest(identifier, group, title, description, *paths, selection="", tier=2)
         "pytest",
         paths,
         selection,
+        timeout_s=timeout,
         tier=tier,
         requires=("pytest",),
     )
@@ -95,20 +99,6 @@ def _mysql(identifier, group, title, description, *paths, mode="suite", extra=()
         timeout_s=360,
         tier=4,
         requires=("pytest", "mysql", *extra),
-    )
-
-
-def _blocked(identifier, group, title, description, path, reason):
-    return TestNode(
-        identifier,
-        group,
-        title,
-        description,
-        path,
-        "external_cmd",
-        "unavailable",
-        tier=5,
-        unavailable=reason,
     )
 
 
@@ -181,8 +171,9 @@ _NODES = (
         "vision_http_providers",
         "vision",
         "Adapter Vision HTTP",
-        "Kiểm tra hợp đồng bằng máy chủ fixture trên loopback và consent gửi ảnh.",
+        "Kiểm tra hợp đồng, consent và checkpoint VietFood qua HTTP loopback.",
         "backend/tests/test_vision_http.py",
+        timeout=150,
         tier=3,
     ),
     _pytest(
@@ -337,6 +328,7 @@ _NODES = (
         "Bộ kiểm tra AI trong CI",
         "Chạy ai/tests để kiểm tra hợp đồng, KB, inference API và artifact release.",
         "ai/tests",
+        timeout=240,
         tier=3,
     ),
     TestNode(
@@ -387,21 +379,29 @@ _NODES = (
         tier=4,
         requires=("node", "vite", "playwright"),
     ),
-    _blocked(
+    TestNode(
         "e2e_live",
         "frontend_contract",
         "Trình duyệt với dịch vụ thật",
-        "Các ca live cần một stack QA và có thao tác ghi dữ liệu.",
+        "Chạy Playwright với VietFood, Groq và MySQL tạm bằng dữ liệu tổng hợp.",
         "frontend/tests/browser/live-nutriplan.spec.js",
-        "Repo chưa có launcher xác minh stack live dùng MySQL dùng một lần.",
+        "e2e",
+        "live_browser",
+        timeout_s=720,
+        tier=5,
+        requires=("mysql", "node", "vite", "playwright", "real_vision", "groq"),
     ),
-    _blocked(
+    TestNode(
         "linux_image",
         "api_db",
         "Ảnh Docker Linux trong CI",
-        "Bước linux-image cần kết quả từ pipeline trên MySQL 8.4/Linux.",
+        "Dựng ảnh API và chạy kiểm tra CI trên mạng Docker và MySQL 8.4 dùng một lần.",
         CI_WORKFLOW,
-        "Chưa có kết quả job linux-image cho lượt chạy cục bộ.",
+        "integration",
+        "linux_image",
+        timeout_s=1200,
+        tier=5,
+        requires=("docker",),
     ),
 )
 NODES = {node.id: node for node in _NODES}
@@ -624,6 +624,8 @@ def describe(node):
         "kb": f"python {node.file_path} validate",
         "ruff": "ruff check backend/",
         "llm_smoke": "Gọi LLM từ backend với lời nhắc tổng hợp",
+        "live_browser": f"python {MYSQL_SCRIPT} --browser-e2e",
+        "linux_image": f"python {LINUX_SCRIPT} (Docker Linux, MySQL 8.4 dùng một lần)",
         "unavailable": "Chưa có lệnh trong registry",
     }
     command = commands[node.tool]

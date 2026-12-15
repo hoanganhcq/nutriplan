@@ -2,8 +2,6 @@
 
 import argparse
 import os
-import shutil
-import socket
 import subprocess
 import sys
 import tempfile
@@ -13,19 +11,36 @@ from pathlib import Path
 import mysql.connector
 
 
+def _owns_server(connection, datadir):
+    cursor = connection.cursor()
+    try:
+        cursor.execute("SELECT @@datadir")
+        row = cursor.fetchone()
+        return row is not None and Path(row[0]).resolve() == datadir
+    finally:
+        cursor.close()
+
+
 def main():
+    backend = Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(backend))
+    from app.testing.environment import loopback_port, mysql_binary
+
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--schema-only", action="store_true")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--schema-only", action="store_true")
+    modes.add_argument("--browser-e2e", action="store_true")
     parser.add_argument("--pytest-target", action="append")
     parser.add_argument("--junitxml", type=Path)
     args = parser.parse_args()
     if args.schema_only and (args.pytest_target or args.junitxml):
         parser.error("Schema-only mode does not run pytest")
+    if args.browser_e2e and args.pytest_target:
+        parser.error("Browser checks use the registered live Playwright suite")
 
-    binary = shutil.which("mysqld")
+    binary = mysql_binary()
     if not binary:
         raise SystemExit("BLOCKED: mysqld not on PATH; use the Ubuntu CI MySQL service")
-    backend = Path(__file__).resolve().parents[1]
     targets = [backend / path for path in (args.pytest_target or ["tests"])]
     if any(not path.resolve().is_relative_to(backend / "tests") for path in targets):
         parser.error("Targets must be under backend/tests")
@@ -44,9 +59,7 @@ def main():
         subprocess.run(
             base + ["--initialize-insecure"], cwd=datadir, check=True, timeout=120
         )
-        with socket.socket() as sock:
-            sock.bind(("127.0.0.1", 0))
-            port = sock.getsockname()[1]
+        port = loopback_port()
         server = subprocess.Popen(
             base
             + [
@@ -74,6 +87,10 @@ def main():
         else:
             raise RuntimeError("Temporary MySQL startup timeout")
         try:
+            if not _owns_server(admin, datadir):
+                raise RuntimeError(
+                    "The allocated port is not owned by this temporary MySQL"
+                )
             cursor = admin.cursor()
             cursor.execute("CREATE DATABASE nutriplan CHARACTER SET utf8mb4")
             cursor.close()
@@ -108,6 +125,10 @@ def main():
             )
         if args.schema_only:
             return 0
+        if args.browser_e2e:
+            from app.testing.live_browser import run
+
+            return run(datadir, env, args.junitxml.resolve() if args.junitxml else None)
         command = [
             sys.executable,
             "-m",
@@ -144,7 +165,8 @@ def main():
                     connection_timeout=2,
                 )
                 try:
-                    shutdown.cmd_shutdown()
+                    if _owns_server(shutdown, datadir):
+                        shutdown.cmd_shutdown()
                 finally:
                     shutdown.close()
             except mysql.connector.Error:

@@ -146,7 +146,9 @@ def generate_rag_explanation(
         "context.dishAllergens. Nếu có cảnh báo dị ứng trạng thái possible do "
         "nước mắm hoặc gia vị nêm/chấm, hãy nói rõ bản thân rau/thịt không phải "
         "dị nguyên mà tùy cách chế biến. Quy tắc bắt buộc: (1) Không tự bịa "
-        "bất kỳ con số hay mốc giới hạn nào ngoài context; (2) Nếu chỉ số nằm "
+        "bất kỳ con số hay mốc giới hạn nào ngoài context. Nếu nêu lượng dinh "
+        "dưỡng, sao đúng giá trị và đơn vị từ context.nutrition, không ước đoán "
+        "hay quy đổi; có thể giải thích định tính. (2) Nếu chỉ số nằm "
         "trong missingNutrients thì không suy đoán giá trị của nó; (3) Không "
         "chẩn đoán bệnh, không kê đơn hay khuyên chỉnh liều thuốc, không cam kết "
         "an toàn tuyệt đối; (4) Trả về đúng JSON ngắn gọn gồm explanation, "
@@ -167,6 +169,19 @@ def generate_rag_explanation(
             ),
         },
     ]
+    schema = {
+        "type": "object",
+        "properties": {
+            "explanation": {"type": "string"},
+            "primaryAdviceId": {"type": "string", "enum": options},
+            "citedIds": {
+                "type": "array",
+                "items": {"type": "string", "enum": valid_citations},
+            },
+        },
+        "required": ["explanation", "primaryAdviceId", "citedIds"],
+        "additionalProperties": False,
+    }
     max_tokens = min(640, max(260, int(max_words * 4.5)))
     if llm_providers.enabled():
 
@@ -185,6 +200,7 @@ def generate_rag_explanation(
             shape,
             max_tokens=max_tokens,
             cache_scope=cache_scope,
+            schema=schema,
         )
 
     cache_key = None
@@ -204,17 +220,11 @@ def generate_rag_explanation(
         "response_format": {
             "type": "json_schema",
             "schema": {
-                "type": "object",
+                **schema,
                 "properties": {
+                    **schema["properties"],
                     "explanation": {"type": "string", "minLength": 12},
-                    "primaryAdviceId": {"type": "string", "enum": options},
-                    "citedIds": {
-                        "type": "array",
-                        "items": {"type": "string", "enum": valid_citations},
-                    },
                 },
-                "required": ["explanation", "primaryAdviceId", "citedIds"],
-                "additionalProperties": False,
             },
         },
         "max_tokens": max_tokens,
@@ -273,21 +283,39 @@ def _choose(context, allowed, instruction):
             ),
         },
     ]
+    schema = {
+        "type": "object",
+        "properties": {
+            key: {"type": "string", "enum": values} for key, values in allowed.items()
+        },
+        "required": list(allowed),
+        "additionalProperties": False,
+    }
+
+    def validated(choice):
+        if (
+            isinstance(choice, dict)
+            and choice.keys() == allowed.keys()
+            and all(choice[key] in options for key, options in allowed.items())
+        ):
+            return choice
+        return None
+
+    if llm_providers.enabled():
+        result = llm_providers.complete(
+            "menu_choice", messages, validated, schema=schema, max_tokens=320
+        )
+        llm_providers.record("menu_choice", result)
+        if result.value is not None:
+            return result.value
+        raise AppException(
+            "LLM_UNAVAILABLE", "Chưa nhận được lựa chọn LLM hợp lệ.", 503
+        )
+
     payload = {
         "model": settings.local_llm_model,
         "messages": messages,
-        "response_format": {
-            "type": "json_schema",
-            "schema": {
-                "type": "object",
-                "properties": {
-                    key: {"type": "string", "enum": values}
-                    for key, values in allowed.items()
-                },
-                "required": list(allowed),
-                "additionalProperties": False,
-            },
-        },
+        "response_format": {"type": "json_schema", "schema": schema},
         "max_tokens": 56,
         "temperature": 0,
         "cache_prompt": True,
@@ -301,11 +329,7 @@ def _choose(context, allowed, instruction):
         if output is None:
             output = request("/v1/chat/completions", payload=payload, timeout=10)
         choice = json.loads(output["choices"][0]["message"]["content"])
-        if (
-            isinstance(choice, dict)
-            and choice.keys() == allowed.keys()
-            and all(choice[key] in options for key, options in allowed.items())
-        ):
+        if validated(choice) is not None:
             return choice
     except (OSError, HTTPException, ValueError, KeyError, IndexError, TypeError):
         pass

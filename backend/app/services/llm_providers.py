@@ -528,5 +528,10 @@ def metadata(result):
     }
 
 
-def record(operation, result):
-    logger.info("LLM %s %s", operation, json.dumps(metadata(result), ensure_ascii=True))
+def record(operation, result, *, violations=()):
+    event = metadata(result)
+    if violations:
+        event["guardrail_codes"] = sorted(
+            {code.split(":", 1)[0] for code in violations}
+        )
+    logger.info("LLM %s %s", operation, json.dumps(event, ensure_ascii=True))

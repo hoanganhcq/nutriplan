@@ -45,6 +45,7 @@ def test_registry_resolves_only_trusted_targets():
 def test_commands_keep_production_env_and_shell_out(tmp_path, monkeypatch):
     monkeypatch.setenv("DATABASE_URL", "mysql://unsuitable.example/database")
     monkeypatch.setenv("VISION_API_KEY", "never-in-the-child-environment")
+    monkeypatch.setenv("GROQ_API_KEY", "credential-must-remain-in-backend")
     monkeypatch.setenv("LIVE_NUTRIPLAN_UI_URL", "https://unsuitable.example")
     monkeypatch.setenv("TESTING_CONSOLE_TOKEN", TOKEN)
     command, env, report = execution.command_for(
@@ -61,6 +62,17 @@ def test_commands_keep_production_env_and_shell_out(tmp_path, monkeypatch):
     command, _, _ = execution.command_for(registry.NODES["meal_flow_api"], tmp_path)
     assert Path(command[1]).name == "test_isolated_mysql.py"
     assert "tests" in Path(command[3]).parts
+    live, live_env, live_report = execution.command_for(
+        registry.NODES["e2e_live"], tmp_path
+    )
+    assert Path(live[1]).name == "test_isolated_mysql.py"
+    assert live[2:] == ["--browser-e2e", "--junitxml", str(live_report)]
+    assert live_env["DATABASE_URL"].startswith("disabled://")
+    assert not {"LIVE_NUTRIPLAN_UI_URL", "GROQ_API_KEY"} & live_env.keys()
+    linux, linux_env, _ = execution.command_for(registry.NODES["linux_image"], tmp_path)
+    assert Path(linux[1]).name == "test_isolated_linux_image.py"
+    assert linux[2:] == ["--run-id", tmp_path.name]
+    assert linux_env["DATABASE_URL"].startswith("disabled://")
 
 
 def test_junit_reports_only_case_metadata(tmp_path):
@@ -70,7 +82,9 @@ def test_junit_reports_only_case_metadata(tmp_path):
         <testcase name="test_private[person@example.test]" time="0.1">
           <failure>password=not-public test_service.py:88</failure>
         </testcase>
-        <testcase name="test_skipped"><skipped/></testcase>
+        <testcase name="test_skipped">
+          <skipped message="opt-in real model E2E"/>
+        </testcase>
         <testcase name="test_success" time="0.22"/>
     </testsuite>""",
         encoding="utf-8",
@@ -79,6 +93,8 @@ def test_junit_reports_only_case_metadata(tmp_path):
     assert counts == {"passed": 1, "failed": 1, "skipped": 1}
     assert results[0]["name"] == "test_private"
     assert results[0]["locations"] == ["test_service.py:88"]
+    assert results[1]["cause"] == "L2"
+    assert "checkpoint" in results[1]["action"]
     assert "not-public" not in json.dumps(results)
     assert "person@example.test" not in json.dumps(results)
 

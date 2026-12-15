@@ -4,7 +4,7 @@ Cổng được phục vụ trực tiếp bởi FastAPI tại `/internal/testing
 
 ## Bật và đăng nhập
 
-Chạy trên checkout mã nguồn dành cho QA với các phụ thuộc dev của backend. Để chạy nhóm Frontend cần cài dependencies trong `frontend/` và Chromium cho Playwright. Các ca tích hợp cần `mysqld` trên `PATH` để launcher của dự án tự tạo một MySQL mới.
+Chạy trên checkout mã nguồn dành cho QA với các phụ thuộc dev của backend. Trong `frontend/`, chạy `npm ci` và `npx playwright install chromium` để chuẩn bị nhóm trình duyệt. Runner tìm `mysqld` trên `PATH` hoặc trong thư mục cài MySQL Server chuẩn của Windows, rồi tự tạo database tạm cho mỗi lượt tích hợp.
 
 1. Tạo token riêng bằng `python -c "import secrets; print(secrets.token_urlsafe(48))"`.
 2. Đặt `TESTING_CONSOLE_ENABLED=true` và `TESTING_CONSOLE_TOKEN` trong cấu hình backend của môi trường QA. Có thể đổi `TESTING_CONSOLE_DIR` để đặt lịch sử trong một thư mục riêng có quyền ghi.
@@ -18,7 +18,16 @@ Các API cùng tiền tố nhận `Authorization: Bearer <QA_TOKEN>` hoặc HTTP
 
 Chọn ô trong cây để xem lệnh đã đăng ký, chạy từng ô, nhóm, luồng hoặc toàn hệ thống. Phần tiến độ đếm các ô đã xử lý và cho phép hủy lượt đang chạy. Mỗi checkout dùng một lịch sử SQLite riêng, mặc định tại `tests/reports/testing-console/`, với 30 lượt gần nhất. Báo cáo lưu trạng thái, ca kiểm thử, vị trí mã rút gọn và thời gian. Tiến trình con dùng môi trường tối giản, thư mục tạm, giới hạn thời gian và ưu tiên thấp hơn. Console giữ nhật ký vòng đời và kết quả đã trích xuất, loại bỏ stdout/stderr thô.
 
-**Bị chặn** nghĩa là thiếu một điều kiện như `mysqld`, checkpoint, khóa API hoặc runner đã có. **Bỏ qua** nghĩa là bộ test đã báo skip. **Cảnh báo** biểu thị kết quả một phần. Kiểm thử fixture chỉ xác nhận hành vi fixture. Ảnh Docker CI và browser E2E có dịch vụ thật hiện yêu cầu bằng chứng từ môi trường được cô lập riêng.
+**Bị chặn** nghĩa là runner thiếu tiền điều kiện. **Cảnh báo** cho biết lượt kiểm thử có kết quả một phần, chẳng hạn có ca bị bỏ qua. Panel chi tiết hiển thị lý do, bước cần làm và nhóm nguyên nhân. L1 là lỗi trong mã hoặc runner, L2 là thiếu điều kiện có thể bổ sung trong dự án, L3 là giới hạn của môi trường hay tài khoản bên ngoài.
+
+| Ô | Điều kiện và phạm vi |
+| --- | --- |
+| `backend_mysql`, `ai_contract_ci`, `vision_http_providers` | Runner tự bật ca model thật khi tìm thấy checkpoint, ảnh mẫu và thư viện inference. Điều kiện vòng đời Windows dùng PowerShell `RemoteSigned` ở tiến trình kiểm thử. |
+| `e2e_browser` | Dùng Chromium và Vite preview với các fixture trình duyệt. Các ca dùng dịch vụ thật nằm trong ô `e2e_live`. |
+| `e2e_live` | Dựng API, MySQL tạm và Vite preview trên loopback. Cần checkpoint VietFood, Chromium và `GROQ_API_KEY` trong `backend/.env`. Runner nhập danh mục và giao tiếp với Groq bằng dữ liệu tổng hợp. |
+| `linux_image` | Dùng Docker Linux cục bộ để dựng ảnh API và mở MySQL 8.4 trong mạng riêng. Runner kiểm tra schema, staging gate, asset trong ảnh và readiness sau khi dừng database tạm. Nếu máy QA thiếu Docker Linux, dùng job `linux-image` trong CI. |
+
+Với `VISION_PROVIDER=http`, đặt `VISION_HTTP_FALLBACK_LOCAL=true` nếu máy có checkpoint VietFood. Backend dùng model đã nạp tại máy khi dịch vụ Vision HTTP gặp lỗi và ghi `fallback_reason` trong log backend.
 
 **LLM live smoke** trong nhóm **RAG & Guardrails** gửi một lời nhắc tổng hợp đến nhà cung cấp ưu tiên. Cổng ghi nguồn, model và thời gian phản hồi. Khi thiếu khóa API, ô báo **Bị chặn**. Lời gọi sinh nội dung chỉ chạy khi chọn ô hoặc chạy cả nhóm RAG & Guardrails. Lần đầu với Groq có thêm một yêu cầu đọc danh sách model.
 

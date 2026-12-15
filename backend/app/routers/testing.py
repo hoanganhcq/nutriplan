@@ -17,7 +17,7 @@ from starlette.responses import FileResponse, JSONResponse, StreamingResponse
 from app.core.config import settings
 from app.core.exceptions import AppException
 from app.testing import evidence
-from app.testing.execution import blocked_reason
+from app.testing.execution import blocked_diagnostic, blocked_reason
 from app.testing.registry import FLOWS, GATES, GROUPS, NODES, TARGETS, describe
 from app.testing.runner import RunBusy, node_history, overall_status
 
@@ -133,13 +133,18 @@ def registry(request: Request):
     nodes = {}
     for key, node in NODES.items():
         history = node_history(runs, key)
-        reason = blocked_reason(node)
+        blocker = blocked_diagnostic(node)
         latest = (
-            history[0]
-            if history and not (node.manual_only and reason)
-            else {"status": "blocked" if reason else "not_run"}
+            {"status": "blocked"} | blocker
+            if blocker
+            else history[0]
+            if history
+            else {"status": "not_run"}
         )
-        nodes[key] = describe(node) | {"latest": latest, "blocked_reason": reason}
+        nodes[key] = describe(node) | {
+            "latest": latest,
+            "blocked_reason": blocker["reason"] if blocker else None,
+        }
     return {
         "groups": [
             asdict(group)
