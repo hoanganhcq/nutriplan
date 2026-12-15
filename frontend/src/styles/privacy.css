@@ -1,0 +1,6 @@
+.context-consent{padding:16px;border:1px solid var(--color-line);border-radius:12px;background:var(--color-accent-soft);text-align:left}
+.context-consent p{margin:0 0 10px;font-size:.9rem;line-height:1.5}
+.context-consent label,.stack-form .context-consent label,.meal-flow .context-consent label{display:flex;flex-direction:row;align-items:flex-start;gap:10px;font-weight:700;line-height:1.5}
+.context-consent input[type=checkbox]{flex:none;width:20px;height:20px;min-height:20px;margin:2px 0 0;padding:0;accent-color:var(--color-accent)}
+.context-consent small{display:block;margin-top:10px;line-height:1.5}.context-consent a{font-weight:700}
+.privacy-status{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:10px}.privacy-status small{color:var(--color-muted)}

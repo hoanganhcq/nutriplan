@@ -1,0 +1,17 @@
+{
+  "NIN_D_000031": {
+    "name": "Canh khổ qua nhồi thịt",
+    "aliases": "canh mướp đắng nhồi thịt,canh khổ qua",
+    "sourceName": "Viện Dinh dưỡng",
+    "sourceUrl": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_145.webp",
+    "sourceRecord": "VPF-000031",
+    "values": {
+      "energy_kcal": 127,
+      "protein_g": 7.5,
+      "fat_g": 7.7,
+      "carb_g": 7.1,
+      "fiber_g": 1.7,
+      "sodium_mg": 419.6
+    }
+  }
+}
