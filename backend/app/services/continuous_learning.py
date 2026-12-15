@@ -12,6 +12,7 @@ from threading import Lock
 from app.core.config import settings
 from app.core.exceptions import AppException
 from app.services import meal_service, vietfood, vision_feedback
+from app.services.region_learning import dataset_root
 
 ALLOWED_VERDICTS = (
     "correct",
@@ -21,13 +22,6 @@ ALLOWED_VERDICTS = (
     "false_positive",
 )
 _DATASET_LOCK = Lock()
-
-
-def dataset_root() -> Path:
-    configured_path = Path(settings.continuous_learning_dir)
-    if configured_path.is_absolute():
-        return configured_path
-    return vietfood.ROOT / configured_path
 
 
 def _base_class_lookup() -> dict[str, tuple[int, str]]:

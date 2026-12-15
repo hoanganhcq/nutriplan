@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 // UI-only isolated fixture. Real checkpoint and HTTP/provider/proxy integration
 // are covered separately; never claim this fixture is a live cloud E2E.
-async function setup(page, { offline = false, uploadFails = false, onVisionPoll = () => {}, consentGranted = true, visionGate } = {}) {
+async function setup(page, { offline = false, uploadFails = false, onVisionPoll = () => {}, consentGranted = true, visionGate, withPhoto = false } = {}) {
   await page.addInitScript(() => localStorage.setItem('nutriplan-session', JSON.stringify({
     token: 'isolated-ui-session-fixture', householdId: 1, name: 'Test family', account: { accountId: 1 },
   })));
@@ -35,6 +35,7 @@ async function setup(page, { offline = false, uploadFails = false, onVisionPoll 
       return route.fulfill({ status: uploadFails ? 503 : 201, json: uploadFails
         ? { error: { code: 'VISION_UNAVAILABLE' } }
         : { data: { mealId: 42, memberIds: [2], items: [], status: 'draft', totals: {},
+          ...(withPhoto ? { imageDigests: ['fixture-digest'], revision: 1 } : {}),
           recognition: [{ name: 'Test model label', confidence: .9, grams: 120, dishes: [{ dishId: 4, name: 'Test food' }] }] } } });
     } else return route.fulfill({ status: 500, json: { error: { message: `Unexpected fixture ${path}` } } });
     return route.fulfill({ json: body });
@@ -73,6 +74,42 @@ test('multipart recognition is presented as suggestions, not confirmed foods', a
   await page.clock.runFor(2000);
   await expect(toast).toHaveCount(0);
   expect(analyzed).toHaveLength(1);
+});
+
+test('saving a drawn region attaches the photo without showing learning controls', async ({ page }) => {
+  await setup(page, { withPhoto: true });
+  await page.route('**/api/meals/42/portion-estimate', (route) => route.fulfill({ json: { data: { grams: 125 } } }));
+  await page.route('**/api/meals/42/items/region', async (route) => {
+    const request = route.request();
+    const form = await new Response(request.postDataBuffer(), {
+      headers: { 'content-type': request.headers()['content-type'] },
+    }).formData();
+    expect(form.get('image').name).toBe('meal.png');
+    const label = JSON.parse(form.get('item'));
+    expect(label).toMatchObject({ dishId: 4, grams: 125, confirmWeight: true, expectedRevision: 1 });
+    expect(label.region.imageIndex).toBe(0);
+    expect(label.region.bbox[2]).toBeGreaterThan(label.region.bbox[0]);
+    return route.fulfill({ status: 201, json: { data: {
+      mealId: 42, memberIds: [2], status: 'draft', totals: {},
+      imageDigests: ['fixture-digest'], revision: 2, recognition: [], items: [],
+    } } });
+  });
+  await page.getByLabel('Chọn ảnh bữa ăn', { exact: true }).setInputFiles({
+    name: 'meal.png', mimeType: 'image/png',
+    buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jS5sAAAAASUVORK5CYII=', 'base64'),
+  });
+  await page.getByRole('button', { name: 'Nhận diện món ăn' }).click();
+  await page.getByRole('button', { name: 'Khoanh món chưa nhận diện' }).click();
+  const photo = page.getByRole('group', { name: 'Vùng ảnh để chọn món' });
+  await photo.press('Enter');
+  await photo.press('Shift+ArrowRight');
+  await photo.press('Shift+ArrowDown');
+  await photo.press('Enter');
+  const region = page.getByRole('article').filter({ hasText: 'Món trong vùng đã chọn' });
+  await expect(region.getByLabel('Khối lượng (g)')).toHaveValue('125');
+  await expect(page.getByText('Đánh giá kết quả nhận diện món ăn', { exact: true })).toHaveCount(0);
+  await region.getByRole('button', { name: 'Lưu món trong vùng' }).click();
+  await expect(page.getByText('Đã thêm món vào bữa ăn.', { exact: true })).toBeVisible();
 });
 
 test('PC offline during upload enables manual fallback with clear error', async ({ page }) => {

@@ -53,102 +53,6 @@ const SUPPORTED_RECOGNITION_DISHES = [
   'Súp cua',
 ];
 
-const verdictOptions = [
-  { value: 'correct', label: 'Đúng món và khẩu phần hợp lý' },
-  { value: 'wrong_dish', label: 'Nhầm tên món (đã chọn lại món đúng)' },
-  { value: 'wrong_portion', label: 'Khối lượng gram lệch nhiều' },
-  { value: 'missed_dish', label: 'Bỏ sót món trên mâm (đã khoanh/thêm)' },
-  { value: 'false_positive', label: 'Nhận nhầm vật không phải món ăn' },
-];
-
-function VisionFeedbackPanel({ meal, photoFile }) {
-  const [verdict, setVerdict] = useState('correct');
-  const [rating, setRating] = useState('5');
-  const [comment, setComment] = useState('');
-  const [status, setStatus] = useState({ busy: false, error: '', saved: null });
-
-  async function submitFeedback(event) {
-    event.preventDefault();
-    setStatus({ busy: true, error: '', saved: null });
-    try {
-      let response;
-      if (photoFile) {
-        const form = new FormData();
-        form.set('image', photoFile);
-        form.set('verdict', verdict);
-        form.set('rating', String(Number(rating)));
-        if (comment.trim()) form.set('comment', comment.trim());
-        form.set('imageIndex', '0');
-        try {
-          response = await request(`/meals/${meal.mealId}/vision-feedback/image`, {
-            method: 'POST', body: form,
-          });
-        } catch {
-          response = null;
-        }
-      }
-      if (!response) {
-        response = await request(`/meals/${meal.mealId}/vision-feedback`, {
-          method: 'POST',
-          body: {
-            verdict,
-            rating: Number(rating),
-            ...(comment.trim() ? { comment: comment.trim() } : {}),
-          },
-        });
-      }
-      setComment('');
-      setStatus({ busy: false, error: '', saved: response.data });
-    } catch (err) {
-      setStatus({
-        busy: false,
-        error: err.message || 'Không thể lưu đánh giá lúc này.',
-        saved: null,
-      });
-    }
-  }
-
-  return <details className="meal-medical meal-feedback">
-    <summary>Đánh giá kết quả nhận diện món ăn</summary>
-    <p className="helper">
-      Góp ý của bạn giúp hệ thống nhận diện món ăn và ước lượng khẩu phần chính xác hơn cho các lần sau.
-    </p>
-    <form className="stack-form feedback-form" onSubmit={submitFeedback}>
-      <label>Kết quả nhận diện thực tế
-        <select value={verdict} onChange={(e) => setVerdict(e.target.value)} disabled={status.busy}>
-          {verdictOptions.map((opt) => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
-        </select>
-      </label>
-      <label>Mức độ hài lòng (1–5 sao)
-        <select value={rating} onChange={(e) => setRating(e.target.value)} disabled={status.busy}>
-          <option value="5">5 sao — Rất chính xác</option>
-          <option value="4">4 sao — Khá chính xác, chỉ chỉnh nhẹ</option>
-          <option value="3">3 sao — Tạm ổn, cần chỉnh lại món/gram</option>
-          <option value="2">2 sao — Sai lệch nhiều</option>
-          <option value="1">1 sao — Nhận diện sai hoàn toàn</option>
-        </select>
-      </label>
-      <label>Ghi chú thêm (tùy chọn)
-        <input
-          type="text"
-          maxLength={500}
-          placeholder="VD: Bát phở gà khoảng 420 g nhưng hệ thống gợi ý phở bò..."
-          value={comment}
-          onChange={(e) => setComment(e.target.value)}
-          disabled={status.busy}
-        />
-      </label>
-      <button type="submit" disabled={status.busy}>
-        {status.busy ? 'Đang gửi…' : 'Gửi đánh giá'}
-      </button>
-    </form>
-    {status.error && <p className="meal-error" role="alert">{status.error}</p>}
-    {status.saved && <p className="helper feedback-saved" role="status">
-      Cảm ơn bạn! Đánh giá của bạn đã được ghi nhận để cải thiện độ chính xác.
-    </p>}
-  </details>;
-}
-
 function VisionStatus({ vision, onManualEntry }) {
   const state = !vision ? 'checking' : vision.status === 'available' ? 'ready' : 'unavailable';
   const content = {
@@ -293,7 +197,7 @@ function RegionDishForm({ mealId, region, file, onAdd, onCancel }) {
     <p className="helper" role="status">{estimate.error || (estimate.pending ? 'Đang thử ước lượng. Bạn có thể nhập gram của mình.'
       : estimate.grams == null ? 'Chưa ước lượng được khối lượng. Hãy chọn món và nhập khối lượng bạn ước lượng.'
       : 'Hệ thống gợi ý khoảng ' + number.format(estimate.grams) + ' g. Kiểm tra và chỉnh trước khi xác nhận.')}</p>
-    {!estimate.error && <DishLookup label="Tìm món trong vùng" grams={estimate.grams} button="Lưu món trong vùng" onSubmit={onAdd} />}
+    {!estimate.error && <DishLookup label="Tìm món trong vùng" grams={estimate.grams} button="Lưu món trong vùng" onSubmit={(item) => onAdd(item, file)} />}
     <button type="button" onClick={onCancel}>Bỏ vùng đã chọn</button>
   </article>;
 }
@@ -563,16 +467,25 @@ export default function CapturePage() {
     }
   }
 
-  function addDish(item, suggestionId, region) {
+  function addDish(item, suggestionId, photo) {
     action.run(async () => {
-      const result = meal
-        ? await request(`/meals/${meal.mealId}/items`, { method: 'POST', body: {
-          ...item, confirmWeight: true, suggestionId, region,
-          expectedRevision: region ? meal.revision : undefined,
-        } })
-        : await request('/meals', { method: 'POST', body: {
+      let result;
+      if (photo) {
+        const body = new FormData();
+        body.set('image', photo);
+        body.set('item', JSON.stringify({
+          ...item, confirmWeight: true, region: selectedRegion, expectedRevision: meal.revision,
+        }));
+        result = await request(`/meals/${meal.mealId}/items/region`, { method: 'POST', body });
+      } else if (meal) {
+        result = await request(`/meals/${meal.mealId}/items`, { method: 'POST', body: {
+          ...item, confirmWeight: true, suggestionId,
+        } });
+      } else {
+        result = await request('/meals', { method: 'POST', body: {
           householdId: session.householdId, mealType, memberIds: [Number(memberId)], items: [item],
         } });
+      }
       updateMeal(result.data);
     }, 'Đã thêm món vào bữa ăn.');
   }
@@ -693,7 +606,7 @@ export default function CapturePage() {
         imageIndex={mealPhoto.imageIndex} regions={regions} selectedRegion={selectedRegion} disabled={action.busy}
         reviewRef={reviewPhoto ? reviewHeading : undefined} onChooseRegion={!confirmed && canRestorePhoto ? setSelectedRegion : undefined}>
         {selectedRegion && <RegionDishForm key={selectedRegion.bbox.join(',')} mealId={meal.mealId}
-          region={selectedRegion} file={mealPhoto.file} onAdd={(item) => addDish(item, undefined, selectedRegion)}
+          region={selectedRegion} file={mealPhoto.file} onAdd={(item, photo) => addDish(item, undefined, photo)}
           onCancel={() => setSelectedRegion(null)} />}
       </PhotoPreview> : canRestorePhoto && !mealPhoto ? <section className="panel meal-panel photo-restore" aria-label="Mở lại ảnh bữa ăn">
         <label>Chọn lại ảnh gốc<input type="file" accept="image/jpeg,image/png,image/webp" onChange={restorePhoto} /></label>
@@ -779,7 +692,6 @@ export default function CapturePage() {
             {explanation.disclaimer && <p className="helper">{explanation.disclaimer}</p>}
           </div>}
         </section>}
-        {Boolean(meal.imageDigests?.length) && <VisionFeedbackPanel meal={meal} photoFile={mealPhoto?.file ?? null} />}
         {!confirmed && <>
           <button type="button" onClick={confirm} disabled={!canRecord}>Ghi nhận bữa ăn vào nhật ký</button>
           {!canRecord && <p className="helper">Để lưu bữa đã ăn, hãy thêm món và xác nhận gram.</p>}

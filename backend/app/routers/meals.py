@@ -215,6 +215,33 @@ def post_item(
     return {"data": meal_service.add_item(db, session["session_id"], meal_id, payload)}
 
 
+@router.post("/{meal_id}/items/region", status_code=201, response_model=MealResponse)
+async def post_region_item(
+    meal_id: int,
+    item: str = Form(..., max_length=4096),
+    image: UploadFile = File(...),
+    session=Depends(get_current_session),
+    db=Depends(get_db),
+):
+    try:
+        payload = MealItemAdd.model_validate_json(item)
+    except ValueError as exc:
+        raise AppException("VALIDATION_ERROR", "Invalid region item data", 422) from exc
+    if payload.region is None:
+        raise AppException("INVALID_BBOX", "Choose a valid image region", 422)
+    ((_, content),) = await meal_service.validate_images([image])
+    return {
+        "data": await run_in_threadpool(
+            meal_service.add_item,
+            db,
+            session["session_id"],
+            meal_id,
+            payload,
+            region_image=content,
+        )
+    }
+
+
 @router.post("/{meal_id}/recognition/dismiss", response_model=MealResponse)
 def dismiss_recognition(
     meal_id: int,

@@ -1,20 +1,28 @@
 """Private image/annotation queue and its local visual review gate."""
 
-import base64
 import json
 import math
 import sqlite3
 from contextlib import closing, contextmanager
 from hashlib import sha256
-from http.client import HTTPConnection, HTTPException
+from http.client import HTTPException
 from io import BytesIO
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageOps
+from PIL import Image, ImageDraw
+
+from ai.src.vision.visual_reviewer import (
+    VISION_MODEL,
+    image_bytes,
+    image_part,
+    normalized_image,
+    require_vision,
+    review,
+)
+from ai.src.vision.visual_reviewer import request as _request
 
 ROOT = Path(__file__).resolve().parents[2]
 MODEL_PACKAGE = ROOT / "ai/models/vietfood"
-VISION_MODEL = "nutriplan-yolo-review"
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
 REVIEW_FLAGS = ("food_only", "all_boxes_correct", "all_food_annotated")
 
@@ -111,38 +119,10 @@ def parse_labels(text, classes, *, allow_empty=False):
     return boxes
 
 
-def normalized_image(path):
-    try:
-        with Image.open(path) as opened:
-            if opened.format not in {"JPEG", "PNG", "WEBP"}:
-                raise ValueError("Expected JPEG, PNG or WebP")
-            if (
-                opened.width * opened.height > 40_000_000
-                or getattr(opened, "n_frames", 1) != 1
-            ):
-                raise ValueError(
-                    "Expected one still image with at most 40 million pixels"
-                )
-            oriented = ImageOps.exif_transpose(opened).convert("RGBA")
-            background = Image.new("RGBA", oriented.size, "white")
-            image = Image.alpha_composite(background, oriented).convert("RGB")
-    except Image.DecompressionBombError as exc:
-        raise ValueError("Image exceeds the pixel limit") from exc
-    image.thumbnail((1280, 1280))
-    return image
-
-
 def image_hash(image):
     digest = sha256(f"{image.width}x{image.height}:RGB:".encode())
     digest.update(image.tobytes())
     return digest.hexdigest()
-
-
-def image_bytes(image):
-    output = BytesIO()
-    # Re-encode the pixels so source EXIF, GPS and filenames stay out of the queue.
-    image.save(output, format="JPEG", quality=92)
-    return output.getvalue()
 
 
 def submit(root, photo, labels):
@@ -182,38 +162,8 @@ def submit(root, photo, labels):
         }
 
 
-def _request(path, payload=None):
-    # Dedicated local VLM. The explanation service uses a separate port.
-    with closing(HTTPConnection("127.0.0.1", 8082, timeout=60)) as connection:
-        body = (
-            json.dumps(payload, ensure_ascii=False).encode()
-            if payload is not None
-            else None
-        )
-        connection.request(
-            "POST" if payload is not None else "GET",
-            path,
-            body,
-            {"Content-Type": "application/json"},
-        )
-        response = connection.getresponse()
-        if response.status != 200:
-            raise HTTPException(f"Visual reviewer returned HTTP {response.status}")
-        return json.loads(response.read(1024 * 1024))
-
-
-def _image_part(jpeg):
-    url = "data:image/jpeg;base64," + base64.b64encode(jpeg).decode("ascii")
-    return {"type": "image_url", "image_url": {"url": url}}
-
-
 def visual_review(jpeg, labels, names):
-    capabilities = _request("/props")
-    modalities = (
-        capabilities.get("modalities") if isinstance(capabilities, dict) else None
-    )
-    if not isinstance(modalities, dict) or modalities.get("vision") is not True:
-        raise ValueError("The reviewer must support image input")
+    require_vision(_request)
     with Image.open(BytesIO(jpeg)) as original:
         overlay = original.convert("RGB")
     draw = ImageDraw.Draw(overlay)
@@ -237,9 +187,8 @@ def visual_review(jpeg, labels, names):
         annotations.append(
             {"box": index, "class_id": class_id, "name": names[class_id]}
         )
-    payload = {
-        "model": VISION_MODEL,
-        "messages": [
+    return review(
+        [
             {
                 "role": "system",
                 "content": (
@@ -260,33 +209,14 @@ def visual_review(jpeg, labels, names):
                         "type": "text",
                         "text": json.dumps(annotations, ensure_ascii=False),
                     },
-                    _image_part(jpeg),
-                    _image_part(image_bytes(overlay)),
+                    image_part(jpeg),
+                    image_part(image_bytes(overlay)),
                 ],
             },
         ],
-        "response_format": {
-            "type": "json_schema",
-            "schema": {
-                "type": "object",
-                "properties": {key: {"type": "boolean"} for key in REVIEW_FLAGS},
-                "required": list(REVIEW_FLAGS),
-                "additionalProperties": False,
-            },
-        },
-        "max_tokens": 96,
-        "temperature": 0,
-        "cache_prompt": False,
-    }
-    response = _request("/v1/chat/completions", payload)
-    decision = json.loads(response["choices"][0]["message"]["content"])
-    if (
-        not isinstance(decision, dict)
-        or set(decision) != set(REVIEW_FLAGS)
-        or any(type(value) is not bool for value in decision.values())
-    ):
-        raise ValueError("Visual review did not return a valid decision")
-    return ",".join(key for key in REVIEW_FLAGS if not decision[key])
+        REVIEW_FLAGS,
+        send=_request,
+    )
 
 
 def review_next(root, gold_hash=None):

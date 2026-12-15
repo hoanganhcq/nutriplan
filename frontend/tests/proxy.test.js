@@ -43,6 +43,24 @@ test('portion region accepts multipart only and preserves its boundary', async (
   assert.equal(invalid.status, 415);
 });
 
+test('drawn labels use the authenticated multipart route', async () => {
+  const path = '/meals/42/items/region';
+  const form = new FormData();
+  form.set('image', new Blob(['fixture'], { type: 'image/png' }), 'meal.png');
+  form.set('item', JSON.stringify({ dishId: 5, region: { imageIndex: 1, bbox: [0, 0, 1, 1] } }));
+  const request = req(path, { method: 'POST', body: form, headers: { authorization: 'Bearer session-token' } });
+  assert.equal((await proxyRequest(request.clone(), { env, fetchImpl: failFetch })).status, 404);
+  const response = await proxyRequest(request, { env: uploadEnv, fetchImpl: async (url, options) => {
+    assert.equal(url, env.BACKEND_API_ORIGIN + path);
+    assert.equal(options.headers.get('authorization'), 'Bearer session-token');
+    const upstream = await new Request(url, options).formData();
+    assert.equal(await upstream.get('image').text(), 'fixture');
+    assert.equal(upstream.get('item'), form.get('item'));
+    return Response.json({ data: { mealId: 42 } }, { status: 201 });
+  } });
+  assert.equal(response.status, 201);
+});
+
 for (const [endpoint, status, payload] of [
   ['register', 201, { data: { account: { accountId: 7 }, householdId: 8 } }],
   ['login', 200, { data: { account: { accountId: 7 }, householdId: 8 } }],

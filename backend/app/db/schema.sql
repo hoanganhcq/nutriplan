@@ -329,3 +329,18 @@ CREATE TABLE IF NOT EXISTS VISION_TRAINING_SAMPLE (
     FOREIGN KEY (meal_id) REFERENCES MEAL(meal_id) ON DELETE CASCADE,
     FOREIGN KEY (session_id) REFERENCES SESSION(session_id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS CONTINUOUS_LEARNING_LABEL (
+    sample_id CHAR(64) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,
+    annotation_json JSON NOT NULL,
+    review_image MEDIUMBLOB NULL,
+    review_status ENUM('pending', 'approved', 'rejected') NOT NULL DEFAULT 'pending',
+    review_after DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    reviewed_at DATETIME NULL,
+    review_model VARCHAR(80) NULL,
+    review_reason VARCHAR(100) NULL,
+    created_at DATETIME NOT NULL,
+    needs_export BOOLEAN NOT NULL DEFAULT TRUE,
+    INDEX idx_learning_export (needs_export),
+    INDEX idx_learning_review (review_status, needs_export, review_after)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
