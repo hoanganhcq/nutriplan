@@ -1,0 +1,794 @@
+/* ==========================================================================
+   Màn hình Nhận diện & Sửa kết quả món ăn (/nhan-dien)
+   Đồng nhất bảng màu Kem Đào - Nâu Chocolate - Cam Cháy với các trang trước
+   ========================================================================== */
+
+.review-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+}
+
+/* ---------- Dải tiêu đề tràn ngang thẳng hàng tuyệt đối với nội dung ---------- */
+.review-banner {
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-top: calc((var(--space-xxl) + 72px) * -1);
+  padding: 120px 0 42px;
+  background: linear-gradient(145deg, #fff6ea 0%, #fdebd5 100%);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.review-banner__inner {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding-inline: var(--space-xl);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.review-banner__title {
+  font-family: 'Be Vietnam Pro', var(--font-sans);
+  font-size: clamp(2rem, 3.2vw, 2.65rem);
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -0.03em;
+  color: var(--color-ink);
+}
+
+.review-banner__subtitle {
+  font-family: 'Be Vietnam Pro', var(--font-sans);
+  font-size: var(--fs-md);
+  font-weight: 500;
+  line-height: 1.6;
+  color: var(--color-muted);
+  max-width: 62ch;
+}
+
+/* ---------- Bố cục 2 cột (Danh sách món bên trái + Ảnh đối chiếu bên phải) ---------- */
+.review-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(300px, 0.85fr);
+  gap: var(--space-xl);
+  align-items: start;
+}
+
+.review-main-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+  min-width: 0;
+}
+
+.review-card {
+  padding: var(--space-xl);
+  border-radius: var(--radius-lg);
+  background: #ffffff;
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-airbnb);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.review-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-base);
+  flex-wrap: wrap;
+}
+
+.review-card__title {
+  font-family: 'Be Vietnam Pro', var(--font-sans);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  color: var(--color-ink);
+  line-height: 1.3;
+}
+
+.review-card__desc {
+  margin-top: 4px;
+  font-size: var(--fs-base);
+  color: var(--color-muted);
+  line-height: 1.55;
+}
+
+/* ---------- Danh sách món đã nhận diện ---------- */
+.review-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.review-item {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg);
+  padding: 18px 20px;
+  transition:
+    border-color var(--transition-fast),
+    background-color var(--transition-fast);
+}
+
+.review-item:hover {
+  border-color: var(--color-border-warm);
+}
+
+.review-item--editing {
+  background: var(--color-bg-alt);
+  border-color: var(--color-accent);
+}
+
+.review-item__content {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.review-item__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-base);
+  flex-wrap: wrap;
+}
+
+.review-item__info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 280px;
+}
+
+.review-item__title-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.review-item__name {
+  font-family: 'Be Vietnam Pro', var(--font-sans);
+  font-size: var(--fs-md);
+  font-weight: 700;
+  color: var(--color-ink);
+  line-height: 1.3;
+}
+
+.review-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 11px;
+  border-radius: var(--radius-full);
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.review-pill--clear {
+  background: var(--color-bg-alt);
+  color: var(--color-muted);
+  border: 1px solid var(--color-border);
+}
+
+.review-pill--check {
+  background: var(--status-warn-bg);
+  color: var(--status-warn);
+  border: 1px solid var(--status-warn-border);
+}
+
+.review-pill--edited {
+  background: var(--color-peach-soft);
+  color: var(--color-accent-hover);
+  border: 1px solid var(--color-border-warm);
+}
+
+.review-item__meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.98rem;
+  color: var(--color-muted);
+  line-height: 1.45;
+}
+
+.review-meta-sep {
+  color: var(--color-border-warm);
+}
+
+.review-item__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.review-btn-sm {
+  min-height: 44px;
+  padding: 8px 16px;
+  font-size: 0.98rem;
+}
+
+.review-btn-delete {
+  border-color: var(--status-bad-border);
+  color: var(--status-bad);
+}
+
+.review-btn-delete:hover:not(:disabled) {
+  background: var(--status-bad-bg);
+  border-color: var(--status-bad);
+}
+
+/* ---------- Bộ điều chỉnh khẩu phần trực tiếp trên từng món ---------- */
+.portion-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+  padding-top: 12px;
+  border-top: 1px dashed var(--color-border);
+}
+
+.portion-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+  border-radius: var(--radius-full);
+  background: #ffffff;
+  border: 1px solid var(--color-border);
+}
+
+.portion-stepper__btn {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-alt);
+  color: var(--color-ink);
+  font-family: 'Be Vietnam Pro', var(--font-sans);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.portion-stepper__btn:hover:not(:disabled) {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.portion-stepper__btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.portion-stepper__val {
+  padding: 0 10px;
+  font-family: 'Be Vietnam Pro', var(--font-sans);
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.portion-presets {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.portion-preset {
+  min-height: 36px;
+  padding: 5px 12px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border);
+  background: #ffffff;
+  color: var(--color-muted);
+  font-family: 'Be Vietnam Pro', var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.portion-preset:hover {
+  border-color: var(--color-border-warm);
+  color: var(--color-ink);
+  background: var(--color-bg-alt);
+}
+
+.portion-preset--on {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.portion-preset--on:hover {
+  background: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
+  color: var(--color-on-accent);
+}
+
+/* ---------- Bảng dinh dưỡng có đơn vị ---------- */
+.nutrition-card {
+  gap: var(--space-lg);
+}
+
+.nutrition-card__head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nutrition-highlights {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+
+.nutrition-tile {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--color-bg-alt);
+  border: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nutrition-tile__label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.nutrition-tile__value {
+  font-family: 'Be Vietnam Pro', var(--font-sans);
+  font-size: 1.38rem;
+  font-weight: 800;
+  color: var(--color-ink);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.nutrition-tile__unit {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+.nutrition-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: #ffffff;
+}
+
+.nutrition-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.96rem;
+  font-variant-numeric: tabular-nums;
+  min-width: 680px;
+}
+
+.nutrition-table th,
+.nutrition-table td {
+  padding: 14px 16px;
+  text-align: left;
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: middle;
+}
+
+.nutrition-table th:first-child,
+.nutrition-table td:first-child {
+  min-width: 240px;
+}
+
+.nutrition-table th.num,
+.nutrition-table td.num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.nutrition-table thead th {
+  background: var(--color-bg-alt);
+  font-family: 'Be Vietnam Pro', var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--color-ink);
+  line-height: 1.35;
+}
+
+.nutrition-table tbody tr:hover {
+  background: rgba(255, 244, 230, 0.52);
+}
+
+.nutrition-table__dish {
+  font-weight: 700;
+  color: var(--color-ink);
+  line-height: 1.35;
+}
+
+.nutrition-table__portion {
+  font-size: 0.86rem;
+  color: var(--color-muted);
+  margin-top: 2px;
+}
+
+.nutrition-table tfoot th,
+.nutrition-table tfoot td {
+  background: var(--color-peach-soft);
+  border-bottom: 0;
+  border-top: 1.5px solid var(--color-border-warm);
+  font-family: 'Be Vietnam Pro', var(--font-sans);
+  font-weight: 800;
+  color: var(--color-ink);
+}
+
+.nutrition-footnote {
+  font-size: 0.94rem;
+  color: var(--color-muted);
+  line-height: 1.55;
+}
+
+/* ---------- Khung sửa món / thêm món trực tiếp ---------- */
+.review-editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+}
+
+.review-editor--add {
+  padding: var(--space-lg);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-alt);
+  border: 1px solid var(--color-border-warm);
+}
+
+.review-editor__title {
+  font-family: 'Be Vietnam Pro', var(--font-sans);
+  font-size: var(--fs-md);
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+.review-editor__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-base);
+}
+
+.review-suggestions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.review-suggestions__label {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.review-suggestions__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.review-suggestion-chip {
+  min-height: 40px;
+  padding: 6px 14px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border);
+  background: #ffffff;
+  color: var(--color-ink);
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.review-suggestion-chip:hover {
+  background: var(--color-peach-soft);
+  border-color: var(--color-accent);
+}
+
+.review-editor__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* ---------- Thanh hành động cuối thẻ & Kết quả sau khi xác nhận ---------- */
+.review-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding-top: var(--space-base);
+  border-top: 1px solid var(--color-border);
+  flex-wrap: wrap;
+}
+
+.review-confirm-btn {
+  padding-inline: 28px;
+  box-shadow: 0 10px 24px rgba(200, 80, 21, 0.24);
+}
+
+.review-confirm-btn:hover:not(:disabled) {
+  box-shadow: 0 14px 28px rgba(166, 63, 14, 0.3);
+  transform: translateY(-1px);
+}
+
+.review-summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+  padding-top: var(--space-base);
+  border-top: 1px solid var(--color-border);
+}
+
+.review-assessment-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.review-assessment-item {
+  padding: var(--space-base) var(--space-lg);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-alt);
+  border: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.review-assessment-item__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+}
+
+.review-assessment-item__name {
+  font-family: 'Be Vietnam Pro', var(--font-sans);
+  font-size: var(--fs-md);
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+.review-assessment-item__sub {
+  font-size: 0.96rem;
+  color: var(--color-muted);
+}
+
+.review-assessment-item__advice {
+  font-size: var(--fs-base);
+  color: var(--color-body);
+  line-height: 1.55;
+}
+
+/* ---------- Cột bên phải: Ảnh bữa ăn đối chiếu & Tóm tắt ---------- */
+.review-aside {
+  position: sticky;
+  top: 102px;
+}
+
+.review-aside__card {
+  background: #ffffff;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-lg);
+  box-shadow: var(--shadow-airbnb);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.review-aside__block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.review-aside__block + .review-aside__block {
+  padding-top: var(--space-base);
+  border-top: 1px solid var(--color-border);
+}
+
+.review-aside__block--soft {
+  padding: 14px 16px;
+  border-top: none;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-alt);
+  border: 1px solid var(--color-border);
+}
+
+.review-aside__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.review-aside__kicker {
+  font-family: 'Be Vietnam Pro', var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--color-accent);
+}
+
+.review-aside__period {
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  background: var(--color-bg-alt);
+  border: 1px solid var(--color-border);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.review-aside__photo-wrap {
+  margin: 0;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-alt);
+  aspect-ratio: 16 / 10;
+}
+
+.review-aside__photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.review-aside__filename {
+  font-size: 0.94rem;
+  color: var(--color-muted);
+  word-break: break-word;
+}
+
+.review-aside__note {
+  font-size: 0.95rem;
+  color: var(--color-body);
+  line-height: 1.5;
+}
+
+.review-aside__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  font-family: 'Be Vietnam Pro', var(--font-sans);
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  width: fit-content;
+}
+
+.review-aside__link:hover {
+  color: var(--color-accent-hover);
+}
+
+.review-aside__title {
+  font-family: 'Be Vietnam Pro', var(--font-sans);
+  font-size: var(--fs-md);
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+.review-stats {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.review-stats__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.98rem;
+}
+
+.review-stats__row dt {
+  color: var(--color-muted);
+}
+
+.review-stats__row dd {
+  margin: 0;
+  font-weight: 700;
+  color: var(--color-ink);
+  text-align: right;
+}
+
+.review-aside__disclaimer {
+  font-size: 0.94rem;
+  color: var(--color-muted);
+  line-height: 1.55;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1120px) {
+  .review-banner {
+    margin-top: calc((var(--space-xl) + 120px) * -1);
+    padding: 150px 0 36px;
+  }
+
+  .review-banner__inner {
+    padding-inline: var(--space-lg);
+  }
+}
+
+@media (max-width: 980px) {
+  .review-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .review-aside {
+    position: static;
+    order: -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .review-card {
+    padding: var(--space-lg);
+  }
+
+  .nutrition-highlights {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .review-editor__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .review-card__footer {
+    justify-content: stretch;
+  }
+
+  .review-card__footer .btn {
+    flex: 1;
+  }
+}
