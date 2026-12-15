@@ -1949,20 +1949,20 @@ def _pdf_export(plan_or_lines, font_scale, include_nutrition=True):
         if page_index == 0:
             commands.extend([
                 "q 0.16 0.25 0.20 rg 36 774 523 34 re f Q",
-                f"BT /F1 {font_size + 4} Tf 1 0 0 1 48 787 Tm "
+                f"BT /F1 {font_size + 4} Tf 65 Tz 1 0 0 1 48 787 Tm "
                 f"<{_pdf_text_hex(title)}> Tj ET",
             ])
             y = 752
             for line in metadata[1:]:
                 commands.append(
-                    f"BT /F1 {font_size - 1} Tf 1 0 0 1 36 {y} Tm "
+                    f"BT /F1 {font_size - 1} Tf 65 Tz 1 0 0 1 36 {y} Tm "
                     f"<{_pdf_text_hex(line)}> Tj ET"
                 )
                 y -= line_height
             y -= 8
         else:
             commands.append(
-                f"BT /F1 {font_size + 2} Tf 1 0 0 1 36 800 Tm "
+                f"BT /F1 {font_size + 2} Tf 65 Tz 1 0 0 1 36 800 Tm "
                 f"<{_pdf_text_hex(title)}> Tj ET"
             )
             y = 770
@@ -1982,7 +1982,8 @@ def _pdf_export(plan_or_lines, font_scale, include_nutrition=True):
             for index, header in enumerate(headers):
                 x = table_x + sum(column_widths[:index]) + 5
                 commands.append(
-                    f"BT /F1 {font_size - 1} Tf 1 0 0 1 {x:g} {y - font_size - 3:g} Tm "
+                    f"BT /F1 {font_size - 1} Tf 65 Tz 1 0 0 1 "
+                    f"{x:g} {y - font_size - 3:g} Tm "
                     f"<{_pdf_text_hex(header)}> Tj ET"
                 )
             y -= header_height
@@ -1999,14 +2000,14 @@ def _pdf_export(plan_or_lines, font_scale, include_nutrition=True):
                     cell_x = table_x + sum(column_widths[:index]) + 5
                     for line_index, cell_line in enumerate(cell_lines):
                         commands.append(
-                            f"BT /F1 {font_size - 1} Tf 1 0 0 1 {cell_x:g} "
+                            f"BT /F1 {font_size - 1} Tf 65 Tz 1 0 0 1 {cell_x:g} "
                             f"{y - font_size - 3 - line_index * line_height:g} Tm "
                             f"<{_pdf_text_hex(cell_line)}> Tj ET"
                         )
                 y -= row_height
             commands.append(f"{table_x:g} {y:g} m {table_x + table_width:g} {y:g} l S")
         commands.append(
-            f"BT /F1 {font_size - 1} Tf 1 0 0 1 36 42 Tm "
+            f"BT /F1 {font_size - 1} Tf 65 Tz 1 0 0 1 36 42 Tm "
             f"<{_pdf_text_hex('Thông tin hỗ trợ, không thay thế tư vấn của bác sĩ.')}> "
             "Tj ET"
         )

@@ -120,6 +120,23 @@ export default function MenuPage() {
     });
     setEditing(null);
   }
+  function checkDraft() {
+    const passed = plan?.validation?.hardConstraintsPassed;
+    action.setNotice(passed === false
+      ? 'Thực đơn vẫn có cảnh báo theo hồ sơ.'
+      : 'Đã đối chiếu bộ quy tắc hiện có.');
+  }
+  async function regenerateDraft() {
+    const result = await action.run(
+      () => service.draftMenu(memberId, date, energyGoal),
+      'Đã tạo lại các món chưa khóa.',
+    );
+    if (result) {
+      setDraftHistory((history) => [...history, plan]);
+      setPlan(result);
+      setEditing(null);
+    }
+  }
   async function check() {
     const result = await action.run(() => service.validateMenu(plan.planId));
     if (result) {
@@ -182,6 +199,8 @@ export default function MenuPage() {
           <button className="text-button text-button--danger" disabled={action.busy} onClick={remove}>Xóa thực đơn</button>
         </div>}
         {isDraft && <div className="card-actions">
+          <button className="text-button" disabled={action.busy} onClick={checkDraft}>Kiểm tra quy tắc</button>
+          <button className="text-button" disabled={action.busy} onClick={regenerateDraft}>Tạo lại món chưa khóa</button>
           <button className="text-button" disabled={action.busy || draftHistory.length === 0} onClick={undoDraft}>Hoàn tác</button>
           <button className="text-button" disabled={action.busy} onClick={() => download('pdf')}>Tải PDF</button>
         </div>}
