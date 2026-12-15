@@ -39,6 +39,7 @@ class Settings(BaseSettings):
     llm_fallback_local: bool = True
     explain_always_call_llm: bool = True
     explain_fallback_template: bool = True
+    continuous_learning_enabled: bool = False
     continuous_learning_dir: str = "data/continuous_learning/vision_dataset"
     local_medical_llm_api_key: SecretStr | None = None
     local_llm_host: str = "127.0.0.1"

@@ -85,7 +85,7 @@ test(`nutrition summary from ${fromPhoto ? 'photo' : 'draft'} supports explanati
       body = { data: meal() };
     }
     else if (path === '/api/meals/42/explain' && request.method() === 'POST') {
-      expect(request.postDataJSON()).toEqual({ memberId: 2, mealRevision: revision, maxWords: 120 });
+      expect(request.postDataJSON()).toEqual({ memberId: 2, mealRevision: revision, maxWords: 160 });
       explanations += 1;
       const generatedBy = fromPhoto && explanations === 1 ? 'template' : 'llm';
       body = { data: { generatedBy,
@@ -119,7 +119,7 @@ test(`nutrition summary from ${fromPhoto ? 'photo' : 'draft'} supports explanati
     await image.setInputFiles({ name: 'meal.png', mimeType: 'image/png', buffer: Buffer.from('fixture') });
     await page.getByRole('button', { name: 'Nhận diện món ăn' }).click();
     await expect(page.getByRole('heading', { name: 'Synthetic prediction' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Nêu ý nghĩa' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Ý nghĩa bữa ăn và lời khuyên' })).toHaveCount(0);
     await page.reload();
     await expect(page.getByRole('heading', { name: 'Synthetic prediction' })).toBeVisible();
     await page.getByRole('button', { name: 'Xác nhận món và gram' }).click();
@@ -131,7 +131,7 @@ test(`nutrition summary from ${fromPhoto ? 'photo' : 'draft'} supports explanati
   await expect(page.getByText('42 mg', { exact: true })).toBeVisible();
   await expect(page.getByText(/Trùng dị ứng trong hồ sơ/)).toBeVisible();
   expect(explanations).toBe(0);
-  await page.getByRole('button', { name: 'Nêu ý nghĩa' }).click();
+  await page.getByRole('button', { name: 'Ý nghĩa bữa ăn và lời khuyên' }).click();
   await expect(page.getByText('Giải thích 1')).toBeVisible();
   await expect(page.getByText('FIXTURE_INFO')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Nguồn tham khảo kiểm thử' })).toBeVisible();
@@ -141,7 +141,7 @@ test(`nutrition summary from ${fromPhoto ? 'photo' : 'draft'} supports explanati
   await expect(page.getByRole('heading', { name: 'Bữa ăn đã ghi nhận' })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Bữa ăn đã ghi nhận' })).toBeVisible();
-  await page.getByRole('button', { name: 'Nêu ý nghĩa' }).click();
+  await page.getByRole('button', { name: 'Ý nghĩa bữa ăn và lời khuyên' }).click();
   await expect(page.getByText('Giải thích 2')).toBeVisible();
   await page.goto('/nhat-ky');
   await expect(page.getByText(/100 kcal · Đã ghi nhận/)).toBeVisible();

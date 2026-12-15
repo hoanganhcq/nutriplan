@@ -12,7 +12,31 @@ import { Notice, ResourceState } from '../../components/Feedback.jsx';
 import { allergyLabels } from '../family_profiles/conditions.js';
 import { NutritionAdvice, NutritionFacts } from '../../components/NutritionFacts.jsx';
 
-import MedicalAdvicePanel from './MedicalAdvicePanel.jsx';
+function ClinicalSummary({ overview }) {
+  if (!overview) return null;
+  const { macroDistribution: macro, allergenAlerts = [], comorbidityNote, highlights = [] } = overview;
+  if (!macro && !allergenAlerts.length && !comorbidityNote && !highlights.length) return null;
+
+  return <div className="advice-overview" aria-label="Tổng quan dinh dưỡng và lưu ý">
+    {allergenAlerts.length > 0 && <div className="advice-alert" role="alert">
+      <strong>Lưu ý dị ứng trong hồ sơ:</strong>{' '}
+      {allergenAlerts.map((a) =>
+        `${a.dishName} (${a.status === 'contains' ? 'có chứa' : 'có thể có'} ${a.label.toLowerCase()}${a.evidence ? ` — ${a.evidence}` : ''})`,
+      ).join(' · ')}.
+    </div>}
+    {macro && <p className="advice-macros">
+      <strong>Cơ cấu bữa ăn:</strong>{' '}
+      Đạm {number.format(macro.proteinG)} g ({macro.proteinPct}% năng lượng) ·{' '}
+      Bột đường {number.format(macro.carbG)} g ({macro.carbPct}% năng lượng) ·{' '}
+      Béo {number.format(macro.fatG)} g ({macro.fatPct}% năng lượng)
+      {macro.fiberG != null && ` · Chất xơ ${number.format(macro.fiberG)} g`}
+    </p>}
+    {comorbidityNote && <p className="advice-comorbidity"><strong>Lưu ý đa bệnh lý:</strong> {comorbidityNote}</p>}
+    {highlights.length > 0 && <ul className="advice-highlights">
+      {highlights.map((item) => <li key={item}>{item}</li>)}
+    </ul>}
+  </div>;
+}
 
 const number = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 });
 
@@ -28,102 +52,6 @@ const SUPPORTED_RECOGNITION_DISHES = [
   'Bún chả cá', 'Cơm chiên gà', 'Cháo lòng', 'Nộm hoa chuối', 'Nui xào bò',
   'Súp cua',
 ];
-
-const verdictOptions = [
-  { value: 'correct', label: 'Đúng món và khẩu phần hợp lý' },
-  { value: 'wrong_dish', label: 'Nhầm tên món (đã chọn lại món đúng)' },
-  { value: 'wrong_portion', label: 'Khối lượng gram lệch nhiều' },
-  { value: 'missed_dish', label: 'Bỏ sót món trên mâm (đã khoanh/thêm)' },
-  { value: 'false_positive', label: 'Nhận nhầm vật không phải món ăn' },
-];
-
-function VisionFeedbackPanel({ meal, photoFile }) {
-  const [verdict, setVerdict] = useState('correct');
-  const [rating, setRating] = useState('5');
-  const [comment, setComment] = useState('');
-  const [status, setStatus] = useState({ busy: false, error: '', saved: null });
-
-  async function submitFeedback(event) {
-    event.preventDefault();
-    setStatus({ busy: true, error: '', saved: null });
-    try {
-      let response;
-      if (photoFile) {
-        const form = new FormData();
-        form.set('image', photoFile);
-        form.set('verdict', verdict);
-        form.set('rating', String(Number(rating)));
-        if (comment.trim()) form.set('comment', comment.trim());
-        form.set('imageIndex', '0');
-        try {
-          response = await request(`/meals/${meal.mealId}/vision-feedback/image`, {
-            method: 'POST', body: form,
-          });
-        } catch {
-          response = null;
-        }
-      }
-      if (!response) {
-        response = await request(`/meals/${meal.mealId}/vision-feedback`, {
-          method: 'POST',
-          body: {
-            verdict,
-            rating: Number(rating),
-            ...(comment.trim() ? { comment: comment.trim() } : {}),
-          },
-        });
-      }
-      setComment('');
-      setStatus({ busy: false, error: '', saved: response.data });
-    } catch (err) {
-      setStatus({
-        busy: false,
-        error: err.message || 'Không thể lưu đánh giá lúc này.',
-        saved: null,
-      });
-    }
-  }
-
-  return <details className="meal-medical meal-feedback">
-    <summary>Đánh giá kết quả nhận diện món ăn</summary>
-    <p className="helper">
-      Góp ý của bạn giúp hệ thống nhận diện món ăn và ước lượng khẩu phần chính xác hơn cho các lần sau.
-    </p>
-    <form className="stack-form feedback-form" onSubmit={submitFeedback}>
-      <label>Kết quả nhận diện thực tế
-        <select value={verdict} onChange={(e) => setVerdict(e.target.value)} disabled={status.busy}>
-          {verdictOptions.map((opt) => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
-        </select>
-      </label>
-      <label>Mức độ hài lòng (1–5 sao)
-        <select value={rating} onChange={(e) => setRating(e.target.value)} disabled={status.busy}>
-          <option value="5">5 sao — Rất chính xác</option>
-          <option value="4">4 sao — Khá chính xác, chỉ chỉnh nhẹ</option>
-          <option value="3">3 sao — Tạm ổn, cần chỉnh lại món/gram</option>
-          <option value="2">2 sao — Sai lệch nhiều</option>
-          <option value="1">1 sao — Nhận diện sai hoàn toàn</option>
-        </select>
-      </label>
-      <label>Ghi chú thêm (tùy chọn)
-        <input
-          type="text"
-          maxLength={500}
-          placeholder="VD: Bát phở gà khoảng 420 g nhưng hệ thống gợi ý phở bò..."
-          value={comment}
-          onChange={(e) => setComment(e.target.value)}
-          disabled={status.busy}
-        />
-      </label>
-      <button type="submit" disabled={status.busy}>
-        {status.busy ? 'Đang gửi…' : 'Gửi đánh giá'}
-      </button>
-    </form>
-    {status.error && <p className="meal-error" role="alert">{status.error}</p>}
-    {status.saved && <p className="helper feedback-saved" role="status">
-      Cảm ơn bạn! Đánh giá của bạn đã được ghi nhận để cải thiện độ chính xác.
-    </p>}
-  </details>;
-}
 
 function VisionStatus({ vision, onManualEntry }) {
   const state = !vision ? 'checking' : vision.status === 'available' ? 'ready' : 'unavailable';
@@ -269,7 +197,7 @@ function RegionDishForm({ mealId, region, file, onAdd, onCancel }) {
     <p className="helper" role="status">{estimate.error || (estimate.pending ? 'Đang thử ước lượng. Bạn có thể nhập gram của mình.'
       : estimate.grams == null ? 'Chưa ước lượng được khối lượng. Hãy chọn món và nhập khối lượng bạn ước lượng.'
       : 'Hệ thống gợi ý khoảng ' + number.format(estimate.grams) + ' g. Kiểm tra và chỉnh trước khi xác nhận.')}</p>
-    {!estimate.error && <DishLookup label="Tìm món trong vùng" grams={estimate.grams} button="Lưu món trong vùng" onSubmit={onAdd} />}
+    {!estimate.error && <DishLookup label="Tìm món trong vùng" grams={estimate.grams} button="Lưu món trong vùng" onSubmit={(item) => onAdd(item, file)} />}
     <button type="button" onClick={onCancel}>Bỏ vùng đã chọn</button>
   </article>;
 }
@@ -396,8 +324,6 @@ export default function CapturePage() {
   const [fileError, setFileError] = useState('');
   const [attachedPhoto, setAttachedPhoto] = useState(null);
   const [selectedRegion, setSelectedRegion] = useState(null);
-  const [medical, setMedical] = useState(null);
-  const [allowLlm, setAllowLlm] = useState(false);
   const manualHeading = useRef(null);
   const reviewHeading = useRef(null);
   const focusReview = useRef(false);
@@ -479,7 +405,6 @@ export default function CapturePage() {
   function updateMeal(next) {
     setMeal(next);
     setExplanation(null);
-    setMedical(null);
     setSelectedRegion(null);
     if (!draftId) setParams({ draft: next.mealId }, { replace: true });
   }
@@ -542,16 +467,25 @@ export default function CapturePage() {
     }
   }
 
-  function addDish(item, suggestionId, region) {
+  function addDish(item, suggestionId, photo) {
     action.run(async () => {
-      const result = meal
-        ? await request(`/meals/${meal.mealId}/items`, { method: 'POST', body: {
-          ...item, confirmWeight: true, suggestionId, region,
-          expectedRevision: region ? meal.revision : undefined,
-        } })
-        : await request('/meals', { method: 'POST', body: {
+      let result;
+      if (photo) {
+        const body = new FormData();
+        body.set('image', photo);
+        body.set('item', JSON.stringify({
+          ...item, confirmWeight: true, region: selectedRegion, expectedRevision: meal.revision,
+        }));
+        result = await request(`/meals/${meal.mealId}/items/region`, { method: 'POST', body });
+      } else if (meal) {
+        result = await request(`/meals/${meal.mealId}/items`, { method: 'POST', body: {
+          ...item, confirmWeight: true, suggestionId,
+        } });
+      } else {
+        result = await request('/meals', { method: 'POST', body: {
           householdId: session.householdId, mealType, memberIds: [Number(memberId)], items: [item],
         } });
+      }
       updateMeal(result.data);
     }, 'Đã thêm món vào bữa ăn.');
   }
@@ -576,24 +510,9 @@ export default function CapturePage() {
     action.run(async () => {
       setExplanation(null);
       const result = await request(`/meals/${meal.mealId}/explain`, {
-        method: 'POST', body: { memberId: Number(memberId), mealRevision: meal.revision, maxWords: 120 },
+        method: 'POST', body: { memberId: Number(memberId), mealRevision: meal.revision, maxWords: 160 },
       });
       setExplanation(result.data);
-    });
-  }
-
-  function explainMedical() {
-    action.run(async () => {
-      try {
-        const generate = () => request(`/meals/${meal.mealId}/medical-advice`, {
-          method: 'POST', body: { memberId: Number(memberId), revision: meal.revision, explainWithLlm: true },
-        });
-        const result = await runWithConsent('llm_explanation', allowLlm, generate);
-        setMedical({ data: result.data });
-      } finally {
-        setAllowLlm(false);
-        permissions.refresh();
-      }
     });
   }
 
@@ -631,7 +550,7 @@ export default function CapturePage() {
         <span>{supportedDishes.join(', ')}</span>, các món khác vui lòng thêm ở dưới để đánh giá dinh dưỡng.
       </p>
     </aside>
-    <ol className="stepper">{['Chụp ảnh', 'Xác nhận món', 'Dinh dưỡng', 'Nêu ý nghĩa'].map((label, index) =>
+    <ol className="stepper">{['Chụp ảnh', 'Xác nhận món', 'Dinh dưỡng', 'Ý nghĩa & lời khuyên'].map((label, index) =>
       <li key={label} className={index <= step ? 'active' : ''} aria-current={index === step ? 'step' : undefined}>
         <span>{index + 1}</span>{label}
       </li>)}
@@ -687,7 +606,7 @@ export default function CapturePage() {
         imageIndex={mealPhoto.imageIndex} regions={regions} selectedRegion={selectedRegion} disabled={action.busy}
         reviewRef={reviewPhoto ? reviewHeading : undefined} onChooseRegion={!confirmed && canRestorePhoto ? setSelectedRegion : undefined}>
         {selectedRegion && <RegionDishForm key={selectedRegion.bbox.join(',')} mealId={meal.mealId}
-          region={selectedRegion} file={mealPhoto.file} onAdd={(item) => addDish(item, undefined, selectedRegion)}
+          region={selectedRegion} file={mealPhoto.file} onAdd={(item, photo) => addDish(item, undefined, photo)}
           onCancel={() => setSelectedRegion(null)} />}
       </PhotoPreview> : canRestorePhoto && !mealPhoto ? <section className="panel meal-panel photo-restore" aria-label="Mở lại ảnh bữa ăn">
         <label>Chọn lại ảnh gốc<input type="file" accept="image/jpeg,image/png,image/webp" onChange={restorePhoto} /></label>
@@ -761,26 +680,18 @@ export default function CapturePage() {
           {hasEstimates && <p className="helper">Tổng dinh dưỡng tính từ những món đã xác nhận gram.</p>}
           {suggestions.length > 0 && <p className="helper">Còn {suggestions.length} gợi ý từ ảnh để chọn hoặc bỏ qua.</p>}
         </>}
-        {canRecord && memberId && <div>
-          <button type="button" onClick={explain}>Nêu ý nghĩa</button>
-          {explanation && <>
+        {canRecord && memberId && <section className="meal-guidance-unified" aria-label="Ý nghĩa bữa ăn và lời khuyên">
+          <button type="button" className="button button--primary" onClick={explain}>
+            Ý nghĩa bữa ăn và lời khuyên
+          </button>
+          {explanation && <div className="meal-guidance-unified__body">
+            <ClinicalSummary overview={explanation.clinicalOverview} />
             {explanation.explanation && <p className="meal-explanation-summary">{explanation.explanation}</p>}
             <NutritionAdvice advice={explanation.advice}
               names={Object.fromEntries(meal.items.map((item) => [item.dishId, item.name]))} />
-            <p>{explanation.disclaimer}</p>
-          </>}
-        </div>}
-        {canRecord && memberId && <details className="meal-medical">
-          <summary>Lời khuyên theo bệnh lý</summary>
-          <ConsentField kind="llm_explanation" granted={permissions.data?.consents.llm_explanation === true}
-            accepted={allowLlm} onChange={setAllowLlm} disabled={permissions.loading || action.busy} />
-          <button type="button" onClick={explainMedical}
-            disabled={permissions.loading || (!permissions.data?.consents.llm_explanation && !allowLlm)}>
-            Xem lời khuyên theo bệnh lý
-          </button>
-          {medical && <MedicalAdvicePanel state={medical} />}
-        </details>}
-        {Boolean(meal.imageDigests?.length) && <VisionFeedbackPanel meal={meal} photoFile={mealPhoto?.file ?? null} />}
+            {explanation.disclaimer && <p className="helper">{explanation.disclaimer}</p>}
+          </div>}
+        </section>}
         {!confirmed && <>
           <button type="button" onClick={confirm} disabled={!canRecord}>Ghi nhận bữa ăn vào nhật ký</button>
           {!canRecord && <p className="helper">Để lưu bữa đã ăn, hãy thêm món và xác nhận gram.</p>}

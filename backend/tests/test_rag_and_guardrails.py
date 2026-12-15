@@ -262,3 +262,65 @@ def test_direct_guardrail_verifier_catches_false_allergy_guarantee():
     )
     assert not report["passed"]
     assert "false_safety_guarantee" in report["violations"]
+
+
+def test_unified_explain_includes_clinical_overview_and_grounds_macros(monkeypatch):
+    monkeypatch.setattr(
+        local_explanation,
+        "request",
+        lambda path, *, payload=None, timeout: {
+            "choices": [
+                {
+                    "message": {
+                        "content": json.dumps(
+                            {
+                                "explanation": (
+                                    "Bữa ăn cung cấp 500 kcal với cơ cấu đạm 20%, "
+                                    "bột đường 52% và béo 28%. Vì bạn đồng mắc "
+                                    "tăng huyết áp và bệnh thận mạn, hãy nêm nhạt "
+                                    "và tránh nước chấm mặn."
+                                ),
+                                "primaryAdviceId": "HTN_SODIUM",
+                                "citedIds": ["HTN_SODIUM"],
+                            },
+                            ensure_ascii=False,
+                        )
+                    }
+                }
+            ]
+        },
+    )
+    profile = {
+        "age": 52,
+        "energy_goal_kcal": 2000,
+        "health_conditions": ["hypertension", "kidney_disease"],
+        "allergies": ["fish"],
+    }
+    meal = {
+        "knownTotals": {
+            "kcal": 500.0,
+            "proteinG": 25.0,
+            "carbG": 65.0,
+            "fatG": 15.5,
+            "fiberG": 5.5,
+            "sodiumMg": 900.0,
+        },
+        "missingNutrients": [],
+        "items": [
+            {
+                "dishId": 10,
+                "name": "Canh rau cải thịt bằm",
+                "grams": 250.0,
+                "allergens": [{"code": "fish", "status": "possible"}],
+                "allergenEvidence": {"fish": "Nước mắm nêm (tùy chọn)"},
+            }
+        ],
+    }
+    res = meal_guidance.explain(profile, meal, 160)
+    assert res["generatedBy"] == "llm"
+    assert res["guardrails"]["passed"] is True
+    ov = res["clinicalOverview"]
+    assert ov["energySharePct"] == 25
+    assert ov["macroDistribution"]["proteinPct"] == 20
+    assert ov["comorbidityNote"]
+    assert ov["allergenAlerts"][0]["evidence"] == "Nước mắm nêm (tùy chọn)"

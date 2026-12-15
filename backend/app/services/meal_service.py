@@ -2,12 +2,14 @@ import json
 from datetime import UTC, datetime
 from hashlib import sha256
 
+from app.core.config import settings
 from app.core.exceptions import AppException
 from app.repositories import assessment_repository, dish_repository, meal_repository
 from app.repositories import vision_feedback_repository as feedback_repository
 from app.services import (
     consent_service,
     nutrition_service,
+    region_learning,
     vietfood,
     vision_feedback,
     vision_service,
@@ -192,6 +194,7 @@ def _require_portion(db, dish_id, grams, servings):
         )
     if not reference_recipe and (grams is None or servings is not None):
         raise AppException("VALIDATION_ERROR", "Provide grams for this dish", 422)
+    return dish
 
 
 def create_manual(db, session_id, payload):
@@ -393,7 +396,7 @@ def change_item(db, session_id, meal_id, item_id, payload):
     return detail(db, session_id, meal_id)
 
 
-def add_item(db, session_id, meal_id, payload):
+def add_item(db, session_id, meal_id, payload, *, region_image=None):
     row = owned(db, session_id, meal_id, lock=True)
     if row["status"] != "draft":
         raise AppException("MEAL_LOCKED", "Confirmed meal cannot be edited", 409)
@@ -416,10 +419,14 @@ def add_item(db, session_id, meal_id, payload):
             raise AppException(
                 "INVALID_BBOX", "The selected image does not belong to this meal", 422
             )
+        if region_image is not None:
+            require_original_image(row, payload.region.image_index, region_image)
         regions = [payload.region.model_dump(by_alias=True, mode="json")]
     if not payload.dish_id:
         raise AppException("VALIDATION_ERROR", "dishId required", 422)
-    _require_portion(db, payload.dish_id, payload.grams, payload.reference_servings)
+    dish = _require_portion(
+        db, payload.dish_id, payload.grams, payload.reference_servings
+    )
     suggestions = _recognition(row)
     suggestion = None
     if payload.suggestion_id:
@@ -477,6 +484,12 @@ def add_item(db, session_id, meal_id, payload):
             json.dumps([item for item in suggestions if item != suggestion]),
         )
     meal_repository.increment_revision(db, meal_id)
+    if (
+        settings.continuous_learning_enabled
+        and payload.region is not None
+        and region_image is not None
+    ):
+        region_learning.enqueue(db, dish, payload, region_image)
     return detail(db, session_id, meal_id)
 
 

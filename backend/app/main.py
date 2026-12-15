@@ -29,7 +29,7 @@ from app.routers.menu_plans import router as menu_plans_router
 from app.routers.profiles import router as profiles_router
 from app.routers.rules import router as rules_router
 from app.routers.sessions import router as sessions_router
-from app.services import vision_feedback
+from app.services import region_learning, vision_feedback
 
 logger = logging.getLogger(__name__)
 
@@ -41,17 +41,16 @@ async def lifespan(_app):
 
         await run_in_threadpool(vietfood.initialize)
     stop = asyncio.Event()
-    worker = (
-        asyncio.create_task(vision_feedback.run_worker(stop))
-        if vision_feedback.enabled()
-        else None
-    )
+    workers = []
+    if vision_feedback.enabled():
+        workers.append(asyncio.create_task(vision_feedback.run_worker(stop)))
+    if settings.continuous_learning_enabled:
+        workers.append(asyncio.create_task(region_learning.run_worker(stop)))
     try:
         yield
     finally:
-        if worker is not None:
-            stop.set()
-            await worker
+        stop.set()
+        await asyncio.gather(*workers)
 
 
 # 1. Khởi tạo FastAPI

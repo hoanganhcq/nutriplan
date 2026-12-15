@@ -475,6 +475,7 @@ class GuidanceOutput(CamelModel):
     disclaimer: str
     retrieved_chunks: list[str] = Field(default_factory=list)
     guardrails: GuardrailReport | None = None
+    clinical_overview: dict | None = None
 
 
 class ExplainOutput(GuidanceOutput):
