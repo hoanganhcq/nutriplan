@@ -144,6 +144,25 @@ class MenuGenerateInput(CamelModel):
         return self.meals_per_day
 
 
+class MenuDraftItem(CamelModel):
+    dish_id: int = Field(gt=0)
+    grams: float = Field(gt=0, le=10000, allow_inf_nan=False)
+    meal_type: Literal["breakfast", "lunch", "dinner", "snack", "snack2", "snack3"]
+    day_index: int = Field(ge=1, le=1)
+
+
+class MenuConfirmInput(CamelModel):
+    member_id: int = Field(gt=0)
+    start_date: Date
+    energy_goal_kcal: float = Field(gt=0, le=10000, allow_inf_nan=False)
+    planning_mode: Literal["draft", "verified"] = "draft"
+    items: list[MenuDraftItem] = Field(min_length=1)
+
+
+class MenuDraftAlternativesInput(MenuConfirmInput):
+    item_id: int = Field(gt=0)
+
+
 class MenuItemUpdate(CamelModel):
     dish_id: int = Field(gt=0)
     grams: float = Field(gt=0, le=10000, allow_inf_nan=False)

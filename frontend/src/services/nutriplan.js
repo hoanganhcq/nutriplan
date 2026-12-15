@@ -41,6 +41,23 @@ function mapMeal(meal) {
 const householdId = () => currentSession()?.householdId;
 const getSettings = () => request(`/consents?householdId=${householdId()}`);
 
+function draftItems(plan) {
+  return plan.days.flatMap((day, dayIndex) => day.meals.flatMap((meal) => meal.items.map((item) => ({
+    dishId: Number(item.dishId), grams: Number(item.grams),
+    mealType: meal.mealType, dayIndex: dayIndex + 1,
+  }))));
+}
+
+function draftBody(plan) {
+  return {
+    memberId: Number(plan.memberId),
+    startDate: plan.startDate,
+    energyGoalKcal: Number(plan.energyGoalKcal),
+    planningMode: plan.planningMode || 'draft',
+    items: draftItems(plan),
+  };
+}
+
 export const service = {
   async getSession() {
     const session = currentSession();
@@ -139,6 +156,19 @@ export const service = {
       memberId: Number(memberId), startDate, days: 1,
       energyGoalKcal: Number(energyGoalKcal), planningMode: 'draft',
     },
+  }),
+  draftMenu: (memberId, startDate, energyGoalKcal) => request('/menu-plans/draft', {
+    method: 'POST', body: {
+      memberId: Number(memberId), startDate, days: 1,
+      energyGoalKcal: Number(energyGoalKcal), planningMode: 'draft',
+    },
+  }),
+  confirmMenu: (plan) => request('/menu-plans/confirm', { method: 'POST', body: draftBody(plan) }),
+  getDraftAlternatives: (plan, itemId) => request('/menu-plans/draft/alternatives', {
+    method: 'POST', body: { ...draftBody(plan), itemId: Number(itemId) },
+  }),
+  exportDraft: (plan) => request('/menu-plans/draft/export', {
+    method: 'POST', body: draftBody(plan), raw: true,
   }),
   getAlternatives: (planId, itemId) => request(`/menu-plans/${planId}/items/${itemId}/alternatives`),
   replaceMenuItem: (planId, itemId, dishId, grams) => request(`/menu-plans/${planId}/items/${itemId}`, {

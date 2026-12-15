@@ -73,6 +73,49 @@ def _payload(member_id, dish_ids):
     }
 
 
+def test_daily_menu_can_be_previewed_then_confirmed_and_saved(daily_menu_client):
+    client, _, member_id, dish_ids = daily_menu_client
+    draft_response = client.post("/menu-plans/draft", json=_payload(member_id, dish_ids))
+    assert draft_response.status_code == 200, draft_response.text
+    draft = draft_response.json()["data"]
+    assert "planId" not in draft
+    assert draft["memberId"] == member_id
+
+    items = [
+        {
+            "dishId": item["dishId"],
+            "grams": item["grams"],
+            "mealType": meal["mealType"],
+            "dayIndex": 1,
+        }
+        for meal in draft["days"][0]["meals"]
+        for item in meal["items"]
+    ]
+    draft_payload = {
+        "memberId": member_id,
+        "startDate": draft["startDate"],
+        "energyGoalKcal": draft["energyGoalKcal"],
+        "planningMode": "draft",
+        "items": items,
+    }
+    alternatives = client.post(
+        "/menu-plans/draft/alternatives",
+        json={**draft_payload, "itemId": 1},
+    )
+    assert alternatives.status_code == 200, alternatives.text
+    exported = client.post("/menu-plans/draft/export", json=draft_payload)
+    assert exported.status_code == 200, exported.text
+    assert exported.content.startswith(b"%PDF-1.4")
+    saved_response = client.post(
+        "/menu-plans/confirm",
+        json=draft_payload,
+    )
+    assert saved_response.status_code == 201, saved_response.text
+    saved = saved_response.json()["data"]
+    assert saved["planId"] > 0
+    assert saved["days"][0]["dayTotals"] == draft["days"][0]["dayTotals"]
+
+
 def test_daily_menu_complete_workflow_keeps_grams_energy_and_locked_items(
     daily_menu_client,
 ):

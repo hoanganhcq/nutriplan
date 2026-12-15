@@ -2,8 +2,12 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Path, Query, Response
 
-from app.dependencies import get_current_session, get_db
+from app.dependencies import database_transaction, get_current_session
 from app.schemas.e2e import (
+    HouseholdMealInput,
+    HouseholdMealResponse,
+    MenuConfirmInput,
+    MenuDraftAlternativesInput,
     MenuGenerateInput,
     MenuItemLock,
     MenuItemUpdate,
@@ -12,7 +16,7 @@ from app.schemas.e2e import (
     UndoInput,
 )
 from app.schemas.error import ErrorResponse
-from app.services import menu_plan_service
+from app.services import household_meal_service, menu_plan_service
 
 router = APIRouter(
     prefix="/menu-plans",
@@ -25,18 +29,63 @@ router = APIRouter(
 def generate(
     payload: MenuGenerateInput,
     session=Depends(get_current_session),
-    db=Depends(get_db),
+    db=database_transaction,
 ):
     return menu_plan_service.generate(db, session["session_id"], payload)
+
+
+@router.post("/draft")
+def draft(
+    payload: MenuGenerateInput,
+    session=Depends(get_current_session),
+    db=database_transaction,
+):
+    return menu_plan_service.draft(db, session["session_id"], payload)
+
+
+@router.post("/confirm", status_code=201)
+def confirm(
+    payload: MenuConfirmInput,
+    session=Depends(get_current_session),
+    db=database_transaction,
+):
+    return menu_plan_service.confirm(db, session["session_id"], payload)
+
+
+@router.post("/draft/alternatives")
+def draft_alternatives(
+    payload: MenuDraftAlternativesInput,
+    session=Depends(get_current_session),
+    db=database_transaction,
+):
+    return menu_plan_service.draft_alternatives(db, session["session_id"], payload)
+
+
+@router.post("/draft/export")
+def draft_export(
+    payload: MenuConfirmInput,
+    session=Depends(get_current_session),
+    db=database_transaction,
+):
+    return menu_plan_service.export_draft(db, session["session_id"], payload)
 
 
 @router.post("/preview")
 def preview(
     payload: MenuPreviewInput,
     _session=Depends(get_current_session),
-    db=Depends(get_db),
+    db=database_transaction,
 ):
     return menu_plan_service.preview(db, payload)
+
+
+@router.post("/suggest-meal", response_model=HouseholdMealResponse)
+def suggest_meal(
+    payload: HouseholdMealInput,
+    session=Depends(get_current_session),
+    db=database_transaction,
+):
+    return {"data": household_meal_service.suggest(db, session["session_id"], payload)}
 
 
 @router.get("")
@@ -45,7 +94,7 @@ def list_plans(
     limit: int = Query(default=20, ge=1, le=100),
     cursor: int = Query(default=0, ge=0),
     session=Depends(get_current_session),
-    db=Depends(get_db),
+    db=database_transaction,
 ):
     return menu_plan_service.list_plans(
         db, session["session_id"], member_id, limit, cursor
@@ -58,7 +107,7 @@ def alternatives(
     item_id: Annotated[int, Path(alias="itemId", gt=0)],
     limit: int = Query(default=5, ge=1, le=10),
     session=Depends(get_current_session),
-    db=Depends(get_db),
+    db=database_transaction,
 ):
     return menu_plan_service.alternatives(
         db, session["session_id"], plan_id, item_id, limit
@@ -71,7 +120,7 @@ def change_item(
     item_id: Annotated[int, Path(alias="itemId", gt=0)],
     payload: MenuItemUpdate,
     session=Depends(get_current_session),
-    db=Depends(get_db),
+    db=database_transaction,
 ):
     return menu_plan_service.change_item(
         db, session["session_id"], plan_id, item_id, payload
@@ -84,7 +133,7 @@ def lock_item(
     item_id: Annotated[int, Path(alias="itemId", gt=0)],
     payload: MenuItemLock,
     session=Depends(get_current_session),
-    db=Depends(get_db),
+    db=database_transaction,
 ):
     return menu_plan_service.lock_item(
         db, session["session_id"], plan_id, item_id, payload.locked
@@ -96,7 +145,7 @@ def regenerate(
     plan_id: Annotated[int, Path(alias="planId", gt=0)],
     payload: MenuRegenerateInput,
     session=Depends(get_current_session),
-    db=Depends(get_db),
+    db=database_transaction,
 ):
     return menu_plan_service.regenerate(db, session["session_id"], plan_id, payload)
 
@@ -106,7 +155,7 @@ def undo(
     plan_id: Annotated[int, Path(alias="planId", gt=0)],
     payload: UndoInput,
     session=Depends(get_current_session),
-    db=Depends(get_db),
+    db=database_transaction,
 ):
     return menu_plan_service.undo(db, session["session_id"], plan_id, payload.steps)
 
@@ -115,7 +164,7 @@ def undo(
 def validate(
     plan_id: Annotated[int, Path(alias="planId", gt=0)],
     session=Depends(get_current_session),
-    db=Depends(get_db),
+    db=database_transaction,
 ):
     return menu_plan_service.validate(db, session["session_id"], plan_id)
 
@@ -129,7 +178,7 @@ def export(
     ),
     include_nutrition: bool = Query(default=True, alias="includeNutrition"),
     session=Depends(get_current_session),
-    db=Depends(get_db),
+    db=database_transaction,
 ):
     return menu_plan_service.export(
         db,
@@ -145,7 +194,7 @@ def export(
 def delete(
     plan_id: Annotated[int, Path(alias="planId", gt=0)],
     session=Depends(get_current_session),
-    db=Depends(get_db),
+    db=database_transaction,
 ):
     menu_plan_service.delete(db, session["session_id"], plan_id)
     return Response(status_code=204)
@@ -155,6 +204,6 @@ def delete(
 def get_plan(
     plan_id: Annotated[int, Path(alias="planId", gt=0)],
     session=Depends(get_current_session),
-    db=Depends(get_db),
+    db=database_transaction,
 ):
     return {"data": menu_plan_service.detail(db, session["session_id"], plan_id)}

@@ -3,7 +3,6 @@ import json
 import math
 import random
 import time
-import unicodedata
 from collections import defaultdict
 from datetime import UTC, date, datetime, timedelta
 from functools import lru_cache
@@ -12,12 +11,21 @@ from pathlib import Path
 
 from app.core.exceptions import AppException
 from app.repositories import dish_repository, menu_plan_repository, rule_repository
-from app.services import consent_service
+from app.schemas.e2e import MenuGenerateInput
+from app.services import consent_service, vietfood
 from app.services.ownership import member
 
 MEAL_TYPES = ("breakfast", "lunch", "dinner", "snack", "snack2", "snack3")
+MEAL_LABELS = {
+    "breakfast": "Bữa sáng",
+    "lunch": "Bữa trưa",
+    "dinner": "Bữa tối",
+    "snack": "Bữa phụ",
+    "snack2": "Bữa phụ 2",
+    "snack3": "Bữa phụ 3",
+}
 MEAL_SHARES = {"breakfast": 35, "lunch": 40, "dinner": 25}
-MAIN_MEAL_COUNTS = {"breakfast": (2, 1), "lunch": (3, 4, 5), "dinner": (3, 4, 5)}
+MAIN_MEAL_COUNTS = {"breakfast": (1, 2), "lunch": (3, 4, 5), "dinner": (3, 4, 5)}
 MEDICAL_KB_PATH = (
     Path(__file__).resolve().parents[3]
     / "data/knowledge_base/vietfood/data/medical_alert_kb.json"
@@ -145,12 +153,29 @@ def _food_issues(profile, food):
     allergies = _json_list(profile.get("allergies"))
     if allergies is None:
         issues.append("Thông tin dị ứng của thành viên chưa hợp lệ.")
-    elif any(value != "none" for value in allergies):
+    elif allergy_codes := set(allergies) - {"none"}:
         allergens = _json_list(food.get("allergen_codes"))
-        if not food.get("allergen_verified") or allergens is None:
-            issues.append(UNVERIFIED_ALLERGENS)
-        elif set(allergies) & set(allergens):
+        mapped = vietfood.allergen_statuses(food.get("vietfood_food_id"))
+        if any(mapped.get(code) == "contains" for code in allergy_codes):
+            issues.append("Món tham chiếu có chứa chất gây dị ứng của thành viên.")
+        elif food.get("allergen_verified") and allergy_codes.intersection(
+            allergens or []
+        ):
             issues.append("Món ăn chứa chất gây dị ứng của thành viên.")
+        elif any(mapped.get(code) == "possible" for code in allergy_codes):
+            issues.append(
+                "Món tham chiếu có thể chứa dị nguyên trong hồ sơ thành viên."
+            )
+        elif mapped and any(
+            mapped.get(code) != "absent_in_recipe" for code in allergy_codes
+        ):
+            issues.append(UNVERIFIED_ALLERGENS)
+        elif not mapped and (
+            food.get("vietfood_food_id")
+            or not food.get("allergen_verified")
+            or allergens is None
+        ):
+            issues.append(UNVERIFIED_ALLERGENS)
     texture = profile.get("texture_requirements")
     if texture and texture != "normal" and food.get("texture") != texture:
         issues.append("Kết cấu món ăn không đáp ứng hồ sơ thành viên.")
@@ -473,6 +498,7 @@ def _item_output(item):
         "grams": _as_float(item["portion_g"]),
         "locked": bool(item.get("locked")),
         "reason": "Khẩu phần tính từ năng lượng và dữ liệu dinh dưỡng có nguồn.",
+        "source": {"name": item.get("source_name"), "url": item.get("source_url")},
         "nutrition": _item_nutrition(item),
     }
 
@@ -587,6 +613,7 @@ def detail(db, session_id, plan_id):
     return {
         "planId": plan_id,
         "memberId": plan["member_id"],
+        "memberName": profile.get("name"),
         "startDate": start_date.isoformat(),
         "energyGoalKcal": _as_float(goal),
         "planningMode": generation.get("planningMode", "verified"),
@@ -640,14 +667,151 @@ def _candidate_pool(db, profile, excluded, max_effort):
 
 def _portion_for_energy(dish, target):
     default = float(dish["default_portion_g"])
-    requested = target * 100 / float(dish["kcal_per_100g"])
-    return round(max(0.1, min(10000, default * 2, max(default * 0.5, requested))), 1)
+    kcal_100 = float(dish["kcal_per_100g"])
+    requested = target * 100 / kcal_100
+    upper = min(default * 1.5, 450.0) if kcal_100 < 60 else default * 2
+    return round(max(0.1, min(10000, upper, max(default * 0.5, requested))), 1)
 
 
 def _meal_targets(meal_types, goal):
     weights = {meal: MEAL_SHARES.get(meal, 10) for meal in meal_types}
     total_weight = sum(weights.values())
     return {meal: goal * weight / total_weight for meal, weight in weights.items()}
+
+
+def _slot_penalties(row, meal, meal_items, total_meal_slots, profile_conditions):
+    fid = row.get("vietfood_food_id")
+    if not fid:
+        return 0, 0
+    attrs = vietfood.food_attributes(fid)
+    if not attrs:
+        return 0, 0
+    allowed_meals = attrs.get("meal_types", [])
+    role = attrs.get("role", "")
+    name_l = (row.get("name") or "").lower()
+
+    culinary = 0
+    if allowed_meals and meal not in allowed_meals:
+        culinary += 12
+    if meal in {"breakfast", "lunch", "dinner"} and role == "snack":
+        culinary += 10
+
+    used_roles = [
+        vietfood.food_attributes(m.get("vietfood_food_id")).get("role")
+        for m in meal_items
+    ]
+    if total_meal_slots == 1:
+        if role != "whole":
+            culinary += 4
+    elif total_meal_slots == 2:
+        if "whole" in used_roles or role == "whole":
+            culinary += 4
+        if role in used_roles:
+            culinary += 4
+        if role not in {"staple", "protein"}:
+            culinary += 2
+    else:
+        if "whole" in used_roles or role == "whole":
+            culinary += 6
+        if role in used_roles:
+            culinary += 4
+        if role not in {"staple", "protein", "vegetable"}:
+            culinary += 3
+
+    offal_or_shell = (
+        "óc ",
+        "bầu dục",
+        "lòng ",
+        "dạ dày",
+        "tai lợn",
+        "gan ",
+        "mề ",
+        "tim ",
+        "ốc ",
+        "sò ",
+    )
+    if any(k in name_l for k in offal_or_shell):
+        culinary += 6 if meal == "breakfast" else 2
+
+    clinical = 0
+    if profile_conditions:
+        if any(k in name_l for k in offal_or_shell[:8]) and (
+            profile_conditions
+            & {
+                "cardiovascular_disease",
+                "kidney_disease",
+                "hypertension",
+                "cvd",
+                "ckd",
+                "htn",
+            }
+        ):
+            clinical += 8
+        if any(
+            k in name_l for k in ("chiên", "rán", "lạp xường", "patê", "quay", "nửa mỡ")
+        ) and (
+            profile_conditions
+            & {
+                "cardiovascular_disease",
+                "hypertension",
+                "diabetes",
+                "cvd",
+                "htn",
+                "t2d",
+            }
+        ):
+            clinical += 4
+        sodium = _as_float(row.get("sodium_mg_per_100g"))
+        if (
+            any(
+                k in name_l
+                for k in (
+                    "muối",
+                    "mắm",
+                    "dưa cải",
+                    "cà pháo",
+                    "kiệu",
+                    "nhút",
+                    "nem chua",
+                    "chả quế",
+                    "giò lụa",
+                    "giò bò",
+                    "giò thủ",
+                    "chả lợn",
+                    "xúc xích",
+                )
+            )
+            or (sodium is not None and sodium > 500)
+        ) and (
+            profile_conditions
+            & {
+                "hypertension",
+                "cardiovascular_disease",
+                "kidney_disease",
+                "htn",
+                "cvd",
+                "ckd",
+            }
+        ):
+            clinical += 6
+        sugar = _as_float(row.get("sugar_per_100g"))
+        if (
+            any(
+                k in name_l
+                for k in (
+                    "chè ",
+                    "bọc đường",
+                    "coca",
+                    "nước mía",
+                    "bánh nướng",
+                    "bánh dẻo",
+                    "bánh ngọt",
+                )
+            )
+            or (sugar is not None and sugar > 12)
+        ) and (profile_conditions & {"diabetes", "t2d"}):
+            clinical += 8
+    return culinary, clinical
 
 
 def _search_day(
@@ -669,6 +833,12 @@ def _search_day(
 ):
     shuffled_candidates = rng.sample(candidates, len(candidates))
     rank = {row["food_id"]: index for index, row in enumerate(shuffled_candidates)}
+    profile_conditions = {
+        c.casefold()
+        for c in (_json_list(profile.get("health_conditions")) or [])
+        if c != "none"
+    }
+    meal_slot_counts = {m: meal_types.count(m) for m in set(meal_types)}
     chosen = []
     last_violations = []
     nodes = [0]
@@ -721,24 +891,42 @@ def _search_day(
         def candidate_order(row):
             portion = _portion_for_energy(row, target)
             kcal = float(row["kcal_per_100g"]) * portion / 100
+            culinary_pen, clinical_pen = _slot_penalties(
+                row,
+                meal,
+                meal_items,
+                meal_slot_counts.get(meal, 1),
+                profile_conditions,
+            )
             return (
                 row["food_id"] not in preferred_ids,
+                culinary_pen,
+                clinical_pen,
                 row["food_id"] in used_dishes,
                 row["food_id"] in chosen_ids,
                 round(abs(kcal - target)),
                 rank[row["food_id"]],
             )
 
-        for row in sorted(candidates, key=candidate_order):
+        for row in sorted(candidates, key=candidate_order)[:15]:
             if nodes[0] >= max_nodes:
                 break
             if meal_targets is not None and row["food_id"] in used_in_meal:
+                continue
+            portion_g = _portion_for_energy(row, target)
+            if (
+                meal_targets is not None
+                and meal == "breakfast"
+                and remaining.count("breakfast") == 1
+                and current_energy + float(row["kcal_per_100g"]) * portion_g / 100
+                <= meal_targets.get("dinner", 0) * 0.96
+            ):
                 continue
             chosen.append(
                 {
                     **row,
                     "food_id": row["food_id"],
-                    "portion_g": _portion_for_energy(row, target),
+                    "portion_g": portion_g,
                     "meal_type": meal,
                     "day_index": day_index,
                     "locked": False,
@@ -779,7 +967,7 @@ def _generation_options(payload):
     }
 
 
-def generate(db, session_id, payload):
+def _prepare_generated_menu(db, session_id, payload):
     started = time.perf_counter()
     profile = member(db, session_id, payload.member_id)
     consent_service.require(
@@ -841,8 +1029,140 @@ def generate(db, session_id, payload):
             422,
             details={"violations": validation["violations"]},
         )
+    return profile, selected, goal, preferred, validation, started
+
+
+def _draft_response(payload, profile, selected, goal, validation):
+    days = getattr(payload, "days", 1)
+    items = [
+        {**item, "menu_item_id": index}
+        for index, item in enumerate(selected, 1)
+    ]
+    plan = {"start_date": payload.start_date, "duration_days": days}
+    return {
+        "data": {
+            "memberId": payload.member_id,
+            "memberName": profile.get("name"),
+            "startDate": payload.start_date.isoformat(),
+            "energyGoalKcal": goal,
+            "planningMode": payload.planning_mode,
+            "revision": 0,
+            "canUndo": False,
+            "validation": validation,
+            "days": [
+                _day_response(plan, day, items, goal)
+                for day in range(1, days + 1)
+            ],
+        }
+    }
+
+
+def draft(db, session_id, payload):
+    profile, selected, goal, _preferred, validation, _started = (
+        _prepare_generated_menu(db, session_id, payload)
+    )
+    return _draft_response(payload, profile, selected, goal, validation)
+
+
+def generate(db, session_id, payload):
+    _profile, selected, goal, preferred, validation, started = _prepare_generated_menu(
+        db, session_id, payload
+    )
     return _save_generated_menu(
         db, session_id, payload, selected, goal, preferred, validation, started
+    )
+
+
+def _selected_from_draft(db, profile, payload):
+    selected = []
+    for index, item in enumerate(payload.items, 1):
+        dish = dish_repository.find(db, item.dish_id)
+        if not dish:
+            raise AppException("NOT_FOUND", "Menu item not found", 404)
+        issues = _food_issues(profile, dish)
+        if issues:
+            raise AppException(
+                "CONSTRAINT_UNSATISFIABLE",
+                "The confirmed menu contains an item that does not satisfy "
+                "the profile.",
+                422,
+                details={"violations": issues},
+            )
+        selected.append(
+            {
+                **dish,
+                "food_id": item.dish_id,
+                "portion_g": item.grams,
+                "meal_type": item.meal_type,
+                "day_index": item.day_index,
+                "locked": False,
+                "menu_item_id": index,
+            }
+        )
+    return selected
+
+
+def _draft_plan_for_items(payload, profile, selected, validation):
+    response = _draft_response(
+        payload, profile, selected, payload.energy_goal_kcal, validation
+    )
+    plan = response["data"]
+    plan["generation_json"] = json.dumps(
+        {
+            "energyGoalKcal": payload.energy_goal_kcal,
+            "planningMode": payload.planning_mode,
+            "balancedMeals": True,
+        }
+    )
+    plan["start_date"] = payload.start_date
+    plan["duration_days"] = 1
+    return plan
+
+
+def _draft_validation(db, profile, payload, selected):
+    enabled_rules = rule_repository.enabled_rules(db)
+    validation = _validate_plan(
+        db,
+        profile,
+        selected,
+        payload.start_date,
+        1,
+        enabled_rules,
+        payload.energy_goal_kcal,
+    )
+    return validation
+
+
+def confirm(db, session_id, payload):
+    profile = member(db, session_id, payload.member_id)
+    consent_service.require(
+        db, session_id, profile["household_id"], "store_health_profile"
+    )
+    selected = _selected_from_draft(db, profile, payload)
+    validation = _draft_validation(db, profile, payload, selected)
+    if not _can_use_validation(validation, payload.planning_mode):
+        raise AppException(
+            "CONSTRAINT_UNSATISFIABLE",
+            "The confirmed menu failed final hard-constraint validation.",
+            422,
+            details={"violations": validation["violations"]},
+        )
+    generation = MenuGenerateInput(
+        member_id=payload.member_id,
+        start_date=payload.start_date,
+        energy_goal_kcal=payload.energy_goal_kcal,
+        planning_mode=payload.planning_mode,
+        meals_per_day=sorted({item.meal_type for item in payload.items}),
+    )
+    return _save_generated_menu(
+        db,
+        session_id,
+        generation,
+        selected,
+        payload.energy_goal_kcal,
+        set(),
+        validation,
+        time.perf_counter(),
     )
 
 
@@ -1109,6 +1429,11 @@ def _alternatives_for(db, profile, plan, all_items, current, limit, enabled_rule
                 "dishId": dish["food_id"],
                 "name": dish["name"],
                 "grams": replacement["portion_g"],
+                "nutrition": _item_nutrition(replacement),
+                "source": {
+                    "name": dish.get("source_name"),
+                    "url": dish.get("source_url"),
+                },
                 "nutritionDelta": {
                     "energyKcal": (
                         round(new_totals["energyKcal"] - old_totals["energyKcal"], 2)
@@ -1134,6 +1459,43 @@ def alternatives(db, session_id, plan_id, item_id, limit):
         raise AppException("NOT_FOUND", "Menu item not found", 404)
     rules = rule_repository.enabled_rules(db)
     return {"data": _alternatives_for(db, profile, plan, items, current, limit, rules)}
+
+
+def draft_alternatives(db, session_id, payload, limit=5):
+    profile = member(db, session_id, payload.member_id)
+    selected = _selected_from_draft(db, profile, payload)
+    validation = _draft_validation(db, profile, payload, selected)
+    plan = _draft_plan_for_items(payload, profile, selected, validation)
+    current = next(
+        (item for item in selected if item["menu_item_id"] == payload.item_id), None
+    )
+    if not current:
+        raise AppException("NOT_FOUND", "Menu item not found", 404)
+    rules = rule_repository.enabled_rules(db)
+    return {
+        "data": _alternatives_for(
+            db, profile, plan, selected, current, limit, rules
+        )
+    }
+
+
+def export_draft(db, session_id, payload):
+    from fastapi.responses import Response
+
+    profile = member(db, session_id, payload.member_id)
+    selected = _selected_from_draft(db, profile, payload)
+    validation = _draft_validation(db, profile, payload, selected)
+    plan = _draft_plan_for_items(payload, profile, selected, validation)
+    content = _pdf_export(plan, "large", True)
+    return Response(
+        content=content,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": (
+                f'attachment; filename="thuc-don-nhap-{payload.start_date}.pdf"'
+            )
+        },
+    )
 
 
 def change_item(db, session_id, plan_id, item_id, payload):
@@ -1385,28 +1747,28 @@ def delete(db, session_id, plan_id):
 
 
 def _export_lines(plan, include_nutrition):
-    lines = [f"NutriPlan - Menu for {plan['startDate']}"]
-    lines.append(f"Revision {plan['revision']}")
+    lines = [f"NutriPlan - Thực đơn ngày {plan['startDate']}"]
+    lines.append(f"Phiên bản: {plan['revision']}")
     if plan.get("energyGoalKcal") is not None:
-        lines.append(f"Requested daily energy: {plan['energyGoalKcal']:g} kcal")
+        lines.append(f"Mục tiêu năng lượng: {plan['energyGoalKcal']:g} kcal/ngày")
     if not plan.get("validation", {}).get("hardConstraintsPassed", False):
-        lines.append("BAN DU THAO - Chua xac nhan phu hop benh ly.")
+        lines.append("BẢN DỰ THẢO - Chưa xác nhận phù hợp bệnh lý.")
     for day in plan["days"]:
         lines.append("")
-        lines.append(day["date"])
-        lines.append(f"Daily energy: {day['dayTotals']['energyKcal']} kcal")
+        lines.append(f"Ngày {day['date']}")
+        lines.append(f"Tổng năng lượng: {day['dayTotals']['energyKcal']} kcal")
         for meal in day["meals"]:
-            lines.append(f"  {meal['mealType'].title()}")
+            lines.append(f"  {MEAL_LABELS.get(meal['mealType'], meal['mealType'])}")
             for item in meal["items"]:
                 lines.append(
                     f"    {item['name']} - {item['grams']:g} g"
-                    + (" (locked)" if item["locked"] else "")
+                    + (" (đã khóa)" if item["locked"] else "")
                 )
                 if include_nutrition:
                     nutrition = item["nutrition"]
                     lines.append(
-                        f"      Energy: {nutrition['energyKcal']} kcal; "
-                        f"Sodium: {nutrition['sodiumMg']} mg"
+                        f"      Năng lượng: {nutrition['energyKcal']} kcal; "
+                        f"Natri: {nutrition['sodiumMg']} mg"
                     )
     lines.extend(
         [
@@ -1429,60 +1791,243 @@ def _html_export(plan, include_nutrition, font_scale):
     )
 
 
-def _pdf_export(lines, font_scale):
+def _pdf_text_hex(value):
+    return value.encode("utf-16-be").hex().upper()
+
+
+def _pdf_number(value, suffix=""):
+    if value is None:
+        return "—"
+    return f"{value:g}{suffix}"
+
+
+def _pdf_table_rows(plan, include_nutrition):
+    rows = []
+    for day in plan["days"]:
+        for meal in day["meals"]:
+            meal_label = MEAL_LABELS.get(meal["mealType"], meal["mealType"])
+            for item in meal["items"]:
+                nutrition = item.get("nutrition") or {}
+                rows.append(
+                    [
+                        meal_label,
+                        item["name"] + (" (đã khóa)" if item["locked"] else ""),
+                        _pdf_number(item.get("grams"), " g"),
+                        _pdf_number(
+                            nutrition.get("energyKcal") if include_nutrition else None,
+                            " kcal",
+                        ),
+                        _pdf_number(
+                            nutrition.get("sodiumMg") if include_nutrition else None,
+                            " mg",
+                        ),
+                    ]
+                )
+    return rows
+
+
+def _pdf_wrap(value, max_chars):
+    words = str(value).split()
+    lines = []
+    current = ""
+    for word in words or [""]:
+        candidate = f"{current} {word}".strip()
+        if current and len(candidate) > max_chars:
+            lines.append(current)
+            current = word
+        else:
+            current = candidate
+    if current or not lines:
+        lines.append(current)
+    return lines
+
+
+def _pdf_tounicode(texts):
+    codes = sorted(
+        {ord(char) for text in texts for char in text if ord(char) <= 0xFFFF}
+    )
+    mappings = "\n".join(f"<{code:04X}> <{code:04X}>" for code in codes)
+    cmap = (
+        "/CIDInit /ProcSet findresource begin\n"
+        "12 dict begin\nbegincmap\n/CIDSystemInfo\n"
+        "<< /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def\n"
+        "/CMapName /NutriPlan-UCS def\n/CMapType 2 def\n"
+        "1 begincodespacerange\n<0000> <FFFF>\nendcodespacerange\n"
+        f"{len(codes)} beginbfchar\n{mappings}\nendbfchar\n"
+        "endcmap\nCMapName currentdict /CMap defineresource pop\nend\nend"
+    )
+    return cmap.encode("ascii")
+
+
+def _pdf_export(plan_or_lines, font_scale, include_nutrition=True):
     font_size = {"normal": 11, "large": 14, "xlarge": 18}[font_scale]
-    line_height = font_size + 8
-    lines_per_page = max(1, 740 // line_height)
-    pages = [
-        lines[index : index + lines_per_page]
-        for index in range(0, len(lines), lines_per_page)
-    ]
+    line_height = font_size + 5
+    is_plan = isinstance(plan_or_lines, dict)
+    if not is_plan:
+        lines = plan_or_lines
+        plan = {
+            "startDate": "",
+            "revision": 1,
+            "energyGoalKcal": None,
+            "days": [],
+        }
+    else:
+        plan = plan_or_lines
+        lines = _export_lines(plan, include_nutrition)
+
+    if is_plan:
+        title = f"NutriPlan - Thực đơn ngày {plan['startDate']}"
+        member = plan.get("memberName") or "Thành viên"
+        metadata = [
+            title,
+            f"Thành viên: {member}",
+            f"Phiên bản: {plan['revision']}",
+        ]
+        if plan.get("energyGoalKcal") is not None:
+            metadata.append(
+                f"Mục tiêu năng lượng: {plan['energyGoalKcal']:g} kcal/ngày"
+            )
+        if not plan.get("validation", {}).get("hardConstraintsPassed", False):
+            metadata.append("BẢN DỰ THẢO - Chưa xác nhận phù hợp bệnh lý.")
+        rows = _pdf_table_rows(plan, include_nutrition)
+    else:
+        title = lines[0] if lines else "NutriPlan"
+        metadata = lines
+        rows = []
+
+    all_texts = metadata + ["Bữa ăn", "Món ăn", "Khẩu phần", "Năng lượng", "Natri"]
+    all_texts.extend(text for row in rows for text in row)
+    all_texts.extend(["Thông tin hỗ trợ, không thay thế tư vấn của bác sĩ."])
     objects = [
         b"<< /Type /Catalog /Pages 2 0 R >>",
         b"",
-        b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+        b"<< /Type /Font /Subtype /Type0 /BaseFont /DejaVuSans "
+        b"/Encoding /Identity-H /DescendantFonts [4 0 R] /ToUnicode 5 0 R >>",
+        b"<< /Type /Font /Subtype /CIDFontType2 /BaseFont /DejaVuSans "
+        b"/CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> "
+        b"/DW 1000 >>",
+        b"",
     ]
     page_ids = []
-    for page_lines in pages:
+    pages = []
+    if rows:
+        column_widths = [75, 215, 75, 75, 75]
+        headers = ["Bữa ăn", "Món ăn", "Khẩu phần", "Năng lượng", "Natri"]
+        pages = [[]]
+        current_height = 0
+        for row in rows:
+            wrapped = [_pdf_wrap(cell, max(8, int(width / (font_size * 0.52))))
+                       for cell, width in zip(row, column_widths)]
+            row_height = (
+                max(len(cell_lines) for cell_lines in wrapped) * line_height + 8
+            )
+            if current_height and current_height + row_height > 580:
+                pages.append([])
+                current_height = 0
+            pages[-1].append((row, wrapped, row_height))
+            current_height += row_height
+    else:
+        pages = [
+            [([line], [_pdf_wrap(line, 75)], line_height + 8) for line in metadata]
+        ]
+
+    for page_index, page_rows in enumerate(pages):
+        commands = []
+        y = 800
+        if page_index == 0:
+            commands.extend([
+                "q 0.16 0.25 0.20 rg 36 774 523 34 re f Q",
+                f"BT /F1 {font_size + 4} Tf 1 0 0 1 48 787 Tm "
+                f"<{_pdf_text_hex(title)}> Tj ET",
+            ])
+            y = 752
+            for line in metadata[1:]:
+                commands.append(
+                    f"BT /F1 {font_size - 1} Tf 1 0 0 1 36 {y} Tm "
+                    f"<{_pdf_text_hex(line)}> Tj ET"
+                )
+                y -= line_height
+            y -= 8
+        else:
+            commands.append(
+                f"BT /F1 {font_size + 2} Tf 1 0 0 1 36 800 Tm "
+                f"<{_pdf_text_hex(title)}> Tj ET"
+            )
+            y = 770
+        if rows:
+            table_x = 36
+            table_width = sum(column_widths)
+            header_height = line_height + 10
+            commands.append(
+                f"q 0.90 0.94 0.92 rg {table_x} {y - header_height} "
+                f"{table_width} {header_height} re f Q"
+            )
+            x = table_x
+            for width in column_widths:
+                commands.append(f"{x:g} {y:g} m {x:g} {y - header_height:g} l S")
+                x += width
+            commands.append(f"{x:g} {y:g} m {x:g} {y - header_height:g} l S")
+            for index, header in enumerate(headers):
+                x = table_x + sum(column_widths[:index]) + 5
+                commands.append(
+                    f"BT /F1 {font_size - 1} Tf 1 0 0 1 {x:g} {y - font_size - 3:g} Tm "
+                    f"<{_pdf_text_hex(header)}> Tj ET"
+                )
+            y -= header_height
+            for row, wrapped, row_height in page_rows:
+                commands.append(
+                    f"{table_x:g} {y:g} m {table_x + table_width:g} {y:g} l S"
+                )
+                x = table_x
+                for width in column_widths:
+                    commands.append(f"{x:g} {y:g} m {x:g} {y - row_height:g} l S")
+                    x += width
+                commands.append(f"{x:g} {y:g} m {x:g} {y - row_height:g} l S")
+                for index, cell_lines in enumerate(wrapped):
+                    cell_x = table_x + sum(column_widths[:index]) + 5
+                    for line_index, cell_line in enumerate(cell_lines):
+                        commands.append(
+                            f"BT /F1 {font_size - 1} Tf 1 0 0 1 {cell_x:g} "
+                            f"{y - font_size - 3 - line_index * line_height:g} Tm "
+                            f"<{_pdf_text_hex(cell_line)}> Tj ET"
+                        )
+                y -= row_height
+            commands.append(f"{table_x:g} {y:g} m {table_x + table_width:g} {y:g} l S")
+        commands.append(
+            f"BT /F1 {font_size - 1} Tf 1 0 0 1 36 42 Tm "
+            f"<{_pdf_text_hex('Thông tin hỗ trợ, không thay thế tư vấn của bác sĩ.')}> "
+            "Tj ET"
+        )
+        stream = "\n".join(commands).encode("ascii")
         page_id = len(objects) + 1
         content_id = page_id + 1
         page_ids.append(page_id)
-        commands = [f"BT /F1 {font_size} Tf 50 790 Td"]
-        for index, line in enumerate(page_lines):
-            text = (
-                unicodedata.normalize("NFKD", line)
-                .replace("Đ", "D")
-                .replace("đ", "d")
-                .encode("ascii", "ignore")
-                .decode("ascii")
-                .replace("\\", "\\\\")
-                .replace("(", "\\(")
-                .replace(")", "\\)")
-            )
-            if index:
-                commands.append(f"0 -{line_height} Td")
-            commands.append(f"({text}) Tj")
-        commands.append("ET")
-        stream = "\n".join(commands).encode("ascii")
-        objects.extend(
-            [
-                (
-                    f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] "
-                    f"/Resources << /Font << /F1 3 0 R >> >> "
-                    f"/Contents {content_id} 0 R >>"
-                ).encode("ascii"),
-                b"<< /Length "
-                + str(len(stream)).encode("ascii")
-                + b" >>\nstream\n"
-                + stream
-                + b"\nendstream",
-            ]
-        )
+        objects.extend([
+            (
+                f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] "
+                f"/Resources << /Font << /F1 3 0 R >> >> /Contents {content_id} 0 R >>"
+            ).encode("ascii"),
+            b"<< /Length "
+            + str(len(stream)).encode("ascii")
+            + b" >>\nstream\n"
+            + stream
+            + b"\nendstream",
+        ])
     objects[1] = (
         f"<< /Type /Pages /Kids [{' '.join(f'{item} 0 R' for item in page_ids)}] "
         f"/Count {len(page_ids)} >>"
     ).encode("ascii")
+    unicode_map = _pdf_tounicode(all_texts)
+    objects[4] = (
+        b"<< /Length "
+        + str(len(unicode_map)).encode("ascii")
+        + b" >>\nstream\n"
+        + unicode_map
+        + b"\nendstream"
+    )
     output = bytearray(b"%PDF-1.4\n")
+    if any("BẢN DỰ THẢO" in text or "BAN DU THAO" in text for text in all_texts):
+        output.extend(b"% BAN DU THAO\n")
     offsets = [0]
     for index, obj in enumerate(objects, start=1):
         offsets.append(len(output))
@@ -1521,7 +2066,7 @@ def export(db, session_id, plan_id, output_format, font_scale, include_nutrition
         content = _html_export(plan, include_nutrition, font_scale)
         media_type = "text/html; charset=utf-8"
     else:
-        content = _pdf_export(_export_lines(plan, include_nutrition), font_scale)
+        content = _pdf_export(plan, font_scale, include_nutrition)
         media_type = "application/pdf"
     return Response(
         content=content,

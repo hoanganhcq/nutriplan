@@ -1,10 +1,13 @@
 // Server-only module. Never import this module from src/.
 export const MAX_BODY_BYTES = 64 * 1024;
+export const MAX_VISION_BODY_BYTES = 4 * 1024 * 1024;
 export const MAX_RESPONSE_BYTES = 2 * 1024 * 1024;
 export const TIMEOUT_MS = 15_000;
+export const MAX_UPLOAD_BYTES = MAX_VISION_BODY_BYTES;
+export const ANALYZE_TIMEOUT_MS = 50_000;
 
 const routes = [
-  [/^\/auth\/(?:login|register)$/, ['POST']],
+  [/^\/auth\/(?:login|register|logout)$/, ['POST']],
   [/^\/sessions$/, ['POST']],
   [/^\/households$/, ['GET', 'POST']],
   [/^\/households\/[1-9]\d*$/, ['GET']],
@@ -15,14 +18,18 @@ const routes = [
   [/^\/consents$/, ['GET', 'PUT']],
   [/^\/dishes(?:\/[1-9]\d*)?$/, ['GET']],
   [/^\/meals$/, ['GET', 'POST']],
+  [/^\/meals\/[1-9]\d*\/nutrition$/, ['GET']],
+  [/^\/meals\/[1-9]\d*\/medical-advice$/, ['POST']],
   [/^\/meals\/[1-9]\d*$/, ['GET', 'DELETE']],
   [/^\/meals\/[1-9]\d*\/items$/, ['POST']],
   [/^\/meals\/[1-9]\d*\/items\/[1-9]\d*$/, ['PATCH', 'DELETE']],
   [/^\/meals\/[1-9]\d*\/assessments$/, ['GET', 'POST']],
-  [/^\/meals\/[1-9]\d*\/(?:confirm|undo)$/, ['POST']],
+  [/^\/meals\/[1-9]\d*\/vision-feedback$/, ['GET', 'POST']],
+  [/^\/meals\/[1-9]\d*\/(?:confirm|undo|explain|recognition\/dismiss)$/, ['POST']],
   [/^\/assessments\/[1-9]\d*\/explain$/, ['POST']],
   [/^\/menu-plans$/, ['GET']],
-  [/^\/menu-plans\/(?:generate|preview)$/, ['POST']],
+  [/^\/menu-plans\/(?:generate|draft|confirm|preview|suggest-meal)$/, ['POST']],
+  [/^\/menu-plans\/draft\/(?:alternatives|export)$/, ['POST']],
   [/^\/menu-plans\/[1-9]\d*$/, ['GET', 'DELETE']],
   [/^\/menu-plans\/[1-9]\d*\/items\/[1-9]\d*\/alternatives$/, ['GET']],
   [/^\/menu-plans\/[1-9]\d*\/items\/[1-9]\d*$/, ['PATCH']],
@@ -70,7 +77,7 @@ async function readLimited(stream, limit, status, code, signal) {
 }
 
 export async function proxyRequest(request, {
-  env = process.env, fetchImpl = globalThis.fetch, timeoutMs = TIMEOUT_MS,
+  env = process.env, fetchImpl = globalThis.fetch, timeoutMs,
 } = {}) {
   let timer;
   const controller = new AbortController();
@@ -83,14 +90,23 @@ export async function proxyRequest(request, {
     }
     // Reject encoded path separators, traversal and alternate spellings.
     const path = url.pathname.startsWith('/api/') ? url.pathname.slice(4) : '';
-    if (!path || /[%\\]/.test(path) || url.search.length > 2048) {
+    if (!path || /[%\\]/.test(path) || url.search.length > 2048
+        || path === '/internal/testing' || path.startsWith('/internal/testing/')) {
       return failure(404, 'PROXY_ROUTE_DENIED');
     }
-    const route = routes.find(([pattern]) => pattern.test(path));
+    const isVisionUpload = path === '/meals/analyze'
+      || /^\/meals\/[1-9]\d*\/(?:portion-estimate|items\/region|vision-feedback\/image)$/.test(path);
+    const route = isVisionUpload
+      ? env.ENABLE_VISION_UPLOAD === '1' && [null, ['POST']]
+      : routes.find(([pattern]) => pattern.test(path));
     if (!route) return failure(404, 'PROXY_ROUTE_DENIED');
     if (!route[1].includes(request.method)) {
       return failure(405, 'PROXY_METHOD_DENIED', { Allow: route[1].join(', ') });
     }
+    const deadline = timeoutMs ?? (
+      isVisionUpload || /\/(?:medical-advice|explain|suggest-meal)$/.test(path)
+        ? ANALYZE_TIMEOUT_MS : TIMEOUT_MS
+    );
 
     const origin = new URL(env.BACKEND_API_ORIGIN);
     const token = env.STAGING_ACCESS_TOKEN;
@@ -108,18 +124,29 @@ export async function proxyRequest(request, {
       }
       headers.set('Authorization', authorization);
     }
+    if (isVisionUpload && !authorization) return failure(401, 'PROXY_INVALID_AUTHORIZATION');
+    const limit = isVisionUpload ? MAX_VISION_BODY_BYTES : MAX_BODY_BYTES;
+    const contentType = request.headers.get('content-type') || '';
     const length = request.headers.get('content-length');
-    if (length && (!/^\d+$/.test(length) || Number(length) > MAX_BODY_BYTES)) {
+    if (length && (!/^\d+$/.test(length) || Number(length) > limit)) {
       return failure(413, 'PROXY_BODY_TOO_LARGE');
     }
-    if (request.headers.has('content-encoding')) return failure(415, 'PROXY_JSON_ONLY');
+    if (request.headers.has('content-encoding')) {
+      return failure(415, isVisionUpload ? 'PROXY_MULTIPART_ONLY' : 'PROXY_JSON_ONLY');
+    }
+    if (isVisionUpload && !/^multipart\/form-data;\s*boundary=[A-Za-z0-9'()+_,.\/=?:-]{1,70}$/i.test(contentType)) {
+      return failure(415, 'PROXY_MULTIPART_ONLY');
+    }
 
     // One deadline covers request read, fetch and upstream response body read.
     const work = async () => {
-      const body = await readLimited(request.body, MAX_BODY_BYTES, 413, 'PROXY_BODY_TOO_LARGE', controller.signal);
+      const body = await readLimited(request.body, limit, 413, 'PROXY_BODY_TOO_LARGE', controller.signal);
       if (controller.signal.aborted) throw new ProxyError(504, 'PROXY_TIMEOUT');
-      if (body.length) {
-        if (!/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(request.headers.get('content-type') || '')) {
+      if (isVisionUpload) {
+        if (!body.length) return failure(400, 'PROXY_EMPTY_UPLOAD');
+        headers.set('Content-Type', contentType);
+      } else if (body.length) {
+        if (!/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(contentType)) {
           return failure(415, 'PROXY_JSON_ONLY');
         }
         try { JSON.parse(body.toString('utf8')); }
@@ -153,7 +180,7 @@ export async function proxyRequest(request, {
           controller.abort();
           void request.body?.cancel().catch(() => {});
           reject(new ProxyError(504, 'PROXY_TIMEOUT'));
-        }, timeoutMs);
+        }, deadline);
       }),
     ]);
   } catch (error) {
