@@ -12,7 +12,31 @@ import { Notice, ResourceState } from '../../components/Feedback.jsx';
 import { allergyLabels } from '../family_profiles/conditions.js';
 import { NutritionAdvice, NutritionFacts } from '../../components/NutritionFacts.jsx';
 
-import MedicalAdvicePanel from './MedicalAdvicePanel.jsx';
+function ClinicalSummary({ overview }) {
+  if (!overview) return null;
+  const { macroDistribution: macro, allergenAlerts = [], comorbidityNote, highlights = [] } = overview;
+  if (!macro && !allergenAlerts.length && !comorbidityNote && !highlights.length) return null;
+
+  return <div className="advice-overview" aria-label="Tổng quan dinh dưỡng và lưu ý">
+    {allergenAlerts.length > 0 && <div className="advice-alert" role="alert">
+      <strong>Lưu ý dị ứng trong hồ sơ:</strong>{' '}
+      {allergenAlerts.map((a) =>
+        `${a.dishName} (${a.status === 'contains' ? 'có chứa' : 'có thể có'} ${a.label.toLowerCase()}${a.evidence ? ` — ${a.evidence}` : ''})`,
+      ).join(' · ')}.
+    </div>}
+    {macro && <p className="advice-macros">
+      <strong>Cơ cấu bữa ăn:</strong>{' '}
+      Đạm {number.format(macro.proteinG)} g ({macro.proteinPct}% năng lượng) ·{' '}
+      Bột đường {number.format(macro.carbG)} g ({macro.carbPct}% năng lượng) ·{' '}
+      Béo {number.format(macro.fatG)} g ({macro.fatPct}% năng lượng)
+      {macro.fiberG != null && ` · Chất xơ ${number.format(macro.fiberG)} g`}
+    </p>}
+    {comorbidityNote && <p className="advice-comorbidity"><strong>Lưu ý đa bệnh lý:</strong> {comorbidityNote}</p>}
+    {highlights.length > 0 && <ul className="advice-highlights">
+      {highlights.map((item) => <li key={item}>{item}</li>)}
+    </ul>}
+  </div>;
+}
 
 const number = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 });
 
@@ -396,8 +420,6 @@ export default function CapturePage() {
   const [fileError, setFileError] = useState('');
   const [attachedPhoto, setAttachedPhoto] = useState(null);
   const [selectedRegion, setSelectedRegion] = useState(null);
-  const [medical, setMedical] = useState(null);
-  const [allowLlm, setAllowLlm] = useState(false);
   const manualHeading = useRef(null);
   const reviewHeading = useRef(null);
   const focusReview = useRef(false);
@@ -479,7 +501,6 @@ export default function CapturePage() {
   function updateMeal(next) {
     setMeal(next);
     setExplanation(null);
-    setMedical(null);
     setSelectedRegion(null);
     if (!draftId) setParams({ draft: next.mealId }, { replace: true });
   }
@@ -576,24 +597,9 @@ export default function CapturePage() {
     action.run(async () => {
       setExplanation(null);
       const result = await request(`/meals/${meal.mealId}/explain`, {
-        method: 'POST', body: { memberId: Number(memberId), mealRevision: meal.revision, maxWords: 120 },
+        method: 'POST', body: { memberId: Number(memberId), mealRevision: meal.revision, maxWords: 160 },
       });
       setExplanation(result.data);
-    });
-  }
-
-  function explainMedical() {
-    action.run(async () => {
-      try {
-        const generate = () => request(`/meals/${meal.mealId}/medical-advice`, {
-          method: 'POST', body: { memberId: Number(memberId), revision: meal.revision, explainWithLlm: true },
-        });
-        const result = await runWithConsent('llm_explanation', allowLlm, generate);
-        setMedical({ data: result.data });
-      } finally {
-        setAllowLlm(false);
-        permissions.refresh();
-      }
     });
   }
 
@@ -631,7 +637,7 @@ export default function CapturePage() {
         <span>{supportedDishes.join(', ')}</span>, các món khác vui lòng thêm ở dưới để đánh giá dinh dưỡng.
       </p>
     </aside>
-    <ol className="stepper">{['Chụp ảnh', 'Xác nhận món', 'Dinh dưỡng', 'Nêu ý nghĩa'].map((label, index) =>
+    <ol className="stepper">{['Chụp ảnh', 'Xác nhận món', 'Dinh dưỡng', 'Ý nghĩa & lời khuyên'].map((label, index) =>
       <li key={label} className={index <= step ? 'active' : ''} aria-current={index === step ? 'step' : undefined}>
         <span>{index + 1}</span>{label}
       </li>)}
@@ -761,25 +767,18 @@ export default function CapturePage() {
           {hasEstimates && <p className="helper">Tổng dinh dưỡng tính từ những món đã xác nhận gram.</p>}
           {suggestions.length > 0 && <p className="helper">Còn {suggestions.length} gợi ý từ ảnh để chọn hoặc bỏ qua.</p>}
         </>}
-        {canRecord && memberId && <div>
-          <button type="button" onClick={explain}>Nêu ý nghĩa</button>
-          {explanation && <>
+        {canRecord && memberId && <section className="meal-guidance-unified" aria-label="Ý nghĩa bữa ăn và lời khuyên">
+          <button type="button" className="button button--primary" onClick={explain}>
+            Ý nghĩa bữa ăn và lời khuyên
+          </button>
+          {explanation && <div className="meal-guidance-unified__body">
+            <ClinicalSummary overview={explanation.clinicalOverview} />
             {explanation.explanation && <p className="meal-explanation-summary">{explanation.explanation}</p>}
             <NutritionAdvice advice={explanation.advice}
               names={Object.fromEntries(meal.items.map((item) => [item.dishId, item.name]))} />
-            <p>{explanation.disclaimer}</p>
-          </>}
-        </div>}
-        {canRecord && memberId && <details className="meal-medical">
-          <summary>Lời khuyên theo bệnh lý</summary>
-          <ConsentField kind="llm_explanation" granted={permissions.data?.consents.llm_explanation === true}
-            accepted={allowLlm} onChange={setAllowLlm} disabled={permissions.loading || action.busy} />
-          <button type="button" onClick={explainMedical}
-            disabled={permissions.loading || (!permissions.data?.consents.llm_explanation && !allowLlm)}>
-            Xem lời khuyên theo bệnh lý
-          </button>
-          {medical && <MedicalAdvicePanel state={medical} />}
-        </details>}
+            {explanation.disclaimer && <p className="helper">{explanation.disclaimer}</p>}
+          </div>}
+        </section>}
         {Boolean(meal.imageDigests?.length) && <VisionFeedbackPanel meal={meal} photoFile={mealPhoto?.file ?? null} />}
         {!confirmed && <>
           <button type="button" onClick={confirm} disabled={!canRecord}>Ghi nhận bữa ăn vào nhật ký</button>

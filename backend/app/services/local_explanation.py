@@ -127,24 +127,27 @@ def select_menu(context, menus, advice):
     return choice["id"], choice["adviceId"]
 
 
-def generate_rag_explanation(context, options, chunk_ids, *, max_words=80):
+def generate_rag_explanation(context, options, chunk_ids, *, max_words=160):
     """Generate a natural Vietnamese explanation strictly grounded in RAG context."""
     valid_citations = list(dict.fromkeys([*options, *chunk_ids]))
-    target_words = min(int(max_words), 85)
+    target_words = min(int(max_words), 160)
     instruction = (
-        f"Bạn là trợ lý giáo dục dinh dưỡng cho người trưởng thành (>=18 tuổi, "
-        f"không mang thai). Hãy viết 2–3 câu ngắn gọn bằng tiếng Việt (tối đa "
-        f"{target_words} từ) nêu ý nghĩa bữa ăn dựa DUY NHẤT trên "
-        "context.nutrition, context.dishAllergens và tài liệu RAG trong "
-        "context.clinicalEvidence / context.references. Nếu context.dishAllergens "
-        "có cảnh báo trạng thái possible do nước mắm hoặc gia vị nêm/chấm, hãy "
-        "nói rõ bản thân rau/thịt không phải dị nguyên mà do nước chấm hoặc gia vị "
-        "tùy cách nấu. Quy tắc bắt buộc: (1) Không tự bịa bất kỳ con số "
-        "dinh dưỡng hay mốc giới hạn nào ngoài context; (2) Nếu chỉ số nằm "
+        "Bạn là chuyên gia tư vấn dinh dưỡng thân thiện cho người trưởng thành "
+        "(>=18 tuổi, không mang thai). Hãy viết 3–5 câu tiếng Việt tự nhiên, "
+        f"mạch lạc và dễ hiểu (tối đa {target_words} từ) kết hợp hài hòa 2 ý: "
+        "(a) giải thích ý nghĩa các chỉ số dinh dưỡng nổi bật của bữa ăn (năng "
+        "lượng kcal, cân đối đạm–bột đường–béo, chất xơ, natri/đường/kali...) "
+        "dựa trên context.nutrition và context.clinicalOverview; "
+        "(b) đưa ra lời khuyên thiết thực theo bệnh lý và dị ứng dựa DUY NHẤT "
+        "trên context.clinicalEvidence, context.references và "
+        "context.dishAllergens. Nếu có cảnh báo dị ứng trạng thái possible do "
+        "nước mắm hoặc gia vị nêm/chấm, hãy nói rõ bản thân rau/thịt không phải "
+        "dị nguyên mà tùy cách chế biến. Quy tắc bắt buộc: (1) Không tự bịa "
+        "bất kỳ con số hay mốc giới hạn nào ngoài context; (2) Nếu chỉ số nằm "
         "trong missingNutrients thì không suy đoán giá trị của nó; (3) Không "
-        "chẩn đoán bệnh, không kê đơn hay khuyên chỉnh liều thuốc, không cam "
-        "kết món ăn an toàn tuyệt đối; (4) Trả về đúng JSON ngắn gọn gồm "
-        "explanation, primaryAdviceId và citedIds (chọn 1–3 mã)."
+        "chẩn đoán bệnh, không kê đơn hay khuyên chỉnh liều thuốc, không cam kết "
+        "an toàn tuyệt đối; (4) Trả về đúng JSON ngắn gọn gồm explanation, "
+        "primaryAdviceId và citedIds (chọn 1–3 mã)."
     )
     messages = [
         {"role": "system", "content": instruction},

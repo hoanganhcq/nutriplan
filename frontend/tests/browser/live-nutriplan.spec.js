@@ -73,7 +73,7 @@ test('real photo recognition, persisted variant, nutrition, live LLM and diary',
   );
   await expect(page.getByRole('button', { name: 'Đánh giá dinh dưỡng' })).toHaveCount(0);
   const explanation = waitForPost(page, '/explain');
-  await page.getByRole('button', { name: 'Nêu ý nghĩa' }).click();
+  await page.getByRole('button', { name: 'Ý nghĩa bữa ăn và lời khuyên' }).click();
   const advice = await explanation;
   expect(advice.generatedBy).toBe('llm');
   expect(advice.mealRevision).toBe(confirmedPortion.revision);
