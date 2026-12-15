@@ -1,792 +1,403 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { currentSession, request } from '../../services/api.js';
-import useRequest from '../../services/useRequest.js';
-import Icon from '../../components/Icon.jsx';
-import { FoodPhoto } from '../../components/FoodPhotography.jsx';
-import ConsentField from '../../components/ConsentField.jsx';
-import { service } from '../../services/nutriplan.js';
-import { runWithConsent } from '../../services/consent.js';
-import { useResource } from '../../hooks/useResource.js';
-import { Notice, ResourceState } from '../../components/Feedback.jsx';
-import { allergyLabels } from '../family_profiles/conditions.js';
-import { NutritionAdvice, NutritionFacts } from '../../components/NutritionFacts.jsx';
+import { Link, useNavigate } from 'react-router-dom';
+import { Button, Card, Notice } from '../../components';
+import { profileApi } from '../../services/profileApi.js';
+import heroMealImg from '../../assets/hero-meal.jpg';
+import './capture.css';
 
-import MedicalAdvicePanel from './MedicalAdvicePanel.jsx';
+const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const ACCEPTED_ATTR = '.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp';
+const MAX_FILE_BYTES = 10 * 1024 * 1024; // 10 MB
 
-const number = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 });
-
-const SUPPORTED_RECOGNITION_DISHES = [
-  'Bánh canh', 'Bánh chưng', 'Bánh cuốn', 'Bánh khọt', 'Bánh mì', 'Bánh tráng',
-  'Bánh tráng trộn', 'Bánh xèo', 'Bò kho', 'Bò lá lốt', 'Bông cải', 'Bún',
-  'Bún bò Huế', 'Bún chả', 'Bún đậu', 'Bún mắm', 'Bún riêu', 'Cá', 'Cà chua',
-  'Cà pháo muối', 'Canh', 'Chả', 'Chả giò', 'Chanh', 'Cơm', 'Cơm tấm',
-  'Củ kiệu', 'Dưa chua', 'Gỏi cuốn', 'Hamburger', 'Heo quay', 'Hủ tiếu',
-  'Khổ qua thịt', 'Khoai tây chiên', 'Lẩu', 'Lòng heo', 'Mì', 'Nấm', 'Ốc',
-  'Ớt chuông', 'Phở', 'Phô mai', 'Rau', 'Thịt gà', 'Thịt kho', 'Thịt nướng',
-  'Xôi', 'Bánh bèo', 'Cao lầu', 'Mì Quảng', 'Cơm chiên Dương Châu',
-  'Bún chả cá', 'Cơm chiên gà', 'Cháo lòng', 'Nộm hoa chuối', 'Nui xào bò',
-  'Súp cua',
+const MEAL_PERIODS = [
+  { value: 'breakfast', label: 'Bữa sáng' },
+  { value: 'lunch', label: 'Bữa trưa' },
+  { value: 'dinner', label: 'Bữa tối' },
+  { value: 'snack', label: 'Bữa phụ' },
 ];
 
-const verdictOptions = [
-  { value: 'correct', label: 'Đúng món và khẩu phần hợp lý' },
-  { value: 'wrong_dish', label: 'Nhầm tên món (đã chọn lại món đúng)' },
-  { value: 'wrong_portion', label: 'Khối lượng gram lệch nhiều' },
-  { value: 'missed_dish', label: 'Bỏ sót món trên mâm (đã khoanh/thêm)' },
-  { value: 'false_positive', label: 'Nhận nhầm vật không phải món ăn' },
-];
-
-function VisionFeedbackPanel({ meal, photoFile }) {
-  const [verdict, setVerdict] = useState('correct');
-  const [rating, setRating] = useState('5');
-  const [comment, setComment] = useState('');
-  const [status, setStatus] = useState({ busy: false, error: '', saved: null });
-
-  async function submitFeedback(event) {
-    event.preventDefault();
-    setStatus({ busy: true, error: '', saved: null });
-    try {
-      let response;
-      if (photoFile) {
-        const form = new FormData();
-        form.set('image', photoFile);
-        form.set('verdict', verdict);
-        form.set('rating', String(Number(rating)));
-        if (comment.trim()) form.set('comment', comment.trim());
-        form.set('imageIndex', '0');
-        try {
-          response = await request(`/meals/${meal.mealId}/vision-feedback/image`, {
-            method: 'POST', body: form,
-          });
-        } catch {
-          response = null;
-        }
-      }
-      if (!response) {
-        response = await request(`/meals/${meal.mealId}/vision-feedback`, {
-          method: 'POST',
-          body: {
-            verdict,
-            rating: Number(rating),
-            ...(comment.trim() ? { comment: comment.trim() } : {}),
-          },
-        });
-      }
-      setComment('');
-      setStatus({ busy: false, error: '', saved: response.data });
-    } catch (err) {
-      setStatus({
-        busy: false,
-        error: err.message || 'Không thể lưu đánh giá lúc này.',
-        saved: null,
-      });
-    }
-  }
-
-  return <details className="meal-medical meal-feedback">
-    <summary>Đánh giá kết quả nhận diện món ăn</summary>
-    <p className="helper">
-      Góp ý của bạn giúp hệ thống nhận diện món ăn và ước lượng khẩu phần chính xác hơn cho các lần sau.
-    </p>
-    <form className="stack-form feedback-form" onSubmit={submitFeedback}>
-      <label>Kết quả nhận diện thực tế
-        <select value={verdict} onChange={(e) => setVerdict(e.target.value)} disabled={status.busy}>
-          {verdictOptions.map((opt) => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
-        </select>
-      </label>
-      <label>Mức độ hài lòng (1–5 sao)
-        <select value={rating} onChange={(e) => setRating(e.target.value)} disabled={status.busy}>
-          <option value="5">5 sao — Rất chính xác</option>
-          <option value="4">4 sao — Khá chính xác, chỉ chỉnh nhẹ</option>
-          <option value="3">3 sao — Tạm ổn, cần chỉnh lại món/gram</option>
-          <option value="2">2 sao — Sai lệch nhiều</option>
-          <option value="1">1 sao — Nhận diện sai hoàn toàn</option>
-        </select>
-      </label>
-      <label>Ghi chú thêm (tùy chọn)
-        <input
-          type="text"
-          maxLength={500}
-          placeholder="VD: Bát phở gà khoảng 420 g nhưng hệ thống gợi ý phở bò..."
-          value={comment}
-          onChange={(e) => setComment(e.target.value)}
-          disabled={status.busy}
-        />
-      </label>
-      <button type="submit" disabled={status.busy}>
-        {status.busy ? 'Đang gửi…' : 'Gửi đánh giá'}
-      </button>
-    </form>
-    {status.error && <p className="meal-error" role="alert">{status.error}</p>}
-    {status.saved && <p className="helper feedback-saved" role="status">
-      Cảm ơn bạn! Đánh giá của bạn đã được ghi nhận để cải thiện độ chính xác.
-    </p>}
-  </details>;
+function formatFileSize(bytes) {
+  if (!bytes || bytes <= 0) return 'Ảnh mẫu sẵn có';
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
-function VisionStatus({ vision, onManualEntry }) {
-  const state = !vision ? 'checking' : vision.status === 'available' ? 'ready' : 'unavailable';
-  const content = {
-    checking: { icon: 'clock', title: 'Đang kiểm tra dịch vụ nhận diện…', description: 'Bạn vẫn có thể chọn món thủ công trong lúc chờ.' },
-    ready: { icon: 'check', title: 'Nhận diện ảnh đã sẵn sàng', description: 'Chọn ảnh bữa ăn để AI gợi ý món và khẩu phần.' },
-    unavailable: { icon: 'alert-circle', title: 'Nhận diện ảnh tạm thời chưa khả dụng', description: 'Bạn vẫn có thể ghi lại bữa ăn bằng cách chọn món từ danh mục.' },
-  }[state];
-  return <div className={`capture-status capture-status--${state}`}>
-    <div className="capture-status__message" role="status" aria-live="polite" aria-atomic="true">
-      <span className="capture-status__icon"><Icon name={content.icon} size={19} /></span>
-      <div><strong>{content.title}</strong><p>{content.description}</p></div>
-    </div>
-    {state !== 'ready' && <button className="capture-status__manual" type="button" onClick={onManualEntry}>
-      <Icon name="plus" size={16} />Chọn món thủ công
-    </button>}
-  </div>;
-}
-
-const clamp = (value) => Math.min(1, Math.max(0, value));
-const rectangle = ([x1, y1], [x2, y2]) => [Math.min(x1, x2), Math.min(y1, y2), Math.max(x1, x2), Math.max(y1, y2)];
-
-function PhotoPreview({ url, imageIndex, regions, disabled, onChooseRegion, selectedRegion, reviewRef, children }) {
-  const [drawing, setDrawing] = useState(false);
-  const [anchor, setAnchor] = useState(null);
-  const [cursor, setCursor] = useState([.5, .5]);
-  const drag = useRef(null);
-  const imageFrame = useRef(null);
-  const isDrawing = Boolean(onChooseRegion && drawing);
-  const boxes = regions.filter((region) => region.imageIndex === imageIndex);
-  const preview = isDrawing && anchor ? rectangle(anchor, cursor)
-    : selectedRegion?.imageIndex === imageIndex ? selectedRegion?.bbox : null;
-
-  function resetDrawing() {
-    drag.current = null;
-    setAnchor(null);
-    setDrawing(false);
+function validateImageFile(file) {
+  if (!file) return 'Bạn chưa chọn tệp ảnh nào.';
+  const isImageType =
+    ACCEPTED_TYPES.includes(file.type) || /\.(jpe?g|png|webp)$/i.test(file.name || '');
+  if (!isImageType) {
+    return 'Chỉ hỗ trợ ảnh định dạng JPG, PNG hoặc WebP. Bạn chọn lại tệp ảnh khác nhé.';
   }
-
-  function point(event) {
-    const bounds = event.currentTarget.getBoundingClientRect();
-    return [clamp((event.clientX - bounds.left) / bounds.width),
-      clamp((event.clientY - bounds.top) / bounds.height)];
+  if (file.size > MAX_FILE_BYTES) {
+    return 'Ảnh đang lớn hơn 10 MB. Bạn chọn ảnh nhẹ hơn để tải lên nhanh hơn nhé.';
   }
-
-  function finish(first, last) {
-    const bbox = rectangle(first, last);
-    if (bbox[2] - bbox[0] < .01 || bbox[3] - bbox[1] < .01) return false;
-    resetDrawing();
-    onChooseRegion({ imageIndex, bbox });
-    return true;
-  }
-
-  function pointerDown(event) {
-    if (!isDrawing || disabled || !event.isPrimary || event.button !== 0) return;
-    const position = point(event);
-    drag.current = { id: event.pointerId, start: anchor ?? position, hadAnchor: Boolean(anchor) };
-    event.currentTarget.setPointerCapture(event.pointerId);
-    setAnchor(anchor ?? position);
-    setCursor(position);
-  }
-
-  function pointerUp(event) {
-    if (drag.current?.id !== event.pointerId) return;
-    const { start, hadAnchor } = drag.current;
-    drag.current = null;
-    const end = point(event);
-    if (isDrawing && !disabled && !finish(start, end) && hadAnchor) setAnchor(end);
-  }
-
-  function keyboard(event) {
-    if (!isDrawing || disabled) return;
-    const directions = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
-    const direction = directions[event.key];
-    if (direction) {
-      event.preventDefault();
-      const step = event.shiftKey ? .1 : .02;
-      setCursor(([x, y]) => [clamp(x + step * direction[0]), clamp(y + step * direction[1])]);
-    } else if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      if (!anchor) setAnchor(cursor);
-      else finish(anchor, cursor);
-    } else if (event.key === 'Escape') resetDrawing();
-  }
-
-  function drawBox(bbox, name, id, status) {
-    const [x1, y1, x2, y2] = bbox;
-    return <div key={id} className={'detection-box detection-box--' + status
-      + (x1 > .65 ? ' detection-box--right' : '')} style={{
-      left: x1 * 100 + '%', top: y1 * 100 + '%',
-      width: (x2 - x1) * 100 + '%', height: (y2 - y1) * 100 + '%',
-    }}>{name && <span>{name}</span>}</div>;
-  }
-
-  return <section className="preview-panel panel capture-draft-heading" aria-label="Ảnh bữa ăn" ref={reviewRef} tabIndex={reviewRef ? -1 : undefined}>
-    <div className="photo-preview">
-      <div ref={imageFrame} className={'photo-preview__image' + (isDrawing ? ' photo-preview__image--drawing' : '')}
-        tabIndex={onChooseRegion ? 0 : undefined} onKeyDown={keyboard} onPointerDown={pointerDown}
-        onPointerMove={(event) => { if (isDrawing && !disabled && anchor && event.isPrimary) setCursor(point(event)); }}
-        onPointerUp={pointerUp} onPointerCancel={resetDrawing} role={onChooseRegion ? 'group' : undefined}
-        aria-label={onChooseRegion ? 'Vùng ảnh để chọn món' : undefined}>
-        <img src={url} alt={'Ảnh bữa ăn ' + (imageIndex + 1)} draggable={false} />
-        {boxes.map(({ id, bbox, name, status }) => drawBox(bbox, name, id, status))}
-        {preview && drawBox(preview, isDrawing ? '' : 'Vùng đã chọn', 'pending', 'pending')}
-        {isDrawing && <span className="region-cursor" aria-hidden="true"
-          style={{ left: cursor[0] * 100 + '%', top: cursor[1] * 100 + '%' }} />}
-      </div>
-      {boxes.length > 0 && <p className="helper photo-preview__legend">
-        {boxes.some(({ status }) => status === 'suggested') && <span className="photo-preview__legend-ai">AI gợi ý</span>}
-        {boxes.some(({ status }) => status === 'saved') && <span className="photo-preview__legend-saved">Món đã xác nhận</span>}
-      </p>}
-      {onChooseRegion && <button className="button button--primary photo-preview__draw"
-        type="button" aria-pressed={isDrawing} disabled={disabled || Boolean(selectedRegion)} onClick={() => {
-        if (drawing) resetDrawing();
-        else { setCursor([.5, .5]); setDrawing(true); imageFrame.current.focus(); }
-      }}><span className="photo-preview__draw-icon" aria-hidden="true" />
-        {isDrawing ? 'Hủy khoanh vùng' : 'Khoanh món chưa nhận diện'}</button>}
-      {isDrawing && <p className="helper">Kéo hoặc chọn hai góc đối diện. Với bàn phím, dùng phím mũi tên và Enter để chọn từng góc.</p>}
-      {children}
-    </div>
-  </section>;
-}
-
-function RegionDishForm({ mealId, region, file, onAdd, onCancel }) {
-  const [estimate, setEstimate] = useState({ pending: true });
-  const heading = useRef(null);
-  useEffect(() => { heading.current?.focus(); }, []);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    const body = new FormData();
-    body.set('image', file);
-    body.set('bbox', JSON.stringify(region.bbox));
-    body.set('imageIndex', String(region.imageIndex));
-    request('/meals/' + mealId + '/portion-estimate', { method: 'POST', body, signal: controller.signal })
-      .then(({ data }) => { if (!controller.signal.aborted) setEstimate({ grams: data.grams }); })
-      .catch((error) => { if (!controller.signal.aborted) setEstimate({ error: error.code === 'MEAL_IMAGE_MISMATCH' ? error.message : '' }); });
-    return () => controller.abort();
-  }, [mealId, region, file]);
-
-  return <article className="region-dish">
-    <h3 tabIndex={-1} ref={heading}>Món trong vùng đã chọn · Ảnh {region.imageIndex + 1}</h3>
-    <p className="helper" role="status">{estimate.error || (estimate.pending ? 'Đang thử ước lượng. Bạn có thể nhập gram của mình.'
-      : estimate.grams == null ? 'Chưa ước lượng được khối lượng. Hãy chọn món và nhập khối lượng bạn ước lượng.'
-      : 'Hệ thống gợi ý khoảng ' + number.format(estimate.grams) + ' g. Kiểm tra và chỉnh trước khi xác nhận.')}</p>
-    {!estimate.error && <DishLookup label="Tìm món trong vùng" grams={estimate.grams} button="Lưu món trong vùng" onSubmit={onAdd} />}
-    <button type="button" onClick={onCancel}>Bỏ vùng đã chọn</button>
-  </article>;
-}
-
-function DishForm({ dishes, grams, button, onSubmit }) {
-  const [selected, setSelected] = useState(() => dishes.length === 1 ? String(dishes[0].dishId) : '');
-  const [details, setDetails] = useState(null);
-  const [weight, setWeight] = useState(null);
-  const dish = dishes.find((item) => String(item.dishId) === selected);
-  const info = details?.dishId === dish?.dishId ? details : dish;
-  const referencePortion = Boolean(info?.referencePortion);
-  const rawGrams = grams != null && grams !== '' ? Number(grams) : null;
-  const refGrams = info?.defaultPortionG;
-  const outlierEstimate = !referencePortion && rawGrams != null && refGrams != null
-    && rawGrams > Math.max(refGrams * 2.5, refGrams + 150);
-  const defaultAmount = referencePortion
-    ? 1
-    : outlierEstimate
-      ? refGrams
-      : grams ?? refGrams ?? '';
-
-  useEffect(() => {
-    if (!selected || !dish) return;
-    const controller = new AbortController();
-    request(`/dishes/${selected}`, { signal: controller.signal })
-      .then(({ data }) => {
-        if (controller.signal.aborted) return;
-        setDetails(data);
-      })
-      .catch(() => {});
-    return () => controller.abort();
-  }, [selected, dish?.dishId]);
-
-  function submit(event) {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const data = new FormData(form);
-    onSubmit({
-      dishId: Number(data.get('dish')),
-      [referencePortion ? 'referenceServings' : 'grams']: Number(data.get('amount')),
-    });
-  }
-
-  return <form className="meal-row" onSubmit={submit}>
-    <label>Món
-      <select name="dish" required value={dish ? selected : ''} onChange={(event) => {
-        setSelected(event.target.value);
-        setWeight(null);
-      }}>
-        <option value="">Chọn món</option>
-        {dishes.map((dish) => <option key={dish.dishId} value={dish.dishId}>{dish.name}</option>)}
-      </select>
-    </label>
-    <label>{referencePortion ? 'Số phần theo công thức' : 'Khối lượng (g)'}
-      <input name="amount" type="number" required min="0.01" max={referencePortion ? 20 : 10000} step="0.01"
-      value={weight ?? defaultAmount} onChange={(event) => setWeight(event.target.value)} /></label>
-    <button type="submit">{button}</button>
-    {outlierEstimate && weight == null && <p className="helper" role="status">
-      Ước lượng từ ảnh ({Math.round(rawGrams)} g) cao bất thường so với khẩu phần thường gặp ({number.format(refGrams)} g) — đã đặt về mức tham chiếu để bạn kiểm tra.
-    </p>}
-    {(referencePortion ? info?.perServing : info?.per100g) && <details className="dish-nutrition">
-      <summary>{referencePortion
-        ? `Thành phần dinh dưỡng cho ${info.servingLabel || '1 phần tham chiếu'}`
-        : 'Thành phần dinh dưỡng trong 100 g'}</summary>
-      <NutritionFacts nutrition={referencePortion ? info.perServing : info.per100g} />
-      {info.source?.url && <a href={info.source.url} target="_blank" rel="noreferrer">
-        {info.source.name || 'Nguồn dinh dưỡng'}{info.source.recordId && ` · ${info.source.recordId}`}
-      </a>}
-      {info.allergens?.length > 0 && <p>{info.allergens.map(({ code, status }) =>
-        `${status === 'contains' ? 'Có' : 'Có thể có'} ${allergyLabels[code] ?? code}`,
-      ).join(' · ')}</p>}
-    </details>}
-  </form>;
-}
-
-async function loadDishes(query, signal) {
-  const dishes = [];
-  let cursor = 0;
-  do {
-    const filter = query ? `&q=${encodeURIComponent(query)}` : '';
-    const result = await request(`/dishes?limit=100&cursor=${cursor}${filter}`, { signal });
-    dishes.push(...result.data);
-    cursor = result.meta.nextCursor;
-  } while (cursor != null);
-  return dishes;
-}
-
-function DishLookup({ label, grams, button, onSubmit }) {
-  const [query, setQuery] = useState('');
-  const [state, setState] = useState({ status: 'loading', dishes: [] });
-
-  useEffect(() => {
-    const controller = new AbortController();
-    const timer = setTimeout(() => {
-      loadDishes(query.trim(), controller.signal).then((dishes) => {
-        if (!controller.signal.aborted) setState({ status: 'ready', dishes });
-      }).catch(() => { if (!controller.signal.aborted) setState({ status: 'error', dishes: [] }); });
-    }, query ? 200 : 0);
-    return () => { clearTimeout(timer); controller.abort(); };
-  }, [query]);
-
-  return <>
-    <label>{label}<input type="search" value={query} onChange={(event) => {
-      setQuery(event.target.value);
-      setState({ status: 'loading', dishes: [] });
-    }} /></label>
-    {state.status === 'loading' ? <p role="status">Đang tải món…</p>
-      : state.status === 'error' ? <p role="alert">Không tải được danh mục. Hãy thử tìm lại.</p>
-        : state.dishes.length > 0 ? <DishForm dishes={state.dishes} grams={grams} button={button} onSubmit={onSubmit} />
-          : <p>Không có món khớp với từ khóa.</p>}
-  </>;
+  return '';
 }
 
 export default function CapturePage() {
-  const [params, setParams] = useSearchParams();
-  const draftId = params.get('draft');
-  const [session] = useState(currentSession);
-  const [members, setMembers] = useState([]);
-  const [memberId, setMemberId] = useState('');
-  const [mealType, setMealType] = useState('lunch');
-  const [meal, setMeal] = useState(null);
-  const [explanation, setExplanation] = useState(null);
-  const [file, setFile] = useState(null);
+  const navigate = useNavigate();
+  const fileInputRef = useRef(null);
+  const [selectedFile, setSelectedFile] = useState(null); // { name, size, previewUrl, isObjectUrl, isSample }
+  const [dimensions, setDimensions] = useState(null); // { width, height }
+  const [mealPeriod, setMealPeriod] = useState('lunch');
+  const [cookingNote, setCookingNote] = useState('');
+  const [isDragging, setIsDragging] = useState(false);
   const [fileError, setFileError] = useState('');
-  const [attachedPhoto, setAttachedPhoto] = useState(null);
-  const [selectedRegion, setSelectedRegion] = useState(null);
-  const [medical, setMedical] = useState(null);
-  const [allowLlm, setAllowLlm] = useState(false);
-  const manualHeading = useRef(null);
-  const reviewHeading = useRef(null);
-  const focusReview = useRef(false);
-  const [preview, setPreview] = useState(null);
-  const [vision, setVision] = useState(null);
-  const [allowExternal, setAllowExternal] = useState(false);
-  const permissions = useResource(service.getSettings);
-  const action = useRequest();
-  const suggestions = meal?.status === 'draft' ? meal.recognition ?? [] : [];
-  const mealPhoto = attachedPhoto && attachedPhoto.mealId === meal?.mealId
-    && (!draftId || draftId === String(meal.mealId)) ? attachedPhoto : null;
-  const displayedFile = mealPhoto?.file ?? (!meal && !draftId ? file : null);
-  const photoUrl = preview?.file === displayedFile ? preview.url : '';
-  const canRestorePhoto = Boolean(meal?.imageDigests?.length);
-  const reviewPhoto = canRestorePhoto && mealPhoto;
-  const regions = [
-    ...suggestions.flatMap((suggestion) => (suggestion.regions ?? []).map((region, index) => ({
-      ...region, id: `suggestion-${suggestion.suggestionId}-${index}`, name: suggestion.name, status: 'suggested',
-    }))),
-    ...(meal?.items ?? []).flatMap((item) => (item.regions ?? []).map((region, index) => ({
-      ...region, id: `item-${item.itemId}-${index}`, name: item.name, status: item.isEstimate ? 'suggested' : 'saved',
-    }))),
-  ];
+  const [analyzing, setAnalyzing] = useState(false);
+  const [activeProfile, setActiveProfile] = useState(null);
 
+  // Đọc hồ sơ đang dùng (nếu đã lưu ở trang Gia đình) để hiển thị ngữ cảnh thân thuộc
   useEffect(() => {
     let active = true;
-    let pending = false;
-    const refresh = () => {
-      if (document.hidden || pending) return;
-      pending = true;
-      request('/services/vision', { auth: false })
-        .then((result) => { if (active) setVision(result); })
-        .catch(() => { if (active) setVision({ status: 'unavailable' }); })
-        .finally(() => { pending = false; });
-    };
-    refresh();
-    const timer = setInterval(refresh, 60000);
-    document.addEventListener('visibilitychange', refresh);
+    profileApi
+      .ensureSession()
+      .then(() => profileApi.listProfiles())
+      .then((list) => {
+        if (!active || !list.length) return;
+        const current = list.find((p) => p.active) ?? list[0];
+        setActiveProfile(current);
+      })
+      .catch(() => {
+        /* Không chặn luồng tải ảnh nếu chưa có hồ sơ */
+      });
     return () => {
       active = false;
-      clearInterval(timer);
-      document.removeEventListener('visibilitychange', refresh);
     };
   }, []);
 
-  useEffect(() => {
-    if (!displayedFile) { setPreview(null); return; }
-    const url = URL.createObjectURL(displayedFile);
-    setPreview({ file: displayedFile, url });
-    return () => URL.revokeObjectURL(url);
-  }, [displayedFile]);
-
-  useEffect(() => {
-    if (!session) return;
-    if (draftId && String(meal?.mealId) === draftId) return;
-    setAttachedPhoto(null);
-    setSelectedRegion(null);
-    setFileError('');
-    action.run(async () => {
-      const [profiles, draft] = await Promise.all([
-        request(`/members?householdId=${session.householdId}`),
-        draftId ? request(`/meals/${draftId}`) : null,
-      ]);
-      setMembers(profiles.data);
-      const selectedMember = draft?.data.memberIds[0] || profiles.data[0]?.memberId || '';
-      setMemberId(selectedMember);
-      setMeal(draft?.data ?? null);
-      setExplanation(null);
-    });
-  }, [session, draftId]);
-
-  useEffect(() => {
-    if (meal && focusReview.current && reviewHeading.current) {
-      focusReview.current = false;
-      reviewHeading.current.focus();
+  const revokeIfObjectUrl = (fileObj) => {
+    if (fileObj?.isObjectUrl && fileObj.previewUrl) {
+      URL.revokeObjectURL(fileObj.previewUrl);
     }
-  }, [meal?.mealId, photoUrl]);
+  };
 
-  function updateMeal(next) {
-    setMeal(next);
-    setExplanation(null);
-    setMedical(null);
-    setSelectedRegion(null);
-    if (!draftId) setParams({ draft: next.mealId }, { replace: true });
-  }
-
-  function upload(event) {
-    event.preventDefault();
-    if (action.busy || !memberId || !file || vision?.status !== 'available') return;
-    const body = new FormData();
-    body.set('images', file);
-    body.set('householdId', session.householdId);
-    body.set('memberIds', JSON.stringify([Number(memberId)]));
-    body.set('mealType', mealType);
-    if (vision?.provider === 'http') {
-      body.set('useExternalVision', 'true');
-    }
-    const analyze = async () => {
-      const result = await request('/meals/analyze', { method: 'POST', body });
-      setAttachedPhoto({ file, mealId: result.data.mealId, imageIndex: 0 });
-      setFile(null);
-      focusReview.current = true;
-      updateMeal(result.data);
-    };
-    action.run(async () => {
-      try {
-        if (vision?.provider === 'http') {
-          await runWithConsent('send_image_to_ai_provider', allowExternal, analyze);
-        } else {
-          await analyze();
-        }
-      } catch (error) {
-        if (error.code === 'VISION_UNAVAILABLE') setVision({ status: 'unavailable' });
-        throw error;
-      } finally {
-        setAllowExternal(false);
-        permissions.refresh();
-      }
-    }, 'Đã xử lý ảnh bữa ăn.');
-  }
-
-  async function restorePhoto(event) {
-    const selected = event.target.files[0];
-    event.target.value = '';
-    setFileError('');
-    if (!selected) return;
-    if (selected.size > 3 * 1024 * 1024) {
-      setFileError('Ảnh tối đa 3 MiB. Chọn đúng tệp ảnh đã dùng để nhận diện.');
+  const applyFile = (file) => {
+    const errorMsg = validateImageFile(file);
+    if (errorMsg) {
+      setFileError(errorMsg);
+      if (fileInputRef.current) fileInputRef.current.value = '';
       return;
     }
-    try {
-      const digest = await globalThis.crypto.subtle.digest('SHA-256', await selected.arrayBuffer());
-      const hex = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
-      const imageIndex = meal.imageDigests.indexOf(hex);
-      if (imageIndex < 0) {
-        setFileError('Ảnh này khác ảnh đã dùng để nhận diện. Hãy chọn lại đúng tệp gốc.');
-        return;
-      }
-      setAttachedPhoto({ file: selected, mealId: meal.mealId, imageIndex });
-    } catch {
-      setFileError('Không thể đối chiếu ảnh gốc trên trình duyệt này.');
+
+    revokeIfObjectUrl(selectedFile);
+    const previewUrl = URL.createObjectURL(file);
+    setFileError('');
+    setDimensions(null);
+    setSelectedFile({
+      name: file.name,
+      size: file.size,
+      previewUrl,
+      isObjectUrl: true,
+      isSample: false,
+    });
+  };
+
+  const handleFileChange = (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    applyFile(file);
+  };
+
+  const handleOpenPicker = () => {
+    setFileError('');
+    fileInputRef.current?.click();
+  };
+
+  const handleUseSample = () => {
+    revokeIfObjectUrl(selectedFile);
+    setFileError('');
+    setDimensions(null);
+    if (fileInputRef.current) fileInputRef.current.value = '';
+    setSelectedFile({
+      name: 'mam-com-gia-dinh-mau.jpg',
+      size: 0,
+      previewUrl: heroMealImg,
+      isObjectUrl: false,
+      isSample: true,
+    });
+  };
+
+  const handleCancelImage = () => {
+    revokeIfObjectUrl(selectedFile);
+    setSelectedFile(null);
+    setDimensions(null);
+    setFileError('');
+    setAnalyzing(false);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
     }
-  }
+  };
 
-  function addDish(item, suggestionId, region) {
-    action.run(async () => {
-      const result = meal
-        ? await request(`/meals/${meal.mealId}/items`, { method: 'POST', body: {
-          ...item, confirmWeight: true, suggestionId, region,
-          expectedRevision: region ? meal.revision : undefined,
-        } })
-        : await request('/meals', { method: 'POST', body: {
-          householdId: session.householdId, mealType, memberIds: [Number(memberId)], items: [item],
-        } });
-      updateMeal(result.data);
-    }, 'Đã thêm món vào bữa ăn.');
-  }
+  const handleDragOver = (event) => {
+    event.preventDefault();
+    if (!isDragging) setIsDragging(true);
+  };
 
-  function editItem(itemId, method, body) {
-    action.run(async () => {
-      const result = await request(`/meals/${meal.mealId}/items/${itemId}`, { method, body });
-      updateMeal(result.data);
-    }, method === 'DELETE' ? 'Đã bỏ món.' : 'Đã cập nhật khẩu phần.');
-  }
+  const handleDragLeave = (event) => {
+    event.preventDefault();
+    if (event.currentTarget.contains(event.relatedTarget)) return;
+    setIsDragging(false);
+  };
 
-  function dismiss(suggestionIds) {
-    action.run(async () => {
-      const result = await request(`/meals/${meal.mealId}/recognition/dismiss`, {
-        method: 'POST', body: { suggestionIds },
+  const handleDrop = (event) => {
+    event.preventDefault();
+    setIsDragging(false);
+    const file = event.dataTransfer?.files?.[0];
+    if (!file) return;
+    applyFile(file);
+  };
+
+  const handleAnalyze = () => {
+    if (!selectedFile || analyzing) return;
+    setAnalyzing(true);
+    window.setTimeout(() => {
+      setAnalyzing(false);
+      navigate('/nhan-dien', {
+        state: {
+          fromCapture: true,
+          previewUrl: selectedFile.previewUrl,
+          fileName: selectedFile.name,
+          periodLabel: MEAL_PERIODS.find((p) => p.value === mealPeriod)?.label || 'Bữa trưa',
+          cookingNote: cookingNote.trim(),
+        },
       });
-      updateMeal(result.data);
-    }, 'Đã bỏ gợi ý.');
-  }
+    }, 450);
+  };
 
-  function explain() {
-    action.run(async () => {
-      setExplanation(null);
-      const result = await request(`/meals/${meal.mealId}/explain`, {
-        method: 'POST', body: { memberId: Number(memberId), mealRevision: meal.revision, maxWords: 120 },
-      });
-      setExplanation(result.data);
-    });
-  }
+  const periodLabel = MEAL_PERIODS.find((p) => p.value === mealPeriod)?.label ?? 'Bữa trưa';
 
-  function explainMedical() {
-    action.run(async () => {
-      try {
-        const generate = () => request(`/meals/${meal.mealId}/medical-advice`, {
-          method: 'POST', body: { memberId: Number(memberId), revision: meal.revision, explainWithLlm: true },
-        });
-        const result = await runWithConsent('llm_explanation', allowLlm, generate);
-        setMedical({ data: result.data });
-      } finally {
-        setAllowLlm(false);
-        permissions.refresh();
-      }
-    });
-  }
+  return (
+    <div className="capture-page">
+      <header className="capture-banner">
+        <div className="capture-banner__inner">
+          <h1 className="capture-banner__title">Tải ảnh bữa ăn</h1>
+          <p className="capture-banner__subtitle">
+            Chọn ảnh mâm cơm từ máy để xem trước cho rõ, đổi hoặc hủy ảnh bất cứ lúc nào trước khi
+            kiểm tra mức phù hợp cho từng người trong nhà.
+          </p>
+        </div>
+      </header>
 
-  function confirm() {
-    action.run(async () => {
-      const result = await request(`/meals/${meal.mealId}/confirm`, {
-        method: 'POST', body: { eatenBy: [Number(memberId)] },
-      });
-      setMeal({ ...meal, status: result.data.status });
-    }, 'Đã ghi nhận bữa ăn vào nhật ký.');
-  }
+      <div className="capture-layout">
+        <Card className="capture-card">
+          {/* Input chọn tệp ẩn dùng chung cho cả nút chọn và khu vực kéo thả */}
+          <input
+            ref={fileInputRef}
+            id="meal-photo-input"
+            type="file"
+            accept={ACCEPTED_ATTR}
+            className="sr-only"
+            onChange={handleFileChange}
+            data-testid="meal-file-input"
+          />
 
-  if (!session) return <><h1>Chụp bữa ăn</h1><p>Tạo phiên tại <Link to="/gia-dinh">Gia đình</Link> để bắt đầu.</p></>;
-  const confirmed = meal?.status === 'confirmed';
-  const hasEstimates = meal?.items.some((item) => item.isEstimate);
-  const canRecord = Boolean(meal?.items.length) && !hasEstimates && !selectedRegion;
-  const profileAllergies = members.find((person) => person.memberId === Number(memberId))?.allergies ?? [];
-  const missingNutrients = meal?.missingNutrients ?? [];
-  const confirmedTotals = meal && { ...meal.totals, ...Object.fromEntries(missingNutrients.map((key) => [key, null])) };
-  const step = explanation ? 3 : canRecord ? 2 : meal ? 1 : 0;
+          {!selectedFile ? (
+            <div className="capture-empty">
+              <div
+                className={`capture-dropzone${isDragging ? ' capture-dropzone--active' : ''}`}
+                onDragOver={handleDragOver}
+                onDragLeave={handleDragLeave}
+                onDrop={handleDrop}
+              >
+                <p className="capture-dropzone__title">Chọn ảnh mâm cơm từ máy tính</p>
+                <p className="capture-dropzone__desc">
+                  Kéo thả ảnh vào khung này hoặc bấm nút bên dưới. Hỗ trợ ảnh JPG, PNG, WebP tối đa
+                  10 MB.
+                </p>
 
-  const supportedDishes = vision?.supportedDishes?.length
-    ? vision.supportedDishes
-    : SUPPORTED_RECOGNITION_DISHES;
+                <div className="capture-dropzone__actions">
+                  <Button
+                    type="button"
+                    size="lg"
+                    className="btn--pill capture-btn-primary"
+                    onClick={handleOpenPicker}
+                  >
+                    Chọn ảnh từ máy
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="lg"
+                    className="btn--pill"
+                    onClick={handleUseSample}
+                  >
+                    Thử với ảnh mâm cơm mẫu
+                  </Button>
+                </div>
+              </div>
 
-  return <section className="page capture-page meal-flow">
-    <Notice message={action.notice} onClose={() => action.setNotice('')} />
-    <div className="page-top">
-      <div><span className="eyebrow">LƯU MỘT BỮA ĂN, GIỮ MỘT THÓI QUEN</span><h1>Chụp bữa ăn</h1><p>Tải ảnh, chọn món và xem tổng dinh dưỡng theo khẩu phần.</p></div>
-    </div>
-    <aside className="capture-supported-notice" aria-label="Danh sách món hệ thống hỗ trợ nhận diện">
-      <Icon name="info" size={18} />
-      <p>
-        Hệ thống hiện chỉ nhận diện được các món sau đây:{' '}
-        <span>{supportedDishes.join(', ')}</span>, các món khác vui lòng thêm ở dưới để đánh giá dinh dưỡng.
-      </p>
-    </aside>
-    <ol className="stepper">{['Chụp ảnh', 'Xác nhận món', 'Dinh dưỡng', 'Nêu ý nghĩa'].map((label, index) =>
-      <li key={label} className={index <= step ? 'active' : ''} aria-current={index === step ? 'step' : undefined}>
-        <span>{index + 1}</span>{label}
-      </li>)}
-    </ol>
-    {action.error && <p className="meal-error" role="alert">{action.error}</p>}
-    <ResourceState loading={false} error={permissions.error} onRetry={permissions.refresh} />
-    {action.busy && <p role="status">Đang xử lý…</p>}
-    {!action.busy && !members.length && <p>Hãy thêm thành viên ở <Link to="/gia-dinh">Gia đình</Link>.</p>}
-    <fieldset className="meal-flow__controls" disabled={action.busy || (!members.length && !confirmed)}>
-      <div className={`capture-grid${meal ? ' capture-grid--review' : ''}`}>
-      <section className="panel meal-panel">
-        <h2>{meal ? 'Thông tin bữa ăn' : 'Tải ảnh bữa ăn'}</h2>
-        <label>Thành viên
-          <select value={memberId} disabled={Boolean(meal)} onChange={(event) => setMemberId(event.target.value)}>
-            {members.map((person) => <option key={person.memberId} value={person.memberId}>{person.name}</option>)}
-          </select>
-        </label>
-        {!meal && <label>Loại bữa
-          <select value={mealType} onChange={(event) => setMealType(event.target.value)}>
-            <option value="breakfast">Bữa sáng</option><option value="lunch">Bữa trưa</option>
-            <option value="dinner">Bữa tối</option><option value="snack">Bữa phụ</option>
-          </select>
-        </label>}
-        {!meal && !draftId && <form onSubmit={upload} className="stack-form capture-form">
-          <VisionStatus vision={vision} onManualEntry={() => manualHeading.current?.focus()} />
-          <p className="helper">AI chỉ đưa ra gợi ý.</p>
-          {!file && vision?.status === 'available' && <p className="helper">Chọn một ảnh để bật nút nhận diện.</p>}
-          {vision?.provider === 'http' && <ConsentField kind="send_image_to_ai_provider"
-            granted={permissions.data?.consents.send_image_to_ai_provider === true}
-            accepted={allowExternal} onChange={setAllowExternal} disabled={permissions.loading || action.busy}
-            required />}
-          <label className="upload-zone">
-            <input name="images" type="file" accept="image/jpeg,image/png,image/webp" required
-              aria-label="Chọn ảnh bữa ăn" disabled={vision?.status !== 'available'}
-              onChange={(event) => {
-                const selected = event.target.files[0] || null;
-                const tooLarge = selected?.size > 3 * 1024 * 1024;
-                setFile(tooLarge ? null : selected);
-                setFileError(tooLarge ? 'Ảnh tối đa 3 MiB. Chọn JPEG, PNG hoặc WebP.' : '');
-                if (tooLarge) event.target.value = '';
-              }} />
-            <span className="upload-icon"><Icon name="camera" size={32} /></span>
-            <b>{file?.name || 'Chọn ảnh bữa ăn'}</b>
-            <small>JPEG, PNG hoặc WebP · Tối đa 3 MiB</small>
-          </label>
-          {fileError && <p role="alert">{fileError}</p>}
-          <button className="button button--primary capture-submit" type="submit" disabled={action.busy || !memberId || !file || vision?.status !== 'available' || (vision?.provider === 'http' && (permissions.loading || !!permissions.error))}>
-            {action.busy ? 'Đang nhận diện…' : 'Nhận diện món ăn'}
-          </button>
-        </form>}
-      </section>
-      {mealPhoto && photoUrl ? <PhotoPreview key={`${mealPhoto.mealId}-${mealPhoto.imageIndex}`} url={photoUrl}
-        imageIndex={mealPhoto.imageIndex} regions={regions} selectedRegion={selectedRegion} disabled={action.busy}
-        reviewRef={reviewPhoto ? reviewHeading : undefined} onChooseRegion={!confirmed && canRestorePhoto ? setSelectedRegion : undefined}>
-        {selectedRegion && <RegionDishForm key={selectedRegion.bbox.join(',')} mealId={meal.mealId}
-          region={selectedRegion} file={mealPhoto.file} onAdd={(item) => addDish(item, undefined, selectedRegion)}
-          onCancel={() => setSelectedRegion(null)} />}
-      </PhotoPreview> : canRestorePhoto && !mealPhoto ? <section className="panel meal-panel photo-restore" aria-label="Mở lại ảnh bữa ăn">
-        <label>Chọn lại ảnh gốc<input type="file" accept="image/jpeg,image/png,image/webp" onChange={restorePhoto} /></label>
-        <p className="helper">Chọn đúng tệp đã dùng để xem lại các vùng đã nhận diện và gán nhãn.</p>
-        {fileError && <p role="alert">{fileError}</p>}
-      </section> : !meal && !draftId && <div className={`preview-panel panel${photoUrl ? '' : ' preview-panel--inspiration'}`}>
-        {photoUrl ? <img src={photoUrl} alt="Ảnh bữa ăn đã chọn" />
-          : <div className="capture-inspiration"><FoodPhoto variant="colorful" /><span className="capture-inspiration__label">Ảnh minh họa</span><div><Icon name="camera" size={25} /><h2>Mỗi bữa ăn có một câu chuyện.</h2><p>Chọn ảnh của bạn để bắt đầu ghi lại. Ảnh đã chọn sẽ hiển thị ở đây.</p></div></div>}
-      </div>}
+              {fileError && (
+                <Notice tone="error" title="Chưa tải được ảnh" data-testid="file-error">
+                  {fileError}
+                </Notice>
+              )}
+            </div>
+          ) : (
+            <div className="capture-preview" data-testid="image-preview">
+              <div className="capture-preview__head">
+                <div>
+                  <h2 className="capture-preview__title">Xem trước ảnh bữa ăn</h2>
+                  <p className="capture-preview__meta" data-testid="image-meta">
+                    <span>{selectedFile.name}</span>
+                    <span className="capture-meta-sep" aria-hidden="true">/</span>
+                    <span>{formatFileSize(selectedFile.size)}</span>
+                    {dimensions && (
+                      <>
+                        <span className="capture-meta-sep" aria-hidden="true">/</span>
+                        <span>
+                          {dimensions.width} × {dimensions.height} px
+                        </span>
+                      </>
+                    )}
+                  </p>
+                </div>
+
+                <div className="capture-preview__quick-actions">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    className="btn--pill"
+                    onClick={handleOpenPicker}
+                    disabled={analyzing}
+                  >
+                    Chọn ảnh khác
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    className="btn--pill capture-btn-cancel"
+                    onClick={handleCancelImage}
+                    disabled={analyzing}
+                    data-testid="cancel-image-btn"
+                  >
+                    Hủy ảnh
+                  </Button>
+                </div>
+              </div>
+
+              <figure className="capture-preview__frame">
+                <img
+                  src={selectedFile.previewUrl}
+                  alt={`Ảnh xem trước bữa ăn: ${selectedFile.name}`}
+                  className="capture-preview__img"
+                  onLoad={(e) => {
+                    const img = e.currentTarget;
+                    if (img.naturalWidth && img.naturalHeight) {
+                      setDimensions({ width: img.naturalWidth, height: img.naturalHeight });
+                    }
+                  }}
+                />
+              </figure>
+
+              {fileError && (
+                <Notice tone="error" title="Chưa đổi được ảnh" data-testid="file-error">
+                  {fileError}
+                </Notice>
+              )}
+
+              <div className="capture-options">
+                <div className="field">
+                  <span className="field__label">Đây là bữa nào trong ngày?</span>
+                  <div className="chips" role="radiogroup" aria-label="Chọn bữa ăn trong ngày">
+                    {MEAL_PERIODS.map((period) => {
+                      const active = mealPeriod === period.value;
+                      return (
+                        <button
+                          key={period.value}
+                          type="button"
+                          role="radio"
+                          aria-checked={active}
+                          className={`chip${active ? ' chip--on' : ''}`}
+                          onClick={() => {
+                            setMealPeriod(period.value);
+                          }}
+                          disabled={analyzing}
+                        >
+                          {period.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="field">
+                  <label htmlFor="cooking-note" className="field__label">
+                    Ghi chú cách nấu (không bắt buộc)
+                  </label>
+                  <input
+                    id="cooking-note"
+                    type="text"
+                    className="input"
+                    placeholder="Ví dụ: Cá kho nhạt hơn bình thường, canh không nêm đường…"
+                    value={cookingNote}
+                    onChange={(e) => setCookingNote(e.target.value)}
+                    disabled={analyzing}
+                    maxLength={140}
+                  />
+                </div>
+              </div>
+
+              <div className="capture-preview__footer">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  className="btn--pill"
+                  onClick={handleCancelImage}
+                  disabled={analyzing}
+                >
+                  Hủy ảnh
+                </Button>
+                <Button
+                  type="button"
+                  size="lg"
+                  className="btn--pill capture-btn-primary"
+                  onClick={handleAnalyze}
+                  disabled={analyzing}
+                >
+                  {analyzing ? 'Đang nhận diện món ăn…' : `Nhận diện ${periodLabel.toLowerCase()}`}
+                </Button>
+              </div>
+            </div>
+          )}
+        </Card>
+
+        <aside className="capture-aside" aria-label="Thông tin hồ sơ và mẹo chọn ảnh">
+          <div className="capture-aside__card">
+            <div className="capture-aside__block">
+              <span className="capture-aside__kicker">Đang kiểm tra cho</span>
+              <h2 className="capture-aside__name">
+                {activeProfile?.display_name || 'Chưa chọn hồ sơ thành viên'}
+              </h2>
+              <p className="capture-aside__text">
+                {activeProfile
+                  ? 'Các gợi ý món ăn sẽ ưu tiên theo sở thích và hạn chế đã lưu trong hồ sơ này.'
+                  : 'Bạn có thể tạo hồ sơ cho ông bà để nhận xét món ăn sát với chế độ ăn từng người hơn.'}
+              </p>
+              <Link to="/gia-dinh" className="capture-aside__link">
+                {activeProfile ? 'Chỉnh sửa hồ sơ gia đình' : 'Tạo hồ sơ gia đình'}
+              </Link>
+            </div>
+
+            <div className="capture-aside__block">
+              <h3 className="capture-aside__title">Mẹo chọn ảnh rõ món</h3>
+              <ul className="capture-tips">
+                <li>Chụp thẳng từ trên xuống hoặc hơi nghiêng để thấy đủ các món trên mâm.</li>
+                <li>Chọn nơi có ánh sáng tự nhiên, tránh bóng tay che khuất bát canh hay đĩa rau.</li>
+                <li>Nếu chụp nhầm hoặc ảnh bị mờ, bấm “Hủy ảnh” rồi chọn lại tấm khác bất cứ lúc nào.</li>
+              </ul>
+            </div>
+
+            <div className="capture-aside__block capture-aside__block--soft">
+              <p className="capture-aside__privacy">
+                Ảnh bạn chọn chỉ hiển thị ngay trên máy để xem trước và kiểm tra bữa ăn, không tự
+                chia sẻ ra bên ngoài.
+              </p>
+            </div>
+          </div>
+        </aside>
       </div>
-      {meal?.warnings?.includes('No dishes recognized; add items manually') && !meal.items.length &&
-        <p>Ảnh chưa có món nhận diện được. Bạn có thể thêm từ danh mục.</p>}
-      {!confirmed && suggestions.length > 0 && <section className="meal-panel">
-        <h2 className="capture-draft-heading" ref={!reviewPhoto ? reviewHeading : undefined} tabIndex={-1}>Gợi ý từ ảnh</h2>
-        <p>Kiểm tra các vùng trùng nhau, chọn đúng món và xác nhận gram trước khi thêm.</p>
-        {suggestions.length > 1 && <button type="button" onClick={() => dismiss(suggestions.map((item) => item.suggestionId))}>Bỏ các gợi ý còn lại</button>}
-        {suggestions.map((item, idx) => {
-          const sameCount = suggestions.filter((s) => s.name === item.name).length;
-          const dupIndex = sameCount > 1
-            ? suggestions.slice(0, idx + 1).filter((s) => s.name === item.name).length
-            : 0;
-          return <article key={item.suggestionId}>
-          <h3>{item.name}{dupIndex > 0 ? ` (vùng ${dupIndex})` : ''}</h3>
-          {item.grams != null && <p>Ước lượng từ ảnh {Math.round(item.grams)} g — cần kiểm tra và chỉnh lại theo khẩu phần thực tế.</p>}
-          {item.dishes.length > 0
-            ? <DishForm dishes={item.dishes} grams={item.grams?.toFixed(2)} button="Xác nhận món và gram"
-                onSubmit={(dish) => addDish(dish, item.suggestionId)} />
-            : <p>Chưa có món phù hợp. Bạn có thể tìm và thêm ở danh mục bên dưới.</p>}
-          <button type="button" onClick={() => dismiss([item.suggestionId])}>
-            Bỏ gợi ý
-          </button>
-        </article>; })}
-      </section>}
-      {!confirmed && (!draftId || meal) && <section className="meal-panel">
-        <h2 tabIndex={-1} ref={manualHeading}>Thêm món từ danh mục</h2>
-        <DishLookup label="Tìm theo tên món" button="Thêm món" onSubmit={addDish} />
-      </section>}
-      {meal && <section className="meal-panel">
-        <h2 className="capture-draft-heading" ref={suggestions.length || reviewPhoto ? undefined : reviewHeading} tabIndex={-1}>{confirmed ? 'Bữa ăn đã ghi nhận' : 'Bữa ăn nháp'}</h2>
-        {meal.items.map((item) => <article key={item.itemId}>
-          <h3>{item.name}</h3>
-          {item.allergens?.length > 0 && <ul aria-label={`Dị nguyên tham chiếu của ${item.name}`}>
-            {item.allergens.map(({ code, status }) => <li key={code}>
-              {status === 'contains' ? 'Danh mục ghi nhận có' : 'Danh mục ghi nhận có thể có'} {allergyLabels[code] ?? code}
-              {item.allergenEvidence?.[code] && ` (${item.allergenEvidence[code]})`}
-              {profileAllergies.includes(code) && <strong> · Trùng dị ứng trong hồ sơ</strong>}
-            </li>)}
-          </ul>}
-          <form key={`${item.itemId}-${item.grams}-${item.isEstimate}`} className="meal-row" onSubmit={(event) => {
-            event.preventDefault();
-            const quantity = item.referenceServings != null ? 'referenceServings' : 'grams';
-            if (!confirmed) editItem(item.itemId, 'PATCH', { [quantity]: Number(new FormData(event.currentTarget).get('amount')) });
-          }}>
-            <label>{item.referenceServings == null ? 'Gram' : 'Số phần'} của {item.name}
-              <input type="number" name="amount" min="0.01" max={item.referenceServings == null ? 10000 : 20}
-                step="0.01" required readOnly={confirmed} defaultValue={item.referenceServings ?? item.grams} /></label>
-            {!confirmed && <>
-              <button type="submit">{item.isEstimate ? 'Xác nhận gram' : 'Cập nhật gram'}</button>
-              <button type="button" onClick={() => editItem(item.itemId, 'DELETE')}>Bỏ món</button>
-            </>}
-          </form>
-          {!item.isEstimate && <details>
-            <summary>Dinh dưỡng của {item.name}</summary>
-            <NutritionFacts nutrition={item.nutrition} />
-          </details>}
-        </article>)}
-        <h3>Tổng dinh dưỡng</h3>
-        <NutritionFacts nutrition={confirmedTotals} />
-        {missingNutrients.length > 0 && <p className="helper">Dấu — cho biết ít nhất một món đã xác nhận còn thiếu dữ liệu cho chỉ số đó.</p>}
-        {!confirmed && <>
-          {hasEstimates && <p className="helper">Tổng dinh dưỡng tính từ những món đã xác nhận gram.</p>}
-          {suggestions.length > 0 && <p className="helper">Còn {suggestions.length} gợi ý từ ảnh để chọn hoặc bỏ qua.</p>}
-        </>}
-        {canRecord && memberId && <div>
-          <button type="button" onClick={explain}>Nêu ý nghĩa</button>
-          {explanation && <>
-            {explanation.explanation && <p className="meal-explanation-summary">{explanation.explanation}</p>}
-            <NutritionAdvice advice={explanation.advice}
-              names={Object.fromEntries(meal.items.map((item) => [item.dishId, item.name]))} />
-            <p>{explanation.disclaimer}</p>
-          </>}
-        </div>}
-        {canRecord && memberId && <details className="meal-medical">
-          <summary>Lời khuyên theo bệnh lý</summary>
-          <ConsentField kind="llm_explanation" granted={permissions.data?.consents.llm_explanation === true}
-            accepted={allowLlm} onChange={setAllowLlm} disabled={permissions.loading || action.busy} />
-          <button type="button" onClick={explainMedical}
-            disabled={permissions.loading || (!permissions.data?.consents.llm_explanation && !allowLlm)}>
-            Xem lời khuyên theo bệnh lý
-          </button>
-          {medical && <MedicalAdvicePanel state={medical} />}
-        </details>}
-        {Boolean(meal.imageDigests?.length) && <VisionFeedbackPanel meal={meal} photoFile={mealPhoto?.file ?? null} />}
-        {!confirmed && <>
-          <button type="button" onClick={confirm} disabled={!canRecord}>Ghi nhận bữa ăn vào nhật ký</button>
-          {!canRecord && <p className="helper">Để lưu bữa đã ăn, hãy thêm món và xác nhận gram.</p>}
-        </>}
-      </section>}
-    </fieldset>
-    {meal && <Link className="button button--outline" to="/nhat-ky">Mở nhật ký</Link>}
-  </section>;
+    </div>
+  );
 }
