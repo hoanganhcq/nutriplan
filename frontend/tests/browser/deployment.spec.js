@@ -88,7 +88,11 @@ test(`nutrition summary from ${fromPhoto ? 'photo' : 'draft'} supports explanati
       expect(request.postDataJSON()).toEqual({ memberId: 2, mealRevision: revision, maxWords: 120 });
       explanations += 1;
       const generatedBy = fromPhoto && explanations === 1 ? 'template' : 'llm';
-      body = { data: { generatedBy, advice: [{
+      body = { data: { generatedBy,
+        explanation: `Tóm tắt bữa ăn ${explanations}`,
+        disclaimer: 'Thông tin kiểm thử, chỉ dùng tham khảo.',
+        sources: [],
+        advice: [{
         adviceId: 'FIXTURE_INFO', text: `Giải thích ${explanations}`, severity: 'info',
         source: { title: 'Nguồn tham khảo kiểm thử', url: 'https://example.test' },
       }] } };
@@ -131,9 +135,8 @@ test(`nutrition summary from ${fromPhoto ? 'photo' : 'draft'} supports explanati
   await expect(page.getByText('Giải thích 1')).toBeVisible();
   await expect(page.getByText('FIXTURE_INFO')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Nguồn tham khảo kiểm thử' })).toBeVisible();
-  if (fromPhoto) {
-    await expect(page.getByText('LLM chưa phản hồi', { exact: false })).toBeVisible();
-  }
+  await expect(page.locator('.meal-explanation-summary')).toHaveText('Tóm tắt bữa ăn 1');
+  await expect(page.getByText('Thông tin kiểm thử, chỉ dùng tham khảo.', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Ghi nhận bữa ăn vào nhật ký' }).click();
   await expect(page.getByRole('heading', { name: 'Bữa ăn đã ghi nhận' })).toBeVisible();
   await page.reload();
