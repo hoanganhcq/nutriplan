@@ -3,10 +3,9 @@ import { NavLink } from 'react-router-dom';
 const NAV_ITEMS = [
   { to: '/', label: 'Trang chủ' },
   { to: '/chup-bua-an', label: 'Chụp bữa ăn' },
-  { to: '/thuc-don', label: 'Hôm nay ăn gì?' },
+  { to: '/thuc-don', label: 'Gợi ý thực đơn' },
   { to: '/nhat-ky', label: 'Nhật ký' },
   { to: '/gia-dinh', label: 'Gia đình' },
-  { to: '/cai-dat', label: 'Cài đặt' },
 ];
 
 export default function NavBar() {

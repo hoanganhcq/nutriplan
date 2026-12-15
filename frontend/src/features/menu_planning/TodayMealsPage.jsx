@@ -13,7 +13,7 @@ export default function TodayMealsPage() {
 
   return <div className="page menu-page">
     <header className="page-top">
-      <div><h1>Hôm nay ăn gì?</h1><p>Gợi ý một bữa cho cả nhà hoặc lên thực đơn trọn ngày.</p></div>
+      <div><h1>Gợi ý thực đơn</h1><p>Gợi ý một bữa cho cả nhà hoặc lên thực đơn trọn ngày.</p></div>
     </header>
     <div className="meal-planning-modes" role="group" aria-label="Chọn cách lên món">
       <button type="button" className={`button button--${mode === 'meal' ? 'primary' : 'outline'}`}

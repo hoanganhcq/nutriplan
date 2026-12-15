@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { useSession } from '../hooks/sessionContext.js';
 import { service } from '../services/nutriplan.js';
@@ -75,19 +75,11 @@ function NutriPlanLogo() {
 }
 
 export default function AppLayout() {
-  const [isScrolled, setIsScrolled] = useState(false);
   const { session, setSession } = useSession();
   const { pathname } = useLocation();
   useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }); }, [pathname]);
   const initials = session?.name?.trim().split(/\s+/).slice(-2).map((part) => part[0]).join('').toUpperCase();
   async function logout() { await service.logout(); setSession(null); }
-
-  useEffect(() => {
-    const onScroll = () => setIsScrolled(window.scrollY > 10);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
 
   return (
     <div className="layout fe03-shell">
@@ -95,7 +87,7 @@ export default function AppLayout() {
         Chuyển đến nội dung chính
       </a>
 
-      <header className={`layout__header${isScrolled ? ' layout__header--scrolled' : ''}`}>
+      <header className="layout__header">
         <div className="layout__header-inner">
           <Link to="/" className="layout__brand" aria-label="NutriPlan — Ăn lành mạnh - Sống an vui">
             <NutriPlanLogo />
@@ -108,7 +100,7 @@ export default function AppLayout() {
             </span>
           </Link>
 
-          <NavBar />
+          {pathname !== '/' && <NavBar />}
 
           <div className="layout__auth-actions header-user">
             <span className="layout__auth-divider" aria-hidden="true" />
@@ -138,7 +130,7 @@ export default function AppLayout() {
               </li>
               <li>
                 <Link to="/thuc-don" className="footer-col__link">
-                  Hôm nay ăn gì?
+                  Gợi ý thực đơn
                 </Link>
               </li>
               <li>
@@ -161,13 +153,7 @@ export default function AppLayout() {
                 <Link to="/dieu-khoan" className="footer-col__link">Điều khoản sử dụng</Link>
               </li>
               <li>
-                <Link to="/cai-dat" className="footer-col__link">Cài đặt & quyền riêng tư</Link>
-              </li>
-              <li>
                 <Link to="/dieu-khoan" className="footer-col__link">Giới hạn tham khảo y khoa</Link>
-              </li>
-              <li>
-                <Link to="/cai-dat" className="footer-col__link">Quyền kiểm soát dữ liệu</Link>
               </li>
             </ul>
           </div>
@@ -178,16 +164,6 @@ export default function AppLayout() {
               <li>
                 <Link to="/gia-dinh" className="footer-col__link">
                   Quản lý thành viên
-                </Link>
-              </li>
-              <li>
-                <Link to="/cai-dat" className="footer-col__link">
-                  Quản lý tài khoản
-                </Link>
-              </li>
-              <li>
-                <Link to="/cai-dat" className="footer-col__link">
-                  Cài đặt quyền riêng tư
                 </Link>
               </li>
             </ul>
@@ -201,7 +177,7 @@ export default function AppLayout() {
             <Link to="/dieu-khoan" className="layout__legal-link">
               Điều khoản sử dụng
             </Link>
-            <Link to="/cai-dat" className="layout__legal-link">
+            <Link to="/dieu-khoan" className="layout__legal-link">
               Chính sách quyền riêng tư
             </Link>
           </div>

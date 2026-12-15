@@ -23,17 +23,13 @@ export function FoodPhoto({ variant = 'family', alt, className = '', loading = '
   return <img {...props} src={photo.src} alt={alt ?? photo.alt} className={`np-food-photo ${className}`.trim()} loading={loading} decoding="async" style={{ objectPosition: photo.position, ...style }} />;
 }
 
-function PlaybackIcon({ paused }) {
-  return <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">{paused ? <path d="m9 5 10 7-10 7V5Z" fill="currentColor" /> : <path d="M8 5v14M16 5v14" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />}</svg>;
-}
-
-export function FoodShowcase({ compact = false, className = '' }) {
+export function FoodShowcase({ compact = false, className = '', photos = FOOD_PHOTOS,
+  label = 'Cảm hứng bữa ăn NutriPlan', badge = 'Góc bếp NutriPlan', kicker = 'CẢM HỨNG MỖI NGÀY' }) {
   const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(false);
   const [hidden, setHidden] = useState(() => document.hidden);
   const carouselId = useId();
-  const photo = FOOD_PHOTOS[active];
-  const autoRunning = !paused && !hidden;
+  const photo = photos[active];
+  const autoRunning = !hidden;
   useEffect(() => {
     const updateVisibility = () => setHidden(document.hidden);
     document.addEventListener('visibilitychange', updateVisibility);
@@ -43,23 +39,18 @@ export function FoodShowcase({ compact = false, className = '' }) {
   }, []);
   useEffect(() => {
     if (!autoRunning) return undefined;
-    const timer = window.setInterval(() => setActive((current) => (current + 1) % FOOD_PHOTOS.length), 4000);
+    const timer = window.setInterval(() => setActive((current) => (current + 1) % photos.length), 4000);
     return () => window.clearInterval(timer);
-  }, [autoRunning, active]);
-  const changePhoto = (nextIndex) => setActive((nextIndex + FOOD_PHOTOS.length) % FOOD_PHOTOS.length);
-  return <section className={`np-photo-showcase${compact ? ' np-photo-showcase--compact' : ''} ${className}`.trim()} role="region" aria-roledescription="trình chiếu" aria-label="Cảm hứng bữa ăn NutriPlan">
+  }, [autoRunning, active, photos.length]);
+  const changePhoto = (nextIndex) => setActive((nextIndex + photos.length) % photos.length);
+  return <section className={`np-photo-showcase${compact ? ' np-photo-showcase--compact' : ''} ${className}`.trim()} role="region" aria-roledescription="trình chiếu" aria-label={label}>
     <div className="np-photo-showcase__stage" id={carouselId} aria-live={autoRunning ? 'off' : 'polite'} aria-atomic="true">
-      <figure className="np-photo-showcase__slide" key={photo.id}><FoodPhoto variant={photo.id} loading="eager" /><figcaption className="np-photo-showcase__caption"><span>CẢM HỨNG MỖI NGÀY</span><strong>{photo.title}</strong></figcaption></figure>
-      <div className="np-photo-showcase__badge" aria-hidden="true">Góc bếp NutriPlan</div>
-      <span className="np-photo-showcase__count" aria-hidden="true">{String(active + 1).padStart(2, '0')} / 06</span>
+      <figure className="np-photo-showcase__slide" key={photo.id}><img className="np-food-photo" src={photo.src} alt={photo.alt} loading="eager" decoding="async" style={{ objectPosition: photo.position }} /><figcaption className="np-photo-showcase__caption"><span>{kicker}</span><strong>{photo.title}</strong></figcaption></figure>
+      <div className="np-photo-showcase__badge" aria-hidden="true">{badge}</div>
+      <span className="np-photo-showcase__count" aria-hidden="true">{String(active + 1).padStart(2, '0')} / {String(photos.length).padStart(2, '0')}</span>
     </div>
     <div className="np-photo-showcase__toolbar">
-      <div className="np-photo-showcase__dots" role="group" aria-label="Chọn ảnh bữa ăn">{FOOD_PHOTOS.map((item, index) => <button type="button" key={item.id} className={`np-photo-showcase__dot${index === active ? ' is-active' : ''}`} aria-label={`Xem ảnh ${index + 1}: ${item.title}`} aria-current={index === active ? 'true' : undefined} aria-controls={carouselId} onClick={() => changePhoto(index)}><span /></button>)}</div>
-      <div className="np-photo-showcase__actions">
-        <button type="button" className="np-photo-showcase__control np-photo-showcase__control--play" aria-label={paused ? 'Phát trình chiếu' : 'Tạm dừng trình chiếu'} title={paused ? 'Phát trình chiếu' : 'Tạm dừng trình chiếu'} aria-controls={carouselId} onClick={() => setPaused((value) => !value)}><PlaybackIcon paused={paused} /></button>
-        <button type="button" className="np-photo-showcase__control" aria-label="Ảnh bữa ăn trước" aria-controls={carouselId} onClick={() => changePhoto(active - 1)}>Trước</button>
-        <button type="button" className="np-photo-showcase__control" aria-label="Ảnh bữa ăn tiếp theo" aria-controls={carouselId} onClick={() => changePhoto(active + 1)}>Tiếp</button>
-      </div>
+      <div className="np-photo-showcase__dots" role="group" aria-label={`Chọn ảnh: ${label}`}>{photos.map((item, index) => <button type="button" key={item.id} className={`np-photo-showcase__dot${index === active ? ' is-active' : ''}`} aria-label={`Xem ảnh ${index + 1}: ${item.title}`} aria-current={index === active ? 'true' : undefined} aria-controls={carouselId} onClick={() => changePhoto(index)}><span /></button>)}</div>
     </div>
   </section>;
 }

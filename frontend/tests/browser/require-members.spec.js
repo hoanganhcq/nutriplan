@@ -14,10 +14,10 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-for (const name of ['Chụp bữa ăn', 'Nhật ký bữa ăn', 'Hôm nay ăn gì?']) {
+for (const name of ['Ghi lại bữa ăn', 'Nhật ký bữa ăn', 'Gợi ý thực đơn']) {
   test(`${name}: empty family shows a dialog linking to member creation`, async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('link', { name, exact: name !== 'Hôm nay ăn gì?' }).first().click();
+    await page.getByRole('link', { name, exact: name !== 'Gợi ý thực đơn' }).first().click();
     const dialog = page.getByRole('dialog', { name: 'Bạn chưa có thành viên' });
     await expect(dialog).toBeVisible();
     await dialog.getByRole('link', { name: 'Thêm thành viên' }).click();
@@ -34,7 +34,7 @@ test('direct entry is guarded and dismissing returns home; it can be reopened', 
   await page.getByRole('button', { name: 'Để sau' }).click();
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await page.locator('.home-hub').getByRole('link', { name: 'Chụp bữa ăn', exact: true }).click();
+  await page.locator('.home-feature').getByRole('link', { name: 'Ghi lại bữa ăn', exact: true }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page).toHaveURL(/\/$/);
@@ -66,9 +66,9 @@ test('unified meal page keeps both workflows and their inputs when switching', a
   } }));
   await page.route('**/api/menu-plans', (route) => route.fulfill({ json: { data: [] } }));
   await page.goto('/');
-  await expect(page.locator('.home-hub').getByRole('link', { name: 'Thực đơn', exact: true })).toHaveCount(0);
-  await page.locator('.home-hub').getByRole('link', { name: 'Hôm nay ăn gì?', exact: true }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hôm nay ăn gì?');
+  await expect(page.locator('.home-hub')).toHaveCount(0);
+  await page.locator('.home-feature').getByRole('link', { name: 'Gợi ý thực đơn', exact: true }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Gợi ý thực đơn');
   await page.getByLabel('Bữa muốn gợi ý').selectOption('dinner');
   await page.getByRole('checkbox', { name: 'An', exact: true }).check();
   await page.getByRole('button', { name: 'Thực đơn cả ngày', exact: true }).click();
@@ -81,14 +81,17 @@ test('unified meal page keeps both workflows and their inputs when switching', a
   await expect(page.getByLabel('Mục tiêu calo (kcal/ngày)')).toHaveValue('1800');
   await page.goto('/thuc-don/hom-nay');
   await expect(page).toHaveURL(/\/thuc-don$/);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hôm nay ăn gì?');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Gợi ý thực đơn');
 });
 
 test('FE-03 navigation keeps the live session, works on mobile, and logs out', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   const navigation = page.getByRole('navigation', { name: 'Điều hướng chính' });
-  await expect(navigation.getByRole('link', { name: 'Hôm nay ăn gì?', exact: true })).toBeVisible();
+  await expect(navigation).toHaveCount(0);
+  await page.locator('.home-family-entry').click();
+  await expect(page).toHaveURL(/\/gia-dinh$/);
+  await expect(navigation.getByRole('link', { name: 'Gợi ý thực đơn', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Đăng xuất', exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Đăng nhập', exact: true })).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);

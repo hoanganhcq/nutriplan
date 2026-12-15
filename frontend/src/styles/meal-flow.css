@@ -334,12 +334,17 @@
   gap: .65rem;
   margin-bottom: 1rem;
   padding: .85rem 1rem;
-  border: 1px solid #cfe0d5;
-  border-left: 4px solid #3f6f54;
+  border: 1px solid #eadca6;
+  border-left: 4px solid #a67c22;
   border-radius: .75rem;
-  background: #f5faf6;
-  color: #1f3327;
+  background: #fff3c4;
+  color: #654b28;
 }
-.capture-supported-notice .icon { flex: 0 0 auto; margin-top: .15rem; color: #2d6245; }
-.capture-supported-notice p { margin: 0; font-size: .92rem; line-height: 1.6; overflow-wrap: anywhere; }
+.capture-supported-notice .icon { flex: 0 0 auto; margin-top: .15rem; color: #85621b; }
+.capture-supported-notice p { margin: 0; color: #654b28; font-size: .92rem; line-height: 1.6; overflow-wrap: anywhere; }
 .capture-supported-notice p span { font-weight: 500; }
+.meal-flow .stepper li { color: #796849; }
+.meal-flow .stepper li span { background: #fff8dd; }
+.meal-flow .stepper li:not(:last-child)::after { background: #eadca6; }
+.meal-flow .stepper li.active { color: #654b28; }
+.meal-flow .stepper li.active span { background: #fff3c4; color: #4a220e; }
