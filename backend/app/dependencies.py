@@ -15,11 +15,14 @@ def get_db():
         yield connection
 
 
+database_transaction = Depends(get_db, scope="function")
+
+
 def get_current_session(
     credentials: Annotated[
         HTTPAuthorizationCredentials | None, Depends(bearer_scheme)
     ] = None,
-    db=Depends(get_db),
+    db=database_transaction,
 ):
     if not credentials:
         raise AppException("UNAUTHORIZED", "Thiếu token phiên", 401)
