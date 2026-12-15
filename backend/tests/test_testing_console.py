@@ -14,7 +14,8 @@ from app.core.config import Settings, settings
 from app.core.exceptions import AppException
 from app.main import app, app_exception_handler
 from app.routers import testing
-from app.testing import evidence, execution, registry, runner
+from app.services import llm_providers
+from app.testing import execution, registry, runner
 
 TOKEN = "qa-test-only-not-a-real-secret-ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
@@ -25,8 +26,18 @@ def test_registry_resolves_only_trusted_targets():
         set(items) <= registry.NODES.keys() for items in registry.TARGETS.values()
     )
     assert len(registry.GATES) == 6
-    assert {"benchmark-A", "benchmark-B"} <= set(registry.TARGETS["release-gate"])
-    assert "benchmark-D" not in registry.TARGETS["all"]
+    assert {
+        "proxy_security",
+        "mysql_migration",
+        "llm_guardrails",
+        "allergen_leakage",
+    } <= set(registry.TARGETS["release-gate"])
+    smoke = registry.NODES["llm_live_smoke"]
+    assert smoke.requires == ("api_key",)
+    assert {target for target, ids in registry.TARGETS.items() if smoke.id in ids} == {
+        smoke.id,
+        "rag_llm",
+    }
     assert registry.ROOT.joinpath(registry.NODES["kb_validate"].file_path).is_file()
     assert not any(node.destructive for node in registry.NODES.values())
 
@@ -190,11 +201,64 @@ def test_single_run_can_be_cancelled_and_read_from_history(console, monkeypatch)
     assert "event: run" in stream.text and '"status":"cancelled"' in stream.text
 
 
-def test_legacy_vision_metrics_do_not_satisfy_new_benchmark_thresholds():
-    result = evidence.benchmark_result("A", [], "Benchmark chưa có runner")
-    by_id = {metric["id"]: metric for metric in result["metrics"]}
-    assert result["status"] == "blocked"
-    assert by_id["top1_yolo"]["gate"] == [">=", 75]
-    assert by_id["top1_yolo"]["value"] is None
-    assert by_id["archived_precision"]["archived"]
-    assert by_id["archived_precision"]["passed"] is None
+def test_removed_console_route_keeps_ordinary_history(console):
+    auth = {"Authorization": f"Bearer {TOKEN}", "X-NutriPlan-Testing": "1"}
+    assert console.get("benchmarks/A/latest", headers=auth).status_code == 404
+    assert (
+        console.post("run", headers=auth, json={"target": "benchmark-A"}).status_code
+        == 404
+    )
+    inventory = console.get("registry", headers=auth).json()
+    assert "benchmarks" not in inventory
+    assert "visual_review_gold" not in inventory["nodes"]
+    with console.app.state.testing_runner._db() as db:
+        record = {
+            "run_id": "mixed",
+            "target": "release-gate",
+            "status": "failed",
+            "started_at": 1,
+            "finished_at": 2,
+            "results": {
+                "ruff_backend": {"status": "passed"},
+                "benchmark-A": {"status": "failed"},
+            },
+            "log": [
+                {"at": 1, "message": "Đã nhận lượt kiểm thử."},
+                {"at": 2, "message": "A · Vision và khẩu phần · failed."},
+            ],
+        }
+        for run_id, target in (("mixed", "release-gate"), ("retired", "benchmark-A")):
+            data = json.dumps(record | {"run_id": run_id, "target": target})
+            db.execute(
+                "INSERT INTO runs (id, created_at, heartbeat, active, data) "
+                "VALUES (?, 1, 2, 0, ?)",
+                (run_id, data),
+            )
+    assert console.get("runs/retired", headers=auth).status_code == 404
+    assert [item["run_id"] for item in console.get("history", headers=auth).json()] == [
+        "mixed"
+    ]
+    mixed = console.get("runs/mixed", headers=auth).json()
+    assert mixed["status"] == "passed"
+    assert mixed["results"] == {"ruff_backend": {"status": "passed"}}
+    assert len(mixed["log"]) == 1
+
+
+def test_llm_smoke_requires_key_and_records_only_metadata(monkeypatch):
+    smoke_node = registry.NODES["llm_live_smoke"]
+    blocked = execution.execute(smoke_node, lambda: False)
+    assert blocked["status"] == "blocked"
+    assert "GROQ_API_KEY" in blocked["reason"]
+    monkeypatch.setattr(llm_providers, "smoke_blocker", lambda: None)
+    monkeypatch.setattr(
+        llm_providers,
+        "smoke",
+        lambda: llm_providers.Completion(
+            "synthetic content", "groq", "test-model", 180
+        ),
+    )
+    result = execution.execute(smoke_node, lambda: False)
+    assert result["status"] == "passed"
+    assert result["llm"]["llm_provider"] == "groq"
+    assert result["llm"]["latency_ms"] == 180
+    assert "synthetic content" not in json.dumps(result)

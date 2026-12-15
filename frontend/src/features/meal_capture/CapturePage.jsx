@@ -320,9 +320,9 @@ export default function CapturePage() {
   const [mealType, setMealType] = useState('lunch');
   const [meal, setMeal] = useState(null);
   const [explanation, setExplanation] = useState(null);
-  const [file, setFile] = useState(null);
+  const [files, setFiles] = useState([]);
   const [fileError, setFileError] = useState('');
-  const [attachedPhoto, setAttachedPhoto] = useState(null);
+  const [attachedPhotos, setAttachedPhotos] = useState([]);
   const [selectedRegion, setSelectedRegion] = useState(null);
   const [captureRun, setCaptureRun] = useState(0);
   const uploadHeading = useRef(null);
@@ -330,18 +330,20 @@ export default function CapturePage() {
   const manualHeading = useRef(null);
   const reviewHeading = useRef(null);
   const focusReview = useRef(false);
-  const [preview, setPreview] = useState(null);
+  const [previews, setPreviews] = useState([]);
   const [vision, setVision] = useState(null);
   const [allowExternal, setAllowExternal] = useState(false);
   const permissions = useResource(service.getSettings);
   const action = useRequest();
   const suggestions = meal?.status === 'draft' ? meal.recognition ?? [] : [];
-  const mealPhoto = attachedPhoto && attachedPhoto.mealId === meal?.mealId
-    && (!draftId || draftId === String(meal.mealId)) ? attachedPhoto : null;
-  const displayedFile = mealPhoto?.file ?? (!meal && !draftId ? file : null);
-  const photoUrl = preview?.file === displayedFile ? preview.url : '';
+  const mealPhotos = attachedPhotos.filter(
+    (item) => item.mealId === meal?.mealId && (!draftId || draftId === String(meal.mealId)),
+  );
+  const displayedEntries = mealPhotos.length > 0
+    ? mealPhotos
+    : (!meal && !draftId ? files.map((file, imageIndex) => ({ file, imageIndex })) : []);
   const canRestorePhoto = Boolean(meal?.imageDigests?.length);
-  const reviewPhoto = canRestorePhoto && mealPhoto;
+  const reviewPhoto = canRestorePhoto && mealPhotos.length > 0;
   const regions = [
     ...suggestions.flatMap((suggestion) => (suggestion.regions ?? []).map((region, index) => ({
       ...region, id: `suggestion-${suggestion.suggestionId}-${index}`, name: suggestion.name, status: 'suggested',
@@ -373,16 +375,24 @@ export default function CapturePage() {
   }, []);
 
   useEffect(() => {
-    if (!displayedFile) { setPreview(null); return; }
-    const url = URL.createObjectURL(displayedFile);
-    setPreview({ file: displayedFile, url });
-    return () => URL.revokeObjectURL(url);
-  }, [displayedFile]);
+    if (!displayedEntries.length) {
+      setPreviews([]);
+      return;
+    }
+    const created = displayedEntries.map((entry) => ({
+      ...entry,
+      url: URL.createObjectURL(entry.file),
+    }));
+    setPreviews(created);
+    return () => {
+      created.forEach((entry) => URL.revokeObjectURL(entry.url));
+    };
+  }, [attachedPhotos, files, meal?.mealId, draftId]);
 
   useEffect(() => {
     if (!session) return;
     if (draftId && String(meal?.mealId) === draftId) return;
-    setAttachedPhoto(null);
+    setAttachedPhotos([]);
     setSelectedRegion(null);
     setFileError('');
     action.run(async () => {
@@ -405,7 +415,7 @@ export default function CapturePage() {
       focusReview.current = false;
       reviewHeading.current.focus();
     }
-  }, [meal?.mealId, photoUrl]);
+  }, [meal?.mealId, previews.length]);
 
   useEffect(() => {
     if (focusUpload.current && !meal && !draftId && !action.busy) {
@@ -420,11 +430,11 @@ export default function CapturePage() {
     focusUpload.current = true;
     setMeal(null);
     setExplanation(null);
-    setFile(null);
+    setFiles([]);
     setFileError('');
-    setAttachedPhoto(null);
+    setAttachedPhotos([]);
     setSelectedRegion(null);
-    setPreview(null);
+    setPreviews([]);
     setAllowExternal(false);
     action.setError('');
     action.setNotice('');
@@ -445,9 +455,9 @@ export default function CapturePage() {
 
   function upload(event) {
     event.preventDefault();
-    if (action.busy || !memberId || !file || vision?.status !== 'available') return;
+    if (action.busy || !memberId || !files.length || vision?.status !== 'available') return;
     const body = new FormData();
-    body.set('images', file);
+    files.forEach((selected) => body.append('images', selected));
     body.set('householdId', session.householdId);
     body.set('memberIds', JSON.stringify([Number(memberId)]));
     body.set('mealType', mealType);
@@ -456,8 +466,14 @@ export default function CapturePage() {
     }
     const analyze = async () => {
       const result = await request('/meals/analyze', { method: 'POST', body });
-      setAttachedPhoto({ file, mealId: result.data.mealId, imageIndex: 0 });
-      setFile(null);
+      setAttachedPhotos(
+        files.map((selected, imageIndex) => ({
+          file: selected,
+          mealId: result.data.mealId,
+          imageIndex,
+        })),
+      );
+      setFiles([]);
       focusReview.current = true;
       updateMeal(result.data);
     };
@@ -479,23 +495,34 @@ export default function CapturePage() {
   }
 
   async function restorePhoto(event) {
-    const selected = event.target.files[0];
+    const selectedList = Array.from(event.target.files || []);
     event.target.value = '';
     setFileError('');
-    if (!selected) return;
-    if (selected.size > 3 * 1024 * 1024) {
+    if (!selectedList.length) return;
+    if (selectedList.some((item) => item.size > 3 * 1024 * 1024)) {
       setFileError('Ảnh tối đa 3 MiB. Chọn đúng tệp ảnh đã dùng để nhận diện.');
       return;
     }
     try {
-      const digest = await globalThis.crypto.subtle.digest('SHA-256', await selected.arrayBuffer());
-      const hex = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
-      const imageIndex = meal.imageDigests.indexOf(hex);
-      if (imageIndex < 0) {
-        setFileError('Ảnh này khác ảnh đã dùng để nhận diện. Hãy chọn lại đúng tệp gốc.');
-        return;
+      const restored = [];
+      for (const selected of selectedList) {
+        const digest = await globalThis.crypto.subtle.digest('SHA-256', await selected.arrayBuffer());
+        const hex = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
+        const imageIndex = meal.imageDigests.indexOf(hex);
+        if (imageIndex < 0) {
+          setFileError('Ảnh này khác ảnh đã dùng để nhận diện. Hãy chọn lại đúng tệp gốc.');
+          return;
+        }
+        restored.push({ file: selected, mealId: meal.mealId, imageIndex });
       }
-      setAttachedPhoto({ file: selected, mealId: meal.mealId, imageIndex });
+      setAttachedPhotos((prev) => {
+        const remaining = prev.filter(
+          (entry) =>
+            entry.mealId !== meal.mealId ||
+            !restored.some((next) => next.imageIndex === entry.imageIndex),
+        );
+        return [...remaining, ...restored].sort((a, b) => a.imageIndex - b.imageIndex);
+      });
     } catch {
       setFileError('Không thể đối chiếu ảnh gốc trên trình duyệt này.');
     }
@@ -610,44 +637,66 @@ export default function CapturePage() {
         </label>}
         {!meal && !draftId && <form onSubmit={upload} className="stack-form capture-form">
           <VisionStatus vision={vision} onManualEntry={() => manualHeading.current?.focus()} />
-          <p className="helper">AI chỉ đưa ra gợi ý.</p>
-          {!file && vision?.status === 'available' && <p className="helper">Chọn một ảnh để bật nút nhận diện.</p>}
+          <p className="capture-quality-notice">
+            Hãy kiểm tra chất lượng ảnh trước khi gửi. Vì hạn chế của Hệ thống, vui lòng chỉ gửi tối đa 5 ảnh, mỗi ảnh nhiều nhất 2 món ăn. Hệ thống có thể bỏ sót nếu ảnh có 3 món trở lên
+          </p>
+          {!files.length && vision?.status === 'available' && <p className="helper">Chọn một ảnh để bật nút nhận diện.</p>}
           {vision?.provider === 'http' && <ConsentField kind="send_image_to_ai_provider"
             granted={permissions.data?.consents.send_image_to_ai_provider === true}
             accepted={allowExternal} onChange={setAllowExternal} disabled={permissions.loading || action.busy}
             required />}
           <label className="upload-zone">
-            <input name="images" type="file" accept="image/jpeg,image/png,image/webp" required
+            <input name="images" type="file" multiple accept="image/jpeg,image/png,image/webp" required
               aria-label="Chọn ảnh bữa ăn" disabled={vision?.status !== 'available'}
               onChange={(event) => {
-                const selected = event.target.files[0] || null;
-                const tooLarge = selected?.size > 3 * 1024 * 1024;
-                setFile(tooLarge ? null : selected);
+                const selected = Array.from(event.target.files || []);
+                if (selected.length > 5) {
+                  setFiles([]);
+                  setFileError('Chỉ gửi tối đa 5 ảnh cho mỗi bữa ăn.');
+                  event.target.value = '';
+                  return;
+                }
+                const tooLarge = selected.some((item) => item.size > 3 * 1024 * 1024);
+                setFiles(tooLarge ? [] : selected);
                 setFileError(tooLarge ? 'Ảnh tối đa 3 MiB. Chọn JPEG, PNG hoặc WebP.' : '');
                 if (tooLarge) event.target.value = '';
               }} />
             <span className="upload-icon"><Icon name="camera" size={32} /></span>
-            <b>{file?.name || 'Chọn ảnh bữa ăn'}</b>
-            <small>JPEG, PNG hoặc WebP · Tối đa 3 MiB</small>
+            <b>{files.length === 0 ? 'Chọn ảnh bữa ăn (tối đa 5 ảnh)' : files.length === 1 ? files[0].name : `Đã chọn ${files.length} ảnh bữa ăn`}</b>
+            <small>JPEG, PNG hoặc WebP · Tối đa 3 MiB/ảnh · Tối đa 5 ảnh</small>
           </label>
           {fileError && <p role="alert">{fileError}</p>}
-          <button className="button button--primary capture-submit" type="submit" disabled={action.busy || !memberId || !file || vision?.status !== 'available' || (vision?.provider === 'http' && (permissions.loading || !!permissions.error))}>
+          <button className="button button--primary capture-submit" type="submit" disabled={action.busy || !memberId || !files.length || vision?.status !== 'available' || (vision?.provider === 'http' && (permissions.loading || !!permissions.error))}>
             {action.busy ? 'Đang nhận diện…' : 'Nhận diện món ăn'}
           </button>
         </form>}
       </section>
-      {mealPhoto && photoUrl ? <PhotoPreview key={`${mealPhoto.mealId}-${mealPhoto.imageIndex}`} url={photoUrl}
-        imageIndex={mealPhoto.imageIndex} regions={regions} selectedRegion={selectedRegion} disabled={action.busy}
-        reviewRef={reviewPhoto ? reviewHeading : undefined} onChooseRegion={!confirmed && canRestorePhoto ? setSelectedRegion : undefined}>
-        {selectedRegion && <RegionDishForm key={selectedRegion.bbox.join(',')} mealId={meal.mealId}
-          region={selectedRegion} file={mealPhoto.file} onAdd={(item, photo) => addDish(item, undefined, photo)}
-          onCancel={() => setSelectedRegion(null)} />}
-      </PhotoPreview> : canRestorePhoto && !mealPhoto ? <section className="panel meal-panel photo-restore" aria-label="Mở lại ảnh bữa ăn">
-        <label>Chọn lại ảnh gốc<input type="file" accept="image/jpeg,image/png,image/webp" onChange={restorePhoto} /></label>
-        <p className="helper">Chọn đúng tệp đã dùng để xem lại các vùng đã nhận diện và gán nhãn.</p>
+      {mealPhotos.length > 0 && previews.length > 0 ? <div className="capture-preview-stack">
+        {previews.map((item, idx) => (
+          <PhotoPreview key={`${meal.mealId}-${item.imageIndex}`} url={item.url}
+            imageIndex={item.imageIndex} regions={regions} selectedRegion={selectedRegion} disabled={action.busy}
+            reviewRef={reviewPhoto && idx === 0 ? reviewHeading : undefined}
+            onChooseRegion={!confirmed && canRestorePhoto ? setSelectedRegion : undefined}>
+            {selectedRegion?.imageIndex === item.imageIndex && <RegionDishForm key={selectedRegion.bbox.join(',')} mealId={meal.mealId}
+              region={selectedRegion} file={item.file} onAdd={(item, photo) => addDish(item, undefined, photo)}
+              onCancel={() => setSelectedRegion(null)} />}
+          </PhotoPreview>
+        ))}
+        {canRestorePhoto && mealPhotos.length < meal.imageDigests.length && (
+          <section className="panel meal-panel photo-restore" aria-label="Mở lại ảnh còn lại">
+            <label>Chọn thêm ảnh gốc còn lại ({mealPhotos.length}/{meal.imageDigests.length})
+              <input type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={restorePhoto} />
+            </label>
+          </section>
+        )}
+      </div> : canRestorePhoto && !mealPhotos.length ? <section className="panel meal-panel photo-restore" aria-label="Mở lại ảnh bữa ăn">
+        <label>Chọn lại ảnh gốc<input type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={restorePhoto} /></label>
+        <p className="helper">Chọn đúng các tệp đã dùng để xem lại các vùng đã nhận diện và gán nhãn.</p>
         {fileError && <p role="alert">{fileError}</p>}
-      </section> : !meal && !draftId && <div className={`preview-panel panel${photoUrl ? '' : ' preview-panel--inspiration'}`}>
-        {photoUrl ? <img src={photoUrl} alt="Ảnh bữa ăn đã chọn" />
+      </section> : !meal && !draftId && <div className={`preview-panel panel${previews.length ? ' preview-panel--grid' : ' preview-panel--inspiration'}`}>
+        {previews.length > 0 ? <div className="capture-preview-grid">
+          {previews.map((item) => <img key={item.imageIndex} src={item.url} alt={`Ảnh bữa ăn đã chọn ${item.imageIndex + 1}`} />)}
+        </div>
           : <div className="capture-inspiration"><FoodPhoto variant="colorful" /><span className="capture-inspiration__label">Ảnh minh họa</span><div><Icon name="camera" size={25} /><h2>Mỗi bữa ăn có một câu chuyện.</h2><p>Chọn ảnh của bạn để bắt đầu ghi lại. Ảnh đã chọn sẽ hiển thị ở đây.</p></div></div>}
       </div>}
       </div>

@@ -119,19 +119,26 @@ Pop-Location
 npm.cmd run dev
 ```
 
-## Lời khuyên và thực đơn với LLM cục bộ
+## LLM cho giải thích dinh dưỡng và bệnh lý
 
-Tại thư mục `backend`, dùng Python của dự án để khởi động llama.cpp với model GGUF đã cài:
+Trong `backend/.env`, điền khóa Groq vào `GROQ_API_KEY` rồi khởi động lại backend. Dùng `LLM_PROVIDER_ORDER=groq,gemini,local` và `GROQ_MODEL=auto`. Giữ khóa trong cấu hình backend.
+
+Chế độ `auto` đọc danh sách model bằng khóa đã cấu hình, ưu tiên `openai/gpt-oss-120b`, rồi đến `openai/gpt-oss-20b`. Đây là các model đa năng có trong hạn mức gói miễn phí được công bố. Có thể đặt `GROQ_MODEL` thành một ID model văn bản hỗ trợ JSON trong danh sách của tài khoản. [Danh sách model Groq](https://console.groq.com/docs/models) · [Hạn mức API](https://console.groq.com/docs/rate-limits)
+
+Khai báo `OPENAI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai`, `OPENAI_MODEL` và `OPENAI_API_KEY` nếu dùng Gemini dự phòng. `LLM_TIMEOUT_S` và `LLM_MAX_RETRIES` giới hạn thời gian và số lần thử lại. Khi mọi nguồn LLM gián đoạn, backend dùng lời khuyên từ KB theo chế độ dự phòng hiện có.
+
+Backend chỉ gửi ngữ cảnh dinh dưỡng và bằng chứng đã lược bỏ định danh. Luồng **Bệnh lý** dùng quyền `llm_explanation` hiện có. Nhật ký backend ghi `llm_provider`, `llm_model`, `latency_ms`, `fallback_reason` và trạng thái guardrail. Có thể kiểm tra kết nối bằng ô **LLM live smoke** trong [cổng QA](testing_console.md).
+
+### Chạy llama.cpp tại máy (tùy chọn)
+
+Tại thư mục `backend`, dùng Python của dự án để khởi động llama.cpp với model GGUF hỗ trợ tiếng Việt đã cài:
 
 ```powershell
 $assets = Join-Path $env:LOCALAPPDATA 'NutriPlan/llm'
 ..\.venv\Scripts\python.exe -m app.local_llm --server (Join-Path $assets 'b13043-vulkan/llama-server.exe') --model (Join-Path $assets 'qwen2.5-1.5b-instruct-q4_k_m.gguf')
 ```
 
-Giữ tiến trình này cùng backend và frontend. **Nêu ý nghĩa** gọi model tại
-`127.0.0.1:8081` mỗi lần bấm để ưu tiên các gợi ý tham khảo từ KB y khoa. Dữ liệu
-gửi gồm mã bệnh lý đã khai, tổng dinh dưỡng và các chỉ số còn thiếu. Danh tính và
-ảnh bữa ăn ở ngoài yêu cầu. Giao diện hiển thị nguồn của các gợi ý đã chọn.
+Backend mặc định trỏ tới `LOCAL_LLM_HOST=127.0.0.1`, `LOCAL_LLM_PORT=8081` và `LOCAL_LLM_MODEL=nutriplan-local`. Đặt `LOCAL_MEDICAL_LLM_API_KEY` khớp với khóa của tiến trình local nếu tiến trình yêu cầu xác thực. Khi cổng local đóng, backend bỏ qua nguồn này sau một phép kiểm tra kết nối ngắn.
 
 ## Nhận diện một bữa ăn
 
@@ -142,9 +149,7 @@ gửi gồm mã bệnh lý đã khai, tổng dinh dưỡng và các chỉ số c
 5. Kiểm tra tên món, chọn biến thể dinh dưỡng phù hợp và sửa gram rồi nhấn
    **Xác nhận món và gram**. Có thể bỏ gợi ý sai và thêm từ danh mục. Các gợi ý
    chưa xác nhận chỉ hiển thị để tham khảo khi đánh giá và ghi nhận bữa.
-6. Xem **Tổng dinh dưỡng** rồi bấm **Nêu ý nghĩa**. Dịch vụ gọi LLM để chọn
-   mã lời khuyên và hiển thị cùng nguồn. Nếu dịch vụ gián đoạn, màn hình dùng
-   lời khuyên dự phòng từ cùng kho.
+6. Xem **Tổng dinh dưỡng** rồi bấm **Nêu ý nghĩa**. Backend kiểm chứng giải thích của LLM và hiển thị cùng nguồn. Khi nguồn LLM gián đoạn, màn hình dùng lời khuyên từ KB.
 7. Chọn **Ghi nhận bữa ăn vào nhật ký** sau khi xác nhận món và gram. Có thể mở lại bữa
    trong **Nhật ký** để xem kết quả và giải thích.
 

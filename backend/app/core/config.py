@@ -23,9 +23,7 @@ class Settings(BaseSettings):
     auth_policy_version: str = "0.1"
     database_connect_timeout_seconds: int = Field(default=5, ge=1, le=30)
     database_ssl_ca: str | None = None
-    vision_provider: Literal["unavailable", "http", "vietfood", "mock"] = (
-        "unavailable"
-    )
+    vision_provider: Literal["unavailable", "http", "vietfood", "mock"] = "unavailable"
     vision_url: str | None = None
     vision_http_contract: Literal["detections", "vietfood-v1"] = "detections"
     vision_api_key: str | None = None
@@ -36,6 +34,12 @@ class Settings(BaseSettings):
     medical_llm_model: str | None = None
     medical_llm_api_key: SecretStr | None = None
     llm_provider: str | None = None
+    llm_provider_order: str | None = None
+    groq_api_key: SecretStr | None = None
+    groq_model: str = "auto"
+    groq_base_url: str = "https://api.groq.com/openai/v1"
+    llm_timeout_s: float = Field(default=8, ge=1, le=20)
+    llm_max_retries: int = Field(default=1, ge=0, le=2)
     llm_fallback_local: bool = True
     explain_always_call_llm: bool = True
     explain_fallback_template: bool = True
@@ -68,6 +72,14 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def validate_production(self):
+        if self.llm_provider_order:
+            order = [part.strip() for part in self.llm_provider_order.split(",")]
+            if set(order) - {"groq", "gemini", "local"} or len(order) != len(
+                set(order)
+            ):
+                raise ValueError(
+                    "LLM_PROVIDER_ORDER requires unique values: groq, gemini, local"
+                )
         if self.testing_console_enabled and (
             self.testing_console_token is None
             or not re.fullmatch(

@@ -7,7 +7,6 @@ import hmac
 import json
 from dataclasses import asdict
 from pathlib import Path
-from typing import Literal
 
 from fastapi import APIRouter, Request
 from fastapi.routing import APIRoute
@@ -19,15 +18,7 @@ from app.core.config import settings
 from app.core.exceptions import AppException
 from app.testing import evidence
 from app.testing.execution import blocked_reason
-from app.testing.registry import (
-    BENCHMARK_METRICS,
-    FLOWS,
-    GATES,
-    GROUPS,
-    NODES,
-    TARGETS,
-    describe,
-)
+from app.testing.registry import FLOWS, GATES, GROUPS, NODES, TARGETS, describe
 from app.testing.runner import RunBusy, node_history, overall_status
 
 HEADERS = {"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"}
@@ -144,7 +135,9 @@ def registry(request: Request):
         history = node_history(runs, key)
         reason = blocked_reason(node)
         latest = (
-            history[0] if history else {"status": "blocked" if reason else "not_run"}
+            history[0]
+            if history and not (node.manual_only and reason)
+            else {"status": "blocked" if reason else "not_run"}
         )
         nodes[key] = describe(node) | {"latest": latest, "blocked_reason": reason}
     return {
@@ -158,7 +151,6 @@ def registry(request: Request):
         ],
         "flows": [asdict(flow) for flow in FLOWS],
         "nodes": nodes,
-        "benchmarks": list(BENCHMARK_METRICS),
         "active_run_id": next(
             (row["run_id"] for row in runs if row["status"] == "running"), None
         ),
@@ -232,15 +224,6 @@ def history(request: Request, node_id: str | None = None):
         }
         for row in runs
     ]
-
-
-@router.get("/benchmarks/{identifier}/latest")
-def read_benchmark(request: Request, identifier: Literal["A", "B", "C", "D"]):
-    return evidence.benchmark_result(
-        identifier,
-        _runner(request).recent(),
-        blocked_reason(NODES[f"benchmark-{identifier}"]),
-    )
 
 
 @router.get("/gate")

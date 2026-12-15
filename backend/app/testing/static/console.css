@@ -117,16 +117,11 @@ th { color: var(--muted); background: #f5f8f5; position: sticky; top: 0; font-we
 .counts { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
 .cards .panel .button-row { margin-top: 14px; }
-.metrics td { font-size: .83rem; }
-.metric.good { color: #176148; }
-.metric.bad { color: #a33528; }
 .history-row, .log li { display: flex; justify-content: space-between; gap: 8px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--border); }
 .history-row:last-child, .log li:last-child { border: 0; }
 .log { list-style: none; padding: 0; max-height: 285px; margin: 6px 0 0; overflow: auto; }
 .log time, .timestamp { color: var(--muted); white-space: nowrap; font-size: .77rem; }
 .log li { font-size: .85rem; justify-content: flex-start; gap: 13px; }
-.trend { display: inline-flex; justify-content: start; align-items: end; gap: 1px; height: 21px; }
-.trend progress { width: 18px; height: 5px; transform: rotate(-90deg); margin-inline: -5px; align-self: center; }
 [hidden] { display: none !important; }
 @media (max-width: 1000px) {
   .workspace { grid-template-columns: 205px minmax(0, 1fr); }

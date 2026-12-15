@@ -15,6 +15,11 @@ from app.testing.registry import NODES, TARGETS
 logger = logging.getLogger(__name__)
 HISTORY_LIMIT = 30
 STALE_SECONDS = 45
+RUN_EVENTS = {
+    "Đã nhận lượt kiểm thử.",
+    "Lượt chạy bị gián đoạn trước khi có kết quả đầy đủ.",
+    "Đã kết thúc lượt kiểm thử.",
+}
 
 
 class RunBusy(Exception):
@@ -36,6 +41,31 @@ def overall_status(results):
     if "skipped" in statuses:
         return "skipped"
     return "not_run"
+
+
+def _visible_run(data):
+    run = json.loads(data)
+    if run["target"] not in TARGETS:
+        return None
+    if run["results"].keys() <= NODES.keys():
+        return run
+    results = {key: value for key, value in run["results"].items() if key in NODES}
+    visible_events = RUN_EVENTS | {
+        message
+        for key, result in results.items()
+        for message in (
+            f"Đang chạy {NODES[key].title_vi}.",
+            f"{NODES[key].title_vi} · {result['status']}.",
+        )
+    }
+    status = run["status"]
+    if status not in {"running", "cancelled"}:
+        status = overall_status(results.values())
+    return run | {
+        "results": results,
+        "log": [entry for entry in run["log"] if entry["message"] in visible_events],
+        "status": status,
+    }
 
 
 class TestingRunner:
@@ -203,19 +233,20 @@ class TestingRunner:
             row = db.execute(
                 "SELECT data, cancel FROM runs WHERE id = ?", (run_id,)
             ).fetchone()
-            if row is None:
-                return None
-            return json.loads(row["data"]) | {"cancel_requested": bool(row["cancel"])}
+            if row is not None and (run := _visible_run(row["data"])) is not None:
+                return run | {"cancel_requested": bool(row["cancel"])}
+            return None
 
     def recent(self):
         with self._db() as db:
             self._refresh_expired(db)
             return [
-                json.loads(row["data"])
+                run
                 for row in db.execute(
                     "SELECT data FROM runs ORDER BY created_at DESC LIMIT ?",
                     (HISTORY_LIMIT,),
                 )
+                if (run := _visible_run(row["data"])) is not None
             ]
 
     def cancel(self, run_id):

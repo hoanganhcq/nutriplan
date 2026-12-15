@@ -1,12 +1,10 @@
 """Resolve registry commands and collect structured evidence from child processes."""
 
-import json
 import math
 import os
 import re
 import shutil
 import signal
-import socket
 import subprocess
 import sys
 import time
@@ -15,8 +13,9 @@ from importlib.util import find_spec
 from pathlib import Path
 from tempfile import TemporaryDirectory, TemporaryFile
 
-from app.core.config import settings
-from app.testing.registry import BENCHMARK_METRICS, GOLDEN_DIR, MYSQL_SCRIPT, ROOT
+from app.core.llm_privacy import redact_secrets
+from app.services import llm_providers
+from app.testing.registry import MYSQL_SCRIPT, ROOT
 
 FRONTEND = ROOT / "frontend"
 VITE = FRONTEND / "node_modules/vite/dist/node/index.js"
@@ -28,32 +27,6 @@ CODE_LOCATION = re.compile(r"\b([A-Za-z0-9_-]+\.py):(\d{1,6})\b")
 REDACTED_TITLES = re.compile(
     r"(?i)\bbearer\s+\S+|\b(?:api[_ -]?key|password|token)\s*[:=]"
 )
-
-
-def _reviewer_ready():
-    try:
-        with socket.create_connection(("127.0.0.1", 8082), timeout=0.2):
-            return True
-    except OSError:
-        return False
-
-
-def _has_golden_cases():
-    try:
-        cases_path = ROOT / GOLDEN_DIR / "cases.json"
-        if cases_path.stat().st_size > MAX_REPORT_BYTES:
-            return False
-        cases = json.loads(cases_path.read_text(encoding="utf-8"))
-        return isinstance(cases, list) and all(
-            sum(
-                isinstance(case, dict) and case.get("expected") is value
-                for case in cases
-            )
-            >= 10
-            for value in (True, False)
-        )
-    except (OSError, ValueError):
-        return False
 
 
 def _local_vision_ready():
@@ -73,18 +46,9 @@ _REQUIREMENTS = {
     "node": (lambda: shutil.which("node") is not None, "Thiếu Node.js trong PATH."),
     "vite": (VITE.is_file, "Thiếu Vite trong frontend/node_modules."),
     "playwright": (PLAYWRIGHT.is_file, "Thiếu Playwright trong frontend/node_modules."),
-    "review_gold": (
-        _has_golden_cases,
-        "Cần tập vàng có ít nhất 10 ca đúng và 10 ca sai.",
-    ),
-    "reviewer": (_reviewer_ready, "Bộ duyệt ảnh VietFood chưa chạy ở 127.0.0.1:8082."),
     "local_vision": (
         _local_vision_ready,
         "Thiếu checkpoint, thư viện hoặc ảnh VietFood.",
-    ),
-    "dataset_card": (
-        lambda: bool(read_dataset_card()),
-        "Chưa có dataset card có mẫu đánh giá.",
     ),
 }
 
@@ -95,6 +59,10 @@ def blocked_reason(node):
     if node.destructive:
         return "Runner hiện chỉ nhận các kiểm thử không phá dữ liệu."
     for requirement in node.requires:
+        if requirement == "api_key":
+            if reason := llm_providers.smoke_blocker():
+                return reason
+            continue
         probe, message = _REQUIREMENTS[requirement]
         if not probe():
             return message
@@ -219,61 +187,11 @@ def command_for(node, directory):
             env,
             report if node.tool == "playwright" else None,
         )
-    if node.tool == "review":
-        return (
-            [
-                sys.executable,
-                "-m",
-                "ai.training.continuous_yolo",
-                "review-eval",
-                str(ROOT / GOLDEN_DIR),
-            ],
-            env,
-            None,
-        )
     raise ValueError("Unsupported registry command")
 
 
 def _finite(value):
     return type(value) in (int, float) and math.isfinite(value)
-
-
-def read_dataset_card():
-    try:
-        path = ROOT / settings.continuous_learning_dir / "dataset_card.json"
-        if path.stat().st_size > MAX_REPORT_BYTES:
-            return {}
-        data = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return {}
-    if not isinstance(data, dict) or not _finite(data.get("totalEvaluations")):
-        return {}
-    if data["totalEvaluations"] <= 0:
-        return {}
-    bounds = {"avgUserRating": 5, "correctRatePct": 100, "portionMaeGrams": math.inf}
-    metrics = {
-        key: data[key]
-        for key, limit in bounds.items()
-        if _finite(data.get(key)) and 0 <= data[key] <= limit
-    }
-    counts = data.get("byProvider")
-    providers = {}
-    known = {
-        "vietfood_local",
-        "vietfood_http",
-        "vietfood",
-        "http",
-        "mock",
-        "gemini",
-        "deepseek",
-        "manual_or_unknown",
-    }
-    if isinstance(counts, dict):
-        for key, count in counts.items():
-            if type(count) is int and count >= 0:
-                category = key if key in known else "other"
-                providers[category] = providers.get(category, 0) + count
-    return {"metrics": metrics, "providers": providers}
 
 
 def _case_name(case):
@@ -283,6 +201,7 @@ def _case_name(case):
         SAFE_NAME.fullmatch(name)
         and "@" not in name
         and not REDACTED_TITLES.search(name)
+        and redact_secrets(name) == name
     ):
         return name
     return "Ca kiểm thử"
@@ -327,33 +246,6 @@ def read_junit(report):
     return counts, cases[:250]
 
 
-def _review_result(output):
-    output.seek(max(0, output.tell() - 65536))
-    try:
-        summary = json.loads(output.read().decode("utf-8").strip().splitlines()[-1])
-        keys = (
-            "correct_pairs",
-            "invalid_pairs",
-            "correct_approvals",
-            "invalid_approvals",
-            "p95_seconds",
-        )
-        if not all(_finite(summary[key]) and summary[key] >= 0 for key in keys):
-            raise ValueError("Invalid review metrics")
-        if type(summary["passed"]) is not bool or not summary["correct_pairs"]:
-            raise ValueError("Invalid review decision")
-        metrics = {key: summary[key] for key in keys}
-        metrics["correct_approval_rate"] = (
-            summary["correct_approvals"] / summary["correct_pairs"]
-        )
-        return {
-            "status": "passed" if summary["passed"] else "failed",
-            "metrics": metrics,
-        }
-    except (ValueError, KeyError, IndexError, TypeError):
-        return {"status": "failed", "reason": "Bộ duyệt ảnh không trả báo cáo hợp lệ."}
-
-
 def _interrupt(process):
     try:
         if os.name == "nt":
@@ -385,24 +277,20 @@ def _interrupt(process):
 def execute(node, cancelled):
     if reason := blocked_reason(node):
         return {"status": "blocked", "reason": reason}
-    if node.tool == "telemetry":
-        sample = read_dataset_card()
-        metrics = sample.get("metrics", {})
-        gates = [
-            (metric, threshold)
-            for metric, _, operator, threshold in BENCHMARK_METRICS["D"]
-            if operator == ">="
-        ]
-        checks = [
-            metrics[metric] >= value for metric, value in gates if metric in metrics
-        ]
-        if checks and not all(checks):
-            status = "failed"
-        elif len(checks) == len(gates):
-            status = "passed"
-        else:
-            status = "warning"
-        return sample | {"status": status}
+    if node.tool == "llm_smoke":
+        if cancelled():
+            return {"status": "skipped", "reason": "Lượt chạy đã được hủy."}
+        result = llm_providers.smoke()
+        llm_providers.record("live_smoke", result)
+        if cancelled():
+            return {"status": "skipped", "reason": "Lượt chạy đã được hủy."}
+        report = {"llm": llm_providers.metadata(result)}
+        if result.value is None:
+            return report | {
+                "status": "failed",
+                "reason": "Provider chưa trả nội dung tổng hợp hợp lệ.",
+            }
+        return report | {"status": "passed"}
     if os.name == "nt":
         options = {
             "creationflags": subprocess.CREATE_NEW_PROCESS_GROUP
@@ -440,8 +328,6 @@ def execute(node, cancelled):
                             "reason": "Vượt thời hạn chạy kiểm thử.",
                         }
                     time.sleep(0.25)
-                if node.tool == "review":
-                    return _review_result(out)
                 if node.tool == "playwright" and process.returncode == 78:
                     return {
                         "status": "blocked",

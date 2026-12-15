@@ -114,9 +114,13 @@ function resultDetails(result) {
       badge(entry.status), numbers.format(entry.seconds),
     ])));
   }
-  if (result.metrics && Object.keys(result.metrics).length) {
-    content.push(table(['Chỉ số', 'Giá trị'], Object.entries(result.metrics).map(([key, value]) =>
-      [element('code', '', key), numbers.format(value)])));
+  if (result.llm) {
+    content.push(table(['Thông tin kết nối', 'Kết quả'], [
+      ['Nhà cung cấp', result.llm.llm_provider],
+      ['Model', result.llm.llm_model ?? '—'],
+      ['Thời gian', `${numbers.format(result.llm.latency_ms)} ms`],
+      ['Lý do dự phòng', result.llm.fallback_reason ?? '—'],
+    ]));
   }
   return content;
 }
@@ -166,45 +170,8 @@ function groupPage(group) {
   ];
 }
 
-function benchmarkCard(entry) {
-  const metrics = entry.metrics.map((metric) => {
-    const value = metric.value === null ? '—' : `${numbers.format(metric.value)}${metric.archived ? ' · lưu trữ' : ''}`;
-    return [metric.title_vi, element('span', `metric ${metric.passed === null ? '' : metric.passed ? 'good' : 'bad'}`, value),
-      metric.gate ? `${metric.gate[0]} ${numbers.format(metric.gate[1])}` : '—', trend(metric.trend)];
-  });
-  const providers = Object.entries(entry.providers);
-  return element('section', 'panel', [
-    element('div', 'section-head', [element('h2', '', entry.title_vi), badge(entry.status)]),
-    element('p', 'muted', entry.description_vi), element('code', 'source mono', entry.source),
-    entry.blocked_reason ? element('p', 'flag', entry.blocked_reason) : null,
-    table(['Chỉ số', 'Giá trị', 'Ngưỡng', 'Xu hướng'], metrics),
-    providers.length ? table(['Provider trong dataset card', 'Số mẫu', 'Xu hướng tỷ lệ (%)'], providers.map(([provider, count]) =>
-      [provider, numbers.format(count), trend(entry.provider_trends?.[provider] ?? [])])) : null,
-    element('div', 'button-row', [runButton('Chạy kiểm thử', entry.target, !entry.runnable),
-      entry.latest_run_id ? button('Xem lượt chạy', 'report', entry.latest_run_id) : null]),
-  ]);
-}
-
-function trend(points) {
-  if (points.length < 2) return '—';
-  const max = Math.max(1, ...points.map((point) => point.value));
-  const caption = points.map((point) => `${formatDate(point.at)} · ${numbers.format(point.value)}`).join('\n');
-  const bars = points.map((point) => {
-    const bar = element('progress');
-    bar.max = max;
-    bar.value = point.value;
-    bar.setAttribute('aria-hidden', 'true');
-    return bar;
-  });
-  const chart = element('span', 'trend', bars);
-  chart.setAttribute('role', 'img');
-  chart.setAttribute('aria-label', caption);
-  chart.title = caption;
-  return chart;
-}
-
 function gatePage(data) {
-  return [header('Release Gate', `Nguồn ngưỡng và quy trình · ${data.source}`,
+  return [header('Release Gate', `Quy trình · ${data.source}`,
     data.passed ? 'passed' : 'blocked', runButton('Chạy Release Gate', data.target)),
   element('div', 'cards', data.stages.map((stage) => element('section', 'panel', [
     element('div', 'section-head', [element('h2', '', stage.title_vi), badge(stage.status)]),
@@ -262,7 +229,7 @@ function render() {
   const focus = document.activeElement?.dataset.focus;
   const group = state.registry.groups.find((item) => item.id === state.section);
   const nav = [...state.registry.groups, null, { id: 'flows', title_vi: 'Luồng toàn hệ thống' },
-    { id: 'benchmarks', title_vi: 'Benchmark' }, { id: 'gate', title_vi: 'Release Gate' },
+    { id: 'gate', title_vi: 'Release Gate' },
     { id: 'history', title_vi: 'Lịch sử kiểm thử' }];
   navigation.replaceChildren(...nav.map((entry) => {
     if (!entry) return element('hr', 'nav-separator');
@@ -281,10 +248,6 @@ function render() {
   else if (state.section === 'flows') content = [header('Luồng toàn hệ thống', 'Các bước gắn với bộ kiểm thử hiện có.'),
     ...state.registry.flows.filter((flow) => flow.system).map((flow) => flowCard(flow))];
   else if (state.loading) content = [element('p', 'empty', 'Đang đọc kết quả…')];
-  else if (state.section === 'benchmarks' && state.secondary) content = [
-    header('Benchmark', `Ngưỡng mục tiêu · ${state.secondary[0].threshold_source}`),
-    element('div', 'cards', state.secondary.map(benchmarkCard)),
-  ];
   else if (state.section === 'gate' && state.secondary) content = gatePage(state.secondary);
   else if (state.section === 'history') content = historyPage();
   else if (state.section === 'report' && state.report) content = renderReport();
@@ -302,7 +265,6 @@ async function select(section, nodeId = null) {
   const group = state.registry.groups.find((item) => item.id === section);
   if (group) state.node = group.sections[0][1][0];
   const fetchers = {
-    benchmarks: () => Promise.all(state.registry.benchmarks.map((id) => api(`benchmarks/${id}/latest`))),
     gate: () => api('gate'),
     history: () => api(`history${nodeId ? `?node_id=${encodeURIComponent(nodeId)}` : ''}`),
   };
@@ -327,7 +289,7 @@ async function follow(id) {
     if (state.active.status === 'running') poll = setTimeout(() => follow(id), 800);
     else {
       state.registry = await api('registry');
-      if (['history', 'gate', 'benchmarks'].includes(state.section)) await select(state.section, state.selectedHistory);
+      if (['history', 'gate'].includes(state.section)) await select(state.section, state.selectedHistory);
       else render();
     }
   } catch (error) {

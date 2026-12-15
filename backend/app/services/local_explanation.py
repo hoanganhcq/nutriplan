@@ -7,7 +7,8 @@ from urllib.request import Request, build_opener
 
 from app.core.config import settings
 from app.core.exceptions import AppException
-from app.services import medical_llm
+from app.core.llm_privacy import private_context
+from app.services import llm_providers, medical_llm
 
 HOST = settings.local_llm_host
 PORT = settings.local_llm_port
@@ -127,7 +128,9 @@ def select_menu(context, menus, advice):
     return choice["id"], choice["adviceId"]
 
 
-def generate_rag_explanation(context, options, chunk_ids, *, max_words=160):
+def generate_rag_explanation(
+    context, options, chunk_ids, *, max_words=160, cache_scope=None
+):
     """Generate a natural Vietnamese explanation strictly grounded in RAG context."""
     valid_citations = list(dict.fromkeys([*options, *chunk_ids]))
     target_words = min(int(max_words), 160)
@@ -155,7 +158,7 @@ def generate_rag_explanation(context, options, chunk_ids, *, max_words=160):
             "role": "user",
             "content": json.dumps(
                 {
-                    "context": context,
+                    "context": private_context(context),
                     "allowedPrimaryAdviceIds": options,
                     "allowedCitedIds": valid_citations,
                 },
@@ -164,6 +167,26 @@ def generate_rag_explanation(context, options, chunk_ids, *, max_words=160):
             ),
         },
     ]
+    max_tokens = min(640, max(260, int(max_words * 4.5)))
+    if llm_providers.enabled():
+
+        def shape(answer):
+            if (
+                isinstance(answer.get("explanation"), str)
+                and isinstance(answer.get("primaryAdviceId"), str)
+                and isinstance(answer.get("citedIds"), list)
+            ):
+                return answer
+            return None
+
+        return llm_providers.complete(
+            "meal_explain",
+            messages,
+            shape,
+            max_tokens=max_tokens,
+            cache_scope=cache_scope,
+        )
+
     cache_key = None
     if request is DEFAULT_REQUEST and not _use_remote():
         cache_key = json.dumps(
@@ -175,7 +198,6 @@ def generate_rag_explanation(context, options, chunk_ids, *, max_words=160):
             _EXPLAIN_CACHE.move_to_end(cache_key)
             return dict(_EXPLAIN_CACHE[cache_key])
 
-    max_tokens = min(640, max(260, int(max_words * 4.5)))
     payload = {
         "model": settings.local_llm_model,
         "messages": messages,
@@ -245,7 +267,7 @@ def _choose(context, allowed, instruction):
         {
             "role": "user",
             "content": json.dumps(
-                {"context": context, "options": allowed},
+                {"context": private_context(context), "options": allowed},
                 ensure_ascii=False,
                 separators=(",", ":"),
             ),

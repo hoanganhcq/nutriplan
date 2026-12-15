@@ -4,7 +4,7 @@ import json
 
 from app.core.config import settings
 from app.core.exceptions import AppException
-from app.services import llm_guardrails, local_explanation, vietfood
+from app.services import llm_guardrails, llm_providers, local_explanation, vietfood
 
 DISCLAIMER = (
     "Gợi ý dinh dưỡng mang tính tham khảo. Hãy đối chiếu với kế hoạch ăn đang áp dụng."
@@ -329,19 +329,18 @@ def explain(profile, meal, max_words):
     ]
     rag_context = {
         **base_context,
-        "allergies": sorted(allergies),
+        "allergies": sorted(allergies & ALLERGY_ADVICE_MAP.keys()),
         "matchedAllergensInMeal": sorted(matched_allergen_codes),
         "missingNutrients": list(missing),
         "dishes": [
-            {"name": item.get("name"), "grams": item.get("grams")}
+            {"dish": item.get("name"), "grams": item.get("grams")}
             for item in items
             if item.get("name")
         ],
         **({"dishAllergens": dish_allergens} if dish_allergens else {}),
         "clinicalOverview": clinical_overview,
-        "clinicalEvidence": {
-            chunk["chunkId"]: chunk["text"] for chunk in rag_chunks
-        },
+        "clinicalEvidence": {chunk["chunkId"]: chunk["text"] for chunk in rag_chunks},
+        "retrievedChunks": chunk_ids,
     }
 
     custom_select_patched = (
@@ -364,8 +363,24 @@ def explain(profile, meal, max_words):
             }
         else:
             llm_payload = local_explanation.generate_rag_explanation(
-                rag_context, options, chunk_ids, max_words=max_words
+                rag_context,
+                options,
+                chunk_ids,
+                max_words=max_words,
+                cache_scope=profile.get("member_id"),
             )
+            completion = (
+                llm_payload
+                if isinstance(llm_payload, llm_providers.Completion)
+                else None
+            )
+            if completion is not None:
+                llm_payload = completion.value
+                if llm_payload is None:
+                    llm_providers.record("meal_explain", completion)
+                    raise AppException(
+                        "LLM_UNAVAILABLE", "Dịch vụ LLM chưa phản hồi.", 503
+                    )
             overview_texts = list(clinical_overview.get("highlights") or ())
             if clinical_overview.get("macroDistribution"):
                 m = clinical_overview["macroDistribution"]
@@ -395,6 +410,14 @@ def explain(profile, meal, max_words):
             chosen = verified["primaryAdviceId"] or options[0]
             free_text = verified["explanation"]
             generated_by = "llm"
+            if completion is not None:
+                accepted = verified["passed"] and bool(free_text)
+                if not accepted:
+                    generated_by = "template"
+                    chosen = options[0]
+                    free_text = None
+                    verified["citedIds"] = [chosen]
+                llm_providers.record("meal_explain", completion.verified(accepted))
             guardrail_report = {
                 "passed": verified["passed"],
                 "status": verified["status"],

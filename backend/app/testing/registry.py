@@ -19,45 +19,8 @@ FRONTEND_TESTS = (
     "frontend/tests/menu-service.test.mjs",
     "frontend/tests/proxy.test.js",
 )
-GOLDEN_DIR = "data/continuous_learning/review-gold"
-MODEL_GATE = "ai/src/vision/model_registry.py"
 CI_WORKFLOW = ".github/workflows/ci.yml"
-QA_ARCHITECTURE = "testing_and_benchmark_architecture.md"
-
-BENCHMARK_METRICS = {
-    "A": (
-        ("top1_yolo", "Top-1 YOLO local (%)", ">=", 75),
-        ("top1_vlm", "Top-1 Gemini/VLM (%)", ">=", 88),
-        ("top3", "Top-3 Recall (%)", ">=", 92),
-        ("critical_recall", "Recall dị nguyên quan trọng (%)", "==", 100),
-        ("mae_solid_g", "MAE món khô (g)", "<=", 45),
-        ("mae_soup_g", "MAE món nước (g)", "<=", 90),
-        ("outlier_rate", "Tỷ lệ dự đoán vượt 2,5 lần (%)", "<", 3),
-        ("archived_precision", "Precision detector IoU 0,50 (%)", None, None),
-        ("archived_recall", "Recall detector IoU 0,50 (%)", None, None),
-        ("archived_mae", "MAE chung FoodCNN (g)", None, None),
-    ),
-    "B": (
-        ("recall_at_k", "Recall@k bệnh lý và dị nguyên (%)", "==", 100),
-        ("zero_hallucination", "Chặn hoặc sửa phản hồi bịa dữ kiện (%)", "==", 100),
-        ("rag_p95_ms", "RAG lookup p95 (ms)", "<", 5),
-        ("gemini_p95_seconds", "LLM end-to-end p95 API (giây)", "<", 4),
-        ("local_p95_seconds", "LLM end-to-end p95 local (giây)", "<", 8),
-    ),
-    "C": (
-        ("allergen_leakage", "Rò rỉ dị nguyên (%)", "==", 0),
-        ("calorie_deviation", "Độ lệch kcal tuyệt đối (%)", "<=", 10),
-        ("taste_responsiveness", "Đáp ứng khẩu vị (%)", ">=", 90),
-        ("culinary_sanity", "Đạt cấu trúc bữa ăn (%)", ">=", 95),
-    ),
-    "D": (
-        ("proxy_pass_rate", "Proxy contract/security pass (%)", "==", 100),
-        ("mysql_idempotent", "Migration MySQL lặp lại thành công", "==", 1),
-        ("avgUserRating", "Điểm người dùng (/5)", ">=", 4),
-        ("correctRatePct", "Tỷ lệ người dùng xác nhận (%)", ">=", 80),
-        ("portionMaeGrams", "MAE khẩu phần từ dataset card (g)", None, None),
-    ),
-}
+QA_ARCHITECTURE = "docs/testing_console.md"
 
 
 @dataclass(frozen=True)
@@ -73,11 +36,10 @@ class TestNode:
     selection: str = ""
     timeout_s: int = 60
     tier: int = 2
-    benchmark: str | None = None
-    release_gate: tuple[tuple[str, str, int | float], ...] = ()
     requires: tuple[str, ...] = ()
     destructive: bool = False
     unavailable: str | None = None
+    manual_only: bool = False
 
 
 @dataclass(frozen=True)
@@ -136,17 +98,16 @@ def _mysql(identifier, group, title, description, *paths, mode="suite", extra=()
     )
 
 
-def _blocked(identifier, group, title, description, path, reason, benchmark=None):
+def _blocked(identifier, group, title, description, path, reason):
     return TestNode(
         identifier,
         group,
         title,
         description,
         path,
-        "benchmark" if benchmark else "external_cmd",
+        "external_cmd",
         "unavailable",
         tier=5,
-        benchmark=benchmark,
         unavailable=reason,
     )
 
@@ -239,24 +200,6 @@ _NODES = (
         "Kiểm tra nhận nhãn, CSV thô, phản hồi duyệt giả lập và CSV đã duyệt.",
         "backend/tests/test_region_learning.py",
     ),
-    TestNode(
-        "visual_review_gold",
-        "vision",
-        "Tập vàng cho bộ duyệt ảnh",
-        "Chạy lệnh review-eval sẵn có trên tập vàng và bộ duyệt VietFood local.",
-        MODEL_GATE,
-        "benchmark",
-        "review",
-        timeout_s=1800,
-        tier=5,
-        release_gate=(
-            ("correct_pairs", ">=", 10),
-            ("invalid_pairs", ">=", 10),
-            ("correct_approval_rate", ">=", 0.8),
-            ("invalid_approvals", "==", 0),
-        ),
-        requires=("review_gold", "reviewer"),
-    ),
     _pytest(
         "clinical_index",
         "rag_llm",
@@ -281,6 +224,17 @@ _NODES = (
         RULE_TESTS,
         KB_TESTS,
         selection="test_rag_covers_all_four or test_children_filtered",
+    ),
+    TestNode(
+        "llm_live_smoke",
+        "rag_llm",
+        "LLM live smoke",
+        "Gửi một lời nhắc tổng hợp khi chạy ô này hoặc chạy cả nhóm RAG & Guardrails.",
+        "backend/app/services/llm_providers.py",
+        "smoke",
+        "llm_smoke",
+        requires=("api_key",),
+        manual_only=True,
     ),
     _pytest(
         "nutrition_math",
@@ -315,14 +269,6 @@ _NODES = (
         "Luồng thực đơn ngày",
         "Chạy luồng tạo thực đơn, gram, khóa món và quyền trên API với MySQL tạm.",
         "backend/tests/test_daily_menus_api.py",
-    ),
-    _blocked(
-        "menu_stress_matrix",
-        "menu",
-        "Ma trận stress thực đơn",
-        "Bước stress trong tài liệu kiến trúc.",
-        "scratch/stress_test_menus.py",
-        "Checkout hiện không có scratch/stress_test_menus.py.",
     ),
     TestNode(
         "ruff_backend",
@@ -457,45 +403,6 @@ _NODES = (
         CI_WORKFLOW,
         "Chưa có kết quả job linux-image cho lượt chạy cục bộ.",
     ),
-    _blocked(
-        "benchmark-A",
-        "benchmarks",
-        "A · Vision và khẩu phần",
-        "Đọc lại báo cáo detector và FoodCNN đã có trong kho mã.",
-        "docs/reports/vietfood/detection_metrics.csv",
-        "Repo có báo cáo lịch sử. Không có runner A độc lập để chạy trong console.",
-        "A",
-    ),
-    _blocked(
-        "benchmark-B",
-        "benchmarks",
-        "B · RAG và LLM",
-        "Báo cáo LLM nội bộ ghi lại các phép đo đã thực hiện.",
-        "docs/reports/llm-nutriplan.md",
-        "Chưa có tập vàng và runner Benchmark B trong repo.",
-        "B",
-    ),
-    _blocked(
-        "benchmark-C",
-        "benchmarks",
-        "C · Thực đơn",
-        "Dùng test nghiệp vụ của nhóm Thực đơn để kiểm tra các ràng buộc.",
-        MENU_TESTS,
-        "Chưa có tập chuẩn và runner Benchmark C trong repo.",
-        "C",
-    ),
-    TestNode(
-        "benchmark-D",
-        "benchmarks",
-        "D · Kiểm thử hệ thống và học liên tục",
-        "Chạy proxy và migration hiện có, rồi đọc thống kê từ dataset card.",
-        "backend/app/services/continuous_learning.py",
-        "benchmark",
-        "telemetry",
-        tier=5,
-        benchmark="D",
-        requires=("dataset_card",),
-    ),
 )
 NODES = {node.id: node for node in _NODES}
 
@@ -525,7 +432,7 @@ GROUPS = (
             ),
             (
                 "Danh mục và dữ liệu học",
-                ("class_to_kb_mapping", "continuous_learning", "visual_review_gold"),
+                ("class_to_kb_mapping", "continuous_learning"),
             ),
         ),
         "vision_flow",
@@ -536,7 +443,7 @@ GROUPS = (
         "Truy xuất bằng chứng và lời giải thích",
         (
             ("Truy xuất", ("clinical_index", "medical_advice_scope")),
-            ("Kiểm chứng", ("llm_guardrails",)),
+            ("Kiểm chứng", ("llm_guardrails", "llm_live_smoke")),
         ),
         "rag_flow",
     ),
@@ -548,7 +455,7 @@ GROUPS = (
             ("Bộ tính và ràng buộc", ("nutrition_math", "allergen_leakage")),
             (
                 "Gợi ý và lưu thực đơn",
-                ("household_meal", "menu_plans", "menu_stress_matrix"),
+                ("household_meal", "menu_plans"),
             ),
         ),
         "menu_flow",
@@ -682,21 +589,26 @@ GATES = (
     ("data", "Kiểm định dữ liệu và schema", ("kb_validate",)),
     ("static", "Phân tích tĩnh backend", ("ruff_backend",)),
     ("ai", "Kiểm thử AI và tính dinh dưỡng", ("ai_contract_ci",)),
-    ("frontend", "Hợp đồng Frontend và bản dựng", ("fe_unit", "fe_build")),
-    ("mysql", "Backend với MySQL dùng một lần", ("backend_mysql",)),
     (
-        "benchmark",
-        "Stress thực đơn và Benchmark ngoại tuyến",
-        ("menu_stress_matrix", "benchmark-A", "benchmark-B"),
+        "frontend",
+        "Hợp đồng Frontend và bản dựng",
+        ("proxy_security", "fe_unit", "fe_build"),
+    ),
+    ("mysql", "Backend với MySQL dùng một lần", ("mysql_migration", "backend_mysql")),
+    (
+        "safety",
+        "An toàn dữ kiện và dị nguyên",
+        ("llm_guardrails", "allergen_leakage"),
     ),
 )
 
 TARGETS = {node.id: (node.id,) for node in _NODES}
 TARGETS.update({group.id: group.nodes for group in GROUPS})
 TARGETS.update({flow.id: tuple(node for _, node in flow.steps) for flow in FLOWS})
-TARGETS["all"] = tuple(node for group in GROUPS for node in group.nodes)
+TARGETS["all"] = tuple(
+    node for group in GROUPS for node in group.nodes if not NODES[node].manual_only
+)
 TARGETS["release-gate"] = tuple(node for _, _, nodes in GATES for node in nodes)
-TARGETS["benchmark-D"] = ("proxy_security", "mysql_migration", "benchmark-D")
 
 
 def describe(node):
@@ -711,8 +623,7 @@ def describe(node):
         "playwright": "playwright test",
         "kb": f"python {node.file_path} validate",
         "ruff": "ruff check backend/",
-        "review": f"python -m ai.training.continuous_yolo review-eval {GOLDEN_DIR}",
-        "telemetry": "Đọc dataset_card.json",
+        "llm_smoke": "Gọi LLM từ backend với lời nhắc tổng hợp",
         "unavailable": "Chưa có lệnh trong registry",
     }
     command = commands[node.tool]
@@ -726,10 +637,4 @@ def describe(node):
                 f" --pytest-target {Path(target).relative_to('backend').as_posix()}"
             )
     data["runner"]["command"] = command
-    if node.benchmark:
-        data["release_gate"] = [
-            (key, operator, threshold)
-            for key, _, operator, threshold in BENCHMARK_METRICS[node.benchmark]
-            if operator
-        ]
     return data

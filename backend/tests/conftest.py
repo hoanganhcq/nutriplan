@@ -35,6 +35,8 @@ def isolate_llm_configuration(monkeypatch):
 
     for field in (
         "llm_provider",
+        "llm_provider_order",
+        "groq_api_key",
         "medical_llm_url",
         "medical_llm_model",
         "medical_llm_api_key",

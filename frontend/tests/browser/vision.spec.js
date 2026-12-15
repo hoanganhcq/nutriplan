@@ -156,7 +156,7 @@ test('ready guidance explains disabled action and preserves explicit image conse
   await expect(page.getByRole('status').filter({ hasText: 'Nhận diện ảnh đã sẵn sàng' })).toBeVisible();
   await expect(page.getByText('Chọn một ảnh để bật nút nhận diện.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Nhận diện món ăn' })).toBeDisabled();
-  await expect(page.getByText('AI chỉ đưa ra gợi ý.', { exact: true })).toBeVisible();
+  await expect(page.getByText(/Hãy kiểm tra chất lượng ảnh trước khi gửi/)).toBeVisible();
   await page.getByLabel('Chọn ảnh bữa ăn', { exact: true }).focus();
   await expect(page.getByLabel('Chọn ảnh bữa ăn', { exact: true })).toBeFocused();
   await page.screenshot({ path: testInfo.outputPath('capture-ready-desktop.png'), fullPage: true });
