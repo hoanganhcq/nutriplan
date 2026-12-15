@@ -130,7 +130,8 @@ def test_profile_update_and_delete_keep_session_ownership():
 
 
 @pytest.mark.parametrize(
-    "condition", ["diabetes", "kidney_disease", "cardiovascular_disease", "hypertension"]
+    "condition",
+    ["diabetes", "kidney_disease", "cardiovascular_disease", "hypertension"],
 )
 def test_current_conditions_work_across_profile_and_member_endpoints(condition):
     with TestClient(app) as client:
@@ -167,7 +168,8 @@ def test_historical_conditions_do_not_break_existing_profile_reads():
     with TestClient(app) as client:
         headers = _session(client)
         household_id, member_id = _consented_member(
-            client, headers, "Historical scope test", {"name": "Existing member", "age": 30}
+            client, headers, "Historical scope test",
+            {"name": "Existing member", "age": 30},
         )
         # Simulate a record saved before the supported disease scope changed.
         db = next(app.dependency_overrides[get_db]())

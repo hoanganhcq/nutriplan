@@ -9,7 +9,8 @@ from app.services.menu_plan_service import _condition_codes
 
 @pytest.mark.parametrize("schema", [MemberCreate, MemberUpdate, MemberInput])
 @pytest.mark.parametrize(
-    "condition", ["diabetes", "kidney_disease", "cardiovascular_disease", "hypertension"]
+    "condition",
+    ["diabetes", "kidney_disease", "cardiovascular_disease", "hypertension"],
 )
 def test_profile_inputs_accept_supported_conditions(schema, condition):
     payload = schema(

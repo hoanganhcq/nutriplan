@@ -148,6 +148,21 @@ test('denies dev, docs, unknown routes, encoded separators and wrong methods', a
   }
 });
 
+test('blocks the internal backend testing console even for an authenticated session', async () => {
+  for (const [path, method] of [
+    ['/internal/testing', 'GET'], ['/internal/testing/ui', 'GET'],
+    ['/internal/testing/assets/console.js', 'GET'], ['/internal/testing/registry', 'GET'],
+    ['/internal/testing/run', 'POST'], ['/internal/testing/runs/demo/stream', 'GET'],
+    ['/internal%2Ftesting/ui', 'GET'],
+  ]) {
+    const response = await proxyRequest(req(path, {
+      method, headers: { authorization: 'Bearer isolated-qa-token' },
+    }), { env: uploadEnv, fetchImpl: failFetch });
+    assert.equal(response.status, 404, path);
+    assert.equal((await response.json()).error.code, 'PROXY_ROUTE_DENIED');
+  }
+});
+
 test('analyze forwards multipart bytes and boundary unchanged, never gateway/key from browser', async () => {
   const data = new FormData();
   data.append('images', new Blob([new Uint8Array([255, 216, 255, 0])], { type: 'image/jpeg' }), 'meal.jpg');

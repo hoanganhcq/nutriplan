@@ -62,9 +62,21 @@ class Settings(BaseSettings):
     cors_origins: list[str] = Field(default_factory=list)
     staging_access_enabled: bool = False
     staging_access_token: SecretStr | None = None
+    testing_console_enabled: bool = False
+    testing_console_token: SecretStr | None = None
+    testing_console_dir: str = "tests/reports/testing-console"
 
     @model_validator(mode="after")
     def validate_production(self):
+        if self.testing_console_enabled and (
+            self.testing_console_token is None
+            or not re.fullmatch(
+                r"[A-Za-z0-9_-]{43,256}", self.testing_console_token.get_secret_value()
+            )
+        ):
+            raise ValueError(
+                "Testing console requires a 43-256 character URL-safe token"
+            )
         if self.local_llm_host not in {"127.0.0.1", "localhost", "::1"}:
             raise ValueError(
                 "Local LLM host must be loopback; use HTTPS provider for remote LLM"
