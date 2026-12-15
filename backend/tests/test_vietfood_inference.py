@@ -97,6 +97,10 @@ def test_real_local_model_to_meal_and_nutrition(monkeypatch):
     assert assessed.status_code == 200, assessed.text
     assessment = assessed.json()["data"]["assessments"][0]
     assert assessment["keyMetrics"]["kcal"] == saved["totals"]["kcal"]
+    monkeypatch.setattr(
+        "app.services.local_explanation.select",
+        lambda context, options: options[0],
+    )
     explained = client.post(
         f"/meals/{meal['mealId']}/explain",
         headers=headers,
@@ -104,6 +108,7 @@ def test_real_local_model_to_meal_and_nutrition(monkeypatch):
     )
     assert explained.status_code == 200, explained.text
     explanation = explained.json()["data"]
+    assert explanation["generatedBy"] == "llm"
     assert explanation["explanation"]
     assert all(
         advice["adviceId"] and advice["source"]["url"]

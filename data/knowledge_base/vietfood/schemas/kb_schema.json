@@ -163,11 +163,16 @@
             },
             "extra_values": {
               "type": "object",
-              "additionalProperties": {"type": "number", "minimum": 0}
+              "additionalProperties": {
+                "type": "number",
+                "minimum": 0
+              }
             },
             "nutrient_sources": {
               "type": "object",
-              "additionalProperties": {"type": "object"}
+              "additionalProperties": {
+                "type": "object"
+              }
             }
           },
           "required": [
@@ -430,6 +435,22 @@
             "source_checked_not_clinically_reviewed",
             "implementation_policy"
           ]
+        },
+        "allergens": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "milk",
+              "egg",
+              "peanut",
+              "tree_nut",
+              "soy",
+              "wheat",
+              "fish",
+              "shellfish"
+            ]
+          }
         }
       },
       "required": [
@@ -1077,6 +1098,22 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/DailyTarget"
+          }
+        },
+        "allergies": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "milk",
+              "egg",
+              "peanut",
+              "tree_nut",
+              "soy",
+              "wheat",
+              "fish",
+              "shellfish"
+            ]
           }
         }
       },

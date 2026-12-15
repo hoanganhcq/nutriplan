@@ -10614,8 +10614,8 @@
         "nutrient_sources": {}
       },
       "reference_serving": {
-        "label": "1 phần tham chiếu",
-        "grams": 90.0,
+        "label": "1 thìa vừng rang",
+        "grams": 10.0,
         "source_id": "PORTION_UI_V2",
         "status": "editable_default_not_population_average",
         "requires_confirmation": true
@@ -10880,8 +10880,8 @@
         "nutrient_sources": {}
       },
       "reference_serving": {
-        "label": "1 phần tham chiếu",
-        "grams": 90.0,
+        "label": "1 phần hạt tham chiếu",
+        "grams": 25.0,
         "source_id": "PORTION_UI_V2",
         "status": "editable_default_not_population_average",
         "requires_confirmation": true
@@ -10952,8 +10952,8 @@
         "nutrient_sources": {}
       },
       "reference_serving": {
-        "label": "1 phần tham chiếu",
-        "grams": 90.0,
+        "label": "1 phần hạt tham chiếu",
+        "grams": 25.0,
         "source_id": "PORTION_UI_V2",
         "status": "editable_default_not_population_average",
         "requires_confirmation": true

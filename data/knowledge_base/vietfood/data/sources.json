@@ -182,6 +182,36 @@
       "retrieved_on": "2026-12-10",
       "locator": "Bảng khẩu phần và nguyên liệu đã nấu trên trang từng món",
       "verification": "source_read"
+    },
+    {
+      "source_id": "NIN_VN_NCD",
+      "title": "Hướng dẫn dinh dưỡng dự phòng và kiểm soát bệnh không lây nhiễm ở người trưởng thành",
+      "url": "https://viendinhduong.vn/vi/dinh-duong-va-suc-khoe",
+      "organization": "Viện Dinh dưỡng Quốc gia - Bộ Y tế",
+      "kind": "clinical_guidance",
+      "retrieved_on": "2026-12-15",
+      "locator": "Khuyến nghị giảm muối, kiểm soát bột đường, lipid và bệnh thận mạn ở người trưởng thành",
+      "verification": "source_read"
+    },
+    {
+      "source_id": "CODEX_ALLERGEN",
+      "title": "Code of Practice on Food Allergen Management for Food Business Operators (CXC 80-2020)",
+      "url": "https://www.fao.org/fao-who-codexalimentarius/codex-texts/codes-of-practice/en/",
+      "organization": "FAO / WHO Codex Alimentarius",
+      "kind": "clinical_guidance",
+      "retrieved_on": "2026-12-15",
+      "locator": "Priority allergens, hidden condiment sources, and cross-contact prevention",
+      "verification": "source_read"
+    },
+    {
+      "source_id": "EAACI_ANAPHYLAXIS",
+      "title": "EAACI Guideline: Anaphylaxis",
+      "url": "https://eaaci.org/guidelines/",
+      "organization": "European Academy of Allergy and Clinical Immunology (EAACI)",
+      "kind": "clinical_guidance",
+      "retrieved_on": "2026-12-15",
+      "locator": "Patient recognition of systemic allergic reactions and emergency action plan",
+      "verification": "source_read"
     }
   ]
 }

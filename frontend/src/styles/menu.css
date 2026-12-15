@@ -38,7 +38,17 @@
 .household-diner { padding: .8rem 0; border-top: 1px solid var(--line, #e1e7e0); }
 .household-tastes { display: flex; flex-wrap: wrap; gap: .65rem 1rem; margin-top: .45rem; }
 .household-diner input[type="checkbox"] { width: auto; accent-color: #466447; }
+.household-diner__meta { display: block; margin-top: .3rem; color: var(--color-muted, #4f5d52); }
+.household-kcal-override { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .65rem; margin-top: .5rem; font-size: .875rem; }
+.household-kcal-override input { width: 7.5rem; padding: .35rem .5rem; }
 .household-results { display: grid; gap: 1rem; margin-top: 1.5rem; }
+.household-diner-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin-bottom: .5rem; }
+.household-diner-head h3 { margin: 0; }
+.household-kcal-badge { font-size: .85rem; font-weight: 700; padding: .2rem .65rem; border-radius: 1rem; background: #e8f1ea; color: #2b4d33; }
+.household-reasons { margin: .5rem 0 .85rem; padding: .75rem .95rem; border-radius: .75rem; background: #f5f8f5; border: 1px solid #d9e4da; }
+.household-reasons strong { display: block; font-size: .875rem; margin-bottom: .35rem; color: #2b4d33; }
+.household-reasons ul { margin: 0; padding-inline-start: 1.15rem; display: grid; gap: .25rem; font-size: .875rem; }
+.household-diner-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; margin: .85rem 0; }
 .nutrition-advice { list-style: none; padding: 0; display: grid; gap: .75rem; }
 .nutrition-advice li { padding: .9rem; border: 1px solid var(--line, #e1e7e0); border-radius: .75rem; }
 .nutrition-advice li p { margin: .35rem 0; }

@@ -118,5 +118,109 @@
     "source_id": "FDA_ALLERGY",
     "locator": "Allergen cross-contact",
     "text_vi": "Với người dị ứng, cần dùng riêng dụng cụ gắp, chén nước chấm và bề mặt chế biến để tránh nhiễm chéo dị nguyên."
+  },
+  "HTN_VN_CONDIMENTS": {
+    "condition": "hypertension",
+    "nutrient": "sodiumMg",
+    "severity": "info",
+    "source_id": "NIN_VN_NCD",
+    "locator": "Khuyến nghị giảm muối cho người trưởng thành tăng huyết áp và tim mạch",
+    "text_vi": "Hạn chế chấm thêm nước mắm, bột canh, nước tương và không húp hết nước dùng mặn để giữ tổng natri ngày dưới 2.000 mg."
+  },
+  "DM_MEAL_ORDER": {
+    "condition": "diabetes",
+    "nutrient": "fiberG",
+    "severity": "info",
+    "source_id": "ADA_2026_S5",
+    "locator": "Section 5 — Carbohydrate Quality and Meal Distribution in Adults",
+    "text_vi": "Ăn rau xanh và đạm nạc trước tinh bột, ưu tiên nguồn bột đường giàu xơ giúp giảm đỉnh tăng đường huyết sau ăn."
+  },
+  "CKD_PROTEIN_STAGE": {
+    "condition": "kidney_disease",
+    "nutrient": "proteinG",
+    "severity": "info",
+    "source_id": "KDIGO_2024",
+    "locator": "Section 3.3.1 — Protein Intake in Adults with CKD G3–G5",
+    "text_vi": "Ở người lớn bệnh thận mạn chưa lọc máu, lượng đạm cả ngày cần cân đối vừa đủ (KDIGO gợi ý khoảng 0,8 g/kg/ngày khi ổn định), tránh ăn quá nhiều đạm trong một bữa."
+  },
+  "CVD_COOKING_OMEGA3": {
+    "condition": "cardiovascular_disease",
+    "nutrient": "satFatG",
+    "severity": "info",
+    "source_id": "AHA_SAT_FAT",
+    "locator": "AHA Saturated Fat Recommendation for Adults",
+    "text_vi": "Ưu tiên món hấp, luộc và tăng cường cá 2–3 bữa mỗi tuần để giữ chất béo bão hòa dưới 10% tổng năng lượng ngày."
+  },
+  "ALLERGY_MILK": {
+    "condition": "allergy_milk",
+    "nutrient": null,
+    "severity": "caution",
+    "source_id": "FDA_ALLERGY",
+    "locator": "Major Food Allergens — Milk and Dairy Derivatives",
+    "text_vi": "Dị ứng sữa: kiểm tra kỹ sữa tươi, sữa đặc, bơ, phô mai, whey/casein ẩn trong bánh ngọt, bánh mì mềm, súp kem và đồ uống."
+  },
+  "ALLERGY_EGG": {
+    "condition": "allergy_egg",
+    "nutrient": null,
+    "severity": "caution",
+    "source_id": "FDA_ALLERGY",
+    "locator": "Major Food Allergens — Egg and Hidden Bakery/Sauce Sources",
+    "text_vi": "Dị ứng trứng: lưu ý trứng ẩn trong sốt mayonnaise, vỏ bánh bao, bánh ngọt, lớp bột áo chiên giòn và chả hấp."
+  },
+  "ALLERGY_PEANUT": {
+    "condition": "allergy_peanut",
+    "nutrient": null,
+    "severity": "caution",
+    "source_id": "FDA_ALLERGY",
+    "locator": "Major Food Allergens — Peanuts and Culinary Garnishes/Sauces",
+    "text_vi": "Dị ứng đậu phộng: kiểm tra lạc giã rắc trên nộm/gỏi, bún trộn, muối vừng lạc, tương chấm gỏi cuốn và dầu lạc."
+  },
+  "ALLERGY_TREE_NUT": {
+    "condition": "allergy_tree_nut",
+    "nutrient": null,
+    "severity": "caution",
+    "source_id": "FDA_ALLERGY",
+    "locator": "Major Food Allergens — Tree Nuts",
+    "text_vi": "Dị ứng hạt cây: kiểm tra hạt điều, hạnh nhân, óc chó, mắc ca, hạt dẻ cười trong nhân bánh, chè, ngũ cốc và sữa hạt."
+  },
+  "ALLERGY_SOY": {
+    "condition": "allergy_soy",
+    "nutrient": null,
+    "severity": "caution",
+    "source_id": "FDA_ALLERGY",
+    "locator": "Major Food Allergens — Soybeans and Fermented Soy Condiments",
+    "text_vi": "Dị ứng đậu nành: ngoài đậu phụ và sữa đậu nành, cần kiểm tra nước tương (xì dầu), tương bần, chao và gia vị ướp thịt."
+  },
+  "ALLERGY_WHEAT": {
+    "condition": "allergy_wheat",
+    "nutrient": null,
+    "severity": "caution",
+    "source_id": "FDA_ALLERGY",
+    "locator": "Major Food Allergens — Wheat, Batters, and Fermented Sauces",
+    "text_vi": "Dị ứng lúa mì: lưu ý bột mì trong mì sợi, nui, bánh bao, vỏ hoành thánh, lớp bột chiên giòn và một số loại nước tương lên men."
+  },
+  "ALLERGY_FISH": {
+    "condition": "allergy_fish",
+    "nutrient": null,
+    "severity": "caution",
+    "source_id": "CODEX_ALLERGEN",
+    "locator": "CXC 80-2020 — Fish Allergens and Fermented Fish Sauces",
+    "text_vi": "Dị ứng cá: đặc biệt lưu ý nước mắm cá và mắm nêm thường được nêm sẵn trong nước dùng, món kho, món xào và nước chấm."
+  },
+  "ALLERGY_SHELLFISH": {
+    "condition": "allergy_shellfish",
+    "nutrient": null,
+    "severity": "caution",
+    "source_id": "CODEX_ALLERGEN",
+    "locator": "CXC 80-2020 — Crustacean and Molluscan Shellfish in Broths and Pastes",
+    "text_vi": "Dị ứng hải sản có vỏ: kiểm tra tôm, cua, ốc, mực và nguồn ẩn từ mắm tôm, ruốc, tôm khô ninh nước dùng bún/canh."
+  },
+  "ALLERGY_ANAPHYLAXIS": {
+    "condition": "allergy_anaphylaxis",
+    "nutrient": null,
+    "severity": "avoid",
+    "source_id": "EAACI_ANAPHYLAXIS",
+    "locator": "EAACI Anaphylaxis Guideline — Emergency Recognition and Immediate Management",
+    "text_vi": "Nếu sau ăn có nổi mày đay lan nhanh, sưng môi/lưỡi, khó thở hoặc choáng váng, hãy ngừng ăn ngay và liên hệ cấp cứu y tế khẩn cấp."
   }
 }

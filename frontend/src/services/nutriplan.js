@@ -145,6 +145,18 @@ export const service = {
       ...(excludeDishIds?.length ? { excludeDishIds } : {}),
     },
   }),
+  async logSuggestedMeal(mealType, memberId, items) {
+    const { data: created } = await request('/meals', {
+      method: 'POST',
+      body: {
+        householdId: householdId(),
+        mealType,
+        memberIds: [Number(memberId)],
+        items: items.map((item) => ({ dishId: Number(item.dishId), grams: Number(item.grams) })),
+      },
+    });
+    return request(`/meals/${created.mealId}/confirm`, { method: 'POST', body: {} });
+  },
   generateMenu: (memberId, startDate, energyGoalKcal) => request('/menu-plans/generate', {
     method: 'POST', body: {
       memberId: Number(memberId), startDate, days: 1,

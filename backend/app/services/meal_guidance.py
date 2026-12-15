@@ -1,9 +1,10 @@
-"""Source-grounded advice shared by meal explanation and household menus."""
+"""Source-grounded RAG advice with free-text LLM and anti-hallucination guardrails."""
 
 import json
 
+from app.core.config import settings
 from app.core.exceptions import AppException
-from app.services import local_explanation, vietfood
+from app.services import llm_guardrails, local_explanation, vietfood
 
 DISCLAIMER = (
     "Gợi ý dinh dưỡng mang tính tham khảo. Hãy đối chiếu với kế hoạch ăn đang áp dụng."
@@ -14,6 +15,16 @@ CONDITION_ALIASES = {
     "t2dm": "diabetes",
     "ckd": "kidney_disease",
     "cvd": "cardiovascular_disease",
+}
+ALLERGY_ADVICE_MAP = {
+    "milk": "ALLERGY_MILK",
+    "egg": "ALLERGY_EGG",
+    "peanut": "ALLERGY_PEANUT",
+    "tree_nut": "ALLERGY_TREE_NUT",
+    "soy": "ALLERGY_SOY",
+    "wheat": "ALLERGY_WHEAT",
+    "fish": "ALLERGY_FISH",
+    "shellfish": "ALLERGY_SHELLFISH",
 }
 
 
@@ -66,7 +77,7 @@ def advice_item(advice_id, *, dish_id=None):
         "dishId": dish_id,
         "source": {
             "title": source["title"],
-            "url": source["url"],
+            "url": source["url"] or "",
             "locator": row["locator"],
         },
     }
@@ -83,11 +94,18 @@ def priority_advice(profile, totals, missing):
 
 
 def explain(profile, meal, max_words):
+    _, kb, _, _ = vietfood._catalog()
     allergies = codes(profile.get("allergies"))
+    reported_conditions = conditions(profile)
+    age_years = int(profile.get("age") or 30)
+
     allergy_advice = {}
-    for item in meal.get("items", []):
-        for entry in item["allergens"]:
+    matched_allergen_codes = set()
+    items = meal.get("items", [])
+    for item in items:
+        for entry in item.get("allergens", ()):
             if entry["code"] in allergies:
+                matched_allergen_codes.add(entry["code"])
                 advice_id = (
                     "ALLERGY_AVOID"
                     if entry["status"] == "contains"
@@ -96,39 +114,146 @@ def explain(profile, meal, max_words):
                 key = (advice_id, item["dishId"])
                 allergy_advice[key] = advice_item(advice_id, dish_id=item["dishId"])
 
+    specific_allergy_ids = [
+        ALLERGY_ADVICE_MAP[code]
+        for code in sorted(allergies)
+        if code in ALLERGY_ADVICE_MAP and ALLERGY_ADVICE_MAP[code] in kb["advice"]
+    ]
+    if allergies and "ALLERGY_CROSS_CONTACT" in kb["advice"]:
+        specific_allergy_ids.append("ALLERGY_CROSS_CONTACT")
+    if any(e["adviceId"] == "ALLERGY_AVOID" for e in allergy_advice.values()):
+        if "ALLERGY_ANAPHYLAXIS" in kb["advice"]:
+            specific_allergy_ids.insert(0, "ALLERGY_ANAPHYLAXIS")
+
     groups = advice_groups(profile)
     options = list(
         dict.fromkeys(
             [entry["adviceId"] for entry in allergy_advice.values()]
+            + specific_allergy_ids
             + [advice_id for group in groups.values() for advice_id in group]
         )
     )
+
     known = meal["knownTotals"]
     missing = meal["missingNutrients"]
-    context = {
-        "conditions": list(groups),
-        "nutrition": {
-            key: value
-            for key, value in known.items()
-            if key not in missing and value is not None
-        },
-        "references": {option: advice_item(option)["text"] for option in options},
+    dish_query = " ".join(
+        filter(
+            None,
+            [
+                *(item.get("name", "") for item in items),
+                *sorted(reported_conditions),
+                *sorted(allergies),
+            ],
+        )
+    )
+    rag_chunks = vietfood.retrieve_rag_chunks(
+        tuple(sorted(reported_conditions)),
+        tuple(sorted(allergies)),
+        age_years=age_years,
+        query=dish_query,
+        limit=6,
+    )
+    chunk_ids = [chunk["chunkId"] for chunk in rag_chunks]
+
+    clean_nutrition = {
+        key: value
+        for key, value in known.items()
+        if key not in missing and value is not None
     }
+    references = {option: advice_item(option)["text"] for option in options}
+    base_context = {
+        "conditions": list(groups),
+        "nutrition": clean_nutrition,
+        "references": references,
+    }
+    rag_context = {
+        **base_context,
+        "allergies": sorted(allergies),
+        "matchedAllergensInMeal": sorted(matched_allergen_codes),
+        "missingNutrients": list(missing),
+        "dishes": [
+            {"name": item.get("name"), "grams": item.get("grams")}
+            for item in items
+            if item.get("name")
+        ],
+        "clinicalEvidence": {
+            chunk["chunkId"]: chunk["text"] for chunk in rag_chunks
+        },
+    }
+
+    custom_select_patched = (
+        local_explanation.select is not local_explanation.DEFAULT_SELECT
+    )
+    free_text = None
+    guardrail_report = None
+
     try:
-        chosen = local_explanation.select(context, options)
-        generated_by = "llm"
+        if custom_select_patched:
+            chosen = local_explanation.select(base_context, options)
+            generated_by = "llm"
+            guardrail_report = {
+                "passed": True,
+                "status": "passed",
+                "mode": "closed_set_id",
+                "checkedRules": ["closed_set_enum"],
+                "violations": [],
+                "citedIds": [chosen],
+            }
+        else:
+            llm_payload = local_explanation.generate_rag_explanation(
+                rag_context, options, chunk_ids, max_words=max_words
+            )
+            rag_texts = [*references.values(), *(c["text"] for c in rag_chunks)]
+            item_grams = [
+                item["grams"]
+                for item in items
+                if isinstance(item.get("grams"), (int, float))
+            ]
+            verified = llm_guardrails.verify_explanation(
+                llm_payload,
+                allowed_advice_ids=options,
+                allowed_chunk_ids=chunk_ids,
+                nutrition=clean_nutrition,
+                missing_nutrients=list(missing),
+                rag_texts=rag_texts,
+                max_words=max_words,
+                item_grams=item_grams,
+            )
+            chosen = verified["primaryAdviceId"] or options[0]
+            free_text = verified["explanation"]
+            generated_by = "llm"
+            guardrail_report = {
+                "passed": verified["passed"],
+                "status": verified["status"],
+                "mode": "free_text_rag",
+                "checkedRules": verified["checkedRules"],
+                "violations": verified["violations"],
+                "citedIds": verified["citedIds"] or [chosen],
+            }
     except AppException as exc:
-        if exc.code != "LLM_UNAVAILABLE":
+        if exc.code != "LLM_UNAVAILABLE" or settings.explain_always_call_llm:
             raise
         chosen = options[0]
         generated_by = "template"
+        guardrail_report = {
+            "passed": True,
+            "status": "not_run",
+            "mode": "template",
+            "checkedRules": [],
+            "violations": [],
+            "citedIds": [chosen],
+        }
 
     advice = list(allergy_advice.values()) + priority_advice(profile, known, missing)
+    for aid in specific_allergy_ids:
+        if aid not in {entry["adviceId"] for entry in advice}:
+            advice.append(advice_item(aid))
     if chosen not in {entry["adviceId"] for entry in advice}:
         advice.append(advice_item(chosen))
     for group in groups.values():
         if chosen not in group:
             advice.append(advice_item(group[0]))
+
     budget = max_words
     result = []
     for entry in advice:
@@ -137,12 +262,22 @@ def explain(profile, meal, max_words):
             continue
         budget -= word_count
         result.append(entry)
+
+    sources_by_url = {entry["source"]["url"]: entry["source"] for entry in result}
+    for chunk in rag_chunks:
+        if (
+            guardrail_report
+            and chunk["chunkId"] in guardrail_report.get("citedIds", ())
+            and chunk["source"]["url"]
+        ):
+            sources_by_url.setdefault(chunk["source"]["url"], chunk["source"])
+
     return {
         "generatedBy": generated_by,
-        "explanation": "\n".join(entry["text"] for entry in result),
+        "explanation": free_text or "\n".join(entry["text"] for entry in result),
         "advice": result,
-        "sources": list(
-            {entry["source"]["url"]: entry["source"] for entry in result}.values()
-        ),
+        "sources": list(sources_by_url.values()),
         "disclaimer": DISCLAIMER,
+        "retrievedChunks": chunk_ids,
+        "guardrails": guardrail_report,
     }

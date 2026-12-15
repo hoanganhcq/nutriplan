@@ -84,6 +84,102 @@ def food_attributes(food_id):
     return _catalog()[1]["attributes"].get(food_id, {})
 
 
+CLINICAL_CODE_MAP = {
+    "hypertension": "HTN",
+    "htn": "HTN",
+    "diabetes": "T2DM",
+    "t2d": "T2DM",
+    "t2dm": "T2DM",
+    "kidney_disease": "CKD",
+    "ckd": "CKD",
+    "cardiovascular_disease": "CVD",
+    "cvd": "CVD",
+}
+
+
+@lru_cache(maxsize=256)
+def retrieve_rag_chunks(
+    conditions: tuple[str, ...],
+    allergies: tuple[str, ...],
+    age_years: int = 30,
+    query: str = "",
+    limit: int = 6,
+) -> tuple[dict, ...]:
+    """Low-latency in-memory RAG lookup across adult conditions and 8 allergens."""
+    tools, kb, _, sources = _catalog()
+    index = tools._build_clinical_index(kb)
+    mapped_conds = {
+        CLINICAL_CODE_MAP[c] for c in conditions if c in CLINICAL_CODE_MAP
+    }
+    wanted_allergies = set(allergies)
+    if not mapped_conds and not wanted_allergies:
+        return ()
+
+    candidate_ids: set[int] = set()
+    for cond in mapped_conds:
+        candidate_ids.update(index["by_cond"].get(cond, ()))
+    if age_years < 18:
+        # Pediatric profiles keep allergen safety chunks while excluding adult NCD rules
+        candidate_ids.clear()
+    for alg in wanted_allergies:
+        candidate_ids.update(index["by_allergen"].get(alg, ()))
+
+    q_tokens = frozenset(tools.norm(query).split()) if query else frozenset()
+    denom = max(1, len(q_tokens))
+    scored = []
+    for idx in sorted(candidate_ids):
+        entry = index["entries"][idx]
+        chunk = entry["chunk"]
+        allergens = chunk.get("allergens", [])
+        if chunk["conditions"] and age_years < 18:
+            continue
+        # Exclude dialysis-specific chunks for general outpatient adult guidance
+        applies = chunk.get("applies_to", {})
+        if applies.get("dialysis") in ("hemodialysis", "peritoneal_dialysis"):
+            continue
+        spec_bonus = (
+            0.2
+            if (allergens and len(allergens) == 1 and allergens[0] in wanted_allergies)
+            else 0.0
+        )
+        overlap = (len(q_tokens & entry["tokens"]) / denom) if q_tokens else 0.0
+        src = sources[chunk["source_id"]]
+        scored.append(
+            {
+                "chunkId": chunk["chunk_id"],
+                "topic": chunk["topic"],
+                "text": chunk["text_vi"],
+                "conditions": chunk["conditions"],
+                "allergens": allergens,
+                "source": {
+                    "title": src["title"],
+                    "url": src["url"] or "",
+                    "locator": chunk["locator"],
+                },
+                "score": round(overlap + spec_bonus, 4),
+            }
+        )
+
+    ranked = sorted(scored, key=lambda item: (-item["score"], item["chunkId"]))
+    selected = []
+    for cond in sorted(mapped_conds):
+        best = next((r for r in ranked if cond in r["conditions"]), None)
+        if best and best not in selected:
+            selected.append(best)
+    for alg in sorted(wanted_allergies):
+        best = next(
+            (r for r in ranked if r["allergens"] == [alg]),
+            None,
+        ) or next((r for r in ranked if alg in r["allergens"]), None)
+        if best and best not in selected:
+            selected.append(best)
+    for r in ranked:
+        if r not in selected:
+            selected.append(r)
+    cap = max(limit, len(mapped_conds) + len(wanted_allergies))
+    return tuple(selected[:cap])
+
+
 def _assets_present():
     return (
         all(

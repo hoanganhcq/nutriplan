@@ -11,7 +11,11 @@ import familyBackground from '../../../../data/FE_images/OIP.webp';
 import '../../styles/family.css';
 
 const tasteOptions = { sour: 'Chua', spicy: 'Cay', sweet: 'Ngọt', salty: 'Mặn', bitter: 'Đắng' };
-const textureLabels = { normal: 'Bình thường', soft: 'Mềm, dễ nhai', liquid: 'Lỏng / Súp' };
+const textureLabels = {
+  normal: 'Bình thường',
+  soft: 'Mềm, dễ nhai (cháo, súp, đậu hũ)',
+  liquid: 'Lỏng hoàn toàn (sữa, nước ép)',
+};
 
 const emptyProfile = {
   name: '', age: '', energyGoalKcal: '', weightKg: '', heightCm: '',

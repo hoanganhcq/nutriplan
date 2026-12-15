@@ -152,6 +152,9 @@ Taste = Literal["sour", "spicy", "sweet", "salty", "bitter"]
 class MealDinerInput(CamelModel):
     member_id: int = Field(gt=0)
     tastes: list[Taste] | None = Field(default=None, max_length=5)
+    energy_goal_kcal: float | None = Field(
+        default=None, ge=500, le=6000, allow_inf_nan=False
+    )
 
 
 class HouseholdMealInput(CamelModel):
@@ -454,12 +457,23 @@ class AdviceOutput(CamelModel):
     dish_id: int | None = None
 
 
+class GuardrailReport(CamelModel):
+    passed: bool
+    status: Literal["passed", "remediated", "not_run"]
+    mode: Literal["free_text_rag", "closed_set_id", "template"]
+    checked_rules: list[str] = Field(default_factory=list)
+    violations: list[str] = Field(default_factory=list)
+    cited_ids: list[str] = Field(default_factory=list)
+
+
 class GuidanceOutput(CamelModel):
     generated_by: Literal["template", "llm"]
     explanation: str
     sources: list[ExplainSource] = Field(default_factory=list)
     advice: list[AdviceOutput] = Field(default_factory=list)
     disclaimer: str
+    retrieved_chunks: list[str] = Field(default_factory=list)
+    guardrails: GuardrailReport | None = None
 
 
 class ExplainOutput(GuidanceOutput):
@@ -479,6 +493,7 @@ class HouseholdMealItem(CamelModel):
     nutrition: MealNutritionOutput
     source: SourceOutput
     shared: bool
+    matched_tastes: list[Taste] = Field(default_factory=list)
 
 
 class HouseholdMealDiner(CamelModel):
@@ -487,6 +502,8 @@ class HouseholdMealDiner(CamelModel):
     totals: MealNutritionOutput | None
     advice: list[AdviceOutput]
     unavailable_reason: str | None = None
+    target_kcal: float | None = None
+    reasons: list[str] = Field(default_factory=list)
 
 
 class HouseholdMealOutput(CamelModel):

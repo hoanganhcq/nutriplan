@@ -366,29 +366,81 @@ def applicability(chunk,profile):
             elif profile[key]!=applies[key]:return 'outside_scope'
     return 'needs_context' if needs else 'applicable'
 
+def _build_clinical_index(kb):
+    cached = kb.get('_clinical_index')
+    if cached is not None:
+        return cached
+    sources = {s['source_id']: s for s in kb['sources']['sources']}
+    by_cond = {}
+    by_allergen = {}
+    entries = []
+    for c in kb['clinical']['chunks']:
+        if c['source_id'] == 'SYSTEM_V2':
+            continue
+        entry = {
+            'chunk': c,
+            'tokens': frozenset(
+                norm(
+                    c['text_vi']
+                    + ' '
+                    + c['topic']
+                    + ' '
+                    + ' '.join(c['nutrients'])
+                    + ' '
+                    + ' '.join(c.get('allergens', ()))
+                ).split()
+            ),
+            'source_url': sources[c['source_id']]['url'],
+        }
+        idx = len(entries)
+        entries.append(entry)
+        for cond in c['conditions']:
+            by_cond.setdefault(cond, []).append(idx)
+        for alg in c.get('allergens', ()):
+            by_allergen.setdefault(alg, []).append(idx)
+    cached = {'entries': entries, 'by_cond': by_cond, 'by_allergen': by_allergen}
+    kb['_clinical_index'] = cached
+    return cached
+
 def retrieve_clinical(kb,query,profile,limit=6):
     validate_document(kb,profile,'Profile')
-    wanted=set(profile['conditions']);tokens=set(norm(query).split());results=[]
-    sources={s['source_id']:s for s in kb['sources']['sources']}
-    for c in kb['clinical']['chunks']:
-        if not wanted.intersection(c['conditions']) or c['source_id']=='SYSTEM_V2':continue
+    wanted_conds=set(profile.get('conditions') or [])
+    wanted_allergies=set(profile.get('allergies') or [])
+    if not wanted_conds and not wanted_allergies:
+        return []
+    index=_build_clinical_index(kb)
+    candidate_ids=set()
+    for cond in wanted_conds:
+        candidate_ids.update(index['by_cond'].get(cond, ()))
+    for alg in wanted_allergies:
+        candidate_ids.update(index['by_allergen'].get(alg, ()))
+    tokens=frozenset(norm(query).split())
+    denom=max(1,len(tokens))
+    results=[]
+    for idx in sorted(candidate_ids):
+        entry=index['entries'][idx]
+        c=entry['chunk']
         app=applicability(c,profile)
         if app!='applicable':continue
-        texttokens=set(norm(c['text_vi']+' '+c['topic']+' '+' '.join(c['nutrients'])).split())
-        score=len(tokens&texttokens)/max(1,len(tokens))
-        # Presence of a condition determines scope; lexical score ranks within it.
+        allergens=c.get('allergens', [])
+        specificity=0.15 if (allergens and len(allergens)==1 and allergens[0] in wanted_allergies) else 0.0
+        score=len(tokens&entry['tokens'])/denom + specificity
         results.append({'chunk_id':c['chunk_id'],'text_vi':c['text_vi'],'source_id':c['source_id'],
-                        'source_url':sources[c['source_id']]['url'],'locator':c['locator'],
-                        'conditions':c['conditions'],'review_status':c['review_status'],'applicability':app,'retrieval_score':round(score,4)})
+                        'source_url':entry['source_url'],'locator':c['locator'],
+                        'conditions':c['conditions'],'allergens':allergens,
+                        'review_status':c['review_status'],'applicability':app,'retrieval_score':round(score,4)})
     ranked=sorted(results,key=lambda r:(-r['retrieval_score'],r['chunk_id']))
     selected=[]
-    # Ensure multimorbidity does not silently disappear from the retrieved context.
-    for condition in sorted(wanted):
+    # Guarantee coverage across multimorbidity AND every reported food allergy.
+    for condition in sorted(wanted_conds):
         best=next((r for r in ranked if condition in r['conditions']),None)
+        if best and best not in selected:selected.append(best)
+    for alg in sorted(wanted_allergies):
+        best=next((r for r in ranked if r['allergens']==[alg]),None) or next((r for r in ranked if alg in r['allergens']),None)
         if best and best not in selected:selected.append(best)
     for r in ranked:
         if r not in selected:selected.append(r)
-    return selected[:max(limit,len(wanted))]
+    return selected[:max(limit,len(wanted_conds)+len(wanted_allergies))]
 
 def prepare_rag(kb,request,profile,query):
     nutrition=compute_meal(kb,request);assessment=assess_targets(kb,nutrition,profile)

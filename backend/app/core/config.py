@@ -34,6 +34,7 @@ class Settings(BaseSettings):
     medical_llm_model: str | None = None
     medical_llm_api_key: SecretStr | None = None
     llm_provider: str | None = None
+    explain_always_call_llm: bool = True
     local_medical_llm_api_key: SecretStr | None = None
     local_llm_host: str = "127.0.0.1"
     local_llm_port: int = Field(default=8081, ge=1, le=65535)

@@ -641,7 +641,13 @@ export default function CapturePage() {
         {canRecord && memberId && <div>
           <button type="button" onClick={explain}>Nêu ý nghĩa</button>
           {explanation && <>
+            {explanation.generatedBy === 'llm' && <p className="helper">
+              {explanation.guardrails?.status === 'remediated'
+                ? 'LLM đã được gọi; Guardrails chống hallucination đã chuẩn hóa lại nội dung sát tài liệu y khoa.'
+                : 'LLM diễn giải dựa trên tài liệu y khoa truy xuất (RAG) và đã qua kiểm chứng Guardrails chống hallucination.'}
+            </p>}
             {explanation.generatedBy === 'template' && <p className="helper">LLM chưa phản hồi. Đang hiển thị giải thích có sẵn.</p>}
+            {explanation.explanation && <p className="meal-explanation-summary">{explanation.explanation}</p>}
             <NutritionAdvice advice={explanation.advice}
               names={Object.fromEntries(meal.items.map((item) => [item.dishId, item.name]))} />
             <p>{explanation.disclaimer}</p>

@@ -46,7 +46,7 @@ class ClarificationAnswer(BaseModel):
 class MealAdviceInput(BaseModel):
     member_id: int = Field(alias="memberId", gt=0)
     revision: int | None = Field(default=None, ge=0)
-    explain_with_llm: bool = Field(default=False, alias="explainWithLlm")
+    explain_with_llm: bool = Field(default=True, alias="explainWithLlm")
 
 
 class PortionEstimate(BaseModel):

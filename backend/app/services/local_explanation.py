@@ -1,13 +1,19 @@
 import json
+from collections import OrderedDict
 from contextlib import closing
 from http.client import HTTPConnection, HTTPException
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, build_opener
 
 from app.core.config import settings
 from app.core.exceptions import AppException
+from app.services import medical_llm
 
 HOST = settings.local_llm_host
 PORT = settings.local_llm_port
 MODEL = settings.local_llm_model
+_EXPLAIN_CACHE: OrderedDict[str, dict] = OrderedDict()
+_CACHE_MAX = 128
 
 
 def request(path, *, payload=None, timeout):
@@ -20,12 +26,62 @@ def request(path, *, payload=None, timeout):
     if payload is not None:
         headers["Content-Type"] = "application/json"
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
-    with closing(HTTPConnection(HOST, PORT, timeout=timeout)) as connection:
+    with closing(
+        HTTPConnection(
+            settings.local_llm_host, settings.local_llm_port, timeout=timeout
+        )
+    ) as connection:
         connection.request(method, path, body, headers)
         response = connection.getresponse()
         if response.status != 200:
             raise HTTPException(f"Local model returned HTTP {response.status}")
         return json.loads(response.read(65536))
+
+
+DEFAULT_REQUEST = request
+
+
+def _use_remote() -> bool:
+    return settings.llm_provider in {"openai_compatible", "https"} or (
+        settings.llm_provider is None and settings.medical_llm_url is not None
+    )
+
+
+def _remote_call(messages, *, max_tokens=56):
+    connection = medical_llm._connection()
+    if connection is None:
+        return None
+    url, model, secrets = connection
+    payload = {
+        "model": model,
+        "messages": messages,
+        "response_format": {"type": "json_object"},
+        "max_tokens": max_tokens,
+        "temperature": 0,
+    }
+    body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    opener = build_opener(medical_llm.NoRedirect())
+    for secret in secrets:
+        req = Request(
+            url,
+            data=body,
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {secret}",
+            },
+            method="POST",
+        )
+        try:
+            with opener.open(req, timeout=12) as response:
+                return json.loads(response.read(65536))
+        except HTTPError as error:
+            error.close()
+            if error.code == 401:
+                continue
+            return None
+        except (URLError, OSError, ValueError):
+            return None
+    return None
 
 
 def status():
@@ -44,6 +100,9 @@ def select(context, options):
     )["id"]
 
 
+DEFAULT_SELECT = select
+
+
 def select_menu(context, menus, advice):
     choice = _choose(
         context,
@@ -54,24 +113,110 @@ def select_menu(context, menus, advice):
     return choice["id"], choice["adviceId"]
 
 
+def generate_rag_explanation(context, options, chunk_ids, *, max_words=80):
+    """Generate a natural Vietnamese explanation strictly grounded in RAG context."""
+    valid_citations = list(dict.fromkeys([*options, *chunk_ids]))
+    instruction = (
+        f"Bạn là trợ lý giáo dục dinh dưỡng cho người trưởng thành (>=18 tuổi, "
+        f"không mang thai). Hãy diễn giải ngắn gọn bằng tiếng Việt (tối đa "
+        f"{max_words} từ) ý nghĩa bữa ăn dựa DUY NHẤT trên số liệu trong "
+        "context.nutrition và tài liệu RAG trong context.clinicalEvidence / "
+        "context.references. Quy tắc bắt buộc: (1) Không tự bịa bất kỳ con số "
+        "dinh dưỡng hay mốc giới hạn nào ngoài context; (2) Nếu chỉ số nằm "
+        "trong missingNutrients thì không suy đoán giá trị của nó; (3) Không "
+        "chẩn đoán bệnh, không kê đơn hay khuyên chỉnh liều thuốc, không cam "
+        "kết món ăn an toàn tuyệt đối; (4) Trả về đúng JSON gồm các khóa "
+        "explanation, primaryAdviceId và citedIds."
+    )
+    messages = [
+        {"role": "system", "content": instruction},
+        {
+            "role": "user",
+            "content": json.dumps(
+                {
+                    "context": context,
+                    "allowedPrimaryAdviceIds": options,
+                    "allowedCitedIds": valid_citations,
+                },
+                ensure_ascii=False,
+                separators=(",", ":"),
+            ),
+        },
+    ]
+    cache_key = None
+    if request is DEFAULT_REQUEST and not _use_remote():
+        cache_key = json.dumps(
+            [messages[1]["content"], max_words],
+            ensure_ascii=False,
+            separators=(",", ":"),
+        )
+        if cache_key in _EXPLAIN_CACHE:
+            _EXPLAIN_CACHE.move_to_end(cache_key)
+            return dict(_EXPLAIN_CACHE[cache_key])
+
+    max_tokens = min(320, max(120, int(max_words * 3.2)))
+    payload = {
+        "model": settings.local_llm_model,
+        "messages": messages,
+        "response_format": {
+            "type": "json_schema",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "explanation": {"type": "string", "minLength": 12},
+                    "primaryAdviceId": {"type": "string", "enum": options},
+                    "citedIds": {
+                        "type": "array",
+                        "items": {"type": "string", "enum": valid_citations},
+                    },
+                },
+                "required": ["explanation", "primaryAdviceId", "citedIds"],
+                "additionalProperties": False,
+            },
+        },
+        "max_tokens": max_tokens,
+        "temperature": 0,
+        "cache_prompt": True,
+    }
+    try:
+        if _use_remote():
+            output = _remote_call(messages, max_tokens=max_tokens)
+            if output is None:
+                raise HTTPException("Remote LLM returned no response")
+        else:
+            output = request("/v1/chat/completions", payload=payload, timeout=15)
+        parsed = json.loads(output["choices"][0]["message"]["content"])
+        if isinstance(parsed, dict):
+            if cache_key is not None:
+                _EXPLAIN_CACHE[cache_key] = dict(parsed)
+                if len(_EXPLAIN_CACHE) > _CACHE_MAX:
+                    _EXPLAIN_CACHE.popitem(last=False)
+            return parsed
+    except (OSError, HTTPException, ValueError, KeyError, IndexError, TypeError):
+        pass
+    raise AppException(
+        "LLM_UNAVAILABLE",
+        "Thành phần nêu ý nghĩa yêu cầu LLM nhưng chưa nhận được phản hồi từ LLM.",
+        503,
+    )
+
+
 def _choose(context, allowed, instruction):
     """Return only IDs from the caller's constrained response schema."""
+    messages = [
+        {"role": "system", "content": instruction},
+        {
+            "role": "user",
+            "content": json.dumps(
+                {"context": context, "options": allowed},
+                ensure_ascii=False,
+                separators=(",", ":"),
+            ),
+        },
+    ]
     payload = {
-        "model": MODEL,
-        "messages": [
-            {
-                "role": "system",
-                "content": instruction,
-            },
-            {
-                "role": "user",
-                "content": json.dumps(
-                    {"context": context, "options": allowed},
-                    ensure_ascii=False,
-                    separators=(",", ":"),
-                ),
-            },
-        ],
+        "model": settings.local_llm_model,
+        "messages": messages,
         "response_format": {
             "type": "json_schema",
             "schema": {
@@ -86,10 +231,15 @@ def _choose(context, allowed, instruction):
         },
         "max_tokens": 56,
         "temperature": 0,
-        "cache_prompt": False,
+        "cache_prompt": True,
     }
     try:
-        output = request("/v1/chat/completions", payload=payload, timeout=10)
+        if _use_remote():
+            output = _remote_call(messages, max_tokens=56)
+            if output is None:
+                raise HTTPException("Remote LLM returned no response")
+        else:
+            output = request("/v1/chat/completions", payload=payload, timeout=10)
         choice = json.loads(output["choices"][0]["message"]["content"])
         if (
             isinstance(choice, dict)
@@ -100,5 +250,7 @@ def _choose(context, allowed, instruction):
     except (OSError, HTTPException, ValueError, KeyError, IndexError, TypeError):
         pass
     raise AppException(
-        "LLM_UNAVAILABLE", "Không nhận được phản hồi từ LLM cục bộ.", 503
+        "LLM_UNAVAILABLE",
+        "Thành phần nêu ý nghĩa yêu cầu LLM nhưng chưa nhận được phản hồi từ LLM.",
+        503,
     )

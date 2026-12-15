@@ -105,11 +105,26 @@ def test_upload_review_explain_and_record_without_nutrition_rules(monkeypatch):
                 "mealRevision": added.json()["data"]["revision"],
             },
         )
-        assert explanation.status_code == 200, explanation.text
-        assert explanation.json()["data"]["generatedBy"] == "template"
-        fallback = explanation.json()["data"]["advice"][0]
-        assert fallback["adviceId"] == "GENERAL_BALANCE"
-        assert fallback["source"]["url"].startswith("https://professional.heart.org/")
+        assert explanation.status_code == 503, explanation.text
+        assert explanation.json()["error"]["code"] == "LLM_UNAVAILABLE"
+
+        monkeypatch.setattr(
+            "app.services.local_explanation.select",
+            lambda context, options: options[0],
+        )
+        explained_llm = client.post(
+            f"/meals/{meal_id}/explain",
+            headers=headers,
+            json={
+                "memberId": member_id,
+                "mealRevision": added.json()["data"]["revision"],
+            },
+        )
+        assert explained_llm.status_code == 200, explained_llm.text
+        assert explained_llm.json()["data"]["generatedBy"] == "llm"
+        advice = explained_llm.json()["data"]["advice"][0]
+        assert advice["adviceId"] == "GENERAL_BALANCE"
+        assert advice["source"]["url"].startswith("https://professional.heart.org/")
         confirmed = client.post(
             f"/meals/{meal_id}/confirm",
             headers=headers,

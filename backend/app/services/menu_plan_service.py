@@ -17,7 +17,7 @@ from app.services.ownership import member
 
 MEAL_TYPES = ("breakfast", "lunch", "dinner", "snack", "snack2", "snack3")
 MEAL_SHARES = {"breakfast": 35, "lunch": 40, "dinner": 25}
-MAIN_MEAL_COUNTS = {"breakfast": (2, 1), "lunch": (3, 4, 5), "dinner": (3, 4, 5)}
+MAIN_MEAL_COUNTS = {"breakfast": (1, 2), "lunch": (3, 4, 5), "dinner": (3, 4, 5)}
 MEDICAL_KB_PATH = (
     Path(__file__).resolve().parents[3]
     / "data/knowledge_base/vietfood/data/medical_alert_kb.json"
@@ -658,8 +658,10 @@ def _candidate_pool(db, profile, excluded, max_effort):
 
 def _portion_for_energy(dish, target):
     default = float(dish["default_portion_g"])
-    requested = target * 100 / float(dish["kcal_per_100g"])
-    return round(max(0.1, min(10000, default * 2, max(default * 0.5, requested))), 1)
+    kcal_100 = float(dish["kcal_per_100g"])
+    requested = target * 100 / kcal_100
+    upper = min(default * 1.5, 450.0) if kcal_100 < 60 else default * 2
+    return round(max(0.1, min(10000, upper, max(default * 0.5, requested))), 1)
 
 
 def _meal_targets(meal_types, goal):
@@ -754,7 +756,21 @@ def _slot_penalties(row, meal, meal_items, total_meal_slots, profile_conditions)
         if (
             any(
                 k in name_l
-                for k in ("muối", "mắm", "dưa cải", "cà pháo", "kiệu", "nhút")
+                for k in (
+                    "muối",
+                    "mắm",
+                    "dưa cải",
+                    "cà pháo",
+                    "kiệu",
+                    "nhút",
+                    "nem chua",
+                    "chả quế",
+                    "giò lụa",
+                    "giò bò",
+                    "giò thủ",
+                    "chả lợn",
+                    "xúc xích",
+                )
             )
             or (sodium is not None and sodium > 500)
         ) and (
@@ -883,16 +899,25 @@ def _search_day(
                 rank[row["food_id"]],
             )
 
-        for row in sorted(candidates, key=candidate_order):
+        for row in sorted(candidates, key=candidate_order)[:15]:
             if nodes[0] >= max_nodes:
                 break
             if meal_targets is not None and row["food_id"] in used_in_meal:
+                continue
+            portion_g = _portion_for_energy(row, target)
+            if (
+                meal_targets is not None
+                and meal == "breakfast"
+                and remaining.count("breakfast") == 1
+                and current_energy + float(row["kcal_per_100g"]) * portion_g / 100
+                <= meal_targets.get("dinner", 0) * 0.96
+            ):
                 continue
             chosen.append(
                 {
                     **row,
                     "food_id": row["food_id"],
-                    "portion_g": _portion_for_energy(row, target),
+                    "portion_g": portion_g,
                     "meal_type": meal,
                     "day_index": day_index,
                     "locked": False,
