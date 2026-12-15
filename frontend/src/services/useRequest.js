@@ -16,5 +16,5 @@ export default function useRequest() {
     catch (problem) { setError(problem.message); }
     finally { setBusy(false); }
   }
-  return { busy, error, notice, setNotice, run };
+  return { busy, error, notice, setError, setNotice, run };
 }

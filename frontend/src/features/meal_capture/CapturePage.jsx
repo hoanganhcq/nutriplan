@@ -324,6 +324,9 @@ export default function CapturePage() {
   const [fileError, setFileError] = useState('');
   const [attachedPhoto, setAttachedPhoto] = useState(null);
   const [selectedRegion, setSelectedRegion] = useState(null);
+  const [captureRun, setCaptureRun] = useState(0);
+  const uploadHeading = useRef(null);
+  const focusUpload = useRef(false);
   const manualHeading = useRef(null);
   const reviewHeading = useRef(null);
   const focusReview = useRef(false);
@@ -389,7 +392,9 @@ export default function CapturePage() {
       ]);
       setMembers(profiles.data);
       const selectedMember = draft?.data.memberIds[0] || profiles.data[0]?.memberId || '';
-      setMemberId(selectedMember);
+      setMemberId((previous) => draft ? selectedMember
+        : profiles.data.some((person) => person.memberId === Number(previous)) ? previous : selectedMember);
+      if (draft) setMealType(draft.data.mealType);
       setMeal(draft?.data ?? null);
       setExplanation(null);
     });
@@ -401,6 +406,35 @@ export default function CapturePage() {
       reviewHeading.current.focus();
     }
   }, [meal?.mealId, photoUrl]);
+
+  useEffect(() => {
+    if (focusUpload.current && !meal && !draftId && !action.busy) {
+      focusUpload.current = false;
+      uploadHeading.current?.focus();
+    }
+  }, [meal, draftId, action.busy]);
+
+  function continueRecognition() {
+    if (action.busy) return;
+    focusReview.current = false;
+    focusUpload.current = true;
+    setMeal(null);
+    setExplanation(null);
+    setFile(null);
+    setFileError('');
+    setAttachedPhoto(null);
+    setSelectedRegion(null);
+    setPreview(null);
+    setAllowExternal(false);
+    action.setError('');
+    action.setNotice('');
+    setCaptureRun((current) => current + 1);
+    setParams((current) => {
+      const next = new URLSearchParams(current);
+      next.delete('draft');
+      return next;
+    }, { replace: true });
+  }
 
   function updateMeal(next) {
     setMeal(next);
@@ -559,10 +593,10 @@ export default function CapturePage() {
     <ResourceState loading={false} error={permissions.error} onRetry={permissions.refresh} />
     {action.busy && <p role="status">Đang xử lý…</p>}
     {!action.busy && !members.length && <p>Hãy thêm thành viên ở <Link to="/gia-dinh">Gia đình</Link>.</p>}
-    <fieldset className="meal-flow__controls" disabled={action.busy || (!members.length && !confirmed)}>
+    <fieldset key={captureRun} className="meal-flow__controls" disabled={action.busy || (!members.length && !confirmed)}>
       <div className={`capture-grid${meal ? ' capture-grid--review' : ''}`}>
       <section className="panel meal-panel">
-        <h2>{meal ? 'Thông tin bữa ăn' : 'Tải ảnh bữa ăn'}</h2>
+        <h2 ref={uploadHeading} tabIndex={-1}>{meal ? 'Thông tin bữa ăn' : 'Tải ảnh bữa ăn'}</h2>
         <label>Thành viên
           <select value={memberId} disabled={Boolean(meal)} onChange={(event) => setMemberId(event.target.value)}>
             {members.map((person) => <option key={person.memberId} value={person.memberId}>{person.name}</option>)}
@@ -698,6 +732,11 @@ export default function CapturePage() {
         </>}
       </section>}
     </fieldset>
-    {meal && <Link className="button button--outline" to="/nhat-ky">Mở nhật ký</Link>}
+    {meal && <div className="form-actions">
+      <button type="button" className="button button--primary" disabled={action.busy} onClick={continueRecognition}>
+        <Icon name="camera" size={18} /> Tiếp tục nhận diện
+      </button>
+      <Link className="button button--outline" to="/nhat-ky">Mở nhật ký</Link>
+    </div>}
   </section>;
 }
