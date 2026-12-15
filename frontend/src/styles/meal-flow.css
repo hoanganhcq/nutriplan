@@ -324,9 +324,6 @@
 .advice-highlights { margin: 0; padding-left: 1.2rem; font-size: .9rem; line-height: 1.55; }
 .advice-highlights li + li { margin-top: .25rem; }
 .diary-summary { margin-bottom: 1rem; }
-.meal-feedback { margin-top: .85rem; }
-.feedback-form { margin-top: .65rem; display: grid; gap: .65rem; }
-.feedback-saved { color: #2b4d33; font-weight: 600; }
 .meal-guidance-unified { margin-top: .85rem; display: grid; gap: .75rem; }
 .meal-guidance-unified__body { display: grid; gap: .65rem; }
 .meal-explanation-summary { margin: .65rem 0; padding: .75rem .95rem; border-radius: .75rem; background: #f4f8f4; border: 1px solid #d7e3d8; line-height: 1.55; }
@@ -336,12 +333,41 @@
   gap: .65rem;
   margin-bottom: 1rem;
   padding: .85rem 1rem;
-  border: 1px solid #cfe0d5;
-  border-left: 4px solid #3f6f54;
+  border: 1px solid #eadca6;
+  border-left: 4px solid #a67c22;
   border-radius: .75rem;
-  background: #f5faf6;
-  color: #1f3327;
+  background: #fff3c4;
+  color: #654b28;
 }
-.capture-supported-notice .icon { flex: 0 0 auto; margin-top: .15rem; color: #2d6245; }
-.capture-supported-notice p { margin: 0; font-size: .92rem; line-height: 1.6; overflow-wrap: anywhere; }
+.capture-supported-notice .icon { flex: 0 0 auto; margin-top: .15rem; color: #85621b; }
+.capture-supported-notice p { margin: 0; color: #654b28; font-size: .92rem; line-height: 1.6; overflow-wrap: anywhere; }
 .capture-supported-notice p span { font-weight: 500; }
+.meal-flow .stepper li { color: #796849; }
+.meal-flow .stepper li span { background: #fff8dd; }
+.meal-flow .stepper li:not(:last-child)::after { background: #eadca6; }
+.meal-flow .stepper li.active { color: #654b28; }
+.meal-flow .stepper li.active span { background: #fff3c4; color: #4a220e; }
+.capture-quality-notice {
+  margin: 0;
+  padding: .7rem .9rem;
+  border-radius: .65rem;
+  border: 1px solid #e8c474;
+  border-left: 4px solid #c85015;
+  background: #fff8eb;
+  color: #4a220e;
+  font-size: .9rem;
+  line-height: 1.55;
+}
+.capture-preview-stack { display: grid; gap: 1rem; }
+.capture-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: .65rem;
+  width: 100%;
+}
+.capture-preview-grid img {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  border-radius: .6rem;
+}

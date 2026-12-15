@@ -23,11 +23,10 @@ class Settings(BaseSettings):
     auth_policy_version: str = "0.1"
     database_connect_timeout_seconds: int = Field(default=5, ge=1, le=30)
     database_ssl_ca: str | None = None
-    vision_provider: Literal["unavailable", "http", "vietfood", "mock"] = (
-        "unavailable"
-    )
+    vision_provider: Literal["unavailable", "http", "vietfood", "mock"] = "unavailable"
     vision_url: str | None = None
     vision_http_contract: Literal["detections", "vietfood-v1"] = "detections"
+    vision_http_fallback_local: bool = False
     vision_api_key: str | None = None
     vision_mock_detections: str = "[]"
     vision_health_url: str | None = None
@@ -36,9 +35,16 @@ class Settings(BaseSettings):
     medical_llm_model: str | None = None
     medical_llm_api_key: SecretStr | None = None
     llm_provider: str | None = None
+    llm_provider_order: str | None = None
+    groq_api_key: SecretStr | None = None
+    groq_model: str = "auto"
+    groq_base_url: str = "https://api.groq.com/openai/v1"
+    llm_timeout_s: float = Field(default=8, ge=1, le=20)
+    llm_max_retries: int = Field(default=1, ge=0, le=2)
     llm_fallback_local: bool = True
     explain_always_call_llm: bool = True
     explain_fallback_template: bool = True
+    continuous_learning_enabled: bool = False
     continuous_learning_dir: str = "data/continuous_learning/vision_dataset"
     local_medical_llm_api_key: SecretStr | None = None
     local_llm_host: str = "127.0.0.1"
@@ -61,9 +67,29 @@ class Settings(BaseSettings):
     cors_origins: list[str] = Field(default_factory=list)
     staging_access_enabled: bool = False
     staging_access_token: SecretStr | None = None
+    testing_console_enabled: bool = False
+    testing_console_token: SecretStr | None = None
+    testing_console_dir: str = "tests/reports/testing-console"
 
     @model_validator(mode="after")
     def validate_production(self):
+        if self.llm_provider_order:
+            order = [part.strip() for part in self.llm_provider_order.split(",")]
+            if set(order) - {"groq", "gemini", "local"} or len(order) != len(
+                set(order)
+            ):
+                raise ValueError(
+                    "LLM_PROVIDER_ORDER requires unique values: groq, gemini, local"
+                )
+        if self.testing_console_enabled and (
+            self.testing_console_token is None
+            or not re.fullmatch(
+                r"[A-Za-z0-9_-]{43,256}", self.testing_console_token.get_secret_value()
+            )
+        ):
+            raise ValueError(
+                "Testing console requires a 43-256 character URL-safe token"
+            )
         if self.local_llm_host not in {"127.0.0.1", "localhost", "::1"}:
             raise ValueError(
                 "Local LLM host must be loopback; use HTTPS provider for remote LLM"

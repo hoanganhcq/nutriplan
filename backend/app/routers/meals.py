@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
 from app.core.exceptions import AppException
-from app.dependencies import get_current_session, get_db
+from app.dependencies import database_transaction, get_current_session
 from app.repositories import meal_repository
 from app.schemas.e2e import (
     AssessmentInput,
@@ -79,7 +79,7 @@ class PortionEstimateResponse(BaseModel):
 def create_manual_meal(
     payload: ManualMealInput,
     session=Depends(get_current_session),
-    db=Depends(get_db),
+    db=database_transaction,
 ):
     return {"data": meal_service.create_manual(db, session["session_id"], payload)}
 
@@ -95,7 +95,7 @@ async def analyze_meal(
     portion_method: str | None = Form("reference_object", alias="portionMethod"),
     use_external_vision: bool = Form(False, alias="useExternalVision"),
     session=Depends(get_current_session),
-    db=Depends(get_db),
+    db=database_transaction,
 ):
     try:
         parsed_ids = json.loads(member_ids)
@@ -134,7 +134,7 @@ def list_meals(
     limit: int = Query(20, ge=1, le=100),
     cursor: int = Query(0, ge=0),
     session=Depends(get_current_session),
-    db=Depends(get_db),
+    db=database_transaction,
 ):
     return meal_service.journal(
         db,
@@ -149,7 +149,9 @@ def list_meals(
 
 
 @router.get("/{meal_id}", response_model=MealResponse)
-def get_meal(meal_id: int, session=Depends(get_current_session), db=Depends(get_db)):
+def get_meal(
+    meal_id: int, session=Depends(get_current_session), db=database_transaction
+):
     return {"data": meal_service.detail(db, session["session_id"], meal_id)}
 
 
@@ -158,7 +160,7 @@ def get_nutrition(
     meal_id: int,
     revision: int | None = Query(None, ge=0),
     session=Depends(get_current_session),
-    db=Depends(get_db),
+    db=database_transaction,
 ):
     return {
         "data": meal_service.full_nutrition(
@@ -174,7 +176,7 @@ async def estimate_portion(
     bbox: str = Form(..., max_length=200),
     image_index: int = Form(0, alias="imageIndex", ge=0, lt=5),
     session=Depends(get_current_session),
-    db=Depends(get_db),
+    db=database_transaction,
 ):
     row = meal_service.owned(db, session["session_id"], meal_id)
     if row["status"] != "draft":
@@ -196,7 +198,7 @@ def patch_item(
     item_id: int,
     payload: MealItemUpdate,
     session=Depends(get_current_session),
-    db=Depends(get_db),
+    db=database_transaction,
 ):
     return {
         "data": meal_service.change_item(
@@ -210,9 +212,36 @@ def post_item(
     meal_id: int,
     payload: MealItemAdd,
     session=Depends(get_current_session),
-    db=Depends(get_db),
+    db=database_transaction,
 ):
     return {"data": meal_service.add_item(db, session["session_id"], meal_id, payload)}
+
+
+@router.post("/{meal_id}/items/region", status_code=201, response_model=MealResponse)
+async def post_region_item(
+    meal_id: int,
+    item: str = Form(..., max_length=4096),
+    image: UploadFile = File(...),
+    session=Depends(get_current_session),
+    db=database_transaction,
+):
+    try:
+        payload = MealItemAdd.model_validate_json(item)
+    except ValueError as exc:
+        raise AppException("VALIDATION_ERROR", "Invalid region item data", 422) from exc
+    if payload.region is None:
+        raise AppException("INVALID_BBOX", "Choose a valid image region", 422)
+    ((_, content),) = await meal_service.validate_images([image])
+    return {
+        "data": await run_in_threadpool(
+            meal_service.add_item,
+            db,
+            session["session_id"],
+            meal_id,
+            payload,
+            region_image=content,
+        )
+    }
 
 
 @router.post("/{meal_id}/recognition/dismiss", response_model=MealResponse)
@@ -220,7 +249,7 @@ def dismiss_recognition(
     meal_id: int,
     payload: DismissRecognitionInput,
     session=Depends(get_current_session),
-    db=Depends(get_db),
+    db=database_transaction,
 ):
     return {
         "data": meal_service.dismiss_recognition(
@@ -234,7 +263,7 @@ def explain_meal(
     meal_id: int,
     payload: MealExplainInput,
     session=Depends(get_current_session),
-    db=Depends(get_db),
+    db=database_transaction,
 ):
     return {
         "data": assessment_service.explain_meal(
@@ -248,7 +277,7 @@ def delete_item(
     meal_id: int,
     item_id: int,
     session=Depends(get_current_session),
-    db=Depends(get_db),
+    db=database_transaction,
 ):
     return {
         "data": meal_service.remove_item(db, session["session_id"], meal_id, item_id)
@@ -260,7 +289,7 @@ def assess(
     meal_id: int,
     payload: AssessmentInput,
     session=Depends(get_current_session),
-    db=Depends(get_db),
+    db=database_transaction,
 ):
     return {
         "data": assessment_service.assess(
@@ -274,7 +303,7 @@ def get_assessments(
     meal_id: int,
     member_id: int | None = Query(None, alias="memberId"),
     session=Depends(get_current_session),
-    db=Depends(get_db),
+    db=database_transaction,
 ):
     return {
         "data": assessment_service.get_assessments(
@@ -288,7 +317,7 @@ def get_medical_advice(
     meal_id: int,
     payload: MealAdviceInput,
     session=Depends(get_current_session),
-    db=Depends(get_db),
+    db=database_transaction,
 ):
     return {
         "data": medical_advice.for_meal(
@@ -307,7 +336,7 @@ def undo_meal(
     meal_id: int,
     payload: UndoInput = UndoInput(),
     session=Depends(get_current_session),
-    db=Depends(get_db),
+    db=database_transaction,
 ):
     return {
         "data": meal_service.undo(db, session["session_id"], meal_id, payload.steps)
@@ -319,7 +348,7 @@ def confirm(
     meal_id: int,
     payload: ConfirmInput | None = None,
     session=Depends(get_current_session),
-    db=Depends(get_db),
+    db=database_transaction,
 ):
     return {
         "data": assessment_service.confirm(
@@ -341,7 +370,7 @@ def answer_clarification(
     question_id: int,
     payload: ClarificationAnswer,
     session=Depends(get_current_session),
-    db=Depends(get_db),
+    db=database_transaction,
 ):
     row = meal_service.owned(db, session["session_id"], meal_id, lock=True)
     if row["status"] != "draft":
@@ -354,7 +383,7 @@ def answer_clarification(
 def get_vision_feedback(
     meal_id: int,
     session=Depends(get_current_session),
-    db=Depends(get_db),
+    db=database_transaction,
 ):
     return {
         "data": continuous_learning.list_meal_feedback(
@@ -368,7 +397,7 @@ def create_vision_feedback(
     meal_id: int,
     payload: VisionFeedbackInput,
     session=Depends(get_current_session),
-    db=Depends(get_db),
+    db=database_transaction,
 ):
     return {
         "data": continuous_learning.submit_feedback(
@@ -397,7 +426,7 @@ async def create_vision_feedback_with_image(
     comment: str | None = Form(None, max_length=500),
     image_index: int = Form(0, alias="imageIndex", ge=0, lt=5),
     session=Depends(get_current_session),
-    db=Depends(get_db),
+    db=database_transaction,
 ):
     ((_, content),) = await meal_service.validate_images([image])
     return {
@@ -415,5 +444,7 @@ async def create_vision_feedback_with_image(
 
 
 @router.delete("/{meal_id}", status_code=204)
-def delete_meal(meal_id: int, session=Depends(get_current_session), db=Depends(get_db)):
+def delete_meal(
+    meal_id: int, session=Depends(get_current_session), db=database_transaction
+):
     meal_service.delete(db, session["session_id"], meal_id)

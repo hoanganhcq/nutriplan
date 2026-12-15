@@ -2,7 +2,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends
 
-from app.dependencies import get_current_session, get_db
+from app.dependencies import database_transaction, get_current_session
 from app.schemas.e2e import ExplainInput, ExplainResponse
 from app.schemas.error import ErrorResponse
 from app.services import assessment_service
@@ -20,7 +20,7 @@ def explain(
     assessment_id: int,
     payload: ExplainInput,
     session: Session,
-    db=Depends(get_db),
+    db=database_transaction,
 ):
     return {
         "data": assessment_service.explain(

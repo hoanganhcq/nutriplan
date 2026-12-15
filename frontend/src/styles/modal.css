@@ -6,6 +6,10 @@
 .modal .modal__head .icon-button{flex:none}
 .modal__body{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:24px;scrollbar-gutter:stable}
 .member-modal{width:min(100%,720px)}
+.require-members-modal{width:min(100%,440px)}
+.require-members__icon{display:grid;place-items:center;width:64px;height:64px;margin:0 auto 16px;border-radius:50%;color:var(--color-accent);background:var(--color-accent-soft)}
+.require-members-modal .modal__body>p{text-align:center;margin:0 0 24px;line-height:1.6}
+.require-members__actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
 .member-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .member-form>label{min-width:0}.member-form>label input{width:100%;min-width:0}
 .member-form__name,.member-form>fieldset,.member-form>.context-consent,.member-form>.helper,.member-form>.form-error,.member-form__actions{grid-column:1/-1}

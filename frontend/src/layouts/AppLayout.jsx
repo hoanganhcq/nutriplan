@@ -1,6 +1,8 @@
-import { Link, Outlet } from 'react-router-dom';
-import { Button } from '../components';
+import { useEffect } from 'react';
+import { Link, Outlet, useLocation } from 'react-router-dom';
 import { useSession } from '../hooks/sessionContext.js';
+import { service } from '../services/nutriplan.js';
+import Icon from '../components/Icon.jsx';
 import NavBar from './NavBar.jsx';
 
 function NutriPlanLogo() {
@@ -34,6 +36,7 @@ function NutriPlanLogo() {
         </linearGradient>
       </defs>
 
+      {/* Hai chiếc lá xanh tươi phía trên */}
       <path
         d="M31.5 16.5C29.5 9.5 23.5 5 17 5.5C18.5 12 24 16.5 31.5 16.5Z"
         fill="url(#np-leaf-left)"
@@ -48,14 +51,20 @@ function NutriPlanLogo() {
         strokeWidth="2.4"
         strokeLinecap="round"
       />
+
+      {/* Khung ngoài hình quả táo kết hợp trái tim */}
       <path
         d="M32 58C29.2 58 26.8 56.6 23.8 54C14.8 46.2 8 37.8 8 27.5C8 19.6 14 14.5 21 14.5C25.6 14.5 29.4 16.8 32 19.8C34.6 16.8 38.4 14.5 43 14.5C50 14.5 56 19.6 56 27.5C56 37.8 49.2 46.2 40.2 54C37.2 56.6 34.8 58 32 58Z"
         fill="url(#np-apple-outer)"
       />
+
+      {/* Lõi cam đào sáng bên trong */}
       <path
         d="M32 53.2C29.8 53.2 27.9 52 25.5 49.9C17.9 43.3 12.6 36.4 12.6 27.8C12.6 22.3 16.7 18.8 21.5 18.8C25.5 18.8 29.1 21 32 24.4C34.9 21 38.5 18.8 42.5 18.8C47.3 18.8 51.4 22.3 51.4 27.8C51.4 36.4 46.1 43.3 38.5 49.9C36.1 52 34.2 53.2 32 53.2Z"
         fill="url(#np-apple-inner)"
       />
+
+      {/* Hình bóng người màu trắng ở trung tâm (biểu tượng chăm sóc sức khỏe gia đình) */}
       <circle cx="32" cy="31" r="4.6" fill="#FFFFFF" />
       <path
         d="M22.2 47.6C22.8 41.2 26.6 37.4 32 37.4C37.4 37.4 41.2 41.2 41.8 47.6C38.7 50.6 35.4 53.2 32 53.2C28.6 53.2 25.3 50.6 22.2 47.6Z"
@@ -66,10 +75,14 @@ function NutriPlanLogo() {
 }
 
 export default function AppLayout() {
-  const { session, logout } = useSession();
+  const { session, setSession } = useSession();
+  const { pathname } = useLocation();
+  useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }); }, [pathname]);
+  const initials = session?.name?.trim().split(/\s+/).slice(-2).map((part) => part[0]).join('').toUpperCase();
+  async function logout() { await service.logout(); setSession(null); }
 
   return (
-    <div className="layout">
+    <div className="layout fe03-shell">
       <a className="skip-link" href="#main-content">
         Chuyển đến nội dung chính
       </a>
@@ -87,38 +100,22 @@ export default function AppLayout() {
             </span>
           </Link>
 
-          <NavBar />
+          {pathname !== '/' && <NavBar />}
 
-          <div className="layout__auth-actions">
+          <div className="layout__auth-actions header-user">
             <span className="layout__auth-divider" aria-hidden="true" />
-            {session ? (
-              <>
-                <span className="layout__user-chip" title={session.name || 'Gia đình'}>
-                  {session.name || 'Gia đình'}
-                </span>
-                <Button to="/cai-dat" variant="tertiary" className="layout__btn-login">
-                  Cài đặt
-                </Button>
-                <Button type="button" variant="secondary" className="btn--pill layout__btn-login" onClick={logout}>
-                  Đăng xuất
-                </Button>
-              </>
-            ) : (
-              <>
-                <Button to="/dang-nhap" variant="tertiary" className="layout__btn-login">
-                  Đăng nhập
-                </Button>
-                <Button to="/dang-ky" variant="primary" className="btn--pill layout__btn-register">
-                  Đăng ký
-                </Button>
-              </>
-            )}
+            <span className="avatar avatar--small" aria-hidden="true">{initials}</span>
+            <span className="header-user__name">{session?.name}</span>
+            <button type="button" onClick={logout} className="text-button logout-button" aria-label="Đăng xuất"><Icon name="logout" /><span>Đăng xuất</span></button>
           </div>
         </div>
       </header>
 
       <main id="main-content" className="layout__main" tabIndex={-1}>
-        <Outlet />
+        <div className="route-surface" key={pathname}>
+          {pathname !== '/' && <Link to="/" className="home-return"><Icon name="home" size={19} /> Về trang chủ</Link>}
+          <Outlet />
+        </div>
       </main>
 
       <footer className="layout__footer">
@@ -128,17 +125,12 @@ export default function AppLayout() {
             <ul className="footer-col__list">
               <li>
                 <Link to="/chup-bua-an" className="footer-col__link">
-                  Chụp bữa ăn
+                  Tải ảnh bữa ăn
                 </Link>
               </li>
               <li>
                 <Link to="/thuc-don" className="footer-col__link">
-                  Thực đơn theo ngày
-                </Link>
-              </li>
-              <li>
-                <Link to="/thuc-don/hom-nay" className="footer-col__link">
-                  Hôm nay ăn gì?
+                  Gợi ý thực đơn
                 </Link>
               </li>
               <li>
@@ -158,24 +150,10 @@ export default function AppLayout() {
             <h2 className="footer-col__title">Hỗ trợ & An toàn</h2>
             <ul className="footer-col__list">
               <li>
-                <a href="/#cach-hoat-dong" className="footer-col__link">
-                  Hướng dẫn 3 bước
-                </a>
+                <Link to="/dieu-khoan" className="footer-col__link">Điều khoản sử dụng</Link>
               </li>
               <li>
-                <a href="/#cau-hoi-thuong-gap" className="footer-col__link">
-                  Câu hỏi thường gặp
-                </a>
-              </li>
-              <li>
-                <a href="/#luu-y-an-toan" className="footer-col__link">
-                  Giới hạn tham khảo y khoa
-                </a>
-              </li>
-              <li>
-                <Link to="/dieu-khoan" className="footer-col__link">
-                  Điều khoản & Quyền riêng tư
-                </Link>
+                <Link to="/dieu-khoan" className="footer-col__link">Giới hạn tham khảo y khoa</Link>
               </li>
             </ul>
           </div>
@@ -184,29 +162,10 @@ export default function AppLayout() {
             <h2 className="footer-col__title">Tài khoản</h2>
             <ul className="footer-col__list">
               <li>
-                <Link to="/cai-dat" className="footer-col__link">
-                  Cài đặt quyền riêng tư
-                </Link>
-              </li>
-              <li>
                 <Link to="/gia-dinh" className="footer-col__link">
                   Quản lý thành viên
                 </Link>
               </li>
-              {!session && (
-                <>
-                  <li>
-                    <Link to="/dang-ky" className="footer-col__link">
-                      Tạo tài khoản mới
-                    </Link>
-                  </li>
-                  <li>
-                    <Link to="/dang-nhap" className="footer-col__link">
-                      Đăng nhập
-                    </Link>
-                  </li>
-                </>
-              )}
             </ul>
           </div>
         </div>
@@ -218,7 +177,7 @@ export default function AppLayout() {
             <Link to="/dieu-khoan" className="layout__legal-link">
               Điều khoản sử dụng
             </Link>
-            <Link to="/cai-dat" className="layout__legal-link">
+            <Link to="/dieu-khoan" className="layout__legal-link">
               Chính sách quyền riêng tư
             </Link>
           </div>

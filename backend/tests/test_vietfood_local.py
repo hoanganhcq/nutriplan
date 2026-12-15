@@ -38,7 +38,9 @@ def test_local_model_suggestions_are_not_added_as_confirmed_foods(monkeypatch):
         meal_service.meal_repository, "set_recognition",
         lambda db, meal_id, value: persisted.update(recognition=json.loads(value)),
     )
-    monkeypatch.setattr(meal_service, "detail", lambda *args: {"items": [], **persisted})
+    monkeypatch.setattr(
+        meal_service, "detail", lambda *args: {"items": [], **persisted}
+    )
     result = meal_service.analyze(
         Mock(), 1, 1, [("image/png", b"image")], "lunch", None, [], False
     )

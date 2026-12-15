@@ -10,6 +10,7 @@ from app.core.exceptions import AppException
 from app.repositories import meal_repository
 from app.services import (
     consent_service,
+    llm_providers,
     meal_service,
     medical_llm,
     nutrition_service,
@@ -496,7 +497,35 @@ def for_meal(
         }
         for entry in eligible
     ]
-    explanations = medical_llm.explain(evidence, simulated=simulated)
+    if llm_providers.enabled():
+        conditions = tuple(sorted({entry["condition"] for entry in result["advice"]}))
+        allergies = tuple(
+            sorted(
+                {code.casefold() for code in _json_list(profile.get("allergies"))}
+                & ALLERGY_LABELS.keys()
+            )
+        )
+        chunks = vietfood.retrieve_rag_chunks(
+            conditions,
+            allergies,
+            age_years=profile.get("age") or 30,
+            query=" ".join(str(item.get("name") or "") for item in items),
+            limit=4,
+        )
+        shared = {
+            "conditions": conditions,
+            "allergies": allergies,
+            "missingNutrients": [
+                metric["key"] for metric in nutrition if metric["value"] is None
+            ],
+            "retrievedChunks": [
+                {"chunkId": chunk["chunkId"], "text": chunk["text"]} for chunk in chunks
+            ],
+        }
+        evidence = [entry | shared for entry in evidence]
+    explanations = medical_llm.explain(
+        evidence, simulated=simulated, cache_scope=member_id
+    )
     if explanations is None:
         return result | {"llmStatus": "unavailable"}
     for entry in eligible:

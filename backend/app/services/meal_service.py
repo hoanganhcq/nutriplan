@@ -1,18 +1,23 @@
 import json
+import logging
 from datetime import UTC, datetime
 from hashlib import sha256
 
+from app.core.config import settings
 from app.core.exceptions import AppException
 from app.repositories import assessment_repository, dish_repository, meal_repository
 from app.repositories import vision_feedback_repository as feedback_repository
 from app.services import (
     consent_service,
     nutrition_service,
+    region_learning,
     vietfood,
     vision_feedback,
     vision_service,
 )
 from app.services.ownership import member
+
+logger = logging.getLogger("uvicorn.error").getChild("vision")
 
 MAGIC = {
     "image/jpeg": lambda b: b.startswith(b"\xff\xd8\xff"),
@@ -192,6 +197,7 @@ def _require_portion(db, dish_id, grams, servings):
         )
     if not reference_recipe and (grams is None or servings is not None):
         raise AppException("VALIDATION_ERROR", "Provide grams for this dish", 422)
+    return dish
 
 
 def create_manual(db, session_id, payload):
@@ -243,7 +249,8 @@ def analyze(
     for member_id in member_ids:
         if member(db, session_id, member_id)["household_id"] != household_id:
             raise AppException("NOT_FOUND", "Member not found", 404)
-    if vision_service.mode() == "http":
+    mode = vision_service.mode()
+    if mode == "http":
         if not use_external_vision:
             raise AppException(
                 "VISION_UNAVAILABLE", "External vision was not requested", 503
@@ -252,21 +259,35 @@ def analyze(
             db, session_id, household_id, "send_image_to_ai_provider"
         )
     recognition = None
-    used_local_vietfood = False
-    if vision_service.mode() == "vietfood":
+    used_local_vietfood = mode == "vietfood"
+    if used_local_vietfood:
         recognition, warnings = vietfood.recognize(db, images)
         detections = []
-        used_local_vietfood = True
-    elif vision_service.uses_vietfood_http():
-        recognition, warnings = vietfood.recognize_remote(db, images)
-        detections = []
     else:
-        detections, warnings = vision_service.recognize(
-            images, reference_object, portion_method
-        )
-        if detections and all("vietfoodClassId" in d for d in detections):
-            recognition = vietfood.http_suggestions(db, detections)
+        try:
+            if vision_service.uses_vietfood_http():
+                recognition, warnings = vietfood.recognize_remote(db, images)
+                detections = []
+            else:
+                detections, warnings = vision_service.recognize(
+                    images, reference_object, portion_method
+                )
+                if detections and all("vietfoodClassId" in d for d in detections):
+                    recognition = vietfood.http_suggestions(db, detections)
+                    detections = []
+        except AppException as error:
+            if (
+                error.code != "VISION_UNAVAILABLE"
+                or not vision_service.local_fallback_ready()
+            ):
+                raise
+            recognition, warnings = vietfood.recognize(db, images)
             detections = []
+            used_local_vietfood = True
+            logger.info(
+                "Vision fallback provider=vietfood_local fallback_reason=%s",
+                vision_service.http_failure_reason(error),
+            )
     if recognition and used_local_vietfood:
         for item in recognition:
             item.setdefault("provider", "vietfood_local")
@@ -393,7 +414,7 @@ def change_item(db, session_id, meal_id, item_id, payload):
     return detail(db, session_id, meal_id)
 
 
-def add_item(db, session_id, meal_id, payload):
+def add_item(db, session_id, meal_id, payload, *, region_image=None):
     row = owned(db, session_id, meal_id, lock=True)
     if row["status"] != "draft":
         raise AppException("MEAL_LOCKED", "Confirmed meal cannot be edited", 409)
@@ -416,10 +437,14 @@ def add_item(db, session_id, meal_id, payload):
             raise AppException(
                 "INVALID_BBOX", "The selected image does not belong to this meal", 422
             )
+        if region_image is not None:
+            require_original_image(row, payload.region.image_index, region_image)
         regions = [payload.region.model_dump(by_alias=True, mode="json")]
     if not payload.dish_id:
         raise AppException("VALIDATION_ERROR", "dishId required", 422)
-    _require_portion(db, payload.dish_id, payload.grams, payload.reference_servings)
+    dish = _require_portion(
+        db, payload.dish_id, payload.grams, payload.reference_servings
+    )
     suggestions = _recognition(row)
     suggestion = None
     if payload.suggestion_id:
@@ -477,6 +502,12 @@ def add_item(db, session_id, meal_id, payload):
             json.dumps([item for item in suggestions if item != suggestion]),
         )
     meal_repository.increment_revision(db, meal_id)
+    if (
+        settings.continuous_learning_enabled
+        and payload.region is not None
+        and region_image is not None
+    ):
+        region_learning.enqueue(db, dish, payload, region_image)
     return detail(db, session_id, meal_id)
 
 

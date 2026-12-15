@@ -309,6 +309,51 @@ def test_timeout_and_consent_do_not_create_a_meal(monkeypatch):
     create.assert_not_called()
 
 
+@pytest.mark.skipif(os.getenv("RUN_VISION_REAL") != "1", reason="opt-in real model E2E")
+def test_remote_permission_failure_uses_real_local_vietfood(monkeypatch, caplog):
+    class Denied(BaseHTTPRequestHandler):
+        def do_POST(self):
+            self.rfile.read(int(self.headers["Content-Length"]))
+            self.send_error(403)
+
+        def log_message(self, *_):
+            pass
+
+    assert vietfood.initialize()
+    monkeypatch.setattr(settings, "vision_provider", "http")
+    monkeypatch.setattr(settings, "vision_http_fallback_local", True)
+    monkeypatch.setattr(meal_service.consent_service, "get", lambda *_: {})
+    require = Mock()
+    monkeypatch.setattr(meal_service.consent_service, "require", require)
+    monkeypatch.setattr(meal_service.meal_repository, "create", lambda *_, **__: 42)
+    saved = Mock()
+    monkeypatch.setattr(meal_service.meal_repository, "set_recognition", saved)
+    added = Mock()
+    monkeypatch.setattr(meal_service.meal_repository, "add_item", added)
+    monkeypatch.setattr(meal_service, "detail", lambda *_: {})
+    monkeypatch.setattr(
+        vietfood,
+        "_import_food",
+        lambda _db, food, _sources, **_: 100 + len(food["food_id"]),
+    )
+    photo = (
+        Path(__file__).resolve().parents[2]
+        / "data/FE_images/an-gi-94-16715878747321412948503.jpg"
+    ).read_bytes()
+    with provider_server(Denied) as origin, caplog.at_level("INFO"):
+        monkeypatch.setattr(settings, "vision_url", origin + "/predict")
+        meal_service.analyze(
+            Mock(), 1, 1, [("image/jpeg", photo)], "lunch", None, [], True
+        )
+    require.assert_called_once_with(ANY, 1, 1, "send_image_to_ai_provider")
+    suggestions = json.loads(saved.call_args.args[2])
+    assert suggestions and all(
+        item["provider"] == "vietfood_local" for item in suggestions
+    )
+    assert "fallback_reason=http_403" in caplog.text
+    added.assert_not_called()
+
+
 def test_redirect_is_not_followed_with_key(monkeypatch):
     calls = []
 

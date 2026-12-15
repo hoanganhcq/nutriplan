@@ -4,9 +4,9 @@
   overflow: hidden;
   min-height: 300px;
   padding: 38px;
-  border: 1px solid #d8e4d5;
+  border: 1px solid #eadca6;
   border-radius: 24px;
-  background: #214f38;
+  background: #fff3c4;
 }
 
 .family-hero::before {
@@ -24,17 +24,17 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(90deg, #214f38 25%, #214f38ed 40%, #214f3870 60%, #214f3800 85%);
+  background: linear-gradient(90deg, #fff3c4 25%, #fff3c4ed 40%, #fff3c470 60%, #fff3c400 85%);
 }
 
 .family-hero__copy { max-width: 52%; }
-.family-hero h1 { color: #fff; text-wrap: balance; }
-.family-hero p { margin-bottom: 0; color: #eef6e9; line-height: 1.65; }
+.family-hero h1 { color: #4a220e; text-wrap: balance; }
+.family-hero p { margin-bottom: 0; color: #654b28; line-height: 1.65; }
 
 @media (max-width: 600px) {
   .family-hero { min-height: 310px; padding: 26px; align-items: flex-end; border-radius: 18px; }
   .family-hero::before { inset: 0; background-position: center 35%; }
-  .family-hero::after { background: linear-gradient(180deg, #153a240d 5%, #153a2459 35%, #153a24e8 75%, #153a24 100%); }
+  .family-hero::after { background: linear-gradient(180deg, #fff3c40d 5%, #fff3c459 35%, #fff3c4f5 75%, #fff3c4 100%); }
   .family-hero__copy { max-width: 100%; }
   .family-hero h1 { font-size: 2rem; }
 }

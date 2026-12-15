@@ -288,33 +288,43 @@ def recognize_remote(db, images):
 
     from app.services import vision_service
 
-    if len(images) != 1:
+    if not 1 <= len(images) <= 5:
         raise AppException(
-            "VALIDATION_ERROR", "VietFood accepts one image per meal", 422
+            "VALIDATION_ERROR", "VietFood accepts 1 to 5 images per meal", 422
         )
-    prediction = vision_service.request_prediction(images)
-    if isinstance(prediction, dict) and "schema_version" not in prediction:
-        detections, warnings = vision_service.validated_detections(
-            prediction, len(images)
-        )
-        if any("vietfoodClassId" not in item for item in detections):
-            raise AppException(
-                "VISION_UNAVAILABLE", "VietFood class IDs are required", 502
+    all_suggestions = []
+    all_warnings = []
+    for image_index, img in enumerate(images):
+        prediction = vision_service.request_prediction([img])
+        if isinstance(prediction, dict) and "schema_version" not in prediction:
+            detections, warnings = vision_service.validated_detections(
+                prediction, 1
             )
-        return http_suggestions(db, detections), warnings
-    try:
-        _adapter().validate_output(prediction)
-        return _suggestions(db, prediction)
-    except (ValueError, ValidationError) as exc:
-        raise AppException(
-            "VISION_UNAVAILABLE", "Vision response is invalid", 502
-        ) from exc
+            if any("vietfoodClassId" not in item for item in detections):
+                raise AppException(
+                    "VISION_UNAVAILABLE", "VietFood class IDs are required", 502
+                )
+            for d in detections:
+                d["imageIndex"] = image_index
+            all_suggestions.extend(http_suggestions(db, detections))
+            all_warnings.extend(warnings)
+            continue
+        try:
+            _adapter().validate_output(prediction)
+            sugs, warns = _suggestions(db, prediction, image_index=image_index)
+            all_suggestions.extend(sugs)
+            all_warnings.extend(warns)
+        except (ValueError, ValidationError) as exc:
+            raise AppException(
+                "VISION_UNAVAILABLE", "Vision response is invalid", 502
+            ) from exc
+    return all_suggestions, list(dict.fromkeys(all_warnings))
 
 
 def recognize(db, images):
-    if len(images) != 1:
+    if not 1 <= len(images) <= 5:
         raise AppException(
-            "VALIDATION_ERROR", "VietFood accepts one image per meal", 422
+            "VALIDATION_ERROR", "VietFood accepts 1 to 5 images per meal", 422
         )
     if not available() and not initialize():
         raise AppException(
@@ -323,6 +333,7 @@ def recognize(db, images):
 
     from PIL import Image, UnidentifiedImageError
 
+    predictions = []
     with LOCK:
         try:
             model = _model()
@@ -331,27 +342,34 @@ def recognize(db, images):
             raise AppException(
                 "VISION_UNAVAILABLE", "Could not initialize VietFood", 503
             ) from exc
-        try:
-            prediction = model.predict(images[0][1])
-        except (
-            UnidentifiedImageError,
-            Image.DecompressionBombError,
-            OSError,
-            ValueError,
-        ) as exc:
-            raise AppException(
-                "INVALID_IMAGE", "Invalid image for VietFood", 422
-            ) from exc
-        except Exception as exc:
-            logger.exception("VietFood inference failed")
-            raise AppException(
-                "VISION_UNAVAILABLE", "VietFood inference failed", 503
-            ) from exc
+        for image_index, (_, content) in enumerate(images):
+            try:
+                predictions.append((image_index, model.predict(content)))
+            except (
+                UnidentifiedImageError,
+                Image.DecompressionBombError,
+                OSError,
+                ValueError,
+            ) as exc:
+                raise AppException(
+                    "INVALID_IMAGE", "Invalid image for VietFood", 422
+                ) from exc
+            except Exception as exc:
+                logger.exception("VietFood inference failed")
+                raise AppException(
+                    "VISION_UNAVAILABLE", "VietFood inference failed", 503
+                ) from exc
 
-    return _suggestions(db, prediction)
+    all_suggestions = []
+    all_warnings = []
+    for image_index, prediction in predictions:
+        sugs, warns = _suggestions(db, prediction, image_index=image_index)
+        all_suggestions.extend(sugs)
+        all_warnings.extend(warns)
+    return all_suggestions, list(dict.fromkeys(all_warnings))
 
 
-def _suggestions(db, prediction):
+def _suggestions(db, prediction, *, image_index=0):
     tools, kb, foods, sources = _catalog()
     labels = {
         entry["model_label"]: entry["name_vi"] for entry in kb["mapping"]["entries"]
@@ -384,7 +402,7 @@ def _suggestions(db, prediction):
                 "estimatedCount": int(row["suggested_mass_g"] is not None),
                 "regions": [
                     {
-                        "imageIndex": 0,
+                        "imageIndex": image_index,
                         "bbox": _adapter().normalized_bbox(
                             detection["bbox_xyxy"], prediction["image"]
                         ),

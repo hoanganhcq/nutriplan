@@ -1,9 +1,12 @@
 import json
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
-from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
+from urllib.request import ProxyHandler, Request, build_opener
 
 from app.core.config import settings
+from app.core.llm_privacy import private_context
+from app.services import llm_guardrails, llm_providers
+from app.services.llm_providers import NoRedirect
 
 LOCAL_HOST = settings.local_llm_host
 LOCAL_PORT = settings.local_llm_port
@@ -11,14 +14,7 @@ LOCAL_MODEL = settings.local_llm_model
 
 
 def local_url():
-    host = settings.local_llm_host
-    host = f"[{host}]" if ":" in host else host
-    return f"http://{host}:{settings.local_llm_port}/v1/chat/completions"
-
-
-class NoRedirect(HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        return None
+    return llm_providers.local_url()
 
 
 def demo_only():
@@ -74,10 +70,12 @@ def _connection():
 
 
 def configured():
+    if llm_providers.enabled():
+        return any(llm_providers.provider(name) for name in llm_providers.order())
     return _connection() is not None
 
 
-def explain(evidence, *, simulated=False):
+def explain(evidence, *, simulated=False, cache_scope=None):
     """Compose reasons and actions supported by retrieved evidence."""
     if demo_only():
         if not simulated:
@@ -86,6 +84,9 @@ def explain(evidence, *, simulated=False):
             {key: rule[key] for key in ("id", "clinicalExcerpt", "reasons", "actions")}
             for rule in evidence
         ]
+    if llm_providers.enabled():
+        return _managed_explain(evidence, cache_scope)
+    evidence = private_context(evidence)
     connection = _connection()
     if connection is None:
         return None
@@ -167,6 +168,64 @@ def explain(evidence, *, simulated=False):
     return None
 
 
+def _managed_explain(evidence, cache_scope):
+    safe_evidence = private_context(evidence)
+    result = llm_providers.complete(
+        "medical_advice",
+        [
+            {
+                "role": "system",
+                "content": (
+                    "Chọn lý do và hành động tiếng Việt có sẵn cho từng quy tắc. "
+                    "Dựa vào bệnh lý, dị ứng, nutrition, comparison, clinicalExcerpt "
+                    "và retrievedChunks. Tôn trọng missingNutrients. "
+                    "Không suy đoán, kê đơn, chỉnh thuốc hay cam đoan. "
+                    "Trả một object JSON theo id của các quy tắc. Mỗi id có hai khóa "
+                    "reason và action là chỉ số nguyên từ 0 trong danh sách tương ứng."
+                ),
+            },
+            {"role": "user", "content": json.dumps(safe_evidence, ensure_ascii=False)},
+        ],
+        lambda selection: _local_explanations(selection, safe_evidence),
+        max_tokens=640,
+        cache_scope=cache_scope,
+        schema=_selection_schema(safe_evidence),
+    )
+    if result.value is not None:
+        for rule in safe_evidence:
+            key = rule["id"]
+            selected = result.value[key]
+            report = llm_guardrails.verify_explanation(
+                {
+                    "explanation": f"{selected['reason']} {selected['action']}",
+                    "primaryAdviceId": key,
+                    "citedIds": [key],
+                },
+                allowed_advice_ids=[key],
+                allowed_chunk_ids=[],
+                nutrition={
+                    str(i): fact["value"]
+                    for i, fact in enumerate(rule.get("nutrition", []))
+                    if isinstance(fact.get("value"), (int, float))
+                },
+                missing_nutrients=rule.get("missingNutrients", []),
+                rag_texts=[
+                    rule.get("clinicalExcerpt", ""),
+                    *rule["reasons"],
+                    *rule["actions"],
+                    *(chunk["text"] for chunk in rule.get("retrievedChunks", [])),
+                ],
+                max_words=160,
+            )
+            if not report["passed"]:
+                result = result.verified(False)
+                break
+        else:
+            result = result.verified(True)
+    llm_providers.record("medical_advice", result)
+    return result.value
+
+
 def _explain_local_fallback(evidence, secret):
     instructions = (
         "Select the best reason and action for each rule using "
@@ -203,7 +262,7 @@ def _explain_local_fallback(evidence, secret):
     return _local_explanations(selection, evidence)
 
 
-def _local_response_format(evidence):
+def _selection_schema(evidence):
     properties = {
         rule["id"]: {
             "type": "object",
@@ -217,14 +276,15 @@ def _local_response_format(evidence):
         for rule in evidence
     }
     return {
-        "type": "json_object",
-        "schema": {
-            "type": "object",
-            "properties": properties,
-            "required": list(properties),
-            "additionalProperties": False,
-        },
+        "type": "object",
+        "properties": properties,
+        "required": list(properties),
+        "additionalProperties": False,
     }
+
+
+def _local_response_format(evidence):
+    return {"type": "json_object", "schema": _selection_schema(evidence)}
 
 
 def _local_explanations(selection, evidence):

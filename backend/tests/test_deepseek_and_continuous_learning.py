@@ -150,11 +150,52 @@ def test_vision_service_exposes_supported_dishes_and_local_mode(monkeypatch):
     assert body["status"] == "available"
     assert body["provider"] == "vietfood"
     assert body["processing"] == "local"
-    assert body["maxImages"] == 1
+    assert body["maxImages"] == 5
     assert "fallbackProvider" not in body
     assert len(body["supportedDishes"]) == 57
     assert "Phở" in body["supportedDishes"]
     assert "Súp cua" in body["supportedDishes"]
+
+
+def test_vietfood_recognize_supports_multiple_images_and_image_index(monkeypatch):
+    from unittest.mock import Mock
+
+    monkeypatch.setattr(vietfood, "available", lambda: True)
+    monkeypatch.setattr(vietfood, "_import_food", lambda db, food, sources: 101)
+    monkeypatch.setattr(
+        vietfood,
+        "_model",
+        lambda: type(
+            "ModelStub",
+            (),
+            {
+                "predict": staticmethod(
+                    lambda raw: {
+                        "schema_version": "1.0.0",
+                        "image": {"width": 100, "height": 100},
+                        "detections": [
+                            {
+                                "detection_id": "d0",
+                                "dataset_class_id": 0,
+                                "label": "Banh canh",
+                                "confidence": 0.9,
+                                "bbox_xyxy": [10.0, 20.0, 80.0, 90.0],
+                                "portion": {"estimated_mass_g": 350.0},
+                            }
+                        ],
+                        "warnings": [],
+                    }
+                )
+            },
+        )(),
+    )
+    suggestions, _ = vietfood.recognize(
+        Mock(),
+        [("image/jpeg", _sample_jpeg()), ("image/jpeg", _sample_jpeg())],
+    )
+    assert len(suggestions) == 2
+    assert suggestions[0]["regions"][0]["imageIndex"] == 0
+    assert suggestions[1]["regions"][0]["imageIndex"] == 1
 
 
 @pytest.mark.integration

@@ -10,14 +10,16 @@ import { NutritionFacts } from '../../components/NutritionFacts.jsx';
 const number = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 });
 
 function DailySummary({ entries = [], date, selectedMember }) {
-  const confirmed = entries.filter((entry) => entry.status === 'confirmed');
-  if (!confirmed.length) return null;
-  const targetDate = date || confirmed[0].date;
-  const dayMeals = confirmed.filter((entry) => entry.date === targetDate);
+  if (!entries.length) return null;
+  const targetDate = date || entries[0].date;
+  const dayMeals = entries.filter((entry) => entry.date === targetDate);
   if (!dayMeals.length) return null;
+  const confirmedCount = dayMeals.filter((entry) => entry.status === 'confirmed').length;
+  const draftCount = dayMeals.length - confirmedCount;
 
   const sum = (key) => {
-    const vals = dayMeals.map((m) => m.totals?.[key]).filter((v) => v != null);
+    const vals = dayMeals.map((m) => m.totals?.[key]).filter((v) => v != null)
+      .map(Number).filter(Number.isFinite);
     return vals.length ? vals.reduce((a, b) => a + b, 0) : null;
   };
   const kcal = sum('kcal');
@@ -31,7 +33,7 @@ function DailySummary({ entries = [], date, selectedMember }) {
     <div className="section-head">
       <div>
         <h2>Tổng kết ngày {targetDate.split('-').reverse().join('/')}{selectedMember ? ` · ${selectedMember.name}` : ''}</h2>
-        <p className="helper">{dayMeals.length} bữa đã ghi nhận</p>
+        <p className="helper">{dayMeals.length} bữa ăn · {confirmedCount} đã ghi nhận{draftCount > 0 ? ` · ${draftCount} bản nháp (đã tính vào tổng)` : ''}</p>
       </div>
       {kcal != null && <strong>{number.format(kcal)} kcal{goal ? ` / ${number.format(goal)} kcal (${pct}%)` : ''}</strong>}
     </div>

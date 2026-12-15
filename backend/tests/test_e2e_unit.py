@@ -281,7 +281,10 @@ def test_assessment_explanation_calls_llm_with_kb_and_owned_profile(monkeypatch)
         assert "natri" in result["explanation"]
         assert "carbohydrate" in result["explanation"]
         assert len(result["sources"]) == 2
-        assert {entry["adviceId"] for entry in result["advice"]} == {"HTN_SODIUM", "DM_CARB"}
+        assert {entry["adviceId"] for entry in result["advice"]} == {
+            "HTN_SODIUM",
+            "DM_CARB",
+        }
         assert all(entry["source"]["locator"] for entry in result["advice"])
     assert len(calls) == 2
 
@@ -458,8 +461,28 @@ def test_recipe_sodium_triggers_medical_caution_and_clinical_overview():
 
     # Household re-suggest rotates away from excluded dish IDs
     pool = [
-        {"id": 1, "vietfood_id": "USDA_FDC_168878", "name": "Cơm A", "grams": 150, "role": "whole", "tastes": [], "nutrition": {"values": dict.fromkeys(nutrition_service.CATALOG_KEYS.values(), 10)}},
-        {"id": 2, "vietfood_id": "NIN_F_15067", "name": "Phở gà", "grams": 400, "role": "whole", "tastes": [], "nutrition": {"values": dict.fromkeys(nutrition_service.CATALOG_KEYS.values(), 10)}},
+        {
+            "id": 1,
+            "vietfood_id": "USDA_FDC_168878",
+            "name": "Cơm A",
+            "grams": 150,
+            "role": "whole",
+            "tastes": [],
+            "nutrition": {
+                "values": dict.fromkeys(nutrition_service.CATALOG_KEYS.values(), 10)
+            },
+        },
+        {
+            "id": 2,
+            "vietfood_id": "NIN_F_15067",
+            "name": "Phở gà",
+            "grams": 400,
+            "role": "whole",
+            "tastes": [],
+            "nutrition": {
+                "values": dict.fromkeys(nutrition_service.CATALOG_KEYS.values(), 10)
+            },
+        },
     ]
     diner = [{"age": 35, "selected_conditions": set(), "selected_tastes": set()}]
     first = household_meal_service._options(pool, diner, "lunch")

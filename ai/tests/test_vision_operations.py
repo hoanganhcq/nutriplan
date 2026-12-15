@@ -166,6 +166,8 @@ HTTPServer(('127.0.0.1',int(sys.argv[1])),Handler).serve_forever()
             [
                 "powershell.exe",
                 "-NoProfile",
+                "-ExecutionPolicy",
+                "RemoteSigned",
                 "-File",
                 str(ROOT / "scripts/vision/tests/SessionHarness.ps1"),
                 "-PythonPath",

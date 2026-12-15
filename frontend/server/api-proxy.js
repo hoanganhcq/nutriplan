@@ -89,10 +89,12 @@ export async function proxyRequest(request, {
     }
     // Reject encoded path separators, traversal and alternate spellings.
     const path = url.pathname.startsWith('/api/') ? url.pathname.slice(4) : '';
-    if (!path || /[%\\]/.test(path) || url.search.length > 2048) {
+    if (!path || /[%\\]/.test(path) || url.search.length > 2048
+        || path === '/internal/testing' || path.startsWith('/internal/testing/')) {
       return failure(404, 'PROXY_ROUTE_DENIED');
     }
-    const isVisionUpload = path === '/meals/analyze' || /^\/meals\/[1-9]\d*\/(?:portion-estimate|vision-feedback\/image)$/.test(path);
+    const isVisionUpload = path === '/meals/analyze'
+      || /^\/meals\/[1-9]\d*\/(?:portion-estimate|items\/region|vision-feedback\/image)$/.test(path);
     const route = isVisionUpload
       ? env.ENABLE_VISION_UPLOAD === '1' && [null, ['POST']]
       : routes.find(([pattern]) => pattern.test(path));

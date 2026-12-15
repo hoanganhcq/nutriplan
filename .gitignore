@@ -41,6 +41,7 @@ backend/.demo-session-token
 /data/knowledge_base/vietfood/data/nutrition_per_100g.csv
 /data/knowledge_base/vietfood/provenance/
 /tests/fixtures/vietfood_demo.jpg
+/tests/reports/testing-console/
 
 # IDE and editor
 .idea/

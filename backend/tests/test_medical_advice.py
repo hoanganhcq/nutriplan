@@ -128,8 +128,12 @@ def test_openai_compatible_tries_backup_after_invalid_key(monkeypatch):
     monkeypatch.setattr(settings, "openai_base_url", "https://gateway.example.test/v1/")
     monkeypatch.setattr(settings, "openai_model", "test-model")
     monkeypatch.setattr(settings, "openai_api_key", SecretStr("synthetic-primary"))
-    monkeypatch.setattr(settings, "openai_api_key_backup", SecretStr("synthetic-backup"))
-    monkeypatch.setattr(settings, "openai_api_keys", SecretStr("synthetic-primary,synthetic-backup"))
+    monkeypatch.setattr(
+        settings, "openai_api_key_backup", SecretStr("synthetic-backup")
+    )
+    monkeypatch.setattr(
+        settings, "openai_api_keys", SecretStr("synthetic-primary,synthetic-backup")
+    )
     calls = []
 
     class StubModel:
@@ -142,8 +146,12 @@ def test_openai_compatible_tries_backup_after_invalid_key(monkeypatch):
             return self
 
         def read(self, limit):
-            answer = {"explanations": [{"id": "RULE", "reason": "Reason", "action": "Action"}]}
-            return json.dumps({"choices": [{"message": {"content": json.dumps(answer)}}]}).encode()
+            answer = {
+                "explanations": [{"id": "RULE", "reason": "Reason", "action": "Action"}]
+            }
+            return json.dumps(
+                {"choices": [{"message": {"content": json.dumps(answer)}}]}
+            ).encode()
 
         def __enter__(self):
             return self
@@ -153,7 +161,9 @@ def test_openai_compatible_tries_backup_after_invalid_key(monkeypatch):
 
     monkeypatch.setattr(medical_llm, "build_opener", lambda *_: StubModel())
     evidence = [{"id": "RULE", "reasons": ["Reason"], "actions": ["Action"]}]
-    assert medical_llm.explain(evidence) == {"RULE": {"reason": "Reason", "action": "Action"}}
+    assert medical_llm.explain(evidence) == {
+        "RULE": {"reason": "Reason", "action": "Action"}
+    }
     assert calls == ["Bearer synthetic-primary", "Bearer synthetic-backup"]
 
 
@@ -164,7 +174,9 @@ def test_tryflama_demo_uses_separate_key_and_sends_only_kb_wording(monkeypatch):
     monkeypatch.setattr(settings, "openai_api_key", SecretStr("unused-test-key"))
     monkeypatch.setattr(settings, "tryflama_demo_api_key", None)
     assert not medical_llm.configured()
-    monkeypatch.setattr(settings, "tryflama_demo_api_key", SecretStr("synthetic-demo-key"))
+    monkeypatch.setattr(
+        settings, "tryflama_demo_api_key", SecretStr("synthetic-demo-key")
+    )
     assert medical_llm.configured()
     calls = []
     evidence = [{
@@ -187,8 +199,12 @@ def test_tryflama_demo_uses_separate_key_and_sends_only_kb_wording(monkeypatch):
             return self
 
         def read(self, limit):
-            answer = {"explanations": [{"id": "RULE", "reason": "Reason", "action": "Action"}]}
-            return json.dumps({"choices": [{"message": {"content": json.dumps(answer)}}]}).encode()
+            answer = {
+                "explanations": [{"id": "RULE", "reason": "Reason", "action": "Action"}]
+            }
+            return json.dumps(
+                {"choices": [{"message": {"content": json.dumps(answer)}}]}
+            ).encode()
 
         def __enter__(self):
             return self
@@ -208,7 +224,9 @@ def test_tryflama_demo_uses_separate_key_and_sends_only_kb_wording(monkeypatch):
 
 def test_local_llm_explains_with_checked_indices(monkeypatch):
     monkeypatch.setattr(settings, "llm_provider", "local_llama")
-    monkeypatch.setattr(settings, "local_medical_llm_api_key", SecretStr("local-test-key"))
+    monkeypatch.setattr(
+        settings, "local_medical_llm_api_key", SecretStr("local-test-key")
+    )
     monkeypatch.setattr(settings, "local_llm_host", "127.0.0.1")
     monkeypatch.setattr(settings, "local_llm_port", 8082)
     monkeypatch.setattr(settings, "local_llm_model", "test-model")
@@ -227,12 +245,16 @@ def test_local_llm_explains_with_checked_indices(monkeypatch):
             payload = json.loads(request.data)
             assert payload["model"] == "test-model"
             schema = payload["response_format"]["schema"]
-            assert schema["properties"]["RULE"]["properties"]["reason"]["enum"] == [0, 1]
+            assert schema["properties"]["RULE"]["properties"]["reason"]["enum"] == [
+                0, 1
+            ]
             assert json.loads(payload["messages"][-1]["content"]) == evidence
             return self
 
         def read(self, limit):
-            return json.dumps({"choices": [{"message": {"content": json.dumps(selection)}}]}).encode()
+            return json.dumps(
+                {"choices": [{"message": {"content": json.dumps(selection)}}]}
+            ).encode()
 
         def __enter__(self):
             return self
@@ -241,7 +263,9 @@ def test_local_llm_explains_with_checked_indices(monkeypatch):
             return False
 
     monkeypatch.setattr(medical_llm, "build_opener", lambda *_: LocalModel())
-    assert medical_llm.explain(evidence) == {"RULE": {"reason": "Second reason", "action": "Action"}}
+    assert medical_llm.explain(evidence) == {
+        "RULE": {"reason": "Second reason", "action": "Action"}
+    }
     selection["RULE"]["reason"] = 4
     assert medical_llm.explain(evidence) is None
 
@@ -263,7 +287,9 @@ def test_nin_meal_backfills_only_supported_nutrition():
     assert pickle_estimate["method"] == "related_dish_portion"
     assert pickle_estimate["value"] == 738.18
     assert metrics["sodiumMg"]["largestKnownContributor"]["value"] == 148.0
-    assert metrics["sodiumMg"]["missingDishNames"] == ["Thịt lợn nửa nạc, nửa mỡ, nướng"]
+    assert metrics["sodiumMg"]["missingDishNames"] == [
+        "Thịt lợn nửa nạc, nửa mỡ, nướng"
+    ]
     assert metrics["addedSugarG"]["estimatedItems"] == 3
     assert metrics["addedSugarG"]["availableSubtotal"] == 0
     assert metrics["addedSugarG"]["value"] is None
@@ -302,7 +328,11 @@ def test_ten_local_profiles_and_llm_fallback(monkeypatch):
         def read(self, limit):
             evidence = json.loads(model_calls[-1]["messages"][-1]["content"])
             answer = output[0] or {"explanations": [
-                {"id": rule["id"], "reason": rule["reasons"][-1], "action": rule["actions"][-1]}
+                {
+                    "id": rule["id"],
+                    "reason": rule["reasons"][-1],
+                    "action": rule["actions"][-1],
+                }
                 for rule in evidence
             ]}
             return json.dumps(
@@ -406,17 +436,22 @@ def test_ten_local_profiles_and_llm_fallback(monkeypatch):
         consent(llm_explanation=True)
         meal_path = endpoint.removesuffix("/medical-advice")
         nutrition = client.get(f"{meal_path}/nutrition", headers=headers).json()["data"]
-        explain = same_member | {"revision": nutrition["revision"], "explainWithLlm": True}
+        explain = same_member | {
+            "revision": nutrition["revision"], "explainWithLlm": True
+        }
         assert client.post(endpoint, headers=headers, json=same_member).json()[
             "data"
         ]["generatedBy"] == "kb"
         incomplete_endpoint, incomplete_member = paths[3]
         incomplete_data = client.get(
-            incomplete_endpoint.removesuffix("/medical-advice") + "/nutrition", headers=headers
+            incomplete_endpoint.removesuffix("/medical-advice") + "/nutrition",
+            headers=headers,
         ).json()["data"]
         assert client.post(
             incomplete_endpoint, headers=headers,
-            json=incomplete_member | {"revision": incomplete_data["revision"], "explainWithLlm": True}
+            json=incomplete_member | {
+                "revision": incomplete_data["revision"], "explainWithLlm": True
+            },
         ).json()[
             "data"
         ]["llmStatus"] == "incomplete_nutrition"
@@ -442,7 +477,11 @@ def test_ten_local_profiles_and_llm_fallback(monkeypatch):
         assert "Synthetic profile" not in request_text and token not in request_text
         assert "memberId" not in request_text and "householdId" not in request_text
         output[0] = {"explanations": [
-            {"id": "HTN_SODIUM", "reason": response["advice"][0]["reason"], "action": "fake advice"}
+            {
+                "id": "HTN_SODIUM",
+                "reason": response["advice"][0]["reason"],
+                "action": "fake advice",
+            }
         ]}
         fallback = client.post(endpoint, headers=headers, json=explain).json()[
             "data"
