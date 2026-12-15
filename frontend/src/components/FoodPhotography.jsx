@@ -30,31 +30,24 @@ function PlaybackIcon({ paused }) {
 export function FoodShowcase({ compact = false, className = '' }) {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
-  const [hovered, setHovered] = useState(false);
-  const [focused, setFocused] = useState(false);
   const [hidden, setHidden] = useState(() => document.hidden);
-  const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const carouselId = useId();
   const photo = FOOD_PHOTOS[active];
-  const autoRunning = !paused && !hovered && !focused && !hidden && !reducedMotion;
+  const autoRunning = !paused && !hidden;
   useEffect(() => {
-    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const updatePreference = () => setReducedMotion(preference.matches);
     const updateVisibility = () => setHidden(document.hidden);
-    preference.addEventListener('change', updatePreference);
     document.addEventListener('visibilitychange', updateVisibility);
     return () => {
-      preference.removeEventListener('change', updatePreference);
       document.removeEventListener('visibilitychange', updateVisibility);
     };
   }, []);
   useEffect(() => {
     if (!autoRunning) return undefined;
-    const timer = window.setInterval(() => setActive((current) => (current + 1) % FOOD_PHOTOS.length), 5500);
+    const timer = window.setInterval(() => setActive((current) => (current + 1) % FOOD_PHOTOS.length), 4000);
     return () => window.clearInterval(timer);
   }, [autoRunning, active]);
   const changePhoto = (nextIndex) => setActive((nextIndex + FOOD_PHOTOS.length) % FOOD_PHOTOS.length);
-  return <section className={`np-photo-showcase${compact ? ' np-photo-showcase--compact' : ''} ${className}`.trim()} role="region" aria-roledescription="trình chiếu" aria-label="Cảm hứng bữa ăn NutriPlan" onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)} onFocusCapture={() => setFocused(true)} onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}>
+  return <section className={`np-photo-showcase${compact ? ' np-photo-showcase--compact' : ''} ${className}`.trim()} role="region" aria-roledescription="trình chiếu" aria-label="Cảm hứng bữa ăn NutriPlan">
     <div className="np-photo-showcase__stage" id={carouselId} aria-live={autoRunning ? 'off' : 'polite'} aria-atomic="true">
       <figure className="np-photo-showcase__slide" key={photo.id}><FoodPhoto variant={photo.id} loading="eager" /><figcaption className="np-photo-showcase__caption"><span>CẢM HỨNG MỖI NGÀY</span><strong>{photo.title}</strong></figcaption></figure>
       <div className="np-photo-showcase__badge" aria-hidden="true">Góc bếp NutriPlan</div>
@@ -63,7 +56,7 @@ export function FoodShowcase({ compact = false, className = '' }) {
     <div className="np-photo-showcase__toolbar">
       <div className="np-photo-showcase__dots" role="group" aria-label="Chọn ảnh bữa ăn">{FOOD_PHOTOS.map((item, index) => <button type="button" key={item.id} className={`np-photo-showcase__dot${index === active ? ' is-active' : ''}`} aria-label={`Xem ảnh ${index + 1}: ${item.title}`} aria-current={index === active ? 'true' : undefined} aria-controls={carouselId} onClick={() => changePhoto(index)}><span /></button>)}</div>
       <div className="np-photo-showcase__actions">
-        <button type="button" className="np-photo-showcase__control np-photo-showcase__control--play" aria-label={reducedMotion ? 'Tự động chuyển ảnh đã tắt theo cài đặt giảm chuyển động' : paused ? 'Phát trình chiếu' : 'Tạm dừng trình chiếu'} title={reducedMotion ? 'Chế độ giảm chuyển động đang bật' : paused ? 'Phát trình chiếu' : 'Tạm dừng trình chiếu'} aria-controls={carouselId} disabled={reducedMotion} onClick={() => setPaused((value) => !value)}><PlaybackIcon paused={paused || reducedMotion} /></button>
+        <button type="button" className="np-photo-showcase__control np-photo-showcase__control--play" aria-label={paused ? 'Phát trình chiếu' : 'Tạm dừng trình chiếu'} title={paused ? 'Phát trình chiếu' : 'Tạm dừng trình chiếu'} aria-controls={carouselId} onClick={() => setPaused((value) => !value)}><PlaybackIcon paused={paused} /></button>
         <button type="button" className="np-photo-showcase__control" aria-label="Ảnh bữa ăn trước" aria-controls={carouselId} onClick={() => changePhoto(active - 1)}>Trước</button>
         <button type="button" className="np-photo-showcase__control" aria-label="Ảnh bữa ăn tiếp theo" aria-controls={carouselId} onClick={() => changePhoto(active + 1)}>Tiếp</button>
       </div>

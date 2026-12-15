@@ -106,11 +106,9 @@ export default function HouseholdMealPage() {
     }
   }
 
-  return <div className="page menu-page">
-    <header className="page-top">
-      <div><h1>Hôm nay ăn gì?</h1><p>{dateFormat.format(new Date())}</p></div>
-      <Link className="text-link" to="/thuc-don">Thực đơn cả ngày</Link>
-    </header>
+  return <div className="menu-page">
+    <h2>Gợi ý một bữa</h2>
+    <p>{dateFormat.format(new Date())}</p>
     <ResourceState loading={family.loading} error={family.error} onRetry={family.refresh} />
     {family.data?.length === 0 && <p>Thêm người ăn trong <Link to="/gia-dinh">Gia đình</Link> để bắt đầu.</p>}
     {people.length > 0 && <form className="panel menu-panel household-menu-form" onSubmit={suggest}>

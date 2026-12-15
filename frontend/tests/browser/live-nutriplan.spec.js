@@ -198,6 +198,7 @@ test('daily menu uses recipe evidence for a profile with an allergy', async ({ p
   await page.setViewportSize({ width: 390, height: 844 });
   await signedIn(page, [{ name: 'An', allergies: ['peanut'], energyGoalKcal: 2000 }]);
   await page.goto('/thuc-don');
+  await page.getByRole('button', { name: 'Thực đơn cả ngày', exact: true }).click();
   await page.getByLabel('Chế độ').selectOption('profile');
   await expect(page.getByText('Dị ứng trong hồ sơ: Đậu phộng.')).toBeVisible();
   const request = waitForPost(page, '/menu-plans/generate');

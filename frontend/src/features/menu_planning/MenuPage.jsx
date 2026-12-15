@@ -106,11 +106,9 @@ export default function MenuPage() {
       plans.refresh();
     }
   }
-  return <div className="page menu-page">
-    <header className="page-top">
-      <div><h1>Thực đơn trong ngày</h1><p>Lên thực đơn cho bữa sáng, trưa và tối.</p></div>
-      <Link className="text-link" to="/thuc-don/hom-nay">Hôm nay ăn gì?</Link>
-    </header>
+  return <div className="menu-page">
+    <h2>Thực đơn cả ngày</h2>
+    <p>Lên thực đơn cho bữa sáng, trưa và tối.</p>
     <Notice message={action.notice} onClose={() => action.setNotice('')} />
     {action.error && !editing && <p className="form-error" role="alert">{action.error}</p>}
     <ResourceState loading={family.loading || plans.loading} error={family.error || plans.error}

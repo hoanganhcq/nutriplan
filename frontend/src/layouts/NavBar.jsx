@@ -4,7 +4,7 @@ import Icon from '../components/Icon.jsx';
 const items = [
   { to: '/', label: 'Trang chủ', icon: 'home' },
   { to: '/chup-bua-an', label: 'Chụp bữa ăn', icon: 'camera' },
-  { to: '/thuc-don', label: 'Thực đơn', icon: 'menu' },
+  { to: '/thuc-don', label: 'Hôm nay ăn gì?', icon: 'menu' },
   { to: '/nhat-ky', label: 'Nhật ký', icon: 'diary' },
   { to: '/gia-dinh', label: 'Gia đình', icon: 'family' },
   { to: '/cai-dat', label: 'Cài đặt', icon: 'settings' },

@@ -5,6 +5,7 @@ import { useAction } from '../../hooks/useAction.js';
 import { service } from '../../services/nutriplan.js';
 import Icon from '../../components/Icon.jsx';
 import { FoodPhoto } from '../../components/FoodPhotography.jsx';
+import SystemIntroduction from './SystemIntroduction.jsx';
 
 export default function LoginPage() {
   const [identifier, setIdentifier] = useState('');
@@ -37,5 +38,6 @@ export default function LoginPage() {
       <p className="auth-photo-tip"><Icon name="lock" size={17} /> Bạn có thể quản lý quyền riêng tư trong Cài đặt.</p>
     </div>
     </div>
+    <SystemIntroduction />
   </div>;
 }
