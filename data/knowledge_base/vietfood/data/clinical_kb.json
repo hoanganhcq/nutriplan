@@ -1,7 +1,7 @@
 {
   "kb_type": "clinical",
   "kb_version": "2.0.0",
-  "updated_on": "2026-11-18",
+  "updated_on": "2026-12-15",
   "clinical_review_status": "not_clinically_reviewed",
   "scope": "adult nutrition education and source-grounded draft alerts; no diagnosis or treatment prescribing",
   "conditions": [
@@ -63,6 +63,22 @@
       "unsupported_subgroups": [
         "acute_cardiovascular_event",
         "individual_heart_failure_prescription"
+      ]
+    },
+    {
+      "condition_id": "HTN",
+      "name_vi": "Tăng huyết áp",
+      "nutrients": [
+        "sodium_mg",
+        "potassium_mg",
+        "fiber_g"
+      ],
+      "context_fields": [
+        "clinician_daily_targets"
+      ],
+      "unsupported_subgroups": [
+        "hypertensive_crisis",
+        "pregnancy_induced_hypertension"
       ]
     }
   ],
@@ -533,6 +549,368 @@
       },
       "evidence_grade": null,
       "review_status": "implementation_policy"
+    },
+    {
+      "chunk_id": "HTN_SODIUM_WHO",
+      "conditions": [
+        "HTN"
+      ],
+      "topic": "sodium",
+      "text_vi": "WHO khuyến nghị người trưởng thành tiêu thụ dưới 2.000 mg natri mỗi ngày (tương đương dưới 5 g muối) để giảm nguy cơ tăng huyết áp và bệnh tim mạch.",
+      "nutrients": [
+        "sodium_mg"
+      ],
+      "source_id": "WHO_SODIUM",
+      "locator": "Recommendations for reducing sodium",
+      "applies_to": {
+        "population": "adults"
+      },
+      "evidence_grade": "Strong",
+      "review_status": "source_checked_not_clinically_reviewed"
+    },
+    {
+      "chunk_id": "HTN_DASH_PATTERN",
+      "conditions": [
+        "HTN"
+      ],
+      "topic": "dietary_pattern",
+      "text_vi": "Chế độ ăn DASH hỗ trợ kiểm soát huyết áp bằng cách ưu tiên rau quả, ngũ cốc nguyên hạt, thực phẩm ít chất béo bão hòa và theo dõi tổng natri từ cả gia vị, nước chấm.",
+      "nutrients": [
+        "sodium_mg",
+        "fiber_g"
+      ],
+      "source_id": "NHLBI_DASH",
+      "locator": "Controlling Daily Sodium and Calories",
+      "applies_to": {
+        "population": "adults"
+      },
+      "evidence_grade": null,
+      "review_status": "source_checked_not_clinically_reviewed"
+    },
+    {
+      "chunk_id": "HTN_DASH_ADULT_PATTERN",
+      "conditions": [
+        "HTN"
+      ],
+      "topic": "dietary_pattern",
+      "text_vi": "Người trưởng thành tăng huyết áp (không mang thai): ưu tiên mô hình ăn DASH giàu rau xanh, trái cây tươi, ngũ cốc nguyên hạt, cá và đạm nạc; hạn chế thịt chế biến sẵn, dưa cà muối và đồ hộp.",
+      "nutrients": [
+        "sodium_mg",
+        "potassium_mg",
+        "fiber_g"
+      ],
+      "source_id": "NHLBI_DASH",
+      "locator": "Living with DASH — Controlling Daily Sodium and Calories",
+      "applies_to": {
+        "population": "adults"
+      },
+      "evidence_grade": "A",
+      "review_status": "source_checked_not_clinically_reviewed"
+    },
+    {
+      "chunk_id": "HTN_VN_CONDIMENTS_SODIUM",
+      "conditions": [
+        "HTN"
+      ],
+      "topic": "sodium",
+      "text_vi": "Người trưởng thành tại Việt Nam cần kiểm soát nguồn natri lớn từ nước mắm, bột canh, nước tương, nước dùng bún phở và giò chả; giữ tổng natri dưới 2.000 mg/ngày (dưới 5 g muối/ngày theo WHO và Viện Dinh dưỡng).",
+      "nutrients": [
+        "sodium_mg"
+      ],
+      "source_id": "NIN_VN_NCD",
+      "locator": "Khuyến nghị giảm muối cho người trưởng thành tăng huyết áp và tim mạch",
+      "applies_to": {
+        "population": "adults"
+      },
+      "evidence_grade": null,
+      "review_status": "source_checked_not_clinically_reviewed"
+    },
+    {
+      "chunk_id": "HTN_POTASSIUM_KIDNEY_CHECK",
+      "conditions": [
+        "HTN"
+      ],
+      "topic": "potassium",
+      "text_vi": "Rau xanh và quả chín tự nhiên cung cấp kali hỗ trợ đào thải natri và hạ huyết áp ở người trưởng thành chức năng thận bình thường; không tự ý bổ sung kali hoặc dùng muối kali nếu có kèm bệnh thận mạn.",
+      "nutrients": [
+        "potassium_mg",
+        "sodium_mg"
+      ],
+      "source_id": "NHLBI_DASH",
+      "locator": "DASH Nutrients — Potassium and Kidney Precaution",
+      "applies_to": {
+        "population": "adults"
+      },
+      "evidence_grade": null,
+      "review_status": "source_checked_not_clinically_reviewed"
+    },
+    {
+      "chunk_id": "T2DM_ADULT_MEAL_ORDER_GI",
+      "conditions": [
+        "T2DM"
+      ],
+      "topic": "carbohydrate",
+      "text_vi": "Người trưởng thành đái tháo đường típ 2: chia đều bột đường theo bữa, ưu tiên nguồn tinh bột giàu chất xơ (gạo lứt, khoai, đậu đỗ), ăn rau xanh và đạm trước tinh bột để giảm đỉnh đường huyết sau ăn; không nhịn bữa quá mức khi đang dùng thuốc hạ đường huyết.",
+      "nutrients": [
+        "carb_g",
+        "fiber_g",
+        "added_sugar_g"
+      ],
+      "source_id": "ADA_2026_S5",
+      "locator": "Section 5 — Carbohydrate Quality and Meal Distribution in Adults",
+      "applies_to": {
+        "population": "adults"
+      },
+      "evidence_grade": "B",
+      "review_status": "source_checked_not_clinically_reviewed"
+    },
+    {
+      "chunk_id": "CVD_ADULT_SAT_FAT_COOKING",
+      "conditions": [
+        "CVD"
+      ],
+      "topic": "saturated_fat",
+      "text_vi": "Người trưởng thành mắc hoặc có nguy cơ bệnh tim mạch: giới hạn chất béo bão hòa dưới 10% tổng năng lượng ngày (AHA khuyến nghị hướng tới 5–6% khi LDL cao), hạn chế nội tạng, mỡ da động vật và món chiên ngập dầu; ưu tiên luộc, hấp và ăn cá 2–3 bữa mỗi tuần.",
+      "nutrients": [
+        "sat_fat_g",
+        "fat_g",
+        "fiber_g"
+      ],
+      "source_id": "AHA_SAT_FAT",
+      "locator": "AHA Saturated Fat Recommendation for Adults",
+      "applies_to": {
+        "population": "adults"
+      },
+      "evidence_grade": "A",
+      "review_status": "source_checked_not_clinically_reviewed"
+    },
+    {
+      "chunk_id": "CKD_ADULT_PHOSPHATE_POTASSIUM_PRACTICE",
+      "conditions": [
+        "CKD"
+      ],
+      "topic": "phosphorus",
+      "text_vi": "Người trưởng thành bệnh thận mạn chưa lọc máu: hạn chế phụ gia phosphat vô cơ trong thực phẩm chế biến sẵn, đồ hộp, nước ngọt sẫm màu và nội tạng vì tỷ lệ hấp thu vào máu rất cao; cá thể hóa lượng rau quả giàu kali theo xét nghiệm điện giải đồ.",
+      "nutrients": [
+        "phosphorus_mg",
+        "potassium_mg"
+      ],
+      "source_id": "NIDDK_CKD",
+      "locator": "Phosphorus and Potassium Guidance for Adults with CKD",
+      "applies_to": {
+        "population": "adults",
+        "dialysis": "none"
+      },
+      "evidence_grade": null,
+      "review_status": "source_checked_not_clinically_reviewed"
+    },
+    {
+      "chunk_id": "ALLERGY_MILK_CLINICAL",
+      "conditions": [],
+      "allergens": [
+        "milk"
+      ],
+      "topic": "allergy_milk",
+      "text_vi": "Dị ứng đạm sữa bò (milk): cần tránh sữa tươi, sữa đặc, sữa chua, phô mai, bơ sữa, kem, whey và casein; kiểm tra nguồn sữa ẩn trong bánh bông lan, bánh mì ngọt, caramen, súp kem và đồ uống pha chế.",
+      "nutrients": [],
+      "source_id": "FDA_ALLERGY",
+      "locator": "Major Food Allergens — Milk and Dairy Derivatives",
+      "applies_to": {
+        "population": "adults"
+      },
+      "evidence_grade": null,
+      "review_status": "source_checked_not_clinically_reviewed"
+    },
+    {
+      "chunk_id": "ALLERGY_EGG_CLINICAL",
+      "conditions": [],
+      "allergens": [
+        "egg"
+      ],
+      "topic": "allergy_egg",
+      "text_vi": "Dị ứng trứng (egg): tránh trứng gà, trứng vịt, trứng cút và thành phần albumin/globulin trứng; lưu ý nguồn trứng ẩn trong sốt mayonnaise, bánh bao, bánh ngọt, vỏ nem hoặc bột tẩm chiên rán và chả hấp phết lòng đỏ.",
+      "nutrients": [],
+      "source_id": "FDA_ALLERGY",
+      "locator": "Major Food Allergens — Egg and Hidden Bakery/Sauce Sources",
+      "applies_to": {
+        "population": "adults"
+      },
+      "evidence_grade": null,
+      "review_status": "source_checked_not_clinically_reviewed"
+    },
+    {
+      "chunk_id": "ALLERGY_PEANUT_CLINICAL",
+      "conditions": [],
+      "allergens": [
+        "peanut"
+      ],
+      "topic": "allergy_peanut",
+      "text_vi": "Dị ứng đậu phộng/lạc (peanut): tránh lạc rang, bơ đậu phộng và dầu lạc thô; đặc biệt kiểm tra lạc giã rắc trên nộm/gỏi, bún trộn, xôi lạc, muối vừng lạc và tương chấm gỏi cuốn trong ẩm thực Việt Nam.",
+      "nutrients": [],
+      "source_id": "FDA_ALLERGY",
+      "locator": "Major Food Allergens — Peanuts and Culinary Garnishes/Sauces",
+      "applies_to": {
+        "population": "adults"
+      },
+      "evidence_grade": null,
+      "review_status": "source_checked_not_clinically_reviewed"
+    },
+    {
+      "chunk_id": "ALLERGY_TREE_NUT_CLINICAL",
+      "conditions": [],
+      "allergens": [
+        "tree_nut"
+      ],
+      "topic": "allergy_tree_nut",
+      "text_vi": "Dị ứng hạt cây (tree_nut): tránh hạt điều, hạnh nhân, óc chó, hạt dẻ cười, mắc ca và hạt phỉ; kiểm tra kỹ nhân bánh nướng thập cẩm, bánh ngọt, chè, ngũ cốc trộn và các loại sữa hạt.",
+      "nutrients": [],
+      "source_id": "FDA_ALLERGY",
+      "locator": "Major Food Allergens — Tree Nuts",
+      "applies_to": {
+        "population": "adults"
+      },
+      "evidence_grade": null,
+      "review_status": "source_checked_not_clinically_reviewed"
+    },
+    {
+      "chunk_id": "ALLERGY_SOY_CLINICAL",
+      "conditions": [],
+      "allergens": [
+        "soy"
+      ],
+      "topic": "allergy_soy",
+      "text_vi": "Dị ứng đậu nành (soy): tránh đậu phụ, tào phớ, sữa đậu nành, váng đậu; lưu ý nguồn đậu nành ẩn rất phổ biến trong nước tương (xì dầu), tương bần, chao, dầu hào pha, gia vị ướp món kho/nướng và thực phẩm chay giả thịt.",
+      "nutrients": [],
+      "source_id": "FDA_ALLERGY",
+      "locator": "Major Food Allergens — Soybeans and Fermented Soy Condiments",
+      "applies_to": {
+        "population": "adults"
+      },
+      "evidence_grade": null,
+      "review_status": "source_checked_not_clinically_reviewed"
+    },
+    {
+      "chunk_id": "ALLERGY_WHEAT_CLINICAL",
+      "conditions": [],
+      "allergens": [
+        "wheat"
+      ],
+      "topic": "allergy_wheat",
+      "text_vi": "Dị ứng lúa mì (wheat): tránh bánh mì, mì sợi lúa mì, mì ăn liền, nui lúa mì, bánh bao, vỏ hoành thánh; kiểm tra bột mì làm sánh nước súp/sốt, lớp bột chiên giòn và nước tương lên men có thành phần lúa mì.",
+      "nutrients": [],
+      "source_id": "FDA_ALLERGY",
+      "locator": "Major Food Allergens — Wheat, Batters, and Fermented Sauces",
+      "applies_to": {
+        "population": "adults"
+      },
+      "evidence_grade": null,
+      "review_status": "source_checked_not_clinically_reviewed"
+    },
+    {
+      "chunk_id": "ALLERGY_FISH_CLINICAL",
+      "conditions": [],
+      "allergens": [
+        "fish"
+      ],
+      "topic": "allergy_fish",
+      "text_vi": "Dị ứng cá (fish): ngoài cá tươi, cá khô và chả cá, cần đặc biệt lưu ý nước mắm cá và mắm nêm là nguồn đạm cá ẩn xuất hiện trong hầu hết nước chấm, món kho, món xào và nước dùng món Việt.",
+      "nutrients": [],
+      "source_id": "CODEX_ALLERGEN",
+      "locator": "CXC 80-2020 — Fish Allergens and Fermented Fish Sauces",
+      "applies_to": {
+        "population": "adults"
+      },
+      "evidence_grade": null,
+      "review_status": "source_checked_not_clinically_reviewed"
+    },
+    {
+      "chunk_id": "ALLERGY_SHELLFISH_CLINICAL",
+      "conditions": [],
+      "allergens": [
+        "shellfish"
+      ],
+      "topic": "allergy_shellfish",
+      "text_vi": "Dị ứng hải sản có vỏ (shellfish — giáp xác và nhuyễn thể): tránh tôm, cua, ghẹ, ốc, sò, ngao, mực; kiểm tra kỹ mắm tôm, ruốc, nước dùng ninh từ tôm khô/xương hải sản (bún riêu, bún mắm, lẩu), bánh phồng tôm và nhân nem/chả.",
+      "nutrients": [],
+      "source_id": "CODEX_ALLERGEN",
+      "locator": "CXC 80-2020 — Crustacean and Molluscan Shellfish in Broths and Pastes",
+      "applies_to": {
+        "population": "adults"
+      },
+      "evidence_grade": null,
+      "review_status": "source_checked_not_clinically_reviewed"
+    },
+    {
+      "chunk_id": "ALLERGY_CROSS_CONTACT_CONTROL",
+      "conditions": [],
+      "allergens": [
+        "milk",
+        "egg",
+        "peanut",
+        "tree_nut",
+        "soy",
+        "wheat",
+        "fish",
+        "shellfish"
+      ],
+      "topic": "allergy_cross_contact",
+      "text_vi": "Phòng tránh nhiễm chéo dị nguyên (cross-contact): không dùng chung dầu chiên, chảo, thớt, dao, đũa gắp, muôi canh hoặc chén nước chấm với món chứa dị nguyên; vệ sinh dụng cụ bằng xà phòng và nước sạch thay vì chỉ lau khô.",
+      "nutrients": [],
+      "source_id": "CODEX_ALLERGEN",
+      "locator": "CXC 80-2020 — Section 5, Prevention of Allergen Cross-Contact",
+      "applies_to": {
+        "population": "adults"
+      },
+      "evidence_grade": null,
+      "review_status": "source_checked_not_clinically_reviewed"
+    },
+    {
+      "chunk_id": "ALLERGY_LABEL_AND_DINING_OUT",
+      "conditions": [],
+      "allergens": [
+        "milk",
+        "egg",
+        "peanut",
+        "tree_nut",
+        "soy",
+        "wheat",
+        "fish",
+        "shellfish"
+      ],
+      "topic": "allergy_verification",
+      "text_vi": "Với món có trạng thái dị nguyên chưa xác định hoặc có thể chứa (unknown/possible): luôn đọc kỹ bảng thành phần mỗi lần mua và hỏi rõ người chế biến về gia vị, nước sốt, dầu chiên; không dùng món khi chưa xác minh vắng mặt dị nguyên.",
+      "nutrients": [],
+      "source_id": "FDA_ALLERGY",
+      "locator": "Food Labels and Precautionary Allergen Statements",
+      "applies_to": {
+        "population": "adults"
+      },
+      "evidence_grade": null,
+      "review_status": "source_checked_not_clinically_reviewed"
+    },
+    {
+      "chunk_id": "ALLERGY_ANAPHYLAXIS_EMERGENCY",
+      "conditions": [],
+      "allergens": [
+        "milk",
+        "egg",
+        "peanut",
+        "tree_nut",
+        "soy",
+        "wheat",
+        "fish",
+        "shellfish"
+      ],
+      "topic": "allergy_anaphylaxis",
+      "text_vi": "Cảnh giác phản vệ sau ăn: nếu xuất hiện mày đay lan nhanh, phù môi/lưỡi, khàn tiếng, khó thở, nôn đau bụng quặn hoặc choáng váng, phải ngừng ăn ngay, xử trí theo kế hoạch cấp cứu bác sĩ đã kê (như bút tiêm epinephrine nếu có) và gọi cấp cứu y tế ngay lập tức.",
+      "nutrients": [],
+      "source_id": "EAACI_ANAPHYLAXIS",
+      "locator": "EAACI Anaphylaxis Guideline — Emergency Recognition and Immediate Management",
+      "applies_to": {
+        "population": "adults"
+      },
+      "evidence_grade": "A",
+      "review_status": "source_checked_not_clinically_reviewed"
     }
   ],
   "reference_thresholds": [
@@ -614,6 +992,16 @@
       "value": 6,
       "unit": "percent_energy",
       "basis_chunk_id": "CVD_SAT_FAT",
+      "use": "educational_reference_not_patient_prescription"
+    },
+    {
+      "reference_id": "REF_HTN_SODIUM",
+      "condition": "HTN",
+      "nutrient": "sodium_mg",
+      "operator": "<",
+      "value": 2000,
+      "unit": "mg/day",
+      "basis_chunk_id": "HTN_SODIUM_WHO",
       "use": "educational_reference_not_patient_prescription"
     }
   ]

@@ -1,6 +1,7 @@
 import json
 
 from app.repositories import rule_repository
+from app.services import vietfood
 
 
 def _values(raw):
@@ -9,8 +10,10 @@ def _values(raw):
             value = json.loads(raw or "[]")
         except ValueError:
             return None
-        return value if isinstance(value, list) else None
-    return raw if isinstance(raw, list) else None
+        raw = value
+    if isinstance(raw, list) and all(isinstance(value, str) for value in raw):
+        return raw
+    return None
 
 
 def evaluate(db, profile, foods):
@@ -42,6 +45,7 @@ def evaluate(db, profile, foods):
         missing.append("Condition-specific evaluation is not configured")
     if not foods:
         missing.append("Meal contains no dishes")
+    matched = []
     for food in foods:
         if (
             not food.get("source_name")
@@ -57,32 +61,47 @@ def evaluate(db, profile, foods):
             )
         ):
             missing.append(f"Nutrition source incomplete for {food['name']}")
-        if allergies and not food.get("allergen_verified"):
-            missing.append(f"Allergen data unverified for {food['name']}")
-        if allergies and _values(food.get("allergen_codes")) is None:
-            missing.append(f"Allergen codes missing for {food['name']}")
+        if allergies:
+            mapped = vietfood.allergen_statuses(food.get("vietfood_food_id"))
+            codes = _values(food.get("allergen_codes"))
+            verified = bool(food.get("allergen_verified")) and codes is not None
+            confirmed = (
+                {code.strip().casefold() for code in codes or []} if verified else set()
+            )
+            unknown = []
+            for allergy in allergies:
+                code = allergy.casefold()
+                if code in confirmed:
+                    matched.append(f"Allergen {code} in {food['name']}")
+                elif mapped.get(code) == "contains":
+                    matched.append(f"Reference allergen {code} in {food['name']}")
+                elif mapped.get(code) == "possible" and not verified:
+                    missing.append(f"Possible allergen {code} in {food['name']}")
+                elif mapped and not verified:
+                    unknown.append(code)
+            if unknown:
+                missing.append(
+                    f"Unknown allergens {','.join(unknown)} in {food['name']}"
+                )
+            if not mapped and not food.get("allergen_verified"):
+                missing.append(f"Allergen data unverified for {food['name']}")
+            if not mapped and codes is None:
+                missing.append(f"Allergen codes missing for {food['name']}")
         texture = profile.get("texture_requirements")
         if texture and texture != "normal" and food.get("texture") != texture:
             missing.append(f"Texture not verified for {food['name']}")
     if missing:
         return {
             "level": "INSUFFICIENT_DATA",
-            "reasons": missing,
+            "reasons": matched + missing,
             "rulesetVersion": None,
             "hardConstraintsPassed": False,
         }
-    matched = []
-    for food in foods:
-        allergen_codes = _values(food.get("allergen_codes")) or []
-        ingredients = {part.strip().casefold() for part in allergen_codes}
-        for allergy in allergies:
-            if allergy.casefold() in ingredients:
-                matched.append(f"Allergen {allergy} in {food['name']}")
     versions = {by_key[key]["ruleset_version"] for key in needed}
     if len(versions) != 1:
         return {
             "level": "INSUFFICIENT_DATA",
-            "reasons": ["Verified rules have different versions"],
+            "reasons": matched + ["Verified rules have different versions"],
             "rulesetVersion": None,
             "hardConstraintsPassed": False,
         }

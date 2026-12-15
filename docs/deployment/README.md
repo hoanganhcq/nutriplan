@@ -1,5 +1,9 @@
 # Triển khai MVP NutriPlan
 
+**Account / CI image gate:** xem [nguyên nhân assertion và hướng dẫn nâng cấp MySQL
+staging không mất dữ liệu](./account-schema-upgrade.md). Không chạy script diễn tập
+database CI trên Railway; dùng `schema_admin --check` / `--apply` theo runbook mới.
+
 **Cập nhật 2026-12-05:** [review trước merge](mvp-release-review.md) và
 [proxy/public Frontend](vercel-staging.md) là trạng thái mới nhất. Chủ dự án đã
 triển khai Vercel/Railway, thử luồng thủ công và tải mysqldump về máy. Production

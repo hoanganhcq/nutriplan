@@ -200,7 +200,8 @@ def test_events_require_consent_for_all_households_in_a_session(mysql_client):
     assert response.json()["data"] == {"accepted": 3, "dropped": 0}
 
 
-def test_health_can_probe_real_mysql_without_authorization(mysql_client):
+def test_health_can_probe_real_mysql_without_authorization(mysql_client, monkeypatch):
+    monkeypatch.setattr("app.services.local_explanation.status", lambda: "down")
     client, db = mysql_client
     # Health uses its own connection and only reads committed data.
     response = client.get("/health")
@@ -208,7 +209,7 @@ def test_health_can_probe_real_mysql_without_authorization(mysql_client):
     assert response.json()["services"] == {
         "db": "ok",
         "vision": "degraded",
-        "llm": "disabled",
+        "llm": "down",
     }
     assert response.json()["rulesetVersion"] is None
 
@@ -340,15 +341,14 @@ def test_manual_meal_is_saved_without_vision_and_visible_in_draft_journal(mysql_
         headers=headers,
         json={"memberIds": [member_id]},
     )
-    assert assessed.json()["data"]["assessments"][0]["level"] == "INSUFFICIENT_DATA"
-    assert (
-        client.post(
-            f"/meals/{meal['mealId']}/confirm",
-            headers=headers,
-            json={"eatenBy": [member_id]},
-        ).status_code
-        == 409
+    assert assessed.json()["data"]["assessments"][0]["level"] == "NUTRITION_SUMMARY"
+    confirmed = client.post(
+        f"/meals/{meal['mealId']}/confirm",
+        headers=headers,
+        json={"eatenBy": [member_id]},
     )
+    assert confirmed.status_code == 200, confirmed.text
+    assert confirmed.json()["data"]["journalEntries"][0]["level"] == "NUTRITION_SUMMARY"
 
 
 def test_manual_meal_requires_ownership_consent_and_known_dishes(mysql_client):

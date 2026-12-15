@@ -37,7 +37,10 @@ Nếu `nutriplan` chưa tồn tại, lệnh cần quyền tạo database. Nếu 
 
 Lệnh seed tạo ba món `DEMO` với số dinh dưỡng **mô phỏng**, ba bản ghi quy tắc `verified=0` và `active=0`, cùng một phiên, hộ gia đình, thành viên `is_simulated=1` và sự đồng ý lưu hồ sơ giả lập. Món demo có dấu `DEMO_SYNTHETIC_UNVERIFIED` và không có URL nguồn dinh dưỡng; quy tắc demo dùng URL `example.invalid`. Chúng không phải dữ liệu dinh dưỡng hoặc y khoa đã xác thực. Lệnh bỏ qua bản ghi đã seed và giữ token demo trong `backend/.demo-session-token` (Git bỏ qua tệp này). Dùng token đó trong `Authorization: Bearer <token>` khi thử API.
 
-Dữ liệu mẫu đủ để kiểm tra danh mục món, hồ sơ, tạo bản nháp bữa ăn và xử lý lỗi thiếu bằng chứng. Bộ quy tắc hiện từ chối xác nhận bữa ăn hoặc lưu thực đơn nếu thiếu quy tắc, nguồn và bộ đánh giá đã xác minh. Vì vậy chỉ có thể demo kết quả thành công cuối luồng sau khi bổ sung dữ liệu và quy tắc thực sự được xác thực; không đánh dấu ngưỡng y khoa giả là đã xác minh.
+Dữ liệu mẫu dùng cho kiểm tra hồ sơ, bản nháp và phép tính theo gram. Để chạy
+luồng với món thật, nhập danh mục VietFood và dùng một hồ sơ kiểm thử. Xác nhận
+bữa ăn dựa trên món và lượng đã được người dùng xác nhận. Gợi ý một bữa sử
+dụng danh mục VietFood và kho lời khuyên có nguồn.
 
 ### Danh mục và nhận diện VietFood trên nhánh Vanh
 
@@ -49,7 +52,7 @@ $python = 'backend/.venv/Scripts/python.exe'
 & $python -m pip install -r ai/requirements.txt
 ```
 
-Sau khi `init` thành công, trở lại thư mục `backend` và nhập 150 món từ KB. Lệnh có thể chạy lại mà không nhân đôi món VietFood:
+Sau khi `init` thành công, trở lại thư mục `backend` và nhập 300 món cùng 33 nguyên liệu từ KB. Lệnh đồng bộ theo mã VietFood.
 
 ```powershell
 .\.venv\Scripts\python.exe -m app.db.vietfood_catalog
@@ -89,7 +92,7 @@ Sau reset, chạy lại `seed` nếu cần demo. Chỉ thực hiện lệnh khi 
 3. Gọi `POST /members`, lưu `data.memberId`; gọi `GET /dishes` để chọn món mẫu.
 4. Gửi một ảnh qua `POST /meals/analyze` với `images`, `householdId` và `memberIds` là chuỗi mảng JSON. Với `VISION_PROVIDER=vietfood`, kiểm tra gợi ý món và gram trên giao diện, chọn ứng viên từ danh mục. Nếu không nhận diện được món, dùng `POST /meals/{mealId}/items` hoặc tạo bữa thủ công bằng `POST /meals`.
 5. Sửa khẩu phần bằng `PATCH /meals/{mealId}/items/{itemId}`, rồi xem `GET /meals/{mealId}`.
-6. Gọi `POST /meals/{mealId}/assessments`. Nếu thiếu bằng chứng đã xác minh, kết quả phải là `INSUFFICIENT_DATA` và `POST /meals/{mealId}/confirm` phải từ chối. Khi có bộ quy tắc hợp lệ, xác nhận rồi đọc `GET /meals?memberId=...`.
+6. Đối chiếu `totals` với khẩu phần và mở `extraNutrients`. Gọi `POST /meals/{mealId}/explain` với `memberId` và `mealRevision` để kiểm tra mã và nguồn lời khuyên. Gọi `POST /meals/{mealId}/confirm` để ghi nhận bữa, rồi đọc lại `GET /meals?memberId=...`.
 7. Kiểm tra undo bằng cách thêm hoặc sửa món, gọi `POST /meals/{mealId}/undo`, rồi đọc lại `GET /meals/{mealId}`. Migration phải được áp dụng trước để tạo bảng snapshot.
 
 ## Quy trình thủ công UC2
@@ -98,5 +101,15 @@ Gọi `POST /menu-plans/generate` với `days: 1`, `energyGoalKcal` riêng cho n
 
 ## Kiểm tra thủ công trước khi PR
 
-Trên frontend: **Bắt đầu trải nghiệm** → bật **Lưu hồ sơ sức khỏe** trong **Cài đặt** → thêm thành viên → tải ảnh trong **Chụp bữa ăn** → chọn món và xác nhận gram → đánh giá → mở **Nhật ký**. Kiểm tra bữa vẫn là bản nháp khi đánh giá `INSUFFICIENT_DATA`; không ép xác nhận để hoàn tất demo. Ghi lại kết quả kiểm tra trong mô tả PR, gồm trạng thái `/health` và ảnh/model đã dùng. Không đưa token, ảnh cá nhân hoặc dữ liệu sức khỏe thật vào PR.
+Trên frontend, bật **Lưu hồ sơ sức khỏe**, thêm thành viên rồi đi theo luồng
+**Tải ảnh → Xác nhận món và gram → Tổng dinh dưỡng → Nêu ý nghĩa → Nhật ký**.
+Từ trang chủ, mở **Gợi ý thực đơn** để thử món chung, món riêng và trường hợp
+một thành viên cần điều chỉnh lựa chọn.
+
+Chạy ô **Trình duyệt với dịch vụ thật** trong Testing Console hoặc chạy
+`backend/.venv/Scripts/python.exe backend/scripts/test_isolated_mysql.py --browser-e2e`
+từ thư mục gốc. Launcher mở MySQL mới trên loopback, nhập danh mục, khởi động API
+và chạy Playwright qua Vite preview. Cần cài Chromium, chuẩn bị checkpoint
+VietFood và điền `GROQ_API_KEY` trong `backend/.env` để các ca kiểm thử gọi Groq
+bằng dữ liệu tổng hợp.
 

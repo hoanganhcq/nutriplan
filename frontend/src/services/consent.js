@@ -11,7 +11,7 @@ export const consentDetails = {
   },
   llm_explanation: {
     label: 'Cho phép dùng LLM để giải thích',
-    description: 'Cho phép dùng mô hình ngôn ngữ để tạo phần giải thích cho đánh giá bữa ăn.',
+    description: 'Gửi nhóm bệnh, số liệu dinh dưỡng liên quan và trích dẫn bằng chứng tới dịch vụ LLM để giải thích bữa ăn; không gửi tên, ảnh hoặc thông tin đăng nhập.',
   },
 };
 

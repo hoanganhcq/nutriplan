@@ -14,3 +14,11 @@ def rotate(db, session_id, token_hash, expires_at):
         "UPDATE SESSION SET token_hash = %s, expires_at = %s WHERE session_id = %s",
         (token_hash, expires_at, session_id),
     )
+
+
+def expire(db, session_id, token_hash):
+    db.execute(
+        "UPDATE SESSION SET expires_at = UTC_TIMESTAMP() "
+        "WHERE session_id = %s AND token_hash = %s",
+        (session_id, token_hash),
+    )

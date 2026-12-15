@@ -1,54 +1,111 @@
 {
-  "catalog_foods": 150,
-  "nin_per100g_records": 147,
-  "usda_per100g_records": 3,
+  "catalog_foods": 335,
+  "selectable_dishes": 300,
+  "ancillary_ingredients": 9,
+  "records_by_source": {
+    "NIN_FOOD": 284,
+    "USDA_FDC": 5,
+    "NIN_DISH": 21,
+    "CALOBEE_RECIPE": 22,
+    "DD2598": 3
+  },
+  "known_energy_dishes": 300,
+  "nutrient_nonnull_counts": {
+    "energy_kcal": 309,
+    "protein_g": 307,
+    "fat_g": 276,
+    "sat_fat_g": 104,
+    "carb_g": 273,
+    "sugar_g": 66,
+    "added_sugar_g": 0,
+    "fiber_g": 202,
+    "sodium_mg": 158,
+    "potassium_mg": 136,
+    "phosphorus_mg": 259
+  },
+  "extended_nutrients": 102,
+  "allergens_by_evidence": {
+    "possible": 69,
+    "unknown": 1142,
+    "contains": 124,
+    "absent_in_recipe": 1345
+  },
   "model_trained_classes": 68,
   "supported_output_classes": 57,
-  "supported_classes_with_candidates": 31,
-  "supported_classes_without_verified_variant": [
-    "Banh canh",
-    "Banh khot",
-    "Banh trang tron",
-    "Banh xeo",
-    "Bo kho",
-    "Bo la lot",
-    "Bun bo Hue",
-    "Bun mam",
-    "Bun rieu",
-    "Canh",
-    "Com tam",
-    "Goi cuon",
-    "Heo quay",
-    "Hu tieu",
-    "Kho qua thit",
-    "Lau",
-    "Nam",
-    "Oc",
-    "Thit kho",
-    "Cao lau",
-    "Mi Quang",
-    "Bun cha ca",
-    "Com chien ga",
-    "Nom hoa chuoi",
-    "Nui xao bo",
-    "Sup cua"
+  "supported_classes_with_candidates": 57,
+  "supported_classes_without_variant": [],
+  "excluded_inconsistent_values": [
+    {
+      "food_id": "NIN_F_10004",
+      "record_id": "10004",
+      "nutrient": "sugar_g",
+      "reported_value": 4.66,
+      "reason": "total_sugar_exceeds_carbohydrate"
+    },
+    {
+      "food_id": "NIN_F_10005",
+      "record_id": "10005",
+      "nutrient": "sugar_g",
+      "reported_value": 14.97,
+      "reason": "total_sugar_exceeds_carbohydrate"
+    },
+    {
+      "food_id": "NIN_F_5011",
+      "record_id": "5011",
+      "nutrient": "sugar_g",
+      "reported_value": 6.2,
+      "reason": "total_sugar_exceeds_carbohydrate"
+    },
+    {
+      "food_id": "NIN_F_5047",
+      "record_id": "5047",
+      "nutrient": "sugar_g",
+      "reported_value": 10.58,
+      "reason": "total_sugar_exceeds_carbohydrate"
+    },
+    {
+      "food_id": "NIN_F_5052",
+      "record_id": "5052",
+      "nutrient": "sugar_g",
+      "reported_value": 15.23,
+      "reason": "total_sugar_exceeds_carbohydrate"
+    },
+    {
+      "food_id": "NIN_F_14005",
+      "record_id": "14005",
+      "nutrient": "sugar_g",
+      "reported_value": 8.4,
+      "reason": "total_sugar_exceeds_carbohydrate"
+    },
+    {
+      "food_id": "NIN_FOOD_15078",
+      "record_id": "15078",
+      "nutrient": "sugar_g",
+      "reported_value": 54.3,
+      "reason": "total_sugar_exceeds_carbohydrate"
+    },
+    {
+      "food_id": "NIN_FOOD_7034002",
+      "record_id": "7034002",
+      "nutrient": "sat_fat_g",
+      "reported_value": 5.03,
+      "reason": "saturated_fat_exceeds_total_fat"
+    },
+    {
+      "food_id": "NIN_FOOD_7054002",
+      "record_id": "7054002",
+      "nutrient": "sat_fat_g",
+      "reported_value": 5.39,
+      "reason": "saturated_fat_exceeds_total_fat"
+    },
+    {
+      "food_id": "NIN_FOOD_4066002",
+      "record_id": "4066002",
+      "nutrient": "sat_fat_g",
+      "reported_value": 0.22,
+      "reason": "saturated_fat_exceeds_total_fat"
+    }
   ],
-  "nutrient_nonnull_counts": {
-    "energy_kcal": 150,
-    "protein_g": 147,
-    "fat_g": 136,
-    "sat_fat_g": 48,
-    "carb_g": 142,
-    "sugar_g": 38,
-    "added_sugar_g": 0,
-    "fiber_g": 121,
-    "sodium_mg": 64,
-    "potassium_mg": 63,
-    "phosphorus_mg": 143
-  },
-  "source_quality_flagged_records": 10,
-  "selected_has_blocking_quality_flags": 0,
-  "source_dish_rows": 1024,
-  "unique_source_dish_ids": 1023,
-  "portion_default_status": "147 editable design defaults + 3 source household measures; none are population-average prescriptions"
+  "reference_recipes": 26,
+  "known_energy_recipes": 26
 }

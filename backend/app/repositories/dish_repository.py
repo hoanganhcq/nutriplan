@@ -1,10 +1,17 @@
+UNIDENTIFIED_SOUP_ID = "APP_UNIDENTIFIED_SOUP"
+
+
 # tìm kiếm các món ăn trong CSDL
 def search(db, q=None, category=None, limit=20, cursor=0):
     clauses = ["food_id > %s"]
     params = [cursor]
     if q:
-        clauses.append("(name LIKE %s OR aliases LIKE %s)")
-        params.extend((f"%{q}%", f"%{q}%"))
+        from unicodedata import normalize
+
+        normalized = normalize("NFKD", q.lower().replace("đ", "d"))
+        normalized = normalized.encode("ascii", "ignore").decode()
+        clauses.append("(name LIKE %s OR aliases LIKE %s OR aliases LIKE %s)")
+        params.extend((f"%{q}%", f"%{q}%", f"%{normalized or q}%"))
     if category:
         clauses.append("category = %s")
         params.append(category)
@@ -24,24 +31,67 @@ def find(db, dish_id):
     ).fetchone()
 
 
-def import_vietfood(db, food, source):
+def import_vietfood(db, food, source, *, refresh_nutrition=False, attributes=None):
+    import json
+
+    attributes = attributes or {}
     nutrition = food["nutrition"]
     values = nutrition["values"]
+    update = "food_id = LAST_INSERT_ID(food_id)"
+    if refresh_nutrition:
+        columns = (
+            "kcal_per_100g",
+            "protein_per_100g",
+            "carb_per_100g",
+            "fat_per_100g",
+            "sugar_per_100g",
+            "fiber_per_100g",
+            "sodium_mg_per_100g",
+            "potassium_mg_per_100g",
+            "phosphorus_mg_per_100g",
+            "source_name",
+            "source_url",
+            "name",
+            "category",
+            "aliases",
+            "default_portion_g",
+            "entity_type",
+            "ingredients",
+            "texture",
+        )
+        update += "".join(f", {column} = incoming.{column}" for column in columns)
     return db.execute(
-        """INSERT INTO FOOD_ITEM (
+        f"""INSERT INTO FOOD_ITEM (
                vietfood_food_id, name, category, kcal_per_100g, protein_per_100g,
                carb_per_100g, fat_per_100g, sugar_per_100g, fiber_per_100g,
                sodium_mg_per_100g, potassium_mg_per_100g, phosphorus_mg_per_100g,
-               default_portion_g, aliases, source_name, source_url
-           ) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
-           ON DUPLICATE KEY UPDATE food_id = LAST_INSERT_ID(food_id)""",
+               default_portion_g, aliases, source_name, source_url, entity_type,
+               ingredients, texture
+           ) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,
+                     %s,%s,%s,%s,%s,%s,%s,%s,%s) AS incoming
+           ON DUPLICATE KEY UPDATE {update}""",
         (
-            food["food_id"], food["name_vi"], food["category"],
-            values["energy_kcal"], values["protein_g"], values["carb_g"],
-            values["fat_g"], values["sugar_g"], values["fiber_g"],
-            values["sodium_mg"], values["potassium_mg"], values["phosphorus_mg"],
-            food["reference_serving"]["grams"], ",".join(food["aliases"]),
-            source["organization"], nutrition["record_url"],
+            food["food_id"],
+            food["name_vi"],
+            food["category"][:50],
+            values["energy_kcal"],
+            values["protein_g"],
+            values["carb_g"],
+            values["fat_g"],
+            values["sugar_g"],
+            values["fiber_g"],
+            values["sodium_mg"],
+            values["potassium_mg"],
+            values["phosphorus_mg"],
+            food["reference_serving"]["grams"],
+            ",".join(food["aliases"]),
+            source["organization"],
+            nutrition["record_url"],
+            attributes.get("entity_type", "DISH"),
+            json.dumps(attributes["ingredients"], ensure_ascii=False)
+            if attributes.get("ingredients")
+            else None,
+            attributes.get("texture"),
         ),
     ).lastrowid
 
@@ -73,3 +123,29 @@ def match_name(db, name):
         ),
         None,
     )
+
+
+def import_reference_recipe(db, food_id, recipe):
+    return db.execute(
+        """INSERT INTO FOOD_ITEM
+           (vietfood_food_id, name, category, aliases,
+            source_name, source_url, entity_type)
+           VALUES (%s, %s, %s, %s, %s, %s, 'RECIPE')
+           AS incoming
+           ON DUPLICATE KEY UPDATE
+               food_id = LAST_INSERT_ID(food_id),
+               name = incoming.name,
+               category = incoming.category,
+               aliases = incoming.aliases,
+               source_name = incoming.source_name,
+               source_url = incoming.source_url,
+               entity_type = 'RECIPE'""",
+        (
+            food_id,
+            recipe["name"],
+            (recipe.get("category") or "Món ăn Việt Nam")[:50],
+            recipe.get("aliases") or "",
+            recipe["sourceName"],
+            recipe["sourceUrl"],
+        ),
+    ).lastrowid

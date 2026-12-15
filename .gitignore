@@ -36,9 +36,12 @@ backend/.demo-session-token
 
 # VietFood data and artifacts kept locally
 /ai/models/vietfood/models/
+/data/continuous_learning/
 /data/knowledge_base/vietfood/data/food_kb.json
+/data/knowledge_base/vietfood/data/nutrition_per_100g.csv
 /data/knowledge_base/vietfood/provenance/
 /tests/fixtures/vietfood_demo.jpg
+/tests/reports/testing-console/
 
 # IDE and editor
 .idea/
@@ -48,3 +51,10 @@ backend/.demo-session-token
 .DS_Store
 Thumbs.db
 .dev-logs/
+.vision-venv/
+# Tunnel credentials/config belong outside the repository.
+**/cert.pem
+**/*tunnel-credentials*.json
+*.dpapi
+**/ngrok.yml
+**/ngrok.yaml

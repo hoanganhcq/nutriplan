@@ -59,16 +59,48 @@ class MemberInput(CamelModel):
         return values
 
 
+class RecognitionRegion(CamelModel):
+    image_index: int = Field(ge=0, lt=5, strict=True)
+    bbox: tuple[float, float, float, float]
+
+    @field_validator("bbox", mode="before")
+    @classmethod
+    def validate_bbox(cls, value):
+        if (
+            not isinstance(value, (list, tuple))
+            or len(value) != 4
+            or any(type(coord) not in (int, float) for coord in value)
+        ):
+            raise ValueError("Use four numeric coordinates")
+        x1, y1, x2, y2 = value
+        if not (0 <= x1 < x2 <= 1 and 0 <= y1 < y2 <= 1):
+            raise ValueError("Use an ordered box within the image")
+        return value
+
+
 class MealItemUpdate(CamelModel):
     dish_id: int | None = Field(default=None, gt=0)
-    grams: float | None = Field(default=None, gt=0, le=10000)
+    grams: float | None = Field(default=None, ge=0.01, le=10000, allow_inf_nan=False)
+    reference_servings: float | None = Field(
+        default=None, ge=0.01, le=20, allow_inf_nan=False
+    )
     seasoning: str | None = Field(default=None, max_length=500)
     confirm_weight: bool = False
+    recognition_id: int | None = Field(default=None, gt=0)
+    suggestion_id: int | None = Field(default=None, gt=0)
+
+
+class MealItemAdd(MealItemUpdate):
+    region: RecognitionRegion | None = None
+    expected_revision: int | None = Field(default=None, gt=0)
 
 
 class ManualMealItem(CamelModel):
     dish_id: int = Field(gt=0)
-    grams: float = Field(gt=0, le=10000, allow_inf_nan=False)
+    grams: float | None = Field(default=None, ge=0.01, le=10000, allow_inf_nan=False)
+    reference_servings: float | None = Field(
+        default=None, ge=0.01, le=20, allow_inf_nan=False
+    )
 
 
 class ManualMealInput(CamelModel):
@@ -104,9 +136,44 @@ class ExplainInput(CamelModel):
     max_words: int = Field(default=80, ge=1, le=200)
 
 
+class MealExplainInput(ExplainInput):
+    member_id: int = Field(gt=0)
+    meal_revision: int = Field(gt=0)
+
+
+class DismissRecognitionInput(CamelModel):
+    suggestion_ids: list[int] = Field(min_length=1, max_length=100)
+
+
+MealType = Literal["breakfast", "lunch", "dinner", "snack"]
+Taste = Literal["sour", "spicy", "sweet", "salty", "bitter"]
+
+
+class MealDinerInput(CamelModel):
+    member_id: int = Field(gt=0)
+    tastes: list[Taste] | None = Field(default=None, max_length=5)
+    energy_goal_kcal: float | None = Field(
+        default=None, ge=500, le=6000, allow_inf_nan=False
+    )
+
+
+class HouseholdMealInput(CamelModel):
+    household_id: int = Field(gt=0)
+    meal_type: MealType
+    members: list[MealDinerInput] = Field(min_length=1, max_length=50)
+    exclude_dish_ids: list[int] = Field(default_factory=list, max_length=100)
+
+    @field_validator("members")
+    @classmethod
+    def unique_members(cls, members):
+        if len({member.member_id for member in members}) != len(members):
+            raise ValueError("Each member can only be selected once")
+        return members
+
+
 class MenuPreviewInput(CamelModel):
     start_date: Date
-    energy_goal_kcal: float = Field(gt=0, le=10000, allow_inf_nan=False)
+    energy_goal_kcal: float = Field(ge=0.01, le=10000, allow_inf_nan=False)
 
 
 class MenuGenerateInput(CamelModel):
@@ -114,7 +181,7 @@ class MenuGenerateInput(CamelModel):
     days: Literal[1] = 1
     start_date: Date
     energy_goal_kcal: float | None = Field(
-        default=None, gt=0, le=10000, allow_inf_nan=False
+        default=None, ge=0.01, le=10000, allow_inf_nan=False
     )
     planning_mode: Literal["draft", "verified"] = "draft"
     meals_per_day: (
@@ -165,7 +232,7 @@ class MenuDraftAlternativesInput(MenuConfirmInput):
 
 class MenuItemUpdate(CamelModel):
     dish_id: int = Field(gt=0)
-    grams: float = Field(gt=0, le=10000, allow_inf_nan=False)
+    grams: float = Field(ge=0.01, le=10000, allow_inf_nan=False)
 
 
 class MenuItemLock(CamelModel):
@@ -227,9 +294,32 @@ class NutritionOutput(CamelModel):
     fat_g: float | None
 
 
-class SourceOutput(BaseModel):
+class NutrientAmount(BaseModel):
+    label: str
+    unit: str
+    value: float
+
+
+class MealNutritionOutput(NutritionOutput):
+    sat_fat_g: float | None = None
+    sugar_g: float | None = None
+    added_sugar_g: float | None = None
+    fiber_g: float | None = None
+    sodium_mg: float | None = None
+    potassium_mg: float | None = None
+    phosphorus_mg: float | None = None
+    extra_nutrients: dict[str, NutrientAmount] = Field(default_factory=dict)
+
+
+class MealAllergenOutput(CamelModel):
+    code: str
+    status: Literal["contains", "possible"]
+
+
+class SourceOutput(CamelModel):
     name: str | None
     url: str | None
+    record_id: str | None = None
 
 
 class DishOutput(CamelModel):
@@ -238,7 +328,13 @@ class DishOutput(CamelModel):
     category: str | None
     entity_type: str = "DISH"
     default_portion_g: float | None
-    per100g: NutritionOutput
+    reference_portion: bool = False
+    serving_label: str | None = None
+    per100g: MealNutritionOutput | None = None
+    per_serving: MealNutritionOutput | None = None
+    tastes: list[Taste] = Field(default_factory=list)
+    meal_types: list[MealType] = Field(default_factory=list)
+    allergens: list[MealAllergenOutput] = Field(default_factory=list)
     source: SourceOutput
 
 
@@ -246,27 +342,37 @@ class MealItemOutput(CamelModel):
     item_id: int
     dish_id: int
     name: str
-    grams: float
+    grams: float | None
+    reference_servings: float | None = None
     seasoning: str | None
     confidence: float | None
     portion_confidence: float | None = None
     portion_method: str | None = None
     entity_type: str = "DISH"
     bbox: dict | None = None
+    regions: list[RecognitionRegion] = Field(default_factory=list)
     is_estimate: bool
-    nutrition: NutritionOutput
+    nutrition: MealNutritionOutput
+    allergens: list[MealAllergenOutput] = Field(default_factory=list)
+    allergen_evidence: dict[str, str] = Field(default_factory=dict)
 
 
 class RecognitionDish(CamelModel):
     dish_id: int
     name: str
+    reference_portion: bool = False
 
 
 class RecognitionSuggestion(CamelModel):
+    recognition_id: int | None = None
+    suggestion_id: int | None = None
     name: str
     confidence: float
     grams: float | None
     dishes: list[RecognitionDish]
+    detection_count: int = 1
+    estimated_count: int = 1
+    regions: list[RecognitionRegion] = Field(default_factory=list)
 
 
 class MealOutput(CamelModel):
@@ -278,11 +384,51 @@ class MealOutput(CamelModel):
     revision: int
     items: list[MealItemOutput]
     confidence: float | None
-    totals: NutritionOutput
+    totals: MealNutritionOutput
+    known_totals: MealNutritionOutput
+    missing_nutrients: list[str]
     member_ids: list[int]
     is_estimate: bool
     warnings: list[str]
     recognition: list[RecognitionSuggestion] | None = None
+    image_digests: list[str] = Field(default_factory=list)
+
+
+class NutritionEstimate(CamelModel):
+    dish_name: str
+    value: float
+    method: Literal[
+        "similar_food_mean",
+        "dish_energy_ratio_mean",
+        "plain_food_assumption",
+        "same_cut_fat_ratio",
+        "related_dish_portion",
+        "reference_recipe",
+    ]
+    sample_count: int
+    source_url: str
+
+
+class NutritionMetric(CamelModel):
+    key: str
+    label: str
+    unit: Literal["kcal", "g", "mg"]
+    value: float | None
+    known_items: int
+    total_items: int
+    estimated_items: int
+    available_subtotal: float | None
+    missing_dish_names: list[str]
+    estimates: list[NutritionEstimate]
+
+
+class MealNutrition(CamelModel):
+    revision: int
+    metrics: list[NutritionMetric]
+
+
+class MealNutritionResponse(BaseModel):
+    data: MealNutrition
 
 
 class AssessmentOutput(CamelModel):
@@ -294,7 +440,7 @@ class AssessmentOutput(CamelModel):
     reasons: list[str]
     ruleset_version: str | None
     hard_constraints_passed: bool
-    key_metrics: NutritionOutput
+    key_metrics: MealNutritionOutput
     alternatives: list[str]
     stale: bool
 
@@ -316,11 +462,78 @@ class JournalEntryOutput(CamelModel):
     levels: list[JournalLevelOutput]
 
 
-class ExplainOutput(CamelModel):
-    assessment_id: int
+class ExplainSource(CamelModel):
+    title: str
+    url: str
+    locator: str | None = None
+
+
+class AdviceOutput(CamelModel):
+    advice_id: str
+    text: str
+    severity: Literal["avoid", "caution", "info"]
+    source: ExplainSource
+    nutrient: str | None = None
+    dish_id: int | None = None
+
+
+class GuardrailReport(CamelModel):
+    passed: bool
+    status: Literal["passed", "remediated", "not_run"]
+    mode: Literal["free_text_rag", "closed_set_id", "template"]
+    checked_rules: list[str] = Field(default_factory=list)
+    violations: list[str] = Field(default_factory=list)
+    cited_ids: list[str] = Field(default_factory=list)
+
+
+class GuidanceOutput(CamelModel):
     generated_by: Literal["template", "llm"]
     explanation: str
+    sources: list[ExplainSource] = Field(default_factory=list)
+    advice: list[AdviceOutput] = Field(default_factory=list)
     disclaimer: str
+    retrieved_chunks: list[str] = Field(default_factory=list)
+    guardrails: GuardrailReport | None = None
+    clinical_overview: dict | None = None
+
+
+class ExplainOutput(GuidanceOutput):
+    assessment_id: int
+
+
+class MealExplainOutput(GuidanceOutput):
+    meal_id: int
+    member_id: int
+    meal_revision: int
+
+
+class HouseholdMealItem(CamelModel):
+    dish_id: int
+    name: str
+    grams: float
+    nutrition: MealNutritionOutput
+    source: SourceOutput
+    shared: bool
+    matched_tastes: list[Taste] = Field(default_factory=list)
+
+
+class HouseholdMealDiner(CamelModel):
+    member_id: int
+    items: list[HouseholdMealItem]
+    totals: MealNutritionOutput | None
+    advice: list[AdviceOutput]
+    unavailable_reason: str | None = None
+    target_kcal: float | None = None
+    reasons: list[str] = Field(default_factory=list)
+
+
+class HouseholdMealOutput(CamelModel):
+    date: Date
+    meal_type: MealType
+    status: Literal["shared", "individual", "partial", "unavailable"]
+    generated_by: Literal["template", "llm", "catalog"]
+    members: list[HouseholdMealDiner]
+    totals: MealNutritionOutput | None
 
 
 class MealUndoOutput(CamelModel):
@@ -406,6 +619,14 @@ class AssessmentResponse(BaseModel):
 
 class ExplainResponse(BaseModel):
     data: ExplainOutput
+
+
+class MealExplainResponse(BaseModel):
+    data: MealExplainOutput
+
+
+class HouseholdMealResponse(BaseModel):
+    data: HouseholdMealOutput
 
 
 class ConfirmResponse(BaseModel):

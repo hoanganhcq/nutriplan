@@ -23,6 +23,8 @@ schema["servers"] = [{"url": "/", "description": "API origin; no /api/v1 prefix"
 # JSON is valid YAML 1.2 and avoids adding a serializer dependency.
 target = BACKEND / "openapi.yaml"
 target.write_text(
-    json.dumps(schema, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    json.dumps(schema, ensure_ascii=False, indent=2) + "\n",
+    encoding="utf-8",
+    newline="\n",
 )
 print(f"Exported {len(schema['paths'])} API paths")

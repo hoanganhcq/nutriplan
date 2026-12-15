@@ -1,16 +1,173 @@
 """Nutrition arithmetic and source-grounded RAG preparation; no LLM arithmetic."""
 from pathlib import Path
 import json,math,re,unicodedata,difflib,argparse
+import csv
 HERE=Path(__file__).resolve().parents[3]/'data/knowledge_base/vietfood'
+
+NUTRITION_CSV = 'nutrition.csv'
+ALLERGEN_CSV = 'food_allergens.csv'
+FOOD_FIELDS = ('food_id', 'name_vi', 'category', 'food_state')
+SOURCE_FIELDS = ('source_id', 'record_id', 'record_url', 'source_record_sha256')
+SERVING_FIELDS = ('label', 'grams', 'source_id', 'status')
+NUTRIENT_UNITS = {
+    'energy_kcal': 'kcal', 'protein_g': 'g', 'fat_g': 'g', 'sat_fat_g': 'g',
+    'carb_g': 'g', 'sugar_g': 'g', 'added_sugar_g': 'g', 'fiber_g': 'g',
+    'sodium_mg': 'mg', 'potassium_mg': 'mg', 'phosphorus_mg': 'mg',
+}
+NUTRITION_FIELDS = (
+    *FOOD_FIELDS, 'aliases', 'basis_g', *NUTRIENT_UNITS, 'missing_nutrients',
+    *SOURCE_FIELDS, 'quality_flags', *(f'serving_{key}' for key in SERVING_FIELDS),
+    'catalog_updated_on',
+)
+NUTRITION_EXTENDED_FIELDS = (*NUTRITION_FIELDS, 'extra_nutrients', 'nutrient_sources')
+ALLERGEN_CODES = ('milk', 'egg', 'peanut', 'tree_nut', 'soy', 'wheat', 'fish', 'shellfish')
+ALLERGEN_FIELDS = (
+    'food_id', 'name_vi', 'allergen_code', 'allergen_flag', 'status',
+    'evidence_type', 'evidence', 'source_url',
+)
+ALLERGEN_EVIDENCE = {
+    'contains': {'reference_name_vi', 'reference_name_en', 'ingredient_list', 'product_label'},
+    'possible': {'reference_food_standard', 'reference_recipe', 'serving_suggestion'},
+    'unknown': {'composition_record_only'},
+    'absent_in_recipe': {'ingredient_list', 'plain_preparation'},
+}
+
+
+def csv_rows(path, fields, *alternatives):
+    with path.open(encoding='utf-8-sig', newline='') as stream:
+        rows = csv.DictReader(stream)
+        if rows.fieldnames not in [list(choice) for choice in (fields, *alternatives)]:
+            raise ValueError(f'Unexpected CSV columns: {path}')
+        for row in rows:
+            if None in row or None in row.values():
+                raise ValueError(f'Invalid CSV row {rows.line_num}: {path}')
+            yield row
+
+
+def load_nutrition_csv(path):
+    foods = []
+    dates = set()
+    for row in csv_rows(path, NUTRITION_FIELDS, NUTRITION_EXTENDED_FIELDS):
+        missing = set(filter(None, row['missing_nutrients'].split('|')))
+        values = {key: float(row[key]) for key in NUTRIENT_UNITS}
+        extra = json.loads(row.get('extra_nutrients') or '{}')
+        provenance = json.loads(row.get('nutrient_sources') or '{}')
+        if float(row['basis_g']) != 100 or not missing.issubset(NUTRIENT_UNITS) or any(
+            not math.isfinite(value) or value < 0 or (key in missing and value != 0)
+            for key, value in values.items()
+        ):
+            raise ValueError(f"Invalid nutrition values: {row['food_id']}")
+        if not isinstance(extra, dict) or any(
+            key in NUTRIENT_UNITS or type(value) not in (float, int)
+            or not math.isfinite(value) or value < 0 for key, value in extra.items()
+        ) or not isinstance(provenance, dict):
+            raise ValueError(f"Invalid extended nutrition: {row['food_id']}")
+        serving = {key: row[f'serving_{key}'] for key in SERVING_FIELDS}
+        serving['grams'] = float(serving['grams'])
+        serving['requires_confirmation'] = True
+        dates.add(row['catalog_updated_on'])
+        foods.append({
+            **{key: row[key] for key in FOOD_FIELDS},
+            'aliases': list(filter(None, row['aliases'].split('|'))),
+            'nutrition': {
+                'basis_g': 100,
+                'values': {key: None if key in missing else value for key, value in values.items()},
+                **{key: row[key] for key in SOURCE_FIELDS},
+                'quality_flags': list(filter(None, row['quality_flags'].split('|'))),
+                'status': 'source_retrieved_not_independently_measured',
+                'extra_values': extra,
+                'nutrient_sources': provenance,
+            },
+            'reference_serving': serving,
+        })
+    if len(dates) != 1:
+        raise ValueError('Nutrition CSV must have one catalog date and at least one food')
+    return {
+        'kb_type': 'food', 'kb_version': '2.0.0', 'updated_on': dates.pop(),
+        'nutrient_units': NUTRIENT_UNITS.copy(), 'foods': foods,
+    }
+
+
+def load_allergen_csv(path, food_names):
+    expected = {(food_id, code) for food_id in food_names for code in ALLERGEN_CODES}
+    seen = set()
+    mappings = {food_id: {} for food_id in food_names}
+    for row in csv_rows(path, ALLERGEN_FIELDS):
+        key = (row['food_id'], row['allergen_code'])
+        if key not in expected or key in seen:
+            raise ValueError(f'Unexpected or duplicate allergen mapping: {key}')
+        seen.add(key)
+        status = row['status']
+        if (
+            row['name_vi'] != food_names[key[0]]
+            or row['evidence_type'] not in ALLERGEN_EVIDENCE.get(status, ())
+            or not row['evidence'].strip()
+            or not row['source_url'].startswith('https://')
+            or row['allergen_flag'] != ('1' if status in {'possible', 'contains'} else '0')
+        ):
+            raise ValueError(f'Invalid status or evidence for allergen mapping: {key}')
+        mappings[key[0]][key[1]] = status
+    if seen != expected:
+        raise ValueError(f'Allergen CSV is missing {len(expected - seen)} food/allergen pairs')
+    return mappings
+
+
+def write_nutrition_csv(food_kb, path):
+    with path.open('x', encoding='utf-8-sig', newline='') as stream:
+        writer = csv.DictWriter(stream, fieldnames=NUTRITION_FIELDS)
+        writer.writeheader()
+        for food in food_kb['foods']:
+            nutrition = food['nutrition']
+            values = nutrition['values']
+            writer.writerow({
+                **{key: food[key] for key in FOOD_FIELDS},
+                'aliases': '|'.join(food['aliases']),
+                'basis_g': nutrition['basis_g'],
+                **{key: 0 if values[key] is None else values[key] for key in NUTRIENT_UNITS},
+                'missing_nutrients': '|'.join(key for key in NUTRIENT_UNITS if values[key] is None),
+                **{key: nutrition[key] for key in SOURCE_FIELDS},
+                'quality_flags': '|'.join(nutrition['quality_flags']),
+                **{f'serving_{key}': food['reference_serving'][key] for key in SERVING_FIELDS},
+                'catalog_updated_on': food_kb['updated_on'],
+            })
+    return path
 
 def norm(text):
     text=unicodedata.normalize('NFKD',str(text).lower().replace('đ','d')).encode('ascii','ignore').decode()
     return ' '.join(re.sub('[^a-z0-9 ]',' ',text).split())
 
 def load_kb(folder=HERE):
-    root=Path(folder)
-    kb={name:json.loads((root/'data'/filename).read_text(encoding='utf-8')) for name,filename in [('food','food_kb.json'),('clinical','clinical_kb.json'),('sources','sources.json'),('mapping','model_mapping.json')]}
+    root = Path(folder)
+    data = root / 'data'
+    kb = {
+        name: json.loads((data / filename).read_text(encoding='utf-8'))
+        for name, filename in (
+            ('clinical', 'clinical_kb.json'),
+            ('sources', 'sources.json'),
+            ('mapping', 'model_mapping.json'),
+        )
+    }
+    nutrition = data / NUTRITION_CSV
+    kb['food'] = (
+        load_nutrition_csv(nutrition) if nutrition.is_file()
+        else json.loads((data / 'food_kb.json').read_text(encoding='utf-8'))
+    )
+    allergen_path = data / ALLERGEN_CSV
+    kb['allergens'] = (
+        load_allergen_csv(
+            allergen_path, {food['food_id']: food['name_vi'] for food in kb['food']['foods']}
+        )
+        if allergen_path.is_file() else {}
+    )
     kb['schema']=json.loads((root/'schemas/kb_schema.json').read_text(encoding='utf-8'))
+    for key, filename in (
+        ('nutrients', 'nutrient_definitions.json'),
+        ('attributes', 'food_attributes.json'),
+        ('advice', 'nutrition_advice.json'),
+        ('recipes', 'reference_recipes.json'),
+    ):
+        path = data / filename
+        kb[key] = json.loads(path.read_text(encoding='utf-8')) if path.is_file() else {}
     return kb
 
 def validate_document(kb,document,definition):
@@ -30,6 +187,37 @@ def validate(kb):
     for f in foods:
         assert f['nutrition']['source_id'] in sids
         assert f['reference_serving']['source_id'] in sids
+        assert f['nutrition'].get('extra_values', {}).keys() <= kb['nutrients'].keys()
+        for ref in f['nutrition'].get('nutrient_sources', {}).values():
+            assert ref['source_id'] in sids and ref['url'].startswith('https://')
+    assert kb['attributes'].keys() <= set(fids)
+    valid_entities = {'DISH', 'INGREDIENT', 'RECIPE'}
+    valid_roles = {'whole', 'staple', 'protein', 'vegetable', 'snack', 'ingredient'}
+    valid_meals = {'breakfast', 'lunch', 'dinner', 'snack'}
+    valid_tastes = {'sweet', 'sour', 'salty', 'spicy', 'bitter'}
+    valid_textures = {'soft', 'liquid', 'normal'}
+    recipes = kb.get('recipes', {})
+    for fid, meta in kb['attributes'].items():
+        assert meta.get('entity_type') in valid_entities, f'Invalid entity_type: {fid}'
+        assert meta.get('role') in valid_roles, f'Invalid role: {fid}'
+        assert set(meta.get('meal_types', [])) <= valid_meals, f'Invalid meal_types: {fid}'
+        assert set(meta.get('tastes', [])) <= valid_tastes, f'Invalid tastes: {fid}'
+        if 'texture' in meta:
+            assert meta['texture'] in valid_textures, f'Invalid texture: {fid}'
+        if meta.get('entity_type') == 'RECIPE':
+            assert fid in recipes, f'RECIPE missing in reference_recipes.json: {fid}'
+            assert (recipes[fid].get('values', {}).get('energy_kcal') or 0) > 0, f'RECIPE missing energy_kcal: {fid}'
+    for rid, recipe in recipes.items():
+        assert recipe.get('name') and recipe.get('sourceName'), f'Invalid recipe metadata: {rid}'
+        assert str(recipe.get('sourceUrl', '')).startswith('https://'), f'Invalid recipe sourceUrl: {rid}'
+        rvals = recipe.get('values', {})
+        assert isinstance(rvals, dict) and rvals.keys() <= NUTRIENT_UNITS.keys(), f'Invalid recipe values: {rid}'
+        assert all(type(v) in (int, float) and math.isfinite(v) and v >= 0 for v in rvals.values()), f'Invalid recipe numbers: {rid}'
+        rextra = recipe.get('extra_values', {})
+        assert isinstance(rextra, dict) and rextra.keys() <= kb['nutrients'].keys(), f'Invalid recipe extra_values: {rid}'
+        assert all(type(v) in (int, float) and math.isfinite(v) and v >= 0 for v in rextra.values()), f'Invalid recipe extra numbers: {rid}'
+    for advice in kb['advice'].values():
+        assert advice['source_id'] in sids and advice['locator'] and advice['text_vi']
     for c in chunks: assert c['source_id'] in sids
     for t in kb['clinical']['reference_thresholds']: assert t['basis_chunk_id'] in cids
     entries=kb['mapping']['entries']
@@ -38,6 +226,8 @@ def validate(kb):
     for e in entries:
         assert set(e['candidate_food_ids'])<=set(fids)
         assert not e['automatic_mapping']
+        if not e['supported_output']:
+            assert e['status'] == 'excluded_model_output', f"Excluded class has wrong status: {e['dataset_class_id']}"
     return {'valid':True,'foods':len(foods),'clinical_chunks':len(chunks),'supported_model_classes':57}
 
 def search_foods(kb,query,limit=8):
@@ -176,29 +366,81 @@ def applicability(chunk,profile):
             elif profile[key]!=applies[key]:return 'outside_scope'
     return 'needs_context' if needs else 'applicable'
 
+def _build_clinical_index(kb):
+    cached = kb.get('_clinical_index')
+    if cached is not None:
+        return cached
+    sources = {s['source_id']: s for s in kb['sources']['sources']}
+    by_cond = {}
+    by_allergen = {}
+    entries = []
+    for c in kb['clinical']['chunks']:
+        if c['source_id'] == 'SYSTEM_V2':
+            continue
+        entry = {
+            'chunk': c,
+            'tokens': frozenset(
+                norm(
+                    c['text_vi']
+                    + ' '
+                    + c['topic']
+                    + ' '
+                    + ' '.join(c['nutrients'])
+                    + ' '
+                    + ' '.join(c.get('allergens', ()))
+                ).split()
+            ),
+            'source_url': sources[c['source_id']]['url'],
+        }
+        idx = len(entries)
+        entries.append(entry)
+        for cond in c['conditions']:
+            by_cond.setdefault(cond, []).append(idx)
+        for alg in c.get('allergens', ()):
+            by_allergen.setdefault(alg, []).append(idx)
+    cached = {'entries': entries, 'by_cond': by_cond, 'by_allergen': by_allergen}
+    kb['_clinical_index'] = cached
+    return cached
+
 def retrieve_clinical(kb,query,profile,limit=6):
     validate_document(kb,profile,'Profile')
-    wanted=set(profile['conditions']);tokens=set(norm(query).split());results=[]
-    sources={s['source_id']:s for s in kb['sources']['sources']}
-    for c in kb['clinical']['chunks']:
-        if not wanted.intersection(c['conditions']) or c['source_id']=='SYSTEM_V2':continue
+    wanted_conds=set(profile.get('conditions') or [])
+    wanted_allergies=set(profile.get('allergies') or [])
+    if not wanted_conds and not wanted_allergies:
+        return []
+    index=_build_clinical_index(kb)
+    candidate_ids=set()
+    for cond in wanted_conds:
+        candidate_ids.update(index['by_cond'].get(cond, ()))
+    for alg in wanted_allergies:
+        candidate_ids.update(index['by_allergen'].get(alg, ()))
+    tokens=frozenset(norm(query).split())
+    denom=max(1,len(tokens))
+    results=[]
+    for idx in sorted(candidate_ids):
+        entry=index['entries'][idx]
+        c=entry['chunk']
         app=applicability(c,profile)
         if app!='applicable':continue
-        texttokens=set(norm(c['text_vi']+' '+c['topic']+' '+' '.join(c['nutrients'])).split())
-        score=len(tokens&texttokens)/max(1,len(tokens))
-        # Presence of a condition determines scope; lexical score ranks within it.
+        allergens=c.get('allergens', [])
+        specificity=0.15 if (allergens and len(allergens)==1 and allergens[0] in wanted_allergies) else 0.0
+        score=len(tokens&entry['tokens'])/denom + specificity
         results.append({'chunk_id':c['chunk_id'],'text_vi':c['text_vi'],'source_id':c['source_id'],
-                        'source_url':sources[c['source_id']]['url'],'locator':c['locator'],
-                        'conditions':c['conditions'],'review_status':c['review_status'],'applicability':app,'retrieval_score':round(score,4)})
+                        'source_url':entry['source_url'],'locator':c['locator'],
+                        'conditions':c['conditions'],'allergens':allergens,
+                        'review_status':c['review_status'],'applicability':app,'retrieval_score':round(score,4)})
     ranked=sorted(results,key=lambda r:(-r['retrieval_score'],r['chunk_id']))
     selected=[]
-    # Ensure multimorbidity does not silently disappear from the retrieved context.
-    for condition in sorted(wanted):
+    # Guarantee coverage across multimorbidity AND every reported food allergy.
+    for condition in sorted(wanted_conds):
         best=next((r for r in ranked if condition in r['conditions']),None)
+        if best and best not in selected:selected.append(best)
+    for alg in sorted(wanted_allergies):
+        best=next((r for r in ranked if r['allergens']==[alg]),None) or next((r for r in ranked if alg in r['allergens']),None)
         if best and best not in selected:selected.append(best)
     for r in ranked:
         if r not in selected:selected.append(r)
-    return selected[:max(limit,len(wanted))]
+    return selected[:max(limit,len(wanted_conds)+len(wanted_allergies))]
 
 def prepare_rag(kb,request,profile,query):
     nutrition=compute_meal(kb,request);assessment=assess_targets(kb,nutrition,profile)
@@ -213,7 +455,12 @@ def prepare_rag(kb,request,profile,query):
             'clinical_review_status':'not_clinically_reviewed'}
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('command',choices=['validate','status','search','demo']);p.add_argument('query',nargs='?',default='phở');args=p.parse_args();kb=load_kb()
+    p=argparse.ArgumentParser();p.add_argument('command',choices=['validate','status','search','demo','export-nutrition']);p.add_argument('query',nargs='?',default='phở');args=p.parse_args()
+    if args.command == 'export-nutrition':
+        raw = json.loads((HERE / 'data/food_kb.json').read_text(encoding='utf-8'))
+        print(write_nutrition_csv(raw, HERE / 'data' / NUTRITION_CSV).relative_to(HERE))
+        return
+    kb=load_kb()
     if args.command=='validate':result=validate(kb)
     elif args.command=='status':result=json.loads((HERE/'reports/coverage_report.json').read_text(encoding='utf-8'))
     elif args.command=='search':result=search_foods(kb,args.query)

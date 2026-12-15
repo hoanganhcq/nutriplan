@@ -5,6 +5,7 @@ import { useAction } from '../../hooks/useAction.js';
 import { service } from '../../services/nutriplan.js';
 import Icon from '../../components/Icon.jsx';
 import { FoodPhoto } from '../../components/FoodPhotography.jsx';
+import SystemIntroduction from './SystemIntroduction.jsx';
 
 export default function LoginPage() {
   const [identifier, setIdentifier] = useState('');
@@ -34,8 +35,9 @@ export default function LoginPage() {
         <button className="button button--primary button--full" disabled={action.busy}>{action.busy ? 'Đang đăng nhập…' : 'Đăng nhập'}</button>
       </form>
       <p className="auth-switch">Chưa có tài khoản? <Link to="/dang-ky">Đăng ký ngay</Link></p>
-      <p className="auth-photo-tip"><Icon name="lock" size={17} /> Bạn có thể quản lý quyền riêng tư trong Cài đặt.</p>
+      <p className="auth-photo-tip"><Icon name="lock" size={17} /> Quyền sử dụng dữ liệu được hỏi ngay khi bạn sử dụng từng tính năng.</p>
     </div>
     </div>
+    <SystemIntroduction />
   </div>;
 }

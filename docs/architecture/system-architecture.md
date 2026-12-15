@@ -32,7 +32,7 @@ flowchart LR
 3. `POST /meals/{id}/assessments` tính dinh dưỡng, áp dụng các rule hợp lệ cho thành viên. Kết quả có thể là `INSUFFICIENT_DATA` nếu thiếu bằng chứng.
 4. `POST /meals/{id}/confirm` chỉ xác nhận khi đánh giá đủ điều kiện. `GET /meals?status=all` cho nhật ký gồm cả bản nháp và bữa đã xác nhận; giao diện có thể mở lại bản nháp.
 
-Ảnh đi qua bộ nhớ backend để suy luận; bảng `MEAL` ghi số ảnh, không lưu tệp ảnh. Bữa ăn có phiên bản và lịch sử hoàn tác. Tổng dinh dưỡng chỉ được tính cho chất có dữ liệu nguồn phù hợp; giá trị thiếu không được diễn giải là 0.
+Tệp ảnh đi qua bộ nhớ backend để suy luận. Bảng `MEAL` ghi số ảnh, mã băm và vùng AI gợi ý. Bảng `MEAL_ITEM` giữ tọa độ vùng của các món đã thêm. Bữa ăn có phiên bản và lịch sử hoàn tác. Tổng dinh dưỡng chỉ được tính cho chất có dữ liệu nguồn phù hợp; giá trị thiếu không được diễn giải là 0.
 
 ## Luồng thực đơn
 
@@ -41,7 +41,7 @@ Frontend gọi các API `menu-plans` để sinh tối đa ba ngày cho một th�
 ## Giới hạn cần nêu khi demo và review
 
 - Phiên là ẩn danh, chưa có đăng nhập email/mật khẩu hoặc vai trò người dùng. Token ở `localStorage` chỉ phù hợp phạm vi demo hiện tại.
-- Checkpoint VietFood có trong repository nhưng ước lượng gram vẫn mang trạng thái thử nghiệm. [Báo cáo độ phủ KB](../../data/knowledge_base/vietfood/reports/coverage_report.json) ghi 150 mục thực phẩm; không phải mọi lớp model đều có ứng viên món đã xác minh.
+- Checkpoint VietFood có trong repository nhưng ước lượng gram vẫn mang trạng thái thử nghiệm. [Báo cáo độ phủ KB](../../data/knowledge_base/vietfood/reports/coverage_report.json) ghi nhận 335 mục thực phẩm (300 món theo 100 g, 26 món theo suất tham chiếu và 9 nguyên liệu); toàn bộ 57 lớp model hỗ trợ đều có ứng viên kèm dữ liệu dinh dưỡng.
 - Seed rule minh họa bị tắt. Không bật rule thiếu nguồn hoặc diễn giải `INSUFFICIENT_DATA` là món an toàn. Điều này có thể giữ bữa ở dạng nháp và khiến sinh thực đơn thất bại.
 - Các trang frontend đã nối API, nhưng chưa có kiểm thử giao diện tự động đầy đủ. [Test hợp đồng API frontend](../../frontend/tests/api.test.js), test backend và test AI không thay thế kiểm thử thao tác người dùng trên trình duyệt.
 - Không có kho ảnh, vector store, hệ thống triển khai production hoặc đánh giá lâm sàng trong phạm vi hiện tại.

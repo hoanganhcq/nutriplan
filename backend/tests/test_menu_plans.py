@@ -171,6 +171,30 @@ def test_planning_never_ignores_allergy_or_missing_food_sources():
     assert menu_plan_service._food_issues(profile, dish)
 
 
+@pytest.mark.parametrize(
+    ("recipe_status", "allowed"),
+    [
+        ("absent_in_recipe", True),
+        ("unknown", False),
+        ("possible", False),
+        ("contains", False),
+        (None, False),
+    ],
+)
+def test_vietfood_daily_menu_requires_recipe_evidence_for_each_profile_allergy(
+    monkeypatch, recipe_status, allowed
+):
+    dish = _dish(1) | {"vietfood_food_id": "catalog-dish", "allergen_verified": False}
+    profile = {"allergies": '["peanut", "milk"]'}
+    statuses = {"peanut": "absent_in_recipe"}
+    if recipe_status is not None:
+        statuses["milk"] = recipe_status
+    monkeypatch.setattr(
+        menu_plan_service.vietfood, "allergen_statuses", lambda _: statuses
+    )
+    assert (not menu_plan_service._food_issues(profile, dish)) is allowed
+
+
 def test_draft_mode_still_blocks_real_health_rule_violations():
     validation = {
         "hardConstraintsPassed": False,

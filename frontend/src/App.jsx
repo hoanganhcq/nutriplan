@@ -2,16 +2,16 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import AppLayout from './layouts/AppLayout.jsx';
 import HomePage from './features/home/HomePage.jsx';
 import CapturePage from './features/meal_capture/CapturePage.jsx';
-import MenuPage from './features/menu_planning/MenuPage.jsx';
+import TodayMealsPage from './features/menu_planning/TodayMealsPage.jsx';
 import DiaryPage from './features/meal_diary/DiaryPage.jsx';
 import FamilyPage from './features/family_profiles/FamilyPage.jsx';
 import LoginPage from './features/auth/LoginPage.jsx';
 import RegisterPage from './features/auth/RegisterPage.jsx';
 import TermsPage from './features/auth/TermsPage.jsx';
 import LandingPage from './features/auth/LandingPage.jsx';
-import SettingsPage from './features/privacy/SettingsPage.jsx';
 import ComponentsDemo from './features/dev/ComponentsDemo.jsx';
 import { useSession } from './hooks/sessionContext.js';
+import RequireMembers from './components/RequireMembers.jsx';
 
 function Protected() {
   const { session, loading, error } = useSession();
@@ -29,12 +29,15 @@ export default function App() {
     <Route path="/dieu-khoan" element={<TermsPage />} />
     <Route element={<Protected />}>
       <Route index element={<HomePage />} />
-      <Route path="chup-bua-an" element={<CapturePage />} />
-      <Route path="thuc-don" element={<MenuPage />} />
-      <Route path="nhat-ky" element={<DiaryPage />} />
+      <Route element={<RequireMembers />}>
+        <Route path="chup-bua-an" element={<CapturePage />} />
+        <Route path="thuc-don" element={<TodayMealsPage />} />
+        <Route path="nhat-ky" element={<DiaryPage />} />
+      </Route>
+      <Route path="thuc-don/hom-nay" element={<Navigate to="/thuc-don" replace />} />
       <Route path="gia-dinh" element={<FamilyPage />} />
       <Route path="gia-dinh/:memberId" element={<FamilyPage />} />
-      <Route path="cai-dat" element={<SettingsPage />} />
+      <Route path="cai-dat" element={<Navigate to="/" replace />} />
       <Route path="demo" element={<ComponentsDemo />} />
     </Route>
     <Route path="*" element={<Navigate to="/" replace />} />

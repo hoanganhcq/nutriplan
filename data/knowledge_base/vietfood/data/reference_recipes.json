@@ -1,0 +1,614 @@
+{
+  "NIN_DISH_VPF_000216": {
+    "name": "Bánh canh thịt heo",
+    "category": "Món nước / Bún phở",
+    "servingLabel": "1 tô tham chiếu (Viện Dinh dưỡng)",
+    "aliases": "banh canh thit heo,bánh canh heo",
+    "sourceName": "Viện Dinh dưỡng Quốc gia",
+    "sourceUrl": "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-mon-an",
+    "sourceRecord": "VPF-000216",
+    "values": {
+      "energy_kcal": 547.0,
+      "protein_g": 23.7,
+      "fat_g": 29.4,
+      "carb_g": 46.8,
+      "sodium_mg": 497.8,
+      "potassium_mg": 74.3,
+      "fiber_g": 0.9
+    },
+    "extra_values": {
+      "vitamin_a": 39.4,
+      "beta_carotene": 68.5,
+      "vitamin_c": 3.0,
+      "calcium": 59.8,
+      "iron": 3.2,
+      "zinc": 1.34,
+      "cholesterol": 78.8
+    }
+  },
+  "NIN_DISH_VPF_000215": {
+    "name": "Bánh canh thịt gà",
+    "category": "Món nước / Bún phở",
+    "servingLabel": "1 tô tham chiếu (Viện Dinh dưỡng)",
+    "aliases": "banh canh thit ga,bánh canh gà",
+    "sourceName": "Viện Dinh dưỡng Quốc gia",
+    "sourceUrl": "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-mon-an",
+    "sourceRecord": "VPF-000215",
+    "values": {
+      "energy_kcal": 337.0,
+      "protein_g": 12.5,
+      "fat_g": 11.0,
+      "carb_g": 46.8,
+      "sodium_mg": 371.1,
+      "potassium_mg": 105.4,
+      "fiber_g": 0.9
+    },
+    "extra_values": {
+      "vitamin_a": 55.3,
+      "beta_carotene": 68.5,
+      "vitamin_c": 4.8,
+      "calcium": 33.8,
+      "iron": 1.13,
+      "zinc": 0.71,
+      "cholesterol": 36.9
+    }
+  },
+  "NIN_DISH_HAN_113064": {
+    "name": "Bánh canh ghẹ",
+    "category": "Món nước / Bún phở",
+    "servingLabel": "1 tô tham chiếu (Viện Dinh dưỡng)",
+    "aliases": "banh canh ghe,bánh canh cua ghẹ",
+    "sourceName": "Viện Dinh dưỡng Quốc gia",
+    "sourceUrl": "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-mon-an",
+    "sourceRecord": "HAN-113064",
+    "values": {
+      "energy_kcal": 337.8,
+      "protein_g": 22.4,
+      "fat_g": 9.0,
+      "carb_g": 41.7,
+      "sodium_mg": 205.6
+    },
+    "extra_values": {
+      "vitamin_a": 137.8,
+      "beta_carotene": 644.2,
+      "vitamin_c": 23.8,
+      "calcium": 106.6,
+      "iron": 12.0,
+      "zinc": 2.8,
+      "cholesterol": 252.7,
+      "magnesium": 38.0
+    }
+  },
+  "NIN_DISH_VPF_000053": {
+    "name": "Thịt bò kho",
+    "category": "Món mặn",
+    "servingLabel": "1 bát/suất tham chiếu (Viện Dinh dưỡng)",
+    "aliases": "thit bo kho,bò kho",
+    "sourceName": "Viện Dinh dưỡng Quốc gia",
+    "sourceUrl": "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-mon-an",
+    "sourceRecord": "VPF-000053",
+    "values": {
+      "energy_kcal": 421.0,
+      "protein_g": 36.0,
+      "fat_g": 31.0,
+      "sodium_mg": 898.0,
+      "potassium_mg": 698.0
+    },
+    "extra_values": {
+      "calcium": 23.0,
+      "iron": 5.4,
+      "zinc": 7.3,
+      "cholesterol": 118.0
+    }
+  },
+  "DD2598_bo_la_lot": {
+    "name": "Bò lá lốt",
+    "category": "Món mặn",
+    "servingLabel": "1 suất tham chiếu (1/6 công thức, Dinh dưỡng 2598)",
+    "aliases": "bo la lot,bò nướng lá lốt,chả lá lốt bò",
+    "sourceName": "Dinh dưỡng 2598 (1/6 công thức tham chiếu)",
+    "sourceUrl": "https://dinhduong2598.food/mon-an/bo-la-lot/",
+    "sourceRecord": "bo-la-lot",
+    "values": {
+      "energy_kcal": 400.5,
+      "protein_g": 38.8,
+      "fat_g": 21.5,
+      "carb_g": 17.4
+    }
+  },
+  "NIN_DISH_VPF_000234": {
+    "name": "Bún riêu cua, ốc đậu",
+    "category": "Món nước / Bún phở",
+    "servingLabel": "1 tô tham chiếu (Viện Dinh dưỡng)",
+    "aliases": "bun rieu cua oc dau,bún riêu ốc",
+    "sourceName": "Viện Dinh dưỡng Quốc gia",
+    "sourceUrl": "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-mon-an",
+    "sourceRecord": "VPF-000234",
+    "values": {
+      "energy_kcal": 422.0,
+      "protein_g": 20.8,
+      "fat_g": 2.8,
+      "carb_g": 78.3,
+      "sodium_mg": 348.1,
+      "potassium_mg": 173.39,
+      "fiber_g": 2.9
+    },
+    "extra_values": {
+      "beta_carotene": 1173.82,
+      "vitamin_c": 28.7,
+      "calcium": 1604.0,
+      "iron": 2.9,
+      "zinc": 0.44
+    }
+  },
+  "NIN_DISH_VPF_000035": {
+    "name": "Canh cua rau đay mồng tơi",
+    "category": "Canh",
+    "servingLabel": "1 bát tham chiếu (Viện Dinh dưỡng)",
+    "aliases": "canh cua,canh rau cua,canh cua rau day",
+    "sourceName": "Viện Dinh dưỡng Quốc gia",
+    "sourceUrl": "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-mon-an",
+    "sourceRecord": "VPF-000035",
+    "values": {
+      "energy_kcal": 60.0,
+      "protein_g": 6.6,
+      "fat_g": 1.6,
+      "carb_g": 4.7,
+      "fiber_g": 0.5,
+      "sodium_mg": 677.2,
+      "potassium_mg": 187.0
+    },
+    "extra_values": {
+      "beta_carotene": 670.0,
+      "vitamin_c": 24.5,
+      "calcium": 81.7,
+      "iron": 4.35,
+      "zinc": 0.5
+    }
+  },
+  "NIN_DISH_VPF_000021": {
+    "name": "Canh chua cá lóc",
+    "category": "Canh",
+    "servingLabel": "1 bát tham chiếu (Viện Dinh dưỡng)",
+    "aliases": "canh chua,canh cá quả nấu chua,canh ca qua nau chua,canh chua ca loc",
+    "sourceName": "Viện Dinh dưỡng Quốc gia",
+    "sourceUrl": "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-mon-an",
+    "sourceRecord": "VPF-000021",
+    "values": {
+      "energy_kcal": 294.0,
+      "protein_g": 34.6,
+      "fat_g": 14.8,
+      "carb_g": 5.6,
+      "sodium_mg": 1754.7,
+      "potassium_mg": 244.2,
+      "fiber_g": 1.36
+    },
+    "extra_values": {
+      "beta_carotene": 283.5,
+      "vitamin_c": 23.6,
+      "calcium": 219.2,
+      "iron": 1.03,
+      "zinc": 0.32
+    }
+  },
+  "NIN_DISH_VPF_000036": {
+    "name": "Canh sườn khoai tây, cà rốt",
+    "category": "Canh",
+    "servingLabel": "1 bát tham chiếu (Viện Dinh dưỡng)",
+    "aliases": "canh suon khoai tay ca rot,canh sườn",
+    "sourceName": "Viện Dinh dưỡng Quốc gia",
+    "sourceUrl": "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-mon-an",
+    "sourceRecord": "VPF-000036",
+    "values": {
+      "energy_kcal": 316.0,
+      "protein_g": 19.1,
+      "fat_g": 11.0,
+      "carb_g": 35.1,
+      "fiber_g": 2.0,
+      "sodium_mg": 594.4,
+      "potassium_mg": 932.5
+    },
+    "extra_values": {
+      "beta_carotene": 2920.0,
+      "vitamin_c": 34.8,
+      "calcium": 51.0,
+      "iron": 3.0,
+      "zinc": 0.8,
+      "cholesterol": 56.8
+    }
+  },
+  "NIN_DISH_VPF_000037": {
+    "name": "Canh trai nấu chua",
+    "category": "Canh",
+    "servingLabel": "1 bát tham chiếu (Viện Dinh dưỡng)",
+    "aliases": "canh trai nau chua,canh trai",
+    "sourceName": "Viện Dinh dưỡng Quốc gia",
+    "sourceUrl": "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-mon-an",
+    "sourceRecord": "VPF-000037",
+    "values": {
+      "energy_kcal": 88.0,
+      "protein_g": 8.6,
+      "fat_g": 1.8,
+      "carb_g": 9.5,
+      "sodium_mg": 352.9,
+      "potassium_mg": 317.6,
+      "fiber_g": 1.5
+    },
+    "extra_values": {
+      "vitamin_a": 10.7,
+      "beta_carotene": 1482.0,
+      "vitamin_c": 57.3,
+      "calcium": 1125.0,
+      "iron": 4.21,
+      "zinc": 0.8,
+      "cholesterol": 79.0
+    }
+  },
+  "DD2598_com_tam_suon_nuong": {
+    "name": "Cơm tấm sườn nướng",
+    "category": "Cơm / Tinh bột",
+    "servingLabel": "1 đĩa tham chiếu (~451 g, CaloBee)",
+    "servingGrams": 451.0,
+    "aliases": "com tam suon nuong,cơm tấm sườn,com tam",
+    "sourceName": "CaloBee (công thức tham chiếu)",
+    "sourceUrl": "https://calobee.app/calo/com-tam-suon.html",
+    "sourceRecord": "com-tam-suon",
+    "values": {
+      "energy_kcal": 690.0,
+      "protein_g": 37.7,
+      "carb_g": 75.4,
+      "fat_g": 25.0,
+      "fiber_g": 1.7,
+      "sugar_g": 12.1,
+      "sodium_mg": 1514.0
+    }
+  },
+  "DD2598_heo_quay": {
+    "name": "Heo quay",
+    "category": "Món mặn",
+    "servingLabel": "1 đĩa tham chiếu (Viện Dinh dưỡng - Thịt lợn quay)",
+    "aliases": "heo quay,thịt heo quay,thịt lợn quay,thit lon quay",
+    "sourceName": "Viện Dinh dưỡng Quốc gia",
+    "sourceUrl": "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-mon-an",
+    "sourceRecord": "HAP-223024",
+    "values": {
+      "energy_kcal": 529.9,
+      "protein_g": 81.1,
+      "fat_g": 21.3,
+      "carb_g": 3.4,
+      "sodium_mg": 801.9
+    },
+    "extra_values": {
+      "vitamin_a": 8.2,
+      "beta_carotene": 0.5,
+      "vitamin_c": 5.3,
+      "calcium": 31.0,
+      "iron": 4.1,
+      "zinc": 9.0,
+      "cholesterol": 267.6,
+      "magnesium": 112.3
+    }
+  },
+  "NIN_DISH_SFF_112032": {
+    "name": "Hủ tiếu thịt bằm",
+    "category": "Món nước / Bún phở",
+    "servingLabel": "1 tô tham chiếu (Viện Dinh dưỡng)",
+    "aliases": "hu tieu thit bam,hủ tiếu",
+    "sourceName": "Viện Dinh dưỡng Quốc gia",
+    "sourceUrl": "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-mon-an",
+    "sourceRecord": "SFF-112032",
+    "values": {
+      "energy_kcal": 530.9,
+      "protein_g": 31.7,
+      "fat_g": 18.5,
+      "carb_g": 59.5,
+      "potassium_mg": 376.2,
+      "sodium_mg": 2417.2
+    },
+    "extra_values": {
+      "vitamin_a": 129.7,
+      "unsaturated_fat": 5.9,
+      "calcium": 176.4,
+      "iron": 3.8,
+      "zinc": 3.3,
+      "cholesterol": 240.5,
+      "magnesium": 31.4
+    }
+  },
+  "NIN_DISH_VPF_000283": {
+    "name": "Lẩu gà",
+    "category": "Lẩu",
+    "servingLabel": "1 nồi tham chiếu (Viện Dinh dưỡng, nhiều người ăn)",
+    "aliases": "lau ga,lẩu gà",
+    "sourceName": "Viện Dinh dưỡng Quốc gia",
+    "sourceUrl": "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-mon-an",
+    "sourceRecord": "VPF-000283",
+    "values": {
+      "energy_kcal": 1388.0,
+      "protein_g": 109.1,
+      "fat_g": 74.9,
+      "carb_g": 69.1,
+      "sodium_mg": 5390.0,
+      "potassium_mg": 2845.7,
+      "fiber_g": 11.4
+    },
+    "extra_values": {
+      "vitamin_a": 143.2,
+      "beta_carotene": 607.0,
+      "calcium": 606.6,
+      "iron": 19.9,
+      "zinc": 8.43
+    }
+  },
+  "NIN_DISH_VPF_000284": {
+    "name": "Lẩu hải sản",
+    "category": "Lẩu",
+    "servingLabel": "1 nồi tham chiếu (Viện Dinh dưỡng, nhiều người ăn)",
+    "aliases": "lau hai san,lẩu hải sản",
+    "sourceName": "Viện Dinh dưỡng Quốc gia",
+    "sourceUrl": "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-mon-an",
+    "sourceRecord": "VPF-000284",
+    "values": {
+      "energy_kcal": 666.0,
+      "protein_g": 86.0,
+      "fat_g": 18.0,
+      "carb_g": 38.0,
+      "sodium_mg": 5502.0,
+      "potassium_mg": 3151.0,
+      "fiber_g": 10.0
+    },
+    "extra_values": {
+      "vitamin_a": 1257.0,
+      "beta_carotene": 33665.0,
+      "vitamin_c": 333.0,
+      "calcium": 2057.0,
+      "iron": 16.9,
+      "zinc": 14.5,
+      "cholesterol": 532.0
+    }
+  },
+  "DD2598_nam_rom_xao": {
+    "name": "Nấm rơm xào",
+    "category": "Rau / Nấm",
+    "servingLabel": "1 đĩa nhỏ tham chiếu (Dinh dưỡng 2598 / RNI 11247)",
+    "aliases": "nam rom xao,nấm rơm xào",
+    "sourceName": "Dinh dưỡng 2598 (Bảng RNI mã 11247)",
+    "sourceUrl": "https://dinhduong2598.food/mon-an/nam-rom-xao/",
+    "sourceRecord": "RNI-11247",
+    "values": {
+      "energy_kcal": 56.9
+    }
+  },
+  "NIN_DISH_VPF_000253": {
+    "name": "Súp nấm gà",
+    "category": "Canh",
+    "servingLabel": "1 bát tham chiếu (Viện Dinh dưỡng)",
+    "aliases": "sup nam ga,súp gà nấm",
+    "sourceName": "Viện Dinh dưỡng Quốc gia",
+    "sourceUrl": "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-mon-an",
+    "sourceRecord": "VPF-000253",
+    "values": {
+      "energy_kcal": 77.0,
+      "protein_g": 5.8,
+      "fat_g": 3.2,
+      "carb_g": 6.2,
+      "sodium_mg": 263.1,
+      "potassium_mg": 67.4,
+      "fiber_g": 0.5
+    },
+    "extra_values": {
+      "vitamin_a": 59.0,
+      "beta_carotene": 0.4,
+      "calcium": 19.1,
+      "iron": 2.44,
+      "zinc": 0.52,
+      "cholesterol": 46.0
+    }
+  },
+  "DD2598_oc_buou_hap_sa": {
+    "name": "Ốc bươu hấp sả",
+    "category": "Hải sản / Ốc",
+    "servingLabel": "1 đĩa tham chiếu (Viện Dinh dưỡng - Ốc nhồi hấp)",
+    "aliases": "oc buou hap sa,ốc nhồi hấp sả,oc nhoi hap",
+    "sourceName": "Viện Dinh dưỡng Quốc gia",
+    "sourceUrl": "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-mon-an",
+    "sourceRecord": "VPF-000082",
+    "values": {
+      "energy_kcal": 191.0,
+      "protein_g": 19.9,
+      "fat_g": 4.3,
+      "carb_g": 18.1,
+      "sodium_mg": 155.0,
+      "potassium_mg": 181.9,
+      "fiber_g": 0.4
+    },
+    "extra_values": {
+      "vitamin_a": 2.0,
+      "vitamin_c": 0.8,
+      "calcium": 1092.6,
+      "iron": 0.8,
+      "zinc": 1.4,
+      "cholesterol": 33.5
+    }
+  },
+  "NIN_DISH_VPF_000380": {
+    "name": "Trứng vịt luộc",
+    "category": "Món mặn",
+    "servingLabel": "1 quả tham chiếu (Viện Dinh dưỡng)",
+    "aliases": "trung vit luoc,hột vịt luộc",
+    "sourceName": "Viện Dinh dưỡng Quốc gia",
+    "sourceUrl": "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-mon-an",
+    "sourceRecord": "VPF-000380",
+    "values": {
+      "energy_kcal": 105.0,
+      "protein_g": 7.4,
+      "fat_g": 8.1,
+      "carb_g": 0.6,
+      "sodium_mg": 109.3,
+      "potassium_mg": 147.6
+    },
+    "extra_values": {
+      "vitamin_a": 205.9,
+      "beta_carotene": 8.0,
+      "calcium": 41.0,
+      "iron": 1.81,
+      "zinc": 0.46,
+      "cholesterol": 575.0
+    }
+  },
+  "DD2598_cao_lau": {
+    "name": "Cao lầu",
+    "category": "Món nước / Bún phở",
+    "servingLabel": "1 tô tham chiếu (~450 g, CaloBee)",
+    "servingGrams": 450.0,
+    "aliases": "cao lau,mì cao lầu",
+    "sourceName": "CaloBee (công thức tham chiếu)",
+    "sourceUrl": "https://calobee.app/calo/cao-lau.html",
+    "sourceRecord": "cao-lau",
+    "values": {
+      "energy_kcal": 550.0,
+      "protein_g": 30.9,
+      "carb_g": 62.5,
+      "fat_g": 19.5,
+      "fiber_g": 3.7,
+      "sugar_g": 2.7,
+      "sodium_mg": 943.0
+    }
+  },
+  "DD2598_mi_quang_tom_thit": {
+    "name": "Mì quảng tôm thịt",
+    "category": "Món nước / Bún phở",
+    "servingLabel": "1 tô tham chiếu (~601 g, CaloBee)",
+    "servingGrams": 601.0,
+    "aliases": "mi quang tom thit,mì quảng,mỳ quảng",
+    "sourceName": "CaloBee (công thức tham chiếu)",
+    "sourceUrl": "https://calobee.app/calo/mi-quang.html",
+    "sourceRecord": "mi-quang",
+    "values": {
+      "energy_kcal": 757.0,
+      "protein_g": 29.6,
+      "carb_g": 87.5,
+      "fat_g": 32.8,
+      "fiber_g": 1.6,
+      "sugar_g": 2.3,
+      "sodium_mg": 1506.0
+    }
+  },
+  "NIN_DISH_VPF_000222": {
+    "name": "Bún chả cá",
+    "category": "Món nước / Bún phở",
+    "servingLabel": "1 tô tham chiếu (Viện Dinh dưỡng)",
+    "aliases": "bun cha ca,bún chả cá",
+    "sourceName": "Viện Dinh dưỡng Quốc gia",
+    "sourceUrl": "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-mon-an",
+    "sourceRecord": "VPF-000222",
+    "values": {
+      "energy_kcal": 635.0,
+      "protein_g": 21.7,
+      "fat_g": 30.0,
+      "carb_g": 69.6,
+      "sodium_mg": 1474.9,
+      "potassium_mg": 543.9,
+      "fiber_g": 4.5
+    },
+    "extra_values": {
+      "vitamin_a": 77.3,
+      "beta_carotene": 2521.0,
+      "vitamin_c": 79.5,
+      "calcium": 339.6,
+      "iron": 2.73,
+      "zinc": 0.62
+    }
+  },
+  "NIN_DISH_VPF_000210": {
+    "name": "Nộm hoa chuối thịt gà",
+    "category": "Gỏi / Nộm",
+    "servingLabel": "1 đĩa tham chiếu (Viện Dinh dưỡng)",
+    "aliases": "nom hoa chuoi,gỏi hoa chuối thịt gà,goi bap chuoi",
+    "sourceName": "Viện Dinh dưỡng Quốc gia",
+    "sourceUrl": "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-mon-an",
+    "sourceRecord": "VPF-000210",
+    "values": {
+      "energy_kcal": 604.0,
+      "protein_g": 34.1,
+      "fat_g": 29.3,
+      "carb_g": 50.1,
+      "sodium_mg": 263.2,
+      "potassium_mg": 1599.0,
+      "fiber_g": 6.9
+    },
+    "extra_values": {
+      "vitamin_a": 103.7,
+      "beta_carotene": 3547.1,
+      "vitamin_c": 44.7,
+      "calcium": 329.6,
+      "iron": 6.62,
+      "zinc": 4.12,
+      "cholesterol": 69.1
+    }
+  },
+  "DD2598_nui_xao_bo": {
+    "name": "Nui xào bò",
+    "category": "Món xào / Nui mì",
+    "servingLabel": "1 đĩa tham chiếu (1/4 công thức, Dinh dưỡng 2598)",
+    "aliases": "nui xao bo,nui xào thịt bò",
+    "sourceName": "Dinh dưỡng 2598 (1/4 công thức Món Ngon Mỗi Ngày)",
+    "sourceUrl": "https://dinhduong2598.food/mon-an/nui-xao-bo/",
+    "sourceRecord": "nui-xao-bo",
+    "values": {
+      "energy_kcal": 347.3,
+      "protein_g": 24.7,
+      "fat_g": 9.8,
+      "carb_g": 39.6
+    }
+  },
+  "NIN_DISH_VPF_000226": {
+    "name": "Bún dọc mùng thịt chân giò",
+    "category": "Món nước / Bún phở",
+    "servingLabel": "1 tô tham chiếu (Viện Dinh dưỡng)",
+    "aliases": "bun doc mung,bún dọc mùng,bun doc mung thit chan gio,bún móng giò",
+    "sourceName": "Viện Dinh dưỡng Quốc gia",
+    "sourceUrl": "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-mon-an",
+    "sourceRecord": "VPF-000226",
+    "values": {
+      "energy_kcal": 394.0,
+      "protein_g": 13.1,
+      "fat_g": 15.2,
+      "carb_g": 51.4,
+      "sodium_mg": 957.0,
+      "potassium_mg": 115.4,
+      "fiber_g": 3.0
+    },
+    "extra_values": {
+      "vitamin_a": 2.0,
+      "beta_carotene": 1370.0,
+      "vitamin_c": 60.8,
+      "calcium": 45.0,
+      "iron": 1.62,
+      "zinc": 1.07,
+      "cholesterol": 44.0
+    }
+  },
+  "NIN_DISH_VPF_000006": {
+    "name": "Cơm tẻ miệng bát",
+    "category": "Cơm / Tinh bột",
+    "servingLabel": "1 bát cơm miệng tham chiếu (Viện Dinh dưỡng)",
+    "aliases": "com te,cơm tẻ,cơm bát,com bat",
+    "sourceName": "Viện Dinh dưỡng Quốc gia",
+    "sourceUrl": "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-mon-an",
+    "sourceRecord": "VPF-000006",
+    "values": {
+      "energy_kcal": 258.0,
+      "protein_g": 5.7,
+      "fat_g": 0.8,
+      "carb_g": 57.2,
+      "sodium_mg": 4.0,
+      "potassium_mg": 181.0
+    },
+    "extra_values": {
+      "calcium": 23.0,
+      "iron": 0.98,
+      "zinc": 1.13
+    }
+  }
+}

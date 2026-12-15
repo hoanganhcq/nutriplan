@@ -2,6 +2,20 @@
 
 NutriPlan là ứng dụng quản lý hồ sơ gia đình, ghi nhận bữa ăn và đánh giá dinh dưỡng. Dự án gồm giao diện React/Vite, API FastAPI, MySQL và model nhận diện món VietFood chạy cục bộ. Hướng dẫn dưới đây dành cho **Windows PowerShell**, bắt đầu từ thư mục gốc `nutriplan` sau khi clone hoặc pull code.
 
+## Chỉ chạy Vision local cho website đang triển khai
+
+Nếu frontend/Backend/MySQL đã ở Vercel/Railway và máy này chỉ chạy model, làm theo
+[hướng dẫn cài đặt từ đầu và vận hành Vision qua ngrok](./docs/DEPLOY_VISION_LOCAL.md#cài-đặt-từ-đầu-sau-khi-clone-code-windows).
+Hướng dẫn đi từ Git/Python, tạo `backend/.venv`, cài PyTorch CPU/dependencies,
+kiểm tra checkpoint, cấu hình ngrok account hiện có và lưu Key cũ bằng DPAPI.
+Không cần Node.js, MySQL local hay chạy ứng dụng đầy đủ theo các mục bên dưới.
+
+Sau khi thiết lập lần đầu, bật AI từ gốc repo bằng đúng một lệnh:
+
+```powershell
+.\scripts\vision\Start-VisionNgrok.ps1
+```
+
 ## Chạy frontend và backend cùng nhau
 
 Chạy từ thư mục gốc dự án:
@@ -73,7 +87,8 @@ if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 Mở `backend/.env`, giữ `ENVIRONMENT=development` và sửa `DATABASE_URL` thành tài khoản MySQL của bạn, ví dụ:
 
 ```dotenv
-DATABASE_URL=mysql://nutriplan_user:your_password@127.0.0.1:3306/nutriplan
+DATABASE_URL=mysql://nutriplan_user:your_password@127.0.0.1:3308/nutriplan
+# Đổi cổng cho khớp MySQL của bạn nếu dùng một instance khác.
 ```
 
 Tên database cần là `nutriplan`. Nếu mật khẩu có `@`, `:`, `/` hoặc `%`, hãy URL-encode ký tự đó. File `.env` chứa thông tin riêng và đã được Git bỏ qua; không commit file này. Không chạy lệnh khởi tạo trước khi MySQL hoạt động và URL kết nối đúng.
@@ -98,7 +113,7 @@ $python = 'backend/.venv/Scripts/python.exe'
 & $python -m pip install -r ai/requirements.txt
 ```
 
-Để nhận diện món ăn trên máy, đổi trong `backend/.env` thành `VISION_PROVIDER=vietfood`, sau đó nhập danh mục 150 món vào MySQL:
+Để nhận diện món ăn trên máy, đổi trong `backend/.env` thành `VISION_PROVIDER=vietfood`, sau đó nhập danh mục 300 món và 33 nguyên liệu vào MySQL:
 
 ```powershell
 Set-Location backend

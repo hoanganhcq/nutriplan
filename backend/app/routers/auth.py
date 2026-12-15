@@ -2,7 +2,8 @@ from fastapi import APIRouter, Depends, Response
 from fastapi.responses import JSONResponse
 
 from app.core.exceptions import AppException
-from app.dependencies import get_db
+from app.dependencies import database_transaction, get_current_session
+from app.repositories import session_repository
 from app.schemas.auth import AuthResponse, Credentials, RegisterInput
 from app.schemas.error import ErrorResponse
 from app.services import auth_service
@@ -15,13 +16,13 @@ router = APIRouter(
 
 
 @router.post("/register", status_code=201, response_model=AuthResponse)
-def register(payload: RegisterInput, response: Response, db=Depends(get_db)):
+def register(payload: RegisterInput, response: Response, db=database_transaction):
     response.headers["Cache-Control"] = "no-store"
     return auth_service.register(db, payload)
 
 
 @router.post("/login", response_model=AuthResponse)
-def login(payload: Credentials, response: Response, db=Depends(get_db)):
+def login(payload: Credentials, response: Response, db=database_transaction):
     response.headers["Cache-Control"] = "no-store"
     try:
         return auth_service.login(db, payload)
@@ -37,3 +38,9 @@ def login(payload: Credentials, response: Response, db=Depends(get_db)):
         return JSONResponse(
             {"error": body}, status_code=error.status_code, headers=headers
         )
+
+
+@router.post("/logout", status_code=204)
+def logout(session=Depends(get_current_session), db=database_transaction):
+    session_repository.expire(db, session["session_id"], session["token_hash"])
+    return Response(status_code=204, headers={"Cache-Control": "no-store"})

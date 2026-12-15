@@ -1,3 +1,5 @@
+import json
+from hashlib import sha256
 from types import SimpleNamespace
 from unittest.mock import Mock
 
@@ -27,13 +29,24 @@ def test_local_model_suggestions_are_not_added_as_confirmed_foods(monkeypatch):
     monkeypatch.setattr(meal_service.consent_service, "get", lambda *args: {})
     suggestion = {"name": "Hamburger", "grams": 861, "dishes": []}
     monkeypatch.setattr(vietfood, "recognize", lambda *args: ([suggestion], []))
-    monkeypatch.setattr(meal_service.meal_repository, "create", lambda *args: 42)
+    create = Mock(return_value=42)
+    monkeypatch.setattr(meal_service.meal_repository, "create", create)
     add_item = Mock()
     monkeypatch.setattr(meal_service.meal_repository, "add_item", add_item)
-    monkeypatch.setattr(meal_service, "detail", lambda *args: {"items": []})
+    persisted = {}
+    monkeypatch.setattr(
+        meal_service.meal_repository, "set_recognition",
+        lambda db, meal_id, value: persisted.update(recognition=json.loads(value)),
+    )
+    monkeypatch.setattr(
+        meal_service, "detail", lambda *args: {"items": [], **persisted}
+    )
     result = meal_service.analyze(
         Mock(), 1, 1, [("image/png", b"image")], "lunch", None, [], False
     )
     assert result["recognition"] == [suggestion]
     assert result["items"] == []
+    assert json.loads(create.call_args.kwargs["image_digests"]) == [
+        sha256(b"image").hexdigest()
+    ]
     add_item.assert_not_called()

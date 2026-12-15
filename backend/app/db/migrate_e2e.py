@@ -32,12 +32,19 @@ COLUMNS = {
         "meal_type": "VARCHAR(30)",
         "revision": "INTEGER NOT NULL DEFAULT 1",
         "image_count": "INTEGER NOT NULL DEFAULT 0",
+        "image_digests": "JSON",
         "is_estimate": "BOOLEAN NOT NULL DEFAULT TRUE",
         "warnings": "TEXT",
+        "recognition_json": "JSON",
         "confirmed_at": "DATETIME",
         "note": "TEXT",
     },
-    "MEAL_ITEM": {"seasoning": "TEXT", "confidence": "DECIMAL(4,3)"},
+    "MEAL_ITEM": {
+        "seasoning": "TEXT",
+        "confidence": "DECIMAL(4,3)",
+        "reference_servings": "DECIMAL(6,2)",
+        "image_regions": "JSON",
+    },
     "ASSESSMENT": {
         "meal_revision": "INTEGER NOT NULL DEFAULT 1",
         "profile_version": "INTEGER NOT NULL DEFAULT 1",
@@ -71,6 +78,7 @@ NEW_TABLES = (
     "MENU_PLAN_REVISION_HISTORY",
     "USAGE_EVENT",
     "DEMO_DATASET",
+    "VISION_TRAINING_SAMPLE",
 )
 INDEXES = {
     "FOOD_ITEM": {

@@ -160,6 +160,19 @@
             },
             "status": {
               "const": "source_retrieved_not_independently_measured"
+            },
+            "extra_values": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "nutrient_sources": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object"
+              }
             }
           },
           "required": [
@@ -313,7 +326,8 @@
             "enum": [
               "CKD",
               "T2DM",
-              "CVD"
+              "CVD",
+              "HTN"
             ]
           }
         },
@@ -421,6 +435,22 @@
             "source_checked_not_clinically_reviewed",
             "implementation_policy"
           ]
+        },
+        "allergens": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "milk",
+              "egg",
+              "peanut",
+              "tree_nut",
+              "soy",
+              "wheat",
+              "fish",
+              "shellfish"
+            ]
+          }
         }
       },
       "required": [
@@ -467,7 +497,8 @@
                 "enum": [
                   "CKD",
                   "T2DM",
-                  "CVD"
+                  "CVD",
+                  "HTN"
                 ]
               },
               "name_vi": {
@@ -536,7 +567,8 @@
                 "enum": [
                   "CKD",
                   "T2DM",
-                  "CVD"
+                  "CVD",
+                  "HTN"
                 ]
               },
               "nutrient": {
@@ -924,7 +956,8 @@
             "enum": [
               "CKD",
               "T2DM",
-              "CVD"
+              "CVD",
+              "HTN"
             ]
           }
         },
@@ -1065,6 +1098,22 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/DailyTarget"
+          }
+        },
+        "allergies": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "milk",
+              "egg",
+              "peanut",
+              "tree_nut",
+              "soy",
+              "wheat",
+              "fish",
+              "shellfish"
+            ]
           }
         }
       },

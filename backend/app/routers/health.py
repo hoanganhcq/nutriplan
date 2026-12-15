@@ -1,7 +1,8 @@
 from fastapi import APIRouter, Response
 
+from app.core.config import settings
 from app.schemas.health import HealthResponse
-from app.services import health_service
+from app.services import health_service, llm_providers, local_explanation, medical_llm
 
 router = APIRouter(tags=["Health"])
 
@@ -21,12 +22,17 @@ def readiness(response: Response):
 
 @router.get("/services/explanation")
 def explanation_status():
-    # assessment_service.explain currently uses local templates, not an LLM.
+    remote_ok = (
+        llm_providers.remote_configured()
+        if llm_providers.enabled()
+        else medical_llm.configured()
+    )
+    local_ok = local_explanation.status() == "ok"
     return {
-        "status": "available",
-        "provider": "template",
-        "processing": "local",
-        "usesLlm": False,
+        "status": "available" if (remote_ok or local_ok) else "unavailable",
+        "provider": settings.llm_provider or "local_llama",
+        "processing": "hybrid" if remote_ok else "local",
+        "usesLlm": True,
     }
 
 
@@ -45,17 +51,23 @@ def health_check(response: Response):
 @router.get("/services/vision")
 def vision_status():
     mode = health_service.vision_service.mode()
-    status = "available" if health_service.vision_status() == "ok" else "unavailable"
+    status = (
+        "available" if health_service.cached_vision_status() == "ok" else "unavailable"
+    )
+    vietfood_contract = (
+        mode == "vietfood" or health_service.vision_service.uses_vietfood_http()
+    )
     return {
         "status": status,
         "provider": mode,
         "processing": "local" if mode == "vietfood" else "external",
-        "maxImages": 1 if mode == "vietfood" else 5,
+        "maxImages": 5,
+        "supportedDishes": list(health_service.vietfood.supported_dish_labels()),
         "supports": {
-            "referenceObject": mode != "vietfood",
-            "portionConfidence": mode != "vietfood",
+            "referenceObject": not vietfood_contract,
+            "portionConfidence": not vietfood_contract,
             "entityTypes": ["DISH"]
-            if mode == "vietfood"
+            if vietfood_contract
             else ["DISH", "INGREDIENT", "NON_FOOD"],
         },
     }

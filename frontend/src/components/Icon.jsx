@@ -16,6 +16,9 @@ const paths = {
   unlock: <><rect x="5" y="10" width="14" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0" /></>,
   plus: <path d="M12 5v14M5 12h14" />,
   check: <path d="m4 12 5 5L20 6" />,
+  'alert-circle': <><circle cx="12" cy="12" r="9" /><path d="M12 7v6m0 4h.01" /></>,
+  info: <><circle cx="12" cy="12" r="9" /><path d="M12 11v6m0-10h.01" /></>,
+  clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
   logout: <><path d="M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5" /><path d="M13 7l5 5-5 5m5-5H8" /></>,
 };
 

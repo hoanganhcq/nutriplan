@@ -1,12 +1,29 @@
 from datetime import timedelta
 
 
-def create(db, household_id, meal_type, eaten_at, image_count, is_estimate, warnings):
+def create(
+    db,
+    household_id,
+    meal_type,
+    eaten_at,
+    image_count,
+    is_estimate,
+    warnings,
+    image_digests=None,
+):
     cursor = db.execute(
         """INSERT INTO MEAL (household_id, eaten_at, status, meal_type,
-               revision, image_count, is_estimate, warnings)
-           VALUES (%s, %s, 'draft', %s, 1, %s, %s, %s)""",
-        (household_id, eaten_at, meal_type, image_count, is_estimate, warnings),
+               revision, image_count, is_estimate, warnings, image_digests)
+           VALUES (%s, %s, 'draft', %s, 1, %s, %s, %s, %s)""",
+        (
+            household_id,
+            eaten_at,
+            meal_type,
+            image_count,
+            is_estimate,
+            warnings,
+            image_digests,
+        ),
     )
     return cursor.lastrowid
 
@@ -20,31 +37,47 @@ def find_owned(db, meal_id, session_id, lock=False):
     ).fetchone()
 
 
-def add_item(db, meal_id, food_id, grams, seasoning=None, confidence=None):
+def add_item(
+    db, meal_id, food_id, grams, seasoning=None, confidence=None, image_regions=None
+):
     return db.execute(
         """INSERT INTO MEAL_ITEM (meal_id, food_id, estimated_weight_g,
-               confirmed_weight_g, seasoning, confidence)
-           VALUES (%s, %s, %s, NULL, %s, %s)""",
-        (meal_id, food_id, grams, seasoning, confidence),
+               confirmed_weight_g, seasoning, confidence, image_regions)
+           VALUES (%s, %s, %s, NULL, %s, %s, %s)""",
+        (meal_id, food_id, grams, seasoning, confidence, image_regions),
     ).lastrowid
 
 
 def items(db, meal_id):
     return db.execute(
-        """SELECT i.*, f.name, f.category, f.kcal_per_100g, f.protein_per_100g,
-                  f.carb_per_100g, f.fat_per_100g, f.source_name, f.source_url,
-                  f.ingredients, f.allergen_codes, f.allergen_verified, f.texture
+        """SELECT i.*, f.name, f.vietfood_food_id, f.category, f.kcal_per_100g,
+                  f.protein_per_100g, f.carb_per_100g, f.fat_per_100g,
+                  f.entity_type, f.sugar_per_100g, f.fiber_per_100g,
+                  f.sodium_mg_per_100g, f.potassium_mg_per_100g,
+                  f.phosphorus_mg_per_100g,
+                  f.source_name, f.source_url, f.ingredients,
+                  f.allergen_codes, f.allergen_verified, f.texture
            FROM MEAL_ITEM i JOIN FOOD_ITEM f ON f.food_id = i.food_id
            WHERE i.meal_id = %s ORDER BY i.meal_item_id""",
         (meal_id,),
     ).fetchall()
 
 
-def update_item(db, meal_id, item_id, food_id, grams, seasoning):
+def update_item(
+    db, meal_id, item_id, food_id, grams, seasoning, reference_servings=None
+):
     db.execute(
-        """UPDATE MEAL_ITEM SET food_id = %s, confirmed_weight_g = %s, seasoning = %s
+        """UPDATE MEAL_ITEM SET food_id = %s, confirmed_weight_g = %s, seasoning = %s,
+               reference_servings = %s
            WHERE meal_id = %s AND meal_item_id = %s""",
-        (food_id, grams, seasoning, meal_id, item_id),
+        (food_id, grams, seasoning, reference_servings, meal_id, item_id),
+    )
+
+
+def set_recognition(db, meal_id, suggestions_json):
+    db.execute(
+        "UPDATE MEAL SET recognition_json = %s WHERE meal_id = %s",
+        (suggestions_json, meal_id),
     )
 
 
@@ -82,9 +115,11 @@ def save_revision(db, meal_id, revision, action, snapshot_json):
 
 
 def get_revision(db, meal_id, revision):
+    # Undo has already locked the meal. Read its revision from the current
+    # transaction state rather than the snapshot opened by authentication.
     return db.execute(
         """SELECT snapshot_json FROM MEAL_REVISION_HISTORY
-           WHERE meal_id = %s AND revision_no = %s""",
+           WHERE meal_id = %s AND revision_no = %s FOR UPDATE""",
         (meal_id, revision),
     ).fetchone()
 
@@ -102,8 +137,9 @@ def replace_items(db, meal_id, items):
         db.execute(
             """INSERT INTO MEAL_ITEM
                (meal_item_id, meal_id, food_id, estimated_weight_g,
-                confirmed_weight_g, seasoning, confidence)
-               VALUES (%s, %s, %s, %s, %s, %s, %s)""",
+                confirmed_weight_g, seasoning, confidence, reference_servings,
+                image_regions)
+               VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)""",
             (
                 item["meal_item_id"],
                 meal_id,
@@ -112,6 +148,8 @@ def replace_items(db, meal_id, items):
                 item["confirmed_weight_g"],
                 item["seasoning"],
                 item["confidence"],
+                item.get("reference_servings"),
+                item.get("image_regions"),
             ),
         )
 

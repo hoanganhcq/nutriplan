@@ -78,5 +78,37 @@
     "issues": [
       "carb_g:negative_or_nonfinite"
     ]
+  },
+  {
+    "source": "NIN_FOOD",
+    "record_id": "3017011",
+    "name_vi": "Lạc rang dầu",
+    "issues": [
+      "corrupt_energy_1kcal_removed_from_catalog"
+    ]
+  },
+  {
+    "source": "NIN_FOOD",
+    "record_id": "4066002",
+    "name_vi": "Rau bí, luộc",
+    "issues": [
+      "sat_fat_exceeds_total_fat"
+    ]
+  },
+  {
+    "source": "NIN_FOOD",
+    "record_id": "8075002",
+    "name_vi": "Ốc hương, luộc",
+    "issues": [
+      "energy_macro_disagreement"
+    ]
+  },
+  {
+    "source": "NIN_FOOD",
+    "record_id": "8076003",
+    "name_vi": "Ốc len, hấp",
+    "issues": [
+      "energy_macro_disagreement"
+    ]
   }
 ]

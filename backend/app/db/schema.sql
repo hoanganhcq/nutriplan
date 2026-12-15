@@ -94,8 +94,10 @@ CREATE TABLE IF NOT EXISTS MEAL (
     meal_type VARCHAR(30),
     revision INTEGER NOT NULL DEFAULT 1,
     image_count INTEGER NOT NULL DEFAULT 0,
+    image_digests JSON,
     is_estimate BOOLEAN NOT NULL DEFAULT TRUE,
     warnings TEXT,
+    recognition_json JSON,
     confirmed_at DATETIME,
     note TEXT,
     INDEX idx_meal_household_eaten_at (household_id, eaten_at),
@@ -122,11 +124,32 @@ CREATE TABLE IF NOT EXISTS MEAL_ITEM (
     food_id INTEGER NOT NULL,
     estimated_weight_g DECIMAL(8,2),
     confirmed_weight_g DECIMAL(8,2),
+    reference_servings DECIMAL(6,2),
+    image_regions JSON,
     seasoning TEXT,
     confidence DECIMAL(4,3),
     INDEX idx_meal_item_meal (meal_id),
     FOREIGN KEY (meal_id) REFERENCES MEAL(meal_id),
     FOREIGN KEY (food_id) REFERENCES FOOD_ITEM(food_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS VISION_LABEL_FEEDBACK (
+    recognition_id INT AUTO_INCREMENT PRIMARY KEY,
+    meal_id INT NOT NULL,
+    meal_item_id INT NULL UNIQUE,
+    session_id INT NOT NULL,
+    session_fingerprint CHAR(64) NULL,
+    model_version CHAR(64) NOT NULL,
+    class_id SMALLINT UNSIGNED NOT NULL,
+    selected_at DATETIME NULL,
+    review_after DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    reviewed_food_id INT NULL,
+    decision VARCHAR(20) NULL,
+    INDEX idx_vision_feedback_review (decision, review_after),
+    INDEX idx_vision_feedback_model (model_version, class_id, decision),
+    FOREIGN KEY (meal_id) REFERENCES MEAL(meal_id) ON DELETE CASCADE,
+    FOREIGN KEY (session_id) REFERENCES SESSION(session_id),
+    CHECK (decision IS NULL OR decision IN ('accepted', 'needs_review'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS ASSESSMENT (
@@ -282,4 +305,42 @@ CREATE TABLE IF NOT EXISTS DEMO_DATASET (
     dataset_key VARCHAR(64) PRIMARY KEY,
     household_id INTEGER UNIQUE,
     FOREIGN KEY (household_id) REFERENCES HOUSEHOLD(household_id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS VISION_TRAINING_SAMPLE (
+    sample_id INT AUTO_INCREMENT PRIMARY KEY,
+    meal_id INT NOT NULL,
+    session_id INT NOT NULL,
+    household_id INT NOT NULL,
+    provider_used VARCHAR(40) NOT NULL,
+    model_version VARCHAR(80) NOT NULL,
+    image_sha256 CHAR(64) NULL,
+    image_relpath VARCHAR(255) NULL,
+    label_relpath VARCHAR(255) NULL,
+    verdict VARCHAR(30) NOT NULL,
+    user_rating TINYINT UNSIGNED NOT NULL,
+    annotations_json JSON NOT NULL,
+    comment VARCHAR(500) NULL,
+    exported_yolo_boxes INT NOT NULL DEFAULT 0,
+    exported_portion_items INT NOT NULL DEFAULT 0,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_vision_sample_meal (meal_id, created_at),
+    INDEX idx_vision_sample_verdict (verdict, provider_used),
+    FOREIGN KEY (meal_id) REFERENCES MEAL(meal_id) ON DELETE CASCADE,
+    FOREIGN KEY (session_id) REFERENCES SESSION(session_id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS CONTINUOUS_LEARNING_LABEL (
+    sample_id CHAR(64) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,
+    annotation_json JSON NOT NULL,
+    review_image MEDIUMBLOB NULL,
+    review_status ENUM('pending', 'approved', 'rejected') NOT NULL DEFAULT 'pending',
+    review_after DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    reviewed_at DATETIME NULL,
+    review_model VARCHAR(80) NULL,
+    review_reason VARCHAR(100) NULL,
+    created_at DATETIME NOT NULL,
+    needs_export BOOLEAN NOT NULL DEFAULT TRUE,
+    INDEX idx_learning_export (needs_export),
+    INDEX idx_learning_review (review_status, needs_export, review_after)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

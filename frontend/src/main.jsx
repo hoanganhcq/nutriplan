@@ -17,6 +17,7 @@ import './styles/experience.css';
 import './styles/auth.css';
 import './styles/privacy.css';
 import './styles/modal.css';
+import './styles/fe03-integration.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <BrowserRouter>

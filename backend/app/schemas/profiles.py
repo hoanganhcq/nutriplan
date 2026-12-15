@@ -4,6 +4,7 @@ ALLOWED_CONDITIONS = {
     "diabetes",
     "kidney_disease",
     "cardiovascular_disease",
+    "hypertension",
     "none",
 }
 ALLOWED_ALLERGIES = {

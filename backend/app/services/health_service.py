@@ -1,13 +1,52 @@
+import time
+from threading import Lock
 from urllib.error import URLError
-from urllib.request import Request, urlopen
+from urllib.request import Request
 
 from mysql.connector import Error as MySQLError
 
 from app.core.config import settings
+from app.core.vision_http import urlopen
 from app.db.database import get_connection
 from app.repositories import health_repository
 from app.schemas.health import HealthResponse, ServiceHealth
-from app.services import vietfood, vision_service
+from app.services import (
+    local_explanation,
+    medical_llm,
+    vietfood,
+    vision_service,
+)
+
+# On-demand, process-wide coalescing: at most one tunnel probe per five minutes
+# for a fixed provider configuration, regardless of tabs or /health callers.
+VISION_READINESS_TTL_SECONDS = 300
+_vision_readiness_lock = Lock()
+_vision_readiness_cache = None
+
+
+def cached_vision_status():
+    global _vision_readiness_cache
+    if vision_service.mode() != "http":
+        return vision_status()
+    fingerprint = (
+        settings.vision_url,
+        settings.vision_health_url,
+        settings.vision_api_key,
+        settings.vision_health_timeout_seconds,
+        vision_service.local_fallback_ready(),
+    )
+    with _vision_readiness_lock:
+        if _vision_readiness_cache is not None:
+            key, expires, result = _vision_readiness_cache
+            if key == fingerprint and time.monotonic() < expires:
+                return result
+        result = vision_status()
+        _vision_readiness_cache = (
+            fingerprint,
+            time.monotonic() + VISION_READINESS_TTL_SECONDS,
+            result,
+        )
+        return result
 
 
 def database_ready():
@@ -26,7 +65,8 @@ def database_ready():
             present = {
                 (row["table_name"], row["column_name"])
                 for row in db.execute(
-                    "SELECT IF(@@lower_case_table_names = 0, TABLE_NAME, UPPER(TABLE_NAME)) "
+                    "SELECT IF(@@lower_case_table_names = 0, TABLE_NAME, "
+                    "UPPER(TABLE_NAME)) "
                     "AS table_name, COLUMN_NAME AS column_name "
                     "FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()"
                 ).fetchall()
@@ -58,9 +98,11 @@ def vision_status():
         with urlopen(
             request, timeout=settings.vision_health_timeout_seconds
         ) as response:
-            return "ok" if 200 <= response.status < 300 else "down"
+            if 200 <= response.status < 300:
+                return "ok"
     except (URLError, OSError, ValueError):
-        return "down"
+        pass
+    return "ok" if vision_service.local_fallback_ready() else "down"
 
 
 def health_check() -> HealthResponse:
@@ -71,7 +113,7 @@ def health_check() -> HealthResponse:
             versions = health_repository.probe(db)
     except (MySQLError, ValueError, OSError):
         db_status = "down"
-    vision = vision_status()
+    vision = cached_vision_status()
     return HealthResponse(
         status=(
             "ok"
@@ -80,5 +122,15 @@ def health_check() -> HealthResponse:
         ),
         version=settings.app_version,
         ruleset_version=versions[0] if len(versions) == 1 else None,
-        services=ServiceHealth(db=db_status, vision=vision),
+        services=ServiceHealth(
+            db=db_status,
+            vision=vision,
+            llm=(
+                local_explanation.status()
+                if settings.llm_provider in {None, "local_llama"}
+                else "configured"
+                if medical_llm.configured()
+                else "disabled"
+            ),
+        ),
     )

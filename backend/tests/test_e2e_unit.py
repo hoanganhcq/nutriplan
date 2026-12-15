@@ -9,11 +9,13 @@ from app.core.exceptions import AppException
 from app.schemas.e2e import MenuGenerateInput, UndoInput
 from app.services import (
     assessment_service,
+    meal_guidance,
     meal_service,
     menu_plan_service,
     nutrition_service,
     ownership,
     rule_engine,
+    vision_feedback,
     vision_service,
 )
 
@@ -27,7 +29,16 @@ def test_nutrition_propagates_unknown_values():
     }
     item = {"nutrition": nutrition_service.portion(food, 50)}
     assert item["nutrition"]["kcal"] == 60
-    assert nutrition_service.totals([item])["proteinG"] is None
+    known_item = {
+        "nutrition": nutrition_service.portion({**food, "protein_per_100g": 8}, 50)
+    }
+    assert nutrition_service.totals([item, known_item])["proteinG"] is None
+    partial = nutrition_service.totals([item, known_item], allow_partial=True)
+    assert partial["proteinG"] == 4
+    assert nutrition_service.totals([item], allow_partial=True)["proteinG"] is None
+    zero_item = {"nutrition": {**item["nutrition"], "proteinG": 0}}
+    partial = nutrition_service.totals([item, zero_item], allow_partial=True)
+    assert partial["proteinG"] == 0
 
 
 def test_rule_engine_does_not_claim_safe_without_rules(monkeypatch):
@@ -41,6 +52,42 @@ def test_rule_engine_does_not_claim_safe_without_rules(monkeypatch):
     )
     assert result["level"] == "INSUFFICIENT_DATA"
     assert not result["hardConstraintsPassed"]
+
+
+@pytest.mark.parametrize("food_id,code,status", [
+    ("NIN_F_4083002", "fish", "possible"), ("NIN_F_15071", "peanut", "contains"),
+])
+def test_meal_item_uses_catalog_nutrition_and_positive_allergens(food_id, code, status):
+    item = meal_service._item({
+        "meal_item_id": 1, "food_id": 2, "vietfood_food_id": food_id,
+        "name": "Test dish", "confirmed_weight_g": 200,
+    })
+    assert {"code": code, "status": status} in item["allergens"]
+    assert all(row["status"] != "unknown" for row in item["allergens"])
+    assert set(nutrition_service.CATALOG_KEYS) <= item["nutrition"].keys()
+    if food_id == "NIN_F_4083002":
+        assert item["nutrition"]["kcal"] == 54
+        assert item["nutrition"]["sodiumMg"] == 76.32
+        assert item["nutrition"]["fatG"] == 0
+        assert item["_knownNutrition"]["fatG"] is None
+        assert item["nutrition"]["extraNutrients"]["calcium"]["value"] > 0
+
+
+def test_feedback_review_validates_local_model_response(monkeypatch):
+    response = {"choices": [{"message": {"content": '{"decision":"accepted"}'}}]}
+
+    def call(path, *, payload, timeout):
+        assert path == "/v1/chat/completions"
+        assert timeout == 10
+        assert payload["messages"][1]["content"] == (
+            '{"class": "Fish", "humanLabel": "Tilapia", "variants": ["Tilapia"]}'
+        )
+        return response
+
+    monkeypatch.setattr(vision_feedback.local_explanation, "request", call)
+    assert vision_feedback._moderate("Fish", "Tilapia", ["Tilapia"]) == "accepted"
+    response["choices"][0]["message"]["content"] = '{"decision":"anything"}'
+    assert vision_feedback._moderate("Fish", "Tilapia", ["Tilapia"]) is None
 
 
 def test_rule_engine_rejects_verified_allergen(monkeypatch):
@@ -93,6 +140,27 @@ def test_rule_engine_never_clears_condition_without_evaluator(monkeypatch):
         ],
     )
     assert result["level"] == "INSUFFICIENT_DATA"
+
+
+def test_catalog_reports_allergens_even_without_clinical_rules(monkeypatch):
+    monkeypatch.setattr(rule_engine.rule_repository, "active_verified", lambda db: [])
+    profile = {"health_conditions": [], "allergies": ["peanut", "egg", "wheat", "fish"]}
+    foods = [
+        {"vietfood_food_id": "NIN_F_15071", "name": "Xôi lạc"},
+        {"vietfood_food_id": "NIN_F_1012", "name": "Bánh mì"},
+        {"vietfood_food_id": "NIN_F_15056", "name": "Cơm rang"},
+        {"vietfood_food_id": "NIN_F_4114", "name": "Cà pháo, muối sổi"},
+    ]
+    assessment = rule_engine.evaluate(None, profile, foods)
+    assert assessment["level"] == "INSUFFICIENT_DATA"
+    assert "Reference allergen peanut in Xôi lạc" in assessment["reasons"]
+    assert "Unknown allergens egg,wheat,fish in Xôi lạc" in assessment["reasons"]
+    assert "Possible allergen wheat in Bánh mì" in assessment["reasons"]
+    assert "Reference allergen egg in Cơm rang" in assessment["reasons"]
+    assert "Possible allergen fish in Cà pháo, muối sổi" in assessment["reasons"]
+    assert "Món tham chiếu có chứa chất gây dị ứng của thành viên." in (
+        menu_plan_service._food_issues(profile, foods[0])
+    )
 
 
 def test_invalid_image_signature_rejected():
@@ -184,47 +252,95 @@ def test_undo_steps_default_and_bounds():
         UndoInput(steps=6)
 
 
-def test_assessment_explanation_uses_template(monkeypatch):
+def test_assessment_explanation_calls_llm_with_kb_and_owned_profile(monkeypatch):
     monkeypatch.setattr(
         "app.repositories.assessment_repository.find_owned",
-        lambda *args: {"assessment_id": 4, "suitability_level": "RED"},
+        lambda *args: {"meal_id": 8, "member_id": 7},
     )
-    result = assessment_service.explain(None, 1, 4, 80)
-    assert result["generatedBy"] == "template"
-    assert "ràng buộc cứng" in result["explanation"]
-
-
-def test_confirm_recalculates_missing_assessment(monkeypatch):
-    meal = {"meal_id": 8, "household_id": 3, "status": "draft", "revision": 2}
-    assessment = {
-        "assessment_id": 9,
-        "member_id": 7,
-        "meal_revision": 2,
-        "profile_version": 4,
-        "suitability_level": "GREEN",
-        "ruleset_version": "v1",
-    }
-    monkeypatch.setattr("app.services.meal_service.owned", lambda *args, **kwargs: meal)
     monkeypatch.setattr(
-        "app.repositories.assessment_repository.list_for_meal", lambda *args: []
+        assessment_service, "member",
+        lambda *args: {"age": 30, "health_conditions": '["hypertension","diabetes"]'},
     )
+    monkeypatch.setattr(
+        meal_service, "detail",
+        lambda *args: {"knownTotals": {"kcal": 120}, "missingNutrients": ["fatG"]},
+    )
+    calls = []
+
+    def select(context, options):
+        calls.append(context)
+        assert "HTN_SODIUM" in context["references"]
+        assert "DM_CARB" in context["references"]
+        assert context["nutrition"] == {"kcal": 120}
+        return options[0]
+
+    monkeypatch.setattr("app.services.local_explanation.select", select)
+    for _ in range(2):
+        result = assessment_service.explain(None, 1, 4, 80)
+        assert result["generatedBy"] == "llm"
+        assert "natri" in result["explanation"]
+        assert "carbohydrate" in result["explanation"]
+        assert len(result["sources"]) == 2
+        assert {entry["adviceId"] for entry in result["advice"]} == {
+            "HTN_SODIUM",
+            "DM_CARB",
+        }
+        assert all(entry["source"]["locator"] for entry in result["advice"])
+    assert len(calls) == 2
+
+
+def test_assessment_explanation_always_attempts_llm_then_falls_back(monkeypatch):
+    attempted = []
+
+    def unavailable(*args):
+        attempted.append(True)
+        raise AppException("LLM_UNAVAILABLE", "Test outage", 503)
+
+    monkeypatch.setattr("app.services.local_explanation.select", unavailable)
+    profile = {"age": 32, "health_conditions": ["kidney_disease"]}
+    meal = {"knownTotals": {}, "missingNutrients": []}
+    result = meal_guidance.explain(profile, meal, 80)
+    assert len(attempted) == 1
+    assert result["generatedBy"] == "template"
+    assert "chuyên gia dinh dưỡng thận" in result["explanation"]
+    assert result["sources"]
+
+    monkeypatch.setattr(meal_guidance.settings, "explain_fallback_template", False)
+    with pytest.raises(AppException) as caught:
+        meal_guidance.explain(profile, meal, 80)
+    assert caught.value.code == "LLM_UNAVAILABLE"
+    assert caught.value.status_code == 503
+
+
+@pytest.mark.parametrize("items", [[], [{"confirmed_weight_g": None}]])
+def test_confirm_rejects_empty_or_unconfirmed_meals(monkeypatch, items):
+    monkeypatch.setattr(
+        meal_service, "owned", lambda *args, **kwargs: {"status": "draft"}
+    )
+    monkeypatch.setattr("app.repositories.meal_repository.items", lambda *args: items)
+    with pytest.raises(AppException) as error:
+        assessment_service.confirm(None, 1, 8, [7])
+    assert error.value.status_code == 422
+
+
+def test_confirm_saves_nutrition_without_reading_rules(monkeypatch):
+    meal = {"meal_id": 8, "household_id": 3, "status": "draft", "revision": 2}
+    monkeypatch.setattr("app.services.meal_service.owned", lambda *args, **kwargs: meal)
     monkeypatch.setattr(
         "app.services.assessment_service.member",
         lambda *args: {"household_id": 3, "profile_version": 4},
     )
-    monkeypatch.setattr("app.repositories.meal_repository.items", lambda *args: [])
     monkeypatch.setattr(
-        "app.services.rule_engine.evaluate",
-        lambda *args: {"level": "GREEN", "reasons": [], "rulesetVersion": "v1"},
+        "app.repositories.meal_repository.items",
+        lambda *args: [{"confirmed_weight_g": 100}],
+    )
+    monkeypatch.setattr(
+        rule_engine, "evaluate", lambda *args: pytest.fail("Rule lookup")
     )
     saved = []
     monkeypatch.setattr(
         "app.repositories.assessment_repository.save",
         lambda *args: saved.append(args),
-    )
-    monkeypatch.setattr(
-        "app.repositories.assessment_repository.find_for_meal_member",
-        lambda *args: assessment,
     )
     monkeypatch.setattr(
         "app.repositories.meal_repository.set_member_ids", lambda *args: None
@@ -235,5 +351,140 @@ def test_confirm_recalculates_missing_assessment(monkeypatch):
     )
 
     result = assessment_service.confirm(None, 1, 8, [7])
-    assert saved
-    assert result["journalEntries"] == [{"memberId": 7, "level": "GREEN"}]
+    assert saved[0][3]["reasons"] == []
+    assert result["journalEntries"] == [{"memberId": 7, "level": "NUTRITION_SUMMARY"}]
+
+
+def test_reference_recipes_end_to_end_serialization_and_nutrition():
+    from app.schemas.e2e import DishOutput
+    from app.services import dish_service, vietfood
+
+    recipes = vietfood.reference_recipes()
+    assert len(recipes) >= 24
+    for food_id, recipe in recipes.items():
+        row = {
+            "food_id": 500,
+            "vietfood_food_id": food_id,
+            "name": recipe["name"],
+            "category": recipe.get("category", "Món ăn Việt Nam"),
+            "entity_type": "RECIPE",
+            "source_name": recipe["sourceName"],
+            "source_url": recipe["sourceUrl"],
+        }
+        serialized = dish_service.serialize(row)
+        validated = DishOutput.model_validate(serialized).model_dump(by_alias=True)
+        assert validated["referencePortion"] is True
+        assert validated["per100g"] is None
+        assert validated["perServing"]["kcal"] > 0
+        assert validated["servingLabel"]
+        item = meal_service._item(
+            {
+                "meal_item_id": 1,
+                "food_id": 500,
+                "vietfood_food_id": food_id,
+                "name": recipe["name"],
+                "entity_type": "RECIPE",
+                "reference_servings": 1.0,
+            }
+        )
+        assert item["nutrition"]["kcal"] == round(recipe["values"]["energy_kcal"], 2)
+        assert item["isEstimate"] is False
+
+
+def test_cvd_medical_advice_and_non_zero_filled_extra_nutrients():
+    from app.services import medical_advice
+
+    advice = medical_advice.evaluate(
+        {"age": 55, "health_conditions": ["cardiovascular_disease"]},
+        [{"vietfood_food_id": "USDA_FDC_2708953", "confirmed_weight_g": 200}],
+    )
+    assert advice["status"] == "ready"
+    assert {entry["id"] for entry in advice["advice"]} == {"CVD_SAT_FAT", "CVD_SODIUM"}
+    assert not any(
+        "chưa bao phủ" in msg
+        for msg in menu_plan_service._medical_kb_issues(["cardiovascular_disease"])
+    )
+    calobee = meal_service._item(
+        {
+            "meal_item_id": 2,
+            "food_id": 501,
+            "vietfood_food_id": "CALOBEE_com_chien_duong_chau",
+            "name": "Cơm chiên Dương Châu",
+            "confirmed_weight_g": 200,
+        }
+    )
+    assert calobee["nutrition"]["extraNutrients"] == {}
+
+
+def test_recipe_sodium_triggers_medical_caution_and_clinical_overview():
+    from app.services import household_meal_service, medical_advice
+
+    profile = {
+        "age": 58,
+        "weight_kg": 65,
+        "energy_target_kcal": 1900,
+        "health_conditions": ["hypertension", "cardiovascular_disease"],
+        "allergies": ["fish"],
+    }
+    items = [
+        {"vietfood_food_id": "DD2598_com_tam_suon_nuong", "reference_servings": 1.0},
+        {"vietfood_food_id": "NIN_FOOD_13017", "confirmed_weight_g": 15},
+    ]
+    evaluated = medical_advice.evaluate(profile, items)
+    assert evaluated["level"] == "caution"
+    htn = next(entry for entry in evaluated["advice"] if entry["id"] == "HTN_SODIUM")
+    assert htn["kind"] == "threshold_reached"
+    assert htn["comparison"]["observed"] == 2672.0
+    overview = evaluated["clinicalOverview"]
+    assert overview["energySharePct"] == 36.6
+    assert overview["macroDistribution"]["carbPct"] > 0
+    assert overview["comorbidityNote"]
+    assert any(alert["code"] == "fish" for alert in overview["allergenAlerts"])
+    assert any("2.000 mg/ngày" in line for line in overview["highlights"])
+
+    # Culinary & clinical ranking penalizes offal/snacks on breakfast for CVD+HTN
+    snack_pen = menu_plan_service._slot_penalties(
+        {"vietfood_food_id": "NIN_FOOD_2024", "name": "Khoai tây lát, chiên"},
+        "breakfast",
+        [],
+        2,
+        {"hypertension", "cardiovascular_disease"},
+    )
+    staple_pen = menu_plan_service._slot_penalties(
+        {"vietfood_food_id": "NIN_FOOD_2008002", "name": "Khoai lang, luộc"},
+        "breakfast",
+        [],
+        2,
+        {"hypertension", "cardiovascular_disease"},
+    )
+    assert staple_pen < snack_pen
+
+    # Household re-suggest rotates away from excluded dish IDs
+    pool = [
+        {
+            "id": 1,
+            "vietfood_id": "USDA_FDC_168878",
+            "name": "Cơm A",
+            "grams": 150,
+            "role": "whole",
+            "tastes": [],
+            "nutrition": {
+                "values": dict.fromkeys(nutrition_service.CATALOG_KEYS.values(), 10)
+            },
+        },
+        {
+            "id": 2,
+            "vietfood_id": "NIN_F_15067",
+            "name": "Phở gà",
+            "grams": 400,
+            "role": "whole",
+            "tastes": [],
+            "nutrition": {
+                "values": dict.fromkeys(nutrition_service.CATALOG_KEYS.values(), 10)
+            },
+        },
+    ]
+    diner = [{"age": 35, "selected_conditions": set(), "selected_tastes": set()}]
+    first = household_meal_service._options(pool, diner, "lunch")
+    second = household_meal_service._options(pool, diner, "lunch", {first[0][0]["id"]})
+    assert second[0][0]["id"] != first[0][0]["id"]

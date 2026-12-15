@@ -33,7 +33,7 @@ function mapMeal(meal) {
     date: meal.eatenAt.slice(0, 10),
     meal: mealLabels[meal.mealType] || 'Bữa ăn',
     name: meal.itemNames.join(', ') || 'Bữa ăn',
-    score: meal.totals.kcal != null ? `${meal.totals.kcal} kcal` : 'Chưa đủ dữ liệu năng lượng',
+    score: meal.totals.kcal != null ? `${meal.totals.kcal} kcal` : 'Thêm món để tính dinh dưỡng',
     icon: 'plate',
   };
 }
@@ -83,7 +83,9 @@ export const service = {
     return { data: await authenticate('/auth/register', values) };
   },
   async logout() {
+    const token = currentSession()?.token;
     clearSession();
+    if (token) await request('/auth/logout', { method: 'POST', token, timeout: 2000 }).catch(() => {});
     return { data: null };
   },
   async getFamily() {
@@ -91,20 +93,30 @@ export const service = {
     return { data: data.map(mapMember) };
   },
   async addMember(member) {
-    const { data } = await request('/members', { method: 'POST', body: {
+    const body = {
       householdId: householdId(), name: member.name.trim(), age: member.age,
       conditions: member.conditions, allergies: member.allergies,
       energyGoalKcal: member.energyGoalKcal,
-    } });
+    };
+    if (member.weightKg != null) body.weightKg = member.weightKg;
+    if (member.heightCm != null) body.heightCm = member.heightCm;
+    if (member.texture) body.texture = member.texture;
+    if (member.preferences?.length) body.preferences = member.preferences;
+    const { data } = await request('/members', { method: 'POST', body });
     return { data: mapMember(data) };
   },
   async updateMember(id, changes) {
     const { data: previous } = await request(`/profiles/${id}`);
-    const { data } = await request(`/profiles/${id}`, { method: 'PUT', body: {
+    const body = {
       ...previous, name: changes.name.trim(), age: changes.age,
       conditions: changes.conditions, allergies: changes.allergies,
       energy_target_kcal: changes.energyGoalKcal,
-    } });
+    };
+    if (changes.weightKg !== undefined) body.weight_kg = changes.weightKg;
+    if (changes.heightCm !== undefined) body.height_cm = changes.heightCm;
+    if (changes.texture !== undefined) body.texture_requirements = changes.texture;
+    if (changes.preferences !== undefined) body.food_preferences = changes.preferences;
+    const { data } = await request(`/profiles/${id}`, { method: 'PUT', body });
     return { data: mapMember(data) };
   },
   async removeMember(id) {
@@ -127,19 +139,9 @@ export const service = {
     return { data: true };
   },
   async getDiaryDetails(id) {
-    const [meal, assessment] = await Promise.all([
-      request(`/meals/${id}`), request(`/meals/${id}/assessments`),
-    ]);
-    return { data: { items: meal.data.items, assessments: assessment.data.assessments } };
+    return request(`/meals/${id}`);
   },
   getSettings,
-  async getExplanationService() {
-    const result = await request('/services/explanation', { auth: false });
-    if (result.data?.status !== 'available' || typeof result.data.usesLlm !== 'boolean') {
-      throw new Error('Chưa xác định được cách xử lý dữ liệu của dịch vụ giải thích. Vui lòng thử lại.');
-    }
-    return result;
-  },
   async updateSettings(changes) {
     const { data } = await getSettings();
     return request('/consents', { method: 'PUT', body: {
@@ -151,6 +153,27 @@ export const service = {
   previewMenu: (startDate, energyGoalKcal) => request('/menu-plans/preview', {
     method: 'POST', body: { startDate, energyGoalKcal: Number(energyGoalKcal) },
   }),
+  suggestMeal: (mealType, members, excludeDishIds = []) => request('/menu-plans/suggest-meal', {
+    method: 'POST',
+    body: {
+      householdId: householdId(),
+      mealType,
+      members,
+      ...(excludeDishIds?.length ? { excludeDishIds } : {}),
+    },
+  }),
+  async logSuggestedMeal(mealType, memberId, items) {
+    const { data: created } = await request('/meals', {
+      method: 'POST',
+      body: {
+        householdId: householdId(),
+        mealType,
+        memberIds: [Number(memberId)],
+        items: items.map((item) => ({ dishId: Number(item.dishId), grams: Number(item.grams) })),
+      },
+    });
+    return request(`/meals/${created.mealId}/confirm`, { method: 'POST', body: {} });
+  },
   generateMenu: (memberId, startDate, energyGoalKcal) => request('/menu-plans/generate', {
     method: 'POST', body: {
       memberId: Number(memberId), startDate, days: 1,

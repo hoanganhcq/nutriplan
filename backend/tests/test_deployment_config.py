@@ -18,7 +18,9 @@ def test_production_rejects_unsafe_cors(origins):
         configured(environment="production", cors_origins=origins)
 
 
-def test_production_manual_mode_requires_no_ai_or_storage_secrets():
+def test_production_manual_mode_requires_no_ai_or_storage_secrets(monkeypatch):
+    monkeypatch.delenv("VISION_PROVIDER", raising=False)
+    monkeypatch.delenv("VISION_API_KEY", raising=False)
     config = configured(
         environment="production", cors_origins=["https://app.example.com"]
     )

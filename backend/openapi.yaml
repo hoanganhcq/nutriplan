@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Meal Analysis API",
+    "title": "NutriPlan Backend",
     "description": "Backend API for AI Meal Analysis System",
     "version": "0.1.0"
   },
@@ -253,6 +253,65 @@
             }
           }
         }
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Logout",
+        "operationId": "logout_auth_logout_post",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       }
     },
     "/households": {
@@ -1938,6 +1997,267 @@
         }
       }
     },
+    "/meals/{meal_id}/nutrition": {
+      "get": {
+        "tags": [
+          "Meals"
+        ],
+        "summary": "Get Nutrition",
+        "operationId": "get_nutrition_meals__meal_id__nutrition_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "meal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Meal Id"
+            }
+          },
+          {
+            "name": "revision",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Revision"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MealNutritionResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/meals/{meal_id}/portion-estimate": {
+      "post": {
+        "tags": [
+          "Meals"
+        ],
+        "summary": "Estimate Portion",
+        "operationId": "estimate_portion_meals__meal_id__portion_estimate_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "meal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Meal Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_estimate_portion_meals__meal_id__portion_estimate_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortionEstimateResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/meals/{meal_id}/items/{item_id}": {
       "patch": {
         "tags": [
@@ -2226,7 +2546,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/MealItemUpdate"
+                "$ref": "#/components/schemas/MealItemAdd"
               }
             }
           }
@@ -2238,6 +2558,260 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/MealResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/meals/{meal_id}/recognition/dismiss": {
+      "post": {
+        "tags": [
+          "Meals"
+        ],
+        "summary": "Dismiss Recognition",
+        "operationId": "dismiss_recognition_meals__meal_id__recognition_dismiss_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "meal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Meal Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DismissRecognitionInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MealResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/meals/{meal_id}/explain": {
+      "post": {
+        "tags": [
+          "Meals"
+        ],
+        "summary": "Explain Meal",
+        "operationId": "explain_meal_meals__meal_id__explain_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "meal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Meal Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MealExplainInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MealExplainResponse"
                 }
               }
             }
@@ -2497,6 +3071,131 @@
                 "schema": {
                   "$ref": "#/components/schemas/AssessmentResponse"
                 }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/meals/{meal_id}/medical-advice": {
+      "post": {
+        "tags": [
+          "Meals"
+        ],
+        "summary": "Get Medical Advice",
+        "operationId": "get_medical_advice_meals__meal_id__medical_advice_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "meal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Meal Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MealAdviceInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
               }
             }
           },
@@ -3005,6 +3704,176 @@
             "content": {
               "application/json": {
                 "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/menu-plans/preview": {
+      "post": {
+        "tags": [
+          "Menu plans"
+        ],
+        "summary": "Preview",
+        "operationId": "preview_menu_plans_preview_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MenuPreviewInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/menu-plans/suggest-meal": {
+      "post": {
+        "tags": [
+          "Menu plans"
+        ],
+        "summary": "Suggest Meal",
+        "operationId": "suggest_meal_menu_plans_suggest_meal_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HouseholdMealInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HouseholdMealResponse"
+                }
               }
             }
           },
@@ -4393,6 +5262,60 @@
         ],
         "title": "AccountOutput"
       },
+      "AdviceOutput": {
+        "properties": {
+          "adviceId": {
+            "type": "string",
+            "title": "Adviceid"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "avoid",
+              "caution",
+              "info"
+            ],
+            "title": "Severity"
+          },
+          "source": {
+            "$ref": "#/components/schemas/ExplainSource"
+          },
+          "nutrient": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nutrient"
+          },
+          "dishId": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dishid"
+          }
+        },
+        "type": "object",
+        "required": [
+          "adviceId",
+          "text",
+          "severity",
+          "source"
+        ],
+        "title": "AdviceOutput"
+      },
       "AssessmentInput": {
         "properties": {
           "memberIds": {
@@ -4458,7 +5381,7 @@
             "title": "Hardconstraintspassed"
           },
           "keyMetrics": {
-            "$ref": "#/components/schemas/NutritionOutput"
+            "$ref": "#/components/schemas/MealNutritionOutput"
           },
           "alternatives": {
             "items": {
@@ -4657,6 +5580,33 @@
           "householdId"
         ],
         "title": "Body_analyze_meal_meals_analyze_post"
+      },
+      "Body_estimate_portion_meals__meal_id__portion_estimate_post": {
+        "properties": {
+          "image": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "Image"
+          },
+          "bbox": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Bbox"
+          },
+          "imageIndex": {
+            "type": "integer",
+            "exclusiveMaximum": 5.0,
+            "minimum": 0.0,
+            "title": "Imageindex",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "image",
+          "bbox"
+        ],
+        "title": "Body_estimate_portion_meals__meal_id__portion_estimate_post"
       },
       "ClarificationAnswer": {
         "properties": {
@@ -4936,8 +5886,47 @@
             ],
             "title": "Defaultportiong"
           },
+          "referencePortion": {
+            "type": "boolean",
+            "title": "Referenceportion",
+            "default": false
+          },
           "per100g": {
-            "$ref": "#/components/schemas/NutritionOutput"
+            "$ref": "#/components/schemas/MealNutritionOutput"
+          },
+          "tastes": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "sour",
+                "spicy",
+                "sweet",
+                "salty",
+                "bitter"
+              ]
+            },
+            "type": "array",
+            "title": "Tastes"
+          },
+          "mealTypes": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "breakfast",
+                "lunch",
+                "dinner",
+                "snack"
+              ]
+            },
+            "type": "array",
+            "title": "Mealtypes"
+          },
+          "allergens": {
+            "items": {
+              "$ref": "#/components/schemas/MealAllergenOutput"
+            },
+            "type": "array",
+            "title": "Allergens"
           },
           "source": {
             "$ref": "#/components/schemas/SourceOutput"
@@ -4953,6 +5942,24 @@
           "source"
         ],
         "title": "DishOutput"
+      },
+      "DismissRecognitionInput": {
+        "properties": {
+          "suggestionIds": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Suggestionids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "suggestionIds"
+        ],
+        "title": "DismissRecognitionInput"
       },
       "ErrorDetail": {
         "properties": {
@@ -5085,10 +6092,6 @@
       },
       "ExplainOutput": {
         "properties": {
-          "assessmentId": {
-            "type": "integer",
-            "title": "Assessmentid"
-          },
           "generatedBy": {
             "type": "string",
             "enum": [
@@ -5101,17 +6104,35 @@
             "type": "string",
             "title": "Explanation"
           },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/ExplainSource"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "advice": {
+            "items": {
+              "$ref": "#/components/schemas/AdviceOutput"
+            },
+            "type": "array",
+            "title": "Advice"
+          },
           "disclaimer": {
             "type": "string",
             "title": "Disclaimer"
+          },
+          "assessmentId": {
+            "type": "integer",
+            "title": "Assessmentid"
           }
         },
         "type": "object",
         "required": [
-          "assessmentId",
           "generatedBy",
           "explanation",
-          "disclaimer"
+          "disclaimer",
+          "assessmentId"
         ],
         "title": "ExplainOutput"
       },
@@ -5126,6 +6147,35 @@
           "data"
         ],
         "title": "ExplainResponse"
+      },
+      "ExplainSource": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "locator": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locator"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "url"
+        ],
+        "title": "ExplainSource"
       },
       "HTTPValidationError": {
         "properties": {
@@ -5192,6 +6242,205 @@
           "name"
         ],
         "title": "HouseholdCreate"
+      },
+      "HouseholdMealDiner": {
+        "properties": {
+          "memberId": {
+            "type": "integer",
+            "title": "Memberid"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/HouseholdMealItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "totals": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MealNutritionOutput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "advice": {
+            "items": {
+              "$ref": "#/components/schemas/AdviceOutput"
+            },
+            "type": "array",
+            "title": "Advice"
+          },
+          "unavailableReason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unavailablereason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "memberId",
+          "items",
+          "totals",
+          "advice"
+        ],
+        "title": "HouseholdMealDiner"
+      },
+      "HouseholdMealInput": {
+        "properties": {
+          "householdId": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Householdid"
+          },
+          "mealType": {
+            "type": "string",
+            "enum": [
+              "breakfast",
+              "lunch",
+              "dinner",
+              "snack"
+            ],
+            "title": "Mealtype"
+          },
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/MealDinerInput"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Members"
+          }
+        },
+        "type": "object",
+        "required": [
+          "householdId",
+          "mealType",
+          "members"
+        ],
+        "title": "HouseholdMealInput"
+      },
+      "HouseholdMealItem": {
+        "properties": {
+          "dishId": {
+            "type": "integer",
+            "title": "Dishid"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "grams": {
+            "type": "number",
+            "title": "Grams"
+          },
+          "nutrition": {
+            "$ref": "#/components/schemas/MealNutritionOutput"
+          },
+          "source": {
+            "$ref": "#/components/schemas/SourceOutput"
+          },
+          "shared": {
+            "type": "boolean",
+            "title": "Shared"
+          }
+        },
+        "type": "object",
+        "required": [
+          "dishId",
+          "name",
+          "grams",
+          "nutrition",
+          "source",
+          "shared"
+        ],
+        "title": "HouseholdMealItem"
+      },
+      "HouseholdMealOutput": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "mealType": {
+            "type": "string",
+            "enum": [
+              "breakfast",
+              "lunch",
+              "dinner",
+              "snack"
+            ],
+            "title": "Mealtype"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "shared",
+              "individual",
+              "partial",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "generatedBy": {
+            "type": "string",
+            "enum": [
+              "template",
+              "llm",
+              "catalog"
+            ],
+            "title": "Generatedby"
+          },
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/HouseholdMealDiner"
+            },
+            "type": "array",
+            "title": "Members"
+          },
+          "totals": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MealNutritionOutput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "mealType",
+          "status",
+          "generatedBy",
+          "members",
+          "totals"
+        ],
+        "title": "HouseholdMealOutput"
+      },
+      "HouseholdMealResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/HouseholdMealOutput"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "HouseholdMealResponse"
       },
       "JournalEntryOutput": {
         "properties": {
@@ -5348,18 +6597,334 @@
             "title": "Dishid"
           },
           "grams": {
-            "type": "number",
-            "maximum": 10000.0,
-            "exclusiveMinimum": 0.0,
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 10000.0,
+                "minimum": 0.01
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Grams"
+          },
+          "referenceServings": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 20.0,
+                "minimum": 0.01
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Referenceservings"
           }
         },
         "type": "object",
         "required": [
-          "dishId",
-          "grams"
+          "dishId"
         ],
         "title": "ManualMealItem"
+      },
+      "MealAdviceInput": {
+        "properties": {
+          "memberId": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Memberid"
+          },
+          "revision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision"
+          },
+          "explainWithLlm": {
+            "type": "boolean",
+            "title": "Explainwithllm",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "memberId"
+        ],
+        "title": "MealAdviceInput"
+      },
+      "MealAllergenOutput": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "contains",
+              "possible"
+            ],
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "status"
+        ],
+        "title": "MealAllergenOutput"
+      },
+      "MealDinerInput": {
+        "properties": {
+          "memberId": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Memberid"
+          },
+          "tastes": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "sour",
+                    "spicy",
+                    "sweet",
+                    "salty",
+                    "bitter"
+                  ]
+                },
+                "type": "array",
+                "maxItems": 5
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tastes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "memberId"
+        ],
+        "title": "MealDinerInput"
+      },
+      "MealExplainInput": {
+        "properties": {
+          "style": {
+            "type": "string",
+            "const": "simple",
+            "title": "Style",
+            "default": "simple"
+          },
+          "maxWords": {
+            "type": "integer",
+            "maximum": 200.0,
+            "minimum": 1.0,
+            "title": "Maxwords",
+            "default": 80
+          },
+          "memberId": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Memberid"
+          },
+          "mealRevision": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Mealrevision"
+          }
+        },
+        "type": "object",
+        "required": [
+          "memberId",
+          "mealRevision"
+        ],
+        "title": "MealExplainInput"
+      },
+      "MealExplainOutput": {
+        "properties": {
+          "generatedBy": {
+            "type": "string",
+            "enum": [
+              "template",
+              "llm"
+            ],
+            "title": "Generatedby"
+          },
+          "explanation": {
+            "type": "string",
+            "title": "Explanation"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/ExplainSource"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "advice": {
+            "items": {
+              "$ref": "#/components/schemas/AdviceOutput"
+            },
+            "type": "array",
+            "title": "Advice"
+          },
+          "disclaimer": {
+            "type": "string",
+            "title": "Disclaimer"
+          },
+          "mealId": {
+            "type": "integer",
+            "title": "Mealid"
+          },
+          "memberId": {
+            "type": "integer",
+            "title": "Memberid"
+          },
+          "mealRevision": {
+            "type": "integer",
+            "title": "Mealrevision"
+          }
+        },
+        "type": "object",
+        "required": [
+          "generatedBy",
+          "explanation",
+          "disclaimer",
+          "mealId",
+          "memberId",
+          "mealRevision"
+        ],
+        "title": "MealExplainOutput"
+      },
+      "MealExplainResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/MealExplainOutput"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "MealExplainResponse"
+      },
+      "MealItemAdd": {
+        "properties": {
+          "dishId": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dishid"
+          },
+          "grams": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 10000.0,
+                "minimum": 0.01
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grams"
+          },
+          "referenceServings": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 20.0,
+                "minimum": 0.01
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Referenceservings"
+          },
+          "seasoning": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seasoning"
+          },
+          "confirmWeight": {
+            "type": "boolean",
+            "title": "Confirmweight",
+            "default": false
+          },
+          "recognitionId": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recognitionid"
+          },
+          "suggestionId": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suggestionid"
+          },
+          "region": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecognitionRegion"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expectedRevision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expectedrevision"
+          }
+        },
+        "type": "object",
+        "title": "MealItemAdd"
       },
       "MealItemOutput": {
         "properties": {
@@ -5376,8 +6941,26 @@
             "title": "Name"
           },
           "grams": {
-            "type": "number",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Grams"
+          },
+          "referenceServings": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Referenceservings"
           },
           "seasoning": {
             "anyOf": [
@@ -5440,12 +7023,26 @@
             ],
             "title": "Bbox"
           },
+          "regions": {
+            "items": {
+              "$ref": "#/components/schemas/RecognitionRegion"
+            },
+            "type": "array",
+            "title": "Regions"
+          },
           "isEstimate": {
             "type": "boolean",
             "title": "Isestimate"
           },
           "nutrition": {
-            "$ref": "#/components/schemas/NutritionOutput"
+            "$ref": "#/components/schemas/MealNutritionOutput"
+          },
+          "allergens": {
+            "items": {
+              "$ref": "#/components/schemas/MealAllergenOutput"
+            },
+            "type": "array",
+            "title": "Allergens"
           }
         },
         "type": "object",
@@ -5480,13 +7077,26 @@
               {
                 "type": "number",
                 "maximum": 10000.0,
-                "exclusiveMinimum": 0.0
+                "minimum": 0.01
               },
               {
                 "type": "null"
               }
             ],
             "title": "Grams"
+          },
+          "referenceServings": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 20.0,
+                "minimum": 0.01
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Referenceservings"
           },
           "seasoning": {
             "anyOf": [
@@ -5504,6 +7114,30 @@
             "type": "boolean",
             "title": "Confirmweight",
             "default": false
+          },
+          "recognitionId": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recognitionid"
+          },
+          "suggestionId": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suggestionid"
           }
         },
         "type": "object",
@@ -5528,6 +7162,179 @@
           "meta"
         ],
         "title": "MealListResponse"
+      },
+      "MealNutrition": {
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "title": "Revision"
+          },
+          "metrics": {
+            "items": {
+              "$ref": "#/components/schemas/NutritionMetric"
+            },
+            "type": "array",
+            "title": "Metrics"
+          }
+        },
+        "type": "object",
+        "required": [
+          "revision",
+          "metrics"
+        ],
+        "title": "MealNutrition"
+      },
+      "MealNutritionOutput": {
+        "properties": {
+          "kcal": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kcal"
+          },
+          "proteinG": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proteing"
+          },
+          "carbG": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Carbg"
+          },
+          "fatG": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fatg"
+          },
+          "satFatG": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Satfatg"
+          },
+          "sugarG": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sugarg"
+          },
+          "addedSugarG": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Addedsugarg"
+          },
+          "fiberG": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fiberg"
+          },
+          "sodiumMg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sodiummg"
+          },
+          "potassiumMg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Potassiummg"
+          },
+          "phosphorusMg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phosphorusmg"
+          },
+          "extraNutrients": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/NutrientAmount"
+            },
+            "type": "object",
+            "title": "Extranutrients"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kcal",
+          "proteinG",
+          "carbG",
+          "fatG"
+        ],
+        "title": "MealNutritionOutput"
+      },
+      "MealNutritionResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/MealNutrition"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "MealNutritionResponse"
       },
       "MealOutput": {
         "properties": {
@@ -5582,7 +7389,17 @@
             "title": "Confidence"
           },
           "totals": {
-            "$ref": "#/components/schemas/NutritionOutput"
+            "$ref": "#/components/schemas/MealNutritionOutput"
+          },
+          "knownTotals": {
+            "$ref": "#/components/schemas/MealNutritionOutput"
+          },
+          "missingNutrients": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missingnutrients"
           },
           "memberIds": {
             "items": {
@@ -5615,6 +7432,13 @@
               }
             ],
             "title": "Recognition"
+          },
+          "imageDigests": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Imagedigests"
           }
         },
         "type": "object",
@@ -5628,6 +7452,8 @@
           "items",
           "confidence",
           "totals",
+          "knownTotals",
+          "missingNutrients",
           "memberIds",
           "isEstimate",
           "warnings"
@@ -6316,7 +8142,7 @@
               {
                 "type": "number",
                 "maximum": 10000.0,
-                "exclusiveMinimum": 0.0
+                "minimum": 0.01
               },
               {
                 "type": "null"
@@ -6427,7 +8253,7 @@
           "grams": {
             "type": "number",
             "maximum": 10000.0,
-            "exclusiveMinimum": 0.0,
+            "minimum": 0.01,
             "title": "Grams"
           }
         },
@@ -6437,6 +8263,27 @@
           "grams"
         ],
         "title": "MenuItemUpdate"
+      },
+      "MenuPreviewInput": {
+        "properties": {
+          "startDate": {
+            "type": "string",
+            "format": "date",
+            "title": "Startdate"
+          },
+          "energyGoalKcal": {
+            "type": "number",
+            "maximum": 10000.0,
+            "minimum": 0.01,
+            "title": "Energygoalkcal"
+          }
+        },
+        "type": "object",
+        "required": [
+          "startDate",
+          "energyGoalKcal"
+        ],
+        "title": "MenuPreviewInput"
       },
       "MenuRegenerateInput": {
         "properties": {
@@ -6508,6 +8355,153 @@
         },
         "type": "object",
         "title": "MenuRegenerateInput"
+      },
+      "NutrientAmount": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "unit",
+          "value"
+        ],
+        "title": "NutrientAmount"
+      },
+      "NutritionEstimate": {
+        "properties": {
+          "dishName": {
+            "type": "string",
+            "title": "Dishname"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "similar_food_mean",
+              "dish_energy_ratio_mean",
+              "plain_food_assumption",
+              "same_cut_fat_ratio",
+              "related_dish_portion",
+              "reference_recipe"
+            ],
+            "title": "Method"
+          },
+          "sampleCount": {
+            "type": "integer",
+            "title": "Samplecount"
+          },
+          "sourceUrl": {
+            "type": "string",
+            "title": "Sourceurl"
+          }
+        },
+        "type": "object",
+        "required": [
+          "dishName",
+          "value",
+          "method",
+          "sampleCount",
+          "sourceUrl"
+        ],
+        "title": "NutritionEstimate"
+      },
+      "NutritionMetric": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "kcal",
+              "g",
+              "mg"
+            ],
+            "title": "Unit"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "knownItems": {
+            "type": "integer",
+            "title": "Knownitems"
+          },
+          "totalItems": {
+            "type": "integer",
+            "title": "Totalitems"
+          },
+          "estimatedItems": {
+            "type": "integer",
+            "title": "Estimateditems"
+          },
+          "availableSubtotal": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Availablesubtotal"
+          },
+          "missingDishNames": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missingdishnames"
+          },
+          "estimates": {
+            "items": {
+              "$ref": "#/components/schemas/NutritionEstimate"
+            },
+            "type": "array",
+            "title": "Estimates"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "unit",
+          "value",
+          "knownItems",
+          "totalItems",
+          "estimatedItems",
+          "availableSubtotal",
+          "missingDishNames",
+          "estimates"
+        ],
+        "title": "NutritionMetric"
       },
       "NutritionOutput": {
         "properties": {
@@ -6581,6 +8575,38 @@
         },
         "type": "object",
         "title": "PageMeta"
+      },
+      "PortionEstimate": {
+        "properties": {
+          "grams": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grams"
+          }
+        },
+        "type": "object",
+        "required": [
+          "grams"
+        ],
+        "title": "PortionEstimate"
+      },
+      "PortionEstimateResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/PortionEstimate"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "PortionEstimateResponse"
       },
       "ProfileCreateRequest": {
         "properties": {
@@ -6662,6 +8688,11 @@
           "name": {
             "type": "string",
             "title": "Name"
+          },
+          "referencePortion": {
+            "type": "boolean",
+            "title": "Referenceportion",
+            "default": false
           }
         },
         "type": "object",
@@ -6671,8 +8702,66 @@
         ],
         "title": "RecognitionDish"
       },
+      "RecognitionRegion": {
+        "properties": {
+          "imageIndex": {
+            "type": "integer",
+            "exclusiveMaximum": 5.0,
+            "minimum": 0.0,
+            "title": "Imageindex"
+          },
+          "bbox": {
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array",
+            "maxItems": 4,
+            "minItems": 4,
+            "title": "Bbox"
+          }
+        },
+        "type": "object",
+        "required": [
+          "imageIndex",
+          "bbox"
+        ],
+        "title": "RecognitionRegion"
+      },
       "RecognitionSuggestion": {
         "properties": {
+          "recognitionId": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recognitionid"
+          },
+          "suggestionId": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suggestionid"
+          },
           "name": {
             "type": "string",
             "title": "Name"
@@ -6698,6 +8787,23 @@
             },
             "type": "array",
             "title": "Dishes"
+          },
+          "detectionCount": {
+            "type": "integer",
+            "title": "Detectioncount",
+            "default": 1
+          },
+          "estimatedCount": {
+            "type": "integer",
+            "title": "Estimatedcount",
+            "default": 1
+          },
+          "regions": {
+            "items": {
+              "$ref": "#/components/schemas/RecognitionRegion"
+            },
+            "type": "array",
+            "title": "Regions"
           }
         },
         "type": "object",
@@ -6895,7 +9001,12 @@
           },
           "llm": {
             "type": "string",
-            "const": "disabled",
+            "enum": [
+              "disabled",
+              "configured",
+              "ok",
+              "down"
+            ],
             "title": "Llm",
             "default": "disabled"
           }
@@ -6930,6 +9041,17 @@
               }
             ],
             "title": "Url"
+          },
+          "recordId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recordid"
           }
         },
         "type": "object",

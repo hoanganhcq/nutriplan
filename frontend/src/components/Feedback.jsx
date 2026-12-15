@@ -2,12 +2,16 @@ import { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 
 export function Notice({ message, onClose }) {
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
   useEffect(() => {
     if (!message) return undefined;
-    const timer = setTimeout(onClose, 4500);
+    const timer = setTimeout(() => closeRef.current(), 2000);
     return () => clearTimeout(timer);
-  }, [message, onClose]);
-  return message ? <div className="notice" role="status">{message}<button type="button" onClick={onClose} aria-label="Đóng thông báo">×</button></div> : null;
+  }, [message]);
+  return createPortal(<div className="toast-region" role="status" aria-atomic="true">
+    {message && <div className="toast" key={message}>{message}</div>}
+  </div>, document.body);
 }
 
 export function ResourceState({ loading, error, empty, onRetry }) {
