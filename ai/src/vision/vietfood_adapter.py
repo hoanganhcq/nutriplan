@@ -5,6 +5,7 @@ from io import BytesIO
 import hashlib
 import json
 import math
+import tempfile
 import uuid
 
 VERSION = "1.0.0"
@@ -210,6 +211,7 @@ class FoodAdapter:
             source=image, imgsz=640, rect=False, conf=0.01, iou=0.7,
             agnostic_nms=False, max_det=300, augment=False,
             half=self.device.type == "cuda", device=device, verbose=False,
+            save=False, project=tempfile.gettempdir(), exist_ok=True,
         )[0]
         warnings = ["PORTION_UNVALIDATED", "KB_MAPPING_UNRESOLVED"]
         if len(result.boxes) >= 300:

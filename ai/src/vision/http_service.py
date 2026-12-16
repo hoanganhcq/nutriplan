@@ -7,6 +7,7 @@ import hmac
 import json
 import logging
 import os
+import tempfile
 from contextlib import asynccontextmanager
 from pathlib import Path
 from shutil import copyfile
@@ -153,7 +154,7 @@ async def lifespan(app):
     os.environ["YOLO_AUTOINSTALL"] = "false"
     from ultralytics import settings
 
-    settings.update({"sync": False})
+    settings.update({"sync": False, "runs_dir": tempfile.gettempdir()})
     serving = ServingModels(
         registry, channel, pin, os.environ.get("YOLO_DEVICE", "cpu")
     )

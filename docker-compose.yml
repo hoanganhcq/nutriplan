@@ -12,7 +12,7 @@ services:
       MYSQL_USER: ${MYSQL_USER:-nutriplan_user}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:-nutriplan_dev_pass}
     ports:
-      - "${MYSQL_PORT:-3308}:3306"
+      - "${MYSQL_PORT:-3309}:3306"
     volumes:
       - nutriplan_mysql_data:/var/lib/mysql
     healthcheck:
@@ -52,6 +52,7 @@ services:
     environment:
       VISION_API_KEY: ${DOCKER_VISION_API_KEY:-nutriplan-docker-vision-fallback-key-2026}
       YOLO_DEVICE: cpu
+      YOLO_CONFIG_DIR: /tmp
     ports:
       - "8001:8000"
     healthcheck:
@@ -88,8 +89,12 @@ services:
       VISION_HEALTH_URL: http://vision:8000/health/ready
       VISION_HTTP_CONTRACT: vietfood-v1
       VISION_API_KEY: ${DOCKER_VISION_API_KEY:-nutriplan-docker-vision-fallback-key-2026}
+      TESTING_CONSOLE_ENABLED: "true"
+      TESTING_CONSOLE_AUTH_REQUIRED: "false"
+      TESTING_CONSOLE_DIR: /tmp/testing-console
     volumes:
       - ./data/continuous_learning:/app/data/continuous_learning
+      - ./benchmarks:/app/benchmarks:ro
     ports:
       - "8000:8000"
 
