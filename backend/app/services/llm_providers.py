@@ -27,6 +27,11 @@ logger = logging.getLogger("uvicorn.error").getChild("llm")
 PROVIDER_ORDER = ("groq", "gemini", "local")
 # Only select a production text model that the authenticated model list contains.
 GROQ_AUTO_MODELS = ("openai/gpt-oss-120b", "openai/gpt-oss-20b")
+GROQ_FALLBACK_MODELS = (
+    "qwen/qwen3.8-27b",
+    "llama-3.3-70b-versatile",
+    "llama-3.1-8b-instant",
+)
 _CHAT_PATH = "/chat/completions"
 _MAX_BODY = 128 * 1024
 _CACHE_SECONDS = 90
@@ -87,6 +92,8 @@ class GroqProvider(Provider):
         options = {"model": model, "max_completion_tokens": max_tokens}
         if model.startswith("openai/gpt-oss-"):
             options["reasoning_effort"] = "low"
+        elif model.startswith("qwen/qwen3"):
+            options["reasoning_effort"] = "none"
         return options
 
     def request_options(self, max_tokens, timeout):
@@ -428,7 +435,11 @@ def _discover_groq_models(service, timeout):
         and _model_id(item.get("id"), service.keys)
         and item.get("active") is not False
     }
-    choices = GROQ_AUTO_MODELS if service.model == "auto" else (service.model,)
+    choices = (
+        (*GROQ_AUTO_MODELS, *GROQ_FALLBACK_MODELS)
+        if service.model == "auto"
+        else (service.model,)
+    )
     selected = tuple(name for name in choices if name in available)
     if not selected:
         raise ProviderError("model_not_available")

@@ -283,8 +283,13 @@ def generate_rag_explanation(
 
 def _choose(context, allowed, instruction):
     """Return only IDs from the caller's constrained response schema."""
+    keys_hint = ", ".join(f'"{key}"' for key in allowed)
+    full_instruction = (
+        f"{instruction} Return ONLY a single JSON object with exact keys "
+        f"{keys_hint}, picking each value verbatim from options[key]."
+    )
     messages = [
-        {"role": "system", "content": instruction},
+        {"role": "system", "content": full_instruction},
         {
             "role": "user",
             "content": json.dumps(
