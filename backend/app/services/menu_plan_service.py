@@ -853,6 +853,49 @@ def _slot_penalties(
     return culinary, clinical
 
 
+_TASTE_ALIASES = {
+    "sour": "sour",
+    "chua": "sour",
+    "spicy": "spicy",
+    "cay": "spicy",
+    "sweet": "sweet",
+    "ngọt": "sweet",
+    "salty": "salty",
+    "mặn": "salty",
+    "bitter": "bitter",
+    "đắng": "bitter",
+}
+
+
+def _active_profile_tastes(profile, profile_conditions):
+    raw = (
+        _json_list(profile.get("preferences"))
+        or _json_list(profile.get("food_preferences"))
+        or []
+    )
+    tastes = {
+        _TASTE_ALIASES[key]
+        for item in raw
+        if isinstance(item, str)
+        and (key := item.strip().casefold()) in _TASTE_ALIASES
+    }
+    if not tastes:
+        return set()
+    if (profile.get("age") or 0) >= 18:
+        if profile_conditions & {"diabetes", "t2d", "t2dm"}:
+            tastes.discard("sweet")
+        if profile_conditions & {
+            "hypertension",
+            "htn",
+            "cardiovascular_disease",
+            "cvd",
+            "kidney_disease",
+            "ckd",
+        }:
+            tastes.discard("salty")
+    return tastes
+
+
 def _search_day(
     db,
     profile,
@@ -877,6 +920,7 @@ def _search_day(
         for c in (_json_list(profile.get("health_conditions")) or [])
         if c != "none"
     }
+    profile_tastes = _active_profile_tastes(profile, profile_conditions)
     required_columns = _required_rule_columns(profile, enabled_rules)
     _, profile_codes = _condition_codes(profile)
     upper_day_limits = []
@@ -954,6 +998,17 @@ def _search_day(
         enforce_no_ld_repeat = meal == "dinner" and len(candidates) > (
             meal_slot_counts.get("lunch", 0) + meal_slot_counts.get("dinner", 0)
         )
+        already_has_taste = bool(
+            profile_tastes
+            and any(
+                set(
+                    (attrs_map.get(item.get("vietfood_food_id")) or {}).get("tastes")
+                    or ()
+                )
+                & profile_tastes
+                for item in trial
+            )
+        )
 
         def candidate_order(row):
             portion = _portion_for_energy(row, target)
@@ -974,6 +1029,7 @@ def _search_day(
                 carb_val = _as_float(row.get("carb_per_100g"))
                 if carb_val is not None and carb_val * portion / 100 > 55:
                     rule_pressure += 2
+            na_val = _as_float(row.get("sodium_mg_per_100g"))
             if profile_conditions & {
                 "hypertension",
                 "htn",
@@ -982,14 +1038,30 @@ def _search_day(
                 "kidney_disease",
                 "ckd",
             }:
-                na_val = _as_float(row.get("sodium_mg_per_100g"))
                 if na_val is not None and na_val * portion / 100 > 350:
                     rule_pressure += 2
+            elif upper_meal_limits and na_val is not None:
+                if na_val * portion / 100 > 450:
+                    rule_pressure += 1
+            dish_tastes = set(
+                (attrs_map.get(row.get("vietfood_food_id")) or {}).get("tastes") or ()
+            )
+            taste_miss = (
+                0
+                if (
+                    profile_tastes
+                    and not already_has_taste
+                    and (dish_tastes & profile_tastes)
+                )
+                else 1
+            )
             return (
                 row["food_id"] not in preferred_ids,
                 missing_required,
                 culinary_pen,
-                clinical_pen + rule_pressure,
+                clinical_pen,
+                taste_miss,
+                rule_pressure,
                 row["food_id"] in used_dishes,
                 row["food_id"] in chosen_ids,
                 round(abs(kcal - target)),

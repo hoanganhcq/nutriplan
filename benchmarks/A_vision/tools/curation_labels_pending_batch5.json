@@ -1,0 +1,44 @@
+{
+  "sheets": ["pending_24.jpg","pending_25.jpg","pending_26.jpg","pending_27.jpg"],
+  "accepted": [
+    {"cand_id": "CAND-0850", "d1_class": "Hamburger", "d1_bbox": [0.00, 0.00, 0.72, 0.90], "d2_class": "Khoai tay chien", "d2_bbox": [0.58, 0.14, 1.00, 1.00], "layout": "same_tray", "lighting": "normal", "view_angle": "angled", "notes": "Veggie burger left and fries right"},
+    {"cand_id": "CAND-0856", "d1_class": "Hamburger", "d1_bbox": [0.00, 0.18, 0.43, 0.87], "d2_class": "Khoai tay chien", "d2_bbox": [0.40, 0.25, 1.00, 0.87], "layout": "same_tray", "lighting": "normal", "view_angle": "angled", "notes": "Burger left and fries right on dark plate"},
+    {"cand_id": "CAND-0872", "d1_class": "Hamburger", "d1_bbox": [0.04, 0.32, 0.65, 0.97], "d2_class": "Khoai tay chien", "d2_bbox": [0.55, 0.00, 0.96, 0.56], "layout": "same_tray", "lighting": "normal", "view_angle": "angled", "notes": "BLT burger foreground left and fries basket top-right"},
+    {"cand_id": "CAND-0432", "d1_class": "Rau", "d1_bbox": [0.00, 0.00, 0.37, 0.42], "d2_class": "Bun bo Hue", "d2_bbox": [0.16, 0.12, 0.87, 0.92], "layout": "separate_plates", "lighting": "normal", "view_angle": "angled", "notes": "Fresh greens Rau top-left and Bun bo Hue bowl center"},
+    {"cand_id": "CAND-0990", "d1_class": "Cha gio", "d1_bbox": [0.12, 0.28, 0.84, 0.91], "d2_class": "Rau", "d2_bbox": [0.05, 0.26, 0.96, 0.99], "layout": "same_tray", "lighting": "normal", "view_angle": "angled", "notes": "Vietnamese fried spring rolls Cha gio over fresh lettuce Rau"},
+    {"cand_id": "CAND-0571", "d1_class": "Banh mi", "d1_bbox": [0.21, 0.19, 0.64, 0.85], "d2_class": "Pho mai", "d2_bbox": [0.21, 0.18, 0.64, 0.85], "layout": "same_tray", "lighting": "normal", "view_angle": "top_down", "notes": "Sliced baguette Banh mi topped with cheese Pho mai in pan"}
+  ],
+  "rejected": [
+    {"cand_id": "CAND-0524", "reject_reason": "single_dish"},
+    {"cand_id": "CAND-0585", "reject_reason": "single_dish"},
+    {"cand_id": "CAND-0586", "reject_reason": "three_or_more_dishes"},
+    {"cand_id": "CAND-0587", "reject_reason": "three_or_more_dishes"},
+    {"cand_id": "CAND-0588", "reject_reason": "three_or_more_dishes"},
+    {"cand_id": "CAND-0851", "reject_reason": "three_or_more_dishes"},
+    {"cand_id": "CAND-0852", "reject_reason": "three_or_more_dishes"},
+    {"cand_id": "CAND-0854", "reject_reason": "single_dish"},
+    {"cand_id": "CAND-0855", "reject_reason": "non_food_or_people"},
+    {"cand_id": "CAND-0857", "reject_reason": "single_dish"},
+    {"cand_id": "CAND-0873", "reject_reason": "non_food_or_people"},
+    {"cand_id": "CAND-0874", "reject_reason": "three_or_more_dishes"},
+    {"cand_id": "CAND-0540", "reject_reason": "single_dish"},
+    {"cand_id": "CAND-0541", "reject_reason": "single_dish"},
+    {"cand_id": "CAND-0542", "reject_reason": "single_dish"},
+    {"cand_id": "CAND-0980", "reject_reason": "non_food_or_people"},
+    {"cand_id": "CAND-0981", "reject_reason": "non_food_or_people"},
+    {"cand_id": "CAND-0425", "reject_reason": "single_dish"},
+    {"cand_id": "CAND-0988", "reject_reason": "single_dish"},
+    {"cand_id": "CAND-0991", "reject_reason": "non_food_or_people"},
+    {"cand_id": "CAND-0824", "reject_reason": "single_dish"},
+    {"cand_id": "CAND-0825", "reject_reason": "non_food_or_people"},
+    {"cand_id": "CAND-0826", "reject_reason": "single_dish"},
+    {"cand_id": "CAND-0828", "reject_reason": "single_dish"},
+    {"cand_id": "CAND-0572", "reject_reason": "three_or_more_dishes"},
+    {"cand_id": "CAND-0574", "reject_reason": "three_or_more_dishes"},
+    {"cand_id": "CAND-0649", "reject_reason": "non_food_or_people"},
+    {"cand_id": "CAND-0650", "reject_reason": "non_food_or_people"},
+    {"cand_id": "CAND-0651", "reject_reason": "single_dish"},
+    {"cand_id": "CAND-0652", "reject_reason": "single_dish"}
+  ]
+}
+

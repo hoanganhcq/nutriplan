@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760" role="img" aria-label="Hình 7: Kiến trúc Bộ Sinh Thực Đơn Cá Nhân 1 Ngày &amp; Gợi Ý Bữa Ăn Hộ Gia Đình (UC2)">
+  <defs>
+    <style>
+      text { font-family: 'Segoe UI', 'Arial', 'Tahoma', sans-serif; }
+      .title { font-size: 20.5px; font-weight: 700; fill: #1B3B6F; }
+      .subtitle { font-size: 13.5px; font-weight: 400; fill: #475569; }
+      .layer-title { font-size: 15.5px; font-weight: 700; }
+      .box-title { font-size: 14.5px; font-weight: 700; fill: #1E293B; }
+      .box-sub { font-size: 13.2px; font-weight: 400; fill: #475569; }
+      .box-ref { font-size: 12.8px; font-weight: 600; fill: #1B3B6F; }
+      .arrow-label { font-size: 13px; font-weight: 600; fill: #1E293B; }
+      .legend-text { font-size: 13px; fill: #1E293B; }
+      .small-bold { font-size: 13.5px; font-weight: 700; }
+      .plan-text { font-size: 13px; font-style: italic; fill: #64748B; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.2" markerHeight="7.2" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
+    </marker>
+    <marker id="arr-fb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.2" markerHeight="7.2" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#C05621" />
+    </marker>
+    <marker id="arr-async" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.2" markerHeight="7.2" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#6B46C1" />
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.2" markerHeight="7.2" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626" />
+    </marker>
+    <filter id="shadow" x="-3%" y="-3%" width="106%" height="110%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="1.8" flood-color="#0F172A" flood-opacity="0.08" />
+    </filter>
+  </defs>
+  <rect x="0" y="0" width="1200" height="760" fill="#FFFFFF" />
+  <rect x="14" y="10" width="1172" height="52" rx="8" fill="#F4F7FB" stroke="#CBD5E1" stroke-width="1" />
+  <text x="28" y="34" class="title">Hình 7: Kiến trúc Bộ Sinh Thực Đơn Cá Nhân 1 Ngày &amp; Gợi Ý Bữa Ăn Hộ Gia Đình (UC2)</text>
+  <text x="28" y="53" class="subtitle">Lọc ràng buộc cứng fail-closed, tối ưu khẩu phần + quay lui cắt nhánh, hỗ trợ mâm chung/tách riêng và vòng lặp tương tác</text>
+  <rect x="18" y="72" width="1164" height="326" rx="10" fill="#EEF9F3" stroke="#2F855A" stroke-width="1.8" />
+  <text x="32" y="95" class="layer-title" fill="#1E563B">A. Bộ Sinh Thực Đơn Cá Nhân 1 Ngày (menu_plan_service.py — POST /menu-plans/draft | generate | confirm)</text>
+  <rect x="1032.4" y="79" width="139.6" height="22" rx="11" fill="#FFFFFF" stroke="#2F855A" stroke-width="1.1" />
+  <text x="1102.2" y="94" text-anchor="middle" class="box-ref" fill="#1E563B">days = 1 (3 bữa)</text>
+  <g filter="url(#shadow)">
+    <rect x="34" y="112" width="198" height="134" rx="8" fill="#FFFFFF" stroke="#2B6CB0" stroke-width="1.6" />
+    <text x="133" y="150" text-anchor="middle" class="box-title" fill="#1E293B">1. Hồ sơ &amp; Mục tiêu</text>
+    <text x="133" y="167" text-anchor="middle" class="box-sub">4 bệnh lý · 8 dị nguyên</text>
+    <text x="133" y="184" text-anchor="middle" class="box-sub">Kết cấu (normal/soft/liquid)</text>
+    <text x="133" y="201" text-anchor="middle" class="box-sub">Kcal mục tiêu · Sở thích</text>
+    <text x="133" y="218" text-anchor="middle" class="box-sub">Chế độ: draft / verified</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="256" y="112" width="224" height="134" rx="8" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.6" />
+    <rect x="256" y="112" width="6" height="134" rx="3" fill="#DC2626" />
+    <text x="371" y="150" text-anchor="middle" class="box-title" fill="#1E293B" style="font-size:13.8px">2. Lọc Ràng Buộc Cứng (100%)</text>
+    <text x="371" y="167" text-anchor="middle" class="box-sub">Chỉ nhận absent_in_recipe</text>
+    <text x="371" y="184" text-anchor="middle" class="box-sub">Loại contains / possible / unknown</text>
+    <text x="371" y="201" text-anchor="middle" class="box-sub">Khớp kết cấu &amp; entity_type=DISH</text>
+    <text x="371" y="218" text-anchor="middle" class="box-sub">Đủ macro &amp; nguồn gốc KB</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="504" y="112" width="260" height="134" rx="8" fill="#FFFFFF" stroke="#C05621" stroke-width="1.6" />
+    <rect x="504" y="112" width="6" height="134" rx="3" fill="#C05621" />
+    <text x="637" y="150" text-anchor="middle" class="box-title" fill="#1E293B" style="font-size:14px">3. Định cỡ &amp; Quay lui Cắt nhánh</text>
+    <text x="637" y="167" text-anchor="middle" class="box-sub">Tỷ lệ bữa: Sáng 35% · Trưa 40% · Tối 25%</text>
+    <text x="637" y="184" text-anchor="middle" class="box-sub">Khẩu phần 0,5×–2,0× · Canh/súp ≤450g</text>
+    <text x="637" y="201" text-anchor="middle" class="box-sub">Backtracking (≤8.000 nút) + cắt nhánh</text>
+    <text x="637" y="218" text-anchor="middle" class="box-sub">Chặn lặp trưa–tối · 12 HEALTH_RULE</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="788" y="112" width="186" height="134" rx="8" fill="#FFFFFF" stroke="#2F855A" stroke-width="1.6" />
+    <text x="881" y="150" text-anchor="middle" class="box-title" fill="#1E293B">4. Chấm điểm Mềm</text>
+    <text x="881" y="167" text-anchor="middle" class="box-sub">0,40 Khớp calo (±5%)</text>
+    <text x="881" y="184" text-anchor="middle" class="box-sub">0,20 Đa dạng món</text>
+    <text x="881" y="201" text-anchor="middle" class="box-sub">0,15 Cân đối nhóm</text>
+    <text x="881" y="218" text-anchor="middle" class="box-sub">0,15 Sở thích · 0,10 Dễ nấu</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="998" y="112" width="168" height="134" rx="8" fill="#F0FDF4" stroke="#2F855A" stroke-width="1.6" />
+    <text x="1082" y="150" text-anchor="middle" class="box-title" fill="#1E293B">5. Kiểm định Cuối</text>
+    <text x="1082" y="167" text-anchor="middle" class="box-sub">_validate_plan()</text>
+    <text x="1082" y="184" text-anchor="middle" class="box-sub">0 rò rỉ dị nguyên</text>
+    <text x="1082" y="201" text-anchor="middle" class="box-sub">Sáng/Trưa &gt; Tối kcal</text>
+    <text x="1082" y="218" text-anchor="middle" class="box-sub">Bất khả thi → từ chối</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="34" y="274" width="1132" height="108" rx="8" fill="#F8FAFC" stroke="#1B3B6F" stroke-width="1.6" />
+    <text x="600" y="306.75" text-anchor="middle" class="box-title" fill="#1E293B">6. Vòng lặp Tương tác Người dùng trên Thực đơn (Mixed-Initiative, Kiểm soát &amp; Xuất bản in)</text>
+    <text x="600" y="324.25" text-anchor="middle" class="box-sub" style="font-size:12.8px">• Khóa / Mở khóa món (PUT /lock)   ·   • Đổi món an toàn (GET/POST /alternatives → top 5–10 kèm nutritionDelta &amp; softScoreDelta)</text>
+    <text x="600" y="341.75" text-anchor="middle" class="box-sub" style="font-size:12.8px">• Sinh lại phần chưa khóa (POST /regenerate: all_unlocked / day / meal / item)   ·   • Hoàn tác 1–5 bước (MENU_PLAN_REVISION_HISTORY + draftHistory)</text>
+    <text x="600" y="359.25" text-anchor="middle" class="box-sub" style="font-size:12.8px">• Xuất bản in PDF/HTML cỡ chữ lớn (DejaVuSans UTF-16BE, fontScale: normal 11pt / large 14pt / xlarge 18pt, kèm miễn trừ y khoa; chặn nếu PLAN_INVALID)</text>
+  </g>
+  <path d="M 232 179 L 256 179" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <path d="M 480 179 L 504 179" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <path d="M 764 179 L 788 179" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <path d="M 974 179 L 998 179" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <path d="M 1082 246 L 1082 274" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <path d="M 634 274 L 634 246" fill="none" stroke="#6B46C1" stroke-width="1.85" stroke-dasharray="3,4" marker-end="url(#arr-async)" />
+  <rect x="644.8" y="249.5" width="74.4" height="20" rx="6" fill="#FFFFFF" stroke="#6B46C1" stroke-width="1" />
+  <text x="682" y="264" text-anchor="middle" class="arrow-label" fill="#6B46C1">Sinh lại</text>
+  <rect x="18" y="414" width="1164" height="282" rx="10" fill="#FFF7ED" stroke="#C05621" stroke-width="1.8" />
+  <text x="32" y="437" class="layer-title" fill="#9C4221">B. Bộ Gợi Ý Bữa Ăn Hộ Gia Đình — &quot;Hôm nay ăn gì?&quot; (household_meal_service.py — POST /menu-plans/suggest-meal)</text>
+  <rect x="1032.4" y="421" width="139.6" height="22" rx="11" fill="#FFFFFF" stroke="#C05621" stroke-width="1.1" />
+  <text x="1102.2" y="436" text-anchor="middle" class="box-ref" fill="#9C4221">Nhiều thành viên</text>
+  <g filter="url(#shadow)">
+    <rect x="34" y="454" width="198" height="134" rx="8" fill="#FFFFFF" stroke="#2B6CB0" stroke-width="1.6" />
+    <text x="133" y="492" text-anchor="middle" class="box-title" fill="#1E293B" style="font-size:13.8px">1. Tập Thành viên Ăn chung</text>
+    <text x="133" y="509" text-anchor="middle" class="box-sub">Chọn 1..N thành viên &amp; buổi</text>
+    <text x="133" y="526" text-anchor="middle" class="box-sub">Khẩu vị từng người (5 vị)</text>
+    <text x="133" y="543" text-anchor="middle" class="box-sub">Bỏ qua seenDishes (≤24 món)</text>
+    <text x="133" y="560" text-anchor="middle" class="box-sub">Mục tiêu kcal tùy chỉnh</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="256" y="454" width="234" height="134" rx="8" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.6" />
+    <rect x="256" y="454" width="6" height="134" rx="3" fill="#DC2626" />
+    <text x="376" y="492" text-anchor="middle" class="box-title" fill="#1E293B" style="font-size:14px">2. Lọc Chéo Dị Nguyên</text>
+    <text x="376" y="509" text-anchor="middle" class="box-sub">Loại món contains dị nguyên</text>
+    <text x="376" y="526" text-anchor="middle" class="box-sub">của bất kỳ ai (chống lây chéo)</text>
+    <text x="376" y="543" text-anchor="middle" class="box-sub">Mỗi người nhận absent_in_recipe</text>
+    <text x="376" y="560" text-anchor="middle" class="box-sub">Khớp kết cấu từng thành viên</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="514" y="454" width="240" height="134" rx="8" fill="#FFFFFF" stroke="#C05621" stroke-width="1.6" />
+    <rect x="514" y="454" width="6" height="134" rx="3" fill="#C05621" />
+    <text x="637" y="492" text-anchor="middle" class="box-title" fill="#1E293B" style="font-size:13.8px">3. Giao Tập Món &amp; Chia Chế độ</text>
+    <text x="637" y="509" text-anchor="middle" class="box-sub">common_ids = ∩ tập hợp lệ</text>
+    <text x="637" y="526" text-anchor="middle" class="box-sub">≠∅ → &quot;shared&quot; (≤4 phương án)</text>
+    <text x="637" y="543" text-anchor="middle" class="box-sub">Định cỡ khẩu phần RIÊNG từng người</text>
+    <text x="637" y="560" text-anchor="middle" class="box-sub">Xung đột → &quot;individual&quot; / &quot;partial&quot;</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="778" y="454" width="200" height="134" rx="8" fill="#FFFFFF" stroke="#2F855A" stroke-width="1.6" />
+    <text x="878" y="492" text-anchor="middle" class="box-title" fill="#1E293B" style="font-size:14px">4. Điểm Lâm sàng &amp; Vị</text>
+    <text x="878" y="509" text-anchor="middle" class="box-sub" style="font-size:12.6px">≥18t: phạt mặn/chiên/đường</text>
+    <text x="878" y="526" text-anchor="middle" class="box-sub" style="font-size:12.6px">và nội tạng; thưởng chất xơ</text>
+    <text x="878" y="543" text-anchor="middle" class="box-sub" style="font-size:12.6px">Giảm vị xung đột bệnh (0,35→0,10)</text>
+    <text x="878" y="560" text-anchor="middle" class="box-sub" style="font-size:12.6px">Canh ≤450g · Tô ≤650g</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="1002" y="454" width="164" height="134" rx="8" fill="#FFFFFF" stroke="#C53030" stroke-width="1.6" />
+    <text x="1084" y="499.75" text-anchor="middle" class="box-title" fill="#1E293B" style="font-size:14px">5. Chọn Phương án</text>
+    <text x="1084" y="517.25" text-anchor="middle" class="box-sub">LLM chọn A..D + adviceId</text>
+    <text x="1084" y="534.75" text-anchor="middle" class="box-sub">Fallback: options[0]</text>
+    <text x="1084" y="552.25" text-anchor="middle" class="box-sub">1-click Lưu Nhật ký</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="34" y="608" width="1132" height="72" rx="8" fill="#F0FDF4" stroke="#2F855A" stroke-width="1.6" />
+    <text x="600" y="640.25" text-anchor="middle" class="box-title" fill="#1E293B" style="font-size:13.6px">Kết quả Đo chuẩn Thực tế (2026-12-16, benchmarks/summary_after_100g_rag_fast_20261216.json &amp; summary_after_final_20261216.json)</text>
+    <text x="600" y="657.75" text-anchor="middle" class="box-sub" style="font-size:12.6px">T4 (100 kịch bản = 80 thực đơn 1 ngày + 20 hộ gia đình): ĐẠT 100/100 (0 rò dị nguyên, 0 canh &gt;450g, 0 lặp trưa–tối) · T5 (n=50 warm): P95 = 52,5–166,4 ms (≤ 3.000 ms)</text>
+  </g>
+  <path d="M 232 521 L 256 521" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <path d="M 490 521 L 514 521" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <path d="M 754 521 L 778 521" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <path d="M 978 521 L 1002 521" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <rect x="14" y="712" width="1172" height="34" rx="7" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1" />
+  <rect x="26" y="721" width="17" height="14" rx="3" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.5" />
+  <text x="49" y="733" class="legend-text">Ràng buộc cứng (Fail-Closed 100%)</text>
+  <rect x="301.65" y="721" width="17" height="14" rx="3" fill="#FFFFFF" stroke="#C05621" stroke-width="1.5" />
+  <text x="324.65" y="733" class="legend-text">Tối ưu tổ hợp &amp; khẩu phần</text>
+  <rect x="520.9" y="721" width="17" height="14" rx="3" fill="#F0FDF4" stroke="#2F855A" stroke-width="1.5" />
+  <text x="543.9" y="733" class="legend-text">Xác minh &amp; Kết quả đo thật</text>
+  <line x1="747.1999999999999" y1="729" x2="773.1999999999999" y2="729" stroke="#6B46C1" stroke-width="2.2" stroke-dasharray="3,4" />
+  <text x="780.1999999999999" y="733" class="legend-text">Vòng lặp tương tác khóa/đổi/sinh lại</text>
+
+</svg>

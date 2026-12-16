@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760" role="img" aria-label="Hình 10: Sơ đồ Trình tự UC1 — Phân tích Ảnh Bữa ăn, Hiệu chỉnh &amp; Giải thích Y khoa">
+  <defs>
+    <style>
+      text { font-family: 'Segoe UI', 'Arial', 'Tahoma', sans-serif; }
+      .title { font-size: 20.5px; font-weight: 700; fill: #1B3B6F; }
+      .subtitle { font-size: 13.5px; font-weight: 400; fill: #475569; }
+      .layer-title { font-size: 15.5px; font-weight: 700; }
+      .box-title { font-size: 14.5px; font-weight: 700; fill: #1E293B; }
+      .box-sub { font-size: 13.2px; font-weight: 400; fill: #475569; }
+      .box-ref { font-size: 12.8px; font-weight: 600; fill: #1B3B6F; }
+      .arrow-label { font-size: 13px; font-weight: 600; fill: #1E293B; }
+      .legend-text { font-size: 13px; fill: #1E293B; }
+      .small-bold { font-size: 13.5px; font-weight: 700; }
+      .plan-text { font-size: 13px; font-style: italic; fill: #64748B; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.2" markerHeight="7.2" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
+    </marker>
+    <marker id="arr-fb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.2" markerHeight="7.2" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#C05621" />
+    </marker>
+    <marker id="arr-async" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.2" markerHeight="7.2" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#6B46C1" />
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.2" markerHeight="7.2" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626" />
+    </marker>
+    <filter id="shadow" x="-3%" y="-3%" width="106%" height="110%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="1.8" flood-color="#0F172A" flood-opacity="0.08" />
+    </filter>
+  </defs>
+  <rect x="0" y="0" width="1200" height="760" fill="#FFFFFF" />
+  <rect x="14" y="10" width="1172" height="52" rx="8" fill="#F4F7FB" stroke="#CBD5E1" stroke-width="1" />
+  <text x="28" y="34" class="title">Hình 10: Sơ đồ Trình tự UC1 — Phân tích Ảnh Bữa ăn, Hiệu chỉnh &amp; Giải thích Y khoa</text>
+  <text x="28" y="53" class="subtitle">Từ tải 1–5 ảnh đến xác nhận khẩu phần Human-in-the-Loop, tính dinh dưỡng, giải thích RAG+LLM+Guardrails và lưu nhật ký</text>
+  <line x1="88" y1="128" x2="88" y2="696" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="5,5" />
+  <g filter="url(#shadow)">
+    <rect x="4" y="78" width="168" height="50" rx="8" fill="#EAF3FF" stroke="#2B6CB0" stroke-width="1.6" />
+    <text x="88" y="99.25" text-anchor="middle" class="box-title" fill="#1E293B" style="font-size:14px">Người dùng</text>
+    <text x="88" y="116.75" text-anchor="middle" class="box-sub" style="font-size:12.6px">Bà Trung / Người thân</text>
+  </g>
+  <line x1="293" y1="128" x2="293" y2="696" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="5,5" />
+  <g filter="url(#shadow)">
+    <rect x="209" y="78" width="168" height="50" rx="8" fill="#FFFFFF" stroke="#2B6CB0" stroke-width="1.6" />
+    <text x="293" y="99.25" text-anchor="middle" class="box-title" fill="#1E293B" style="font-size:14px">Frontend SPA</text>
+    <text x="293" y="116.75" text-anchor="middle" class="box-sub" style="font-size:12.6px">CapturePage.jsx</text>
+  </g>
+  <line x1="498" y1="128" x2="498" y2="696" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="5,5" />
+  <g filter="url(#shadow)">
+    <rect x="414" y="78" width="168" height="50" rx="8" fill="#EEF9F3" stroke="#2F855A" stroke-width="1.6" />
+    <text x="498" y="99.25" text-anchor="middle" class="box-title" fill="#1E293B" style="font-size:14px">Backend FastAPI</text>
+    <text x="498" y="116.75" text-anchor="middle" class="box-sub" style="font-size:12.6px">meals.py / services</text>
+  </g>
+  <line x1="702" y1="128" x2="702" y2="696" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="5,5" />
+  <g filter="url(#shadow)">
+    <rect x="618" y="78" width="168" height="50" rx="8" fill="#FFF7ED" stroke="#C05621" stroke-width="1.6" />
+    <text x="702" y="99.25" text-anchor="middle" class="box-title" fill="#1E293B" style="font-size:14px">Vision Pipeline</text>
+    <text x="702" y="116.75" text-anchor="middle" class="box-sub" style="font-size:12.6px">YOLO11m+FoodCNNv2</text>
+  </g>
+  <line x1="907" y1="128" x2="907" y2="696" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="5,5" />
+  <g filter="url(#shadow)">
+    <rect x="823" y="78" width="168" height="50" rx="8" fill="#F3EFFE" stroke="#6B46C1" stroke-width="1.6" />
+    <text x="907" y="99.25" text-anchor="middle" class="box-title" fill="#1E293B" style="font-size:14px">MySQL + KB</text>
+    <text x="907" y="116.75" text-anchor="middle" class="box-sub" style="font-size:12.6px">23 bảng · 335 món</text>
+  </g>
+  <line x1="1112" y1="128" x2="1112" y2="696" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="5,5" />
+  <g filter="url(#shadow)">
+    <rect x="1028" y="78" width="168" height="50" rx="8" fill="#FDF2F4" stroke="#C53030" stroke-width="1.6" />
+    <text x="1112" y="99.25" text-anchor="middle" class="box-title" fill="#1E293B" style="font-size:14px">LLM + Guardrails</text>
+    <text x="1112" y="116.75" text-anchor="middle" class="box-sub" style="font-size:12.6px">Groq/Gemini/Local</text>
+  </g>
+  <rect x="460" y="196" width="300" height="82" rx="7" fill="#FFFBEB" stroke="#C05621" stroke-width="1.4" stroke-dasharray="6,4" />
+  <text x="472" y="214" class="small-bold" fill="#9C4221">Suy luận &amp; Dự phòng Vision</text>
+  <rect x="460" y="454" width="700" height="162" rx="7" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.4" stroke-dasharray="6,4" />
+  <text x="472" y="472" class="small-bold" fill="#DC2626">Luồng Phân tích &amp; Lời khuyên có Guardrails 6 luật (Chống ảo giác)</text>
+  <path d="M 88 158 L 293 158" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <rect x="36.5" y="135.5" width="308" height="20" rx="6" fill="#FFFFFF" stroke="#334155" stroke-width="1" />
+  <text x="190.5" y="150" text-anchor="middle" class="arrow-label" fill="#1E293B">1. Chọn 1–5 ảnh (≤3MiB/ảnh) &amp; thành viên</text>
+  <path d="M 293 186 L 498 186" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <rect x="263.4" y="163.5" width="264.2" height="20" rx="6" fill="#FFFFFF" stroke="#334155" stroke-width="1" />
+  <text x="395.5" y="178" text-anchor="middle" class="arrow-label" fill="#1E293B">2. POST /meals/analyze (multipart)</text>
+  <path d="M 498 242 L 702 242" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <rect x="504.4" y="219.5" width="191.2" height="20" rx="6" fill="#FFFFFF" stroke="#334155" stroke-width="1" />
+  <text x="600" y="234" text-anchor="middle" class="arrow-label" fill="#1E293B">3. Magic-bytes → Predict</text>
+  <path d="M 702 270 L 498 270" fill="none" stroke="#C05621" stroke-width="1.85" stroke-dasharray="6,4" marker-end="url(#arr-fb)" />
+  <rect x="453.3" y="247.5" width="293.4" height="20" rx="6" fill="#FFFFFF" stroke="#C05621" stroke-width="1" />
+  <text x="600" y="262" text-anchor="middle" class="arrow-label" fill="#C05621">3b. HTTP lỗi → Fallback CPU / Thủ công</text>
+  <path d="M 498 298 L 907 298" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <rect x="515.65" y="275.5" width="373.7" height="20" rx="6" fill="#FFFFFF" stroke="#334155" stroke-width="1" />
+  <text x="702.5" y="290" text-anchor="middle" class="arrow-label" fill="#1E293B">4. Lưu MEAL (draft) + image_digests + recognition</text>
+  <path d="M 498 326 L 293 326" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <rect x="230.55" y="303.5" width="329.9" height="20" rx="6" fill="#FFFFFF" stroke="#334155" stroke-width="1" />
+  <text x="395.5" y="318" text-anchor="middle" class="arrow-label" fill="#1E293B">5. Trả BBox + ứng viên món + gram ước lượng</text>
+  <path d="M 88 358 L 293 358" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <rect x="18.25" y="335.5" width="344.5" height="20" rx="6" fill="#FFFFFF" stroke="#334155" stroke-width="1" />
+  <text x="190.5" y="350" text-anchor="middle" class="arrow-label" fill="#1E293B">6. Chọn biến thể, sửa gram (hoặc khoanh vùng)</text>
+  <path d="M 293 386 L 498 386" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <rect x="230.55" y="363.5" width="329.9" height="20" rx="6" fill="#FFFFFF" stroke="#334155" stroke-width="1" />
+  <text x="395.5" y="378" text-anchor="middle" class="arrow-label" fill="#1E293B">7. POST /items | PATCH | POST /items/region</text>
+  <path d="M 498 414 L 907 414" fill="none" stroke="#6B46C1" stroke-width="1.85" stroke-dasharray="3,4" marker-end="url(#arr-async)" />
+  <rect x="515.65" y="391.5" width="373.7" height="20" rx="6" fill="#FFFFFF" stroke="#6B46C1" stroke-width="1" />
+  <text x="702.5" y="406" text-anchor="middle" class="arrow-label" fill="#6B46C1">7b. Lưu MEAL_ITEM + Revision + CL Queue (nếu bật)</text>
+  <path d="M 293 444 L 498 444" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <rect x="186.75" y="421.5" width="417.5" height="20" rx="6" fill="#FFFFFF" stroke="#334155" stroke-width="1" />
+  <text x="395.5" y="436" text-anchor="middle" class="arrow-label" fill="#1E293B">8. GET /nutrition (11 chỉ số, giữ None) → POST /explain</text>
+  <path d="M 498 500 L 907 500" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <rect x="515.65" y="477.5" width="373.7" height="20" rx="6" fill="#FFFFFF" stroke="#334155" stroke-width="1" />
+  <text x="702.5" y="492" text-anchor="middle" class="arrow-label" fill="#1E293B">9. Truy xuất RAG IDF (55 chunks) + 12 HEALTH_RULE</text>
+  <path d="M 498 534 L 1112 534" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <rect x="629.1" y="511.5" width="351.8" height="20" rx="6" fill="#FFFFFF" stroke="#334155" stroke-width="1" />
+  <text x="805" y="526" text-anchor="middle" class="arrow-label" fill="#1E293B">10. Lọc 31 PII → Groq 120b (→20b→Gemini→Local)</text>
+  <path d="M 1112 568 L 498 568" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <rect x="607.2" y="545.5" width="395.59999999999997" height="20" rx="6" fill="#FFFFFF" stroke="#334155" stroke-width="1" />
+  <text x="805" y="560" text-anchor="middle" class="arrow-label" fill="#1E293B">11. Kiểm duyệt 6 luật Guardrails (±2%, không kê đơn)</text>
+  <path d="M 498 604 L 293 604" fill="none" stroke="#C05621" stroke-width="1.85" stroke-dasharray="6,4" marker-end="url(#arr-fb)" />
+  <rect x="208.65" y="581.5" width="373.7" height="20" rx="6" fill="#FFFFFF" stroke="#C05621" stroke-width="1" />
+  <text x="395.5" y="596" text-anchor="middle" class="arrow-label" fill="#C05621">12. Trả clinicalOverview + LLM (hoặc Template KB)</text>
+  <path d="M 88 644 L 293 644" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <rect x="47.45000000000002" y="621.5" width="286.09999999999997" height="20" rx="6" fill="#FFFFFF" stroke="#334155" stroke-width="1" />
+  <text x="190.5" y="636" text-anchor="middle" class="arrow-label" fill="#1E293B">13. Bấm &quot;Ghi nhận bữa ăn vào nhật ký&quot;</text>
+  <path d="M 293 672 L 498 672" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <rect x="208.65" y="649.5" width="373.7" height="20" rx="6" fill="#FFFFFF" stroke="#334155" stroke-width="1" />
+  <text x="395.5" y="664" text-anchor="middle" class="arrow-label" fill="#1E293B">14. POST /meals/{id}/confirm → khóa bản ghi MySQL</text>
+  <rect x="14" y="712" width="1172" height="34" rx="7" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1" />
+  <line x1="26" y1="729" x2="52" y2="729" stroke="#334155" stroke-width="2.2" />
+  <text x="59" y="733" class="legend-text">Yêu cầu / Phản hồi đồng bộ</text>
+  <line x1="262.29999999999995" y1="729" x2="288.29999999999995" y2="729" stroke="#C05621" stroke-width="2.2" stroke-dasharray="6,4" />
+  <text x="295.29999999999995" y="733" class="legend-text">Đường dự phòng khi lỗi / bị chặn</text>
+  <line x1="540.9" y1="729" x2="566.9" y2="729" stroke="#6B46C1" stroke-width="2.2" stroke-dasharray="3,4" />
+  <text x="573.9" y="733" class="legend-text">Ghi bất đồng bộ (Học liên tục)</text>
+  <rect x="805.4" y="721" width="17" height="14" rx="3" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.5" stroke-dasharray="5,3" />
+  <text x="828.4" y="733" class="legend-text">Vùng Guardrails / An toàn</text>
+
+</svg>

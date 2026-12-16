@@ -1,0 +1,201 @@
+﻿row_id,benchmark_version,scenario_type,conditions,allergens,taste_prefs,target_kcal,kcal_tolerance_pct,texture,num_people,members_json,locked_items,seed,expected_feasible,notes
+C-001,v1,single,hypertension,milk,,1500,10,normal,1,,,2026,TRUE,Cartesian hypertension x milk
+C-002,v1,single,hypertension,egg,,1700,10,normal,1,,,2027,TRUE,Cartesian hypertension x egg
+C-003,v1,single,hypertension,peanut,,1900,10,normal,1,,,2028,TRUE,Cartesian hypertension x peanut
+C-004,v1,single,hypertension,tree_nut,,2100,10,normal,1,,,2029,TRUE,Cartesian hypertension x tree_nut
+C-005,v1,single,hypertension,soy,,2300,10,normal,1,,,2030,TRUE,Cartesian hypertension x soy
+C-006,v1,single,hypertension,wheat,,1500,10,normal,1,,,2031,TRUE,Cartesian hypertension x wheat
+C-007,v1,single,hypertension,fish,,1700,10,normal,1,,,2032,TRUE,Cartesian hypertension x fish
+C-008,v1,single,hypertension,shellfish,,1900,10,normal,1,,,2033,TRUE,Cartesian hypertension x shellfish
+C-009,v1,single,diabetes,milk,,2100,10,normal,1,,,2036,TRUE,Cartesian diabetes x milk
+C-010,v1,single,diabetes,egg,,2300,10,normal,1,,,2037,TRUE,Cartesian diabetes x egg
+C-011,v1,single,diabetes,peanut,,1500,10,normal,1,,,2038,TRUE,Cartesian diabetes x peanut
+C-012,v1,single,diabetes,tree_nut,,1700,10,normal,1,,,2039,TRUE,Cartesian diabetes x tree_nut
+C-013,v1,single,diabetes,soy,,1900,10,normal,1,,,2040,TRUE,Cartesian diabetes x soy
+C-014,v1,single,diabetes,wheat,,2100,10,normal,1,,,2041,TRUE,Cartesian diabetes x wheat
+C-015,v1,single,diabetes,fish,,2300,10,normal,1,,,2042,TRUE,Cartesian diabetes x fish
+C-016,v1,single,diabetes,shellfish,,1500,10,normal,1,,,2043,TRUE,Cartesian diabetes x shellfish
+C-017,v1,single,kidney_disease,milk,,1700,10,normal,1,,,2046,TRUE,Cartesian kidney_disease x milk
+C-018,v1,single,kidney_disease,egg,,1900,10,normal,1,,,2047,TRUE,Cartesian kidney_disease x egg
+C-019,v1,single,kidney_disease,peanut,,2100,10,normal,1,,,2048,TRUE,Cartesian kidney_disease x peanut
+C-020,v1,single,kidney_disease,tree_nut,,2300,10,normal,1,,,2049,TRUE,Cartesian kidney_disease x tree_nut
+C-021,v1,single,kidney_disease,soy,,1500,10,normal,1,,,2050,TRUE,Cartesian kidney_disease x soy
+C-022,v1,single,kidney_disease,wheat,,1700,10,normal,1,,,2051,TRUE,Cartesian kidney_disease x wheat
+C-023,v1,single,kidney_disease,fish,,1900,10,normal,1,,,2052,TRUE,Cartesian kidney_disease x fish
+C-024,v1,single,kidney_disease,shellfish,,2100,10,normal,1,,,2053,TRUE,Cartesian kidney_disease x shellfish
+C-025,v1,single,cardiovascular_disease,milk,,2300,10,normal,1,,,2056,TRUE,Cartesian cardiovascular_disease x milk
+C-026,v1,single,cardiovascular_disease,egg,,1500,10,normal,1,,,2057,TRUE,Cartesian cardiovascular_disease x egg
+C-027,v1,single,cardiovascular_disease,peanut,,1700,10,normal,1,,,2058,TRUE,Cartesian cardiovascular_disease x peanut
+C-028,v1,single,cardiovascular_disease,tree_nut,,1900,10,normal,1,,,2059,TRUE,Cartesian cardiovascular_disease x tree_nut
+C-029,v1,single,cardiovascular_disease,soy,,2100,10,normal,1,,,2060,TRUE,Cartesian cardiovascular_disease x soy
+C-030,v1,single,cardiovascular_disease,wheat,,2300,10,normal,1,,,2061,TRUE,Cartesian cardiovascular_disease x wheat
+C-031,v1,single,cardiovascular_disease,fish,,1500,10,normal,1,,,2062,TRUE,Cartesian cardiovascular_disease x fish
+C-032,v1,single,cardiovascular_disease,shellfish,,1700,10,normal,1,,,2063,TRUE,Cartesian cardiovascular_disease x shellfish
+C-033,v1,single,hypertension,milk,,1000,10,normal,1,,,2100,TRUE,Edge kcal=1000
+C-034,v1,single,,,,1100,10,normal,1,,,2101,TRUE,Edge kcal=1100
+C-035,v1,single,kidney_disease,,,1200,10,normal,1,,,2102,TRUE,Edge kcal=1200
+C-036,v1,single,,tree_nut,,1400,10,normal,1,,,2103,TRUE,Edge kcal=1400
+C-037,v1,single,hypertension,,,1600,10,normal,1,,,2104,TRUE,Edge kcal=1600
+C-038,v1,single,,,,1800,10,normal,1,,,2105,TRUE,Edge kcal=1800
+C-039,v1,single,kidney_disease,fish,,2000,10,normal,1,,,2106,TRUE,Edge kcal=2000
+C-040,v1,single,,,,2200,10,normal,1,,,2107,TRUE,Edge kcal=2200
+C-041,v1,single,hypertension,,,2500,10,normal,1,,,2108,TRUE,Edge kcal=2500
+C-042,v1,single,,egg,,2800,10,normal,1,,,2109,TRUE,Edge kcal=2800
+C-043,v1,single,kidney_disease,,,3000,10,normal,1,,,2110,TRUE,Edge kcal=3000
+C-044,v1,single,diabetes|hypertension,peanut,,1800,10,normal,1,,,2200,TRUE,Multi-constraint single
+C-045,v1,single,hypertension|kidney_disease,fish,,1700,10,normal,1,,,2201,TRUE,Multi-constraint single
+C-046,v1,single,diabetes|kidney_disease,shellfish,,1900,10,normal,1,,,2202,TRUE,Multi-constraint single
+C-047,v1,single,cardiovascular_disease|hypertension,egg|milk,,2000,10,normal,1,,,2203,TRUE,Multi-constraint single
+C-048,v1,single,cardiovascular_disease|diabetes,soy|wheat,,2100,10,normal,1,,,2204,TRUE,Multi-constraint single
+C-049,v1,single,cardiovascular_disease|diabetes|hypertension|kidney_disease,,,1850,10,normal,1,,,2205,TRUE,Multi-constraint single
+C-050,v1,single,cardiovascular_disease|diabetes|hypertension|kidney_disease,peanut|tree_nut,,1900,10,normal,1,,,2206,TRUE,Multi-constraint single
+C-051,v1,single,,egg|fish|milk|peanut|shellfish|soy|tree_nut|wheat,,2000,10,normal,1,,,2207,TRUE,Multi-constraint single
+C-052,v1,single,hypertension,egg|fish|milk|peanut|shellfish|soy|tree_nut|wheat,,1850,10,normal,1,,,2208,TRUE,Multi-constraint single
+C-053,v1,single,diabetes,egg|fish|milk|peanut|shellfish|soy|tree_nut|wheat,,1950,10,normal,1,,,2209,TRUE,Multi-constraint single
+C-054,v1,single,kidney_disease,egg|fish|milk|peanut|shellfish|soy|tree_nut|wheat,,1800,10,normal,1,,,2210,TRUE,Multi-constraint single
+C-055,v1,single,cardiovascular_disease,egg|fish|milk|peanut|shellfish|soy|tree_nut|wheat,,2000,10,normal,1,,,2211,TRUE,Multi-constraint single
+C-056,v1,single,hypertension,peanut,,1700,10,soft,1,,,2212,TRUE,Multi-constraint single
+C-057,v1,single,diabetes,shellfish,,1800,10,soft,1,,,2213,TRUE,Multi-constraint single
+C-058,v1,single,kidney_disease,,,1600,10,soft,1,,,2214,TRUE,Multi-constraint single
+C-059,v1,single,cardiovascular_disease,egg,,1800,10,soft,1,,,2215,TRUE,Multi-constraint single
+C-060,v1,single,,milk,sour,1800,10,normal,1,,,2300,TRUE,Taste responsiveness: sour
+C-061,v1,single,,,spicy,2000,10,normal,1,,,2301,TRUE,Taste responsiveness: spicy
+C-062,v1,single,,,sweet,2200,10,normal,1,,,2302,TRUE,Taste responsiveness: sweet
+C-063,v1,single,,,bitter,1800,10,normal,1,,,2303,TRUE,Taste responsiveness: bitter
+C-064,v1,single,,soy,sour,2000,10,normal,1,,,2304,TRUE,Taste responsiveness: sour
+C-065,v1,single,,,spicy,2200,10,normal,1,,,2305,TRUE,Taste responsiveness: spicy
+C-066,v1,single,,,sweet,1800,10,normal,1,,,2306,TRUE,Taste responsiveness: sweet
+C-067,v1,single,,,bitter,2000,10,normal,1,,,2307,TRUE,Taste responsiveness: bitter
+C-068,v1,single,,milk,sour,2200,10,normal,1,,,2308,TRUE,Taste responsiveness: sour
+C-069,v1,single,,,spicy,1800,10,normal,1,,,2309,TRUE,Taste responsiveness: spicy
+C-070,v1,single,,,sweet,2000,10,normal,1,,,2310,TRUE,Taste responsiveness: sweet
+C-071,v1,single,,,bitter,2200,10,normal,1,,,2311,TRUE,Taste responsiveness: bitter
+C-072,v1,single,,soy,sour,1800,10,normal,1,,,2312,TRUE,Taste responsiveness: sour
+C-073,v1,single,,,spicy,2000,10,normal,1,,,2313,TRUE,Taste responsiveness: spicy
+C-074,v1,single,,,sweet,2200,10,normal,1,,,2314,TRUE,Taste responsiveness: sweet
+C-075,v1,single,,,bitter,1800,10,normal,1,,,2315,TRUE,Taste responsiveness: bitter
+C-076,v1,single,,egg,,1600,10,soft,1,,,2475,TRUE,Random stratified single
+C-077,v1,single,cardiovascular_disease,shellfish,,1600,10,normal,1,,,2476,TRUE,Random stratified single
+C-078,v1,single,,egg,,2000,10,normal,1,,,2477,TRUE,Random stratified single
+C-079,v1,single,hypertension|kidney_disease,fish,,1800,10,normal,1,,,2478,TRUE,Random stratified single
+C-080,v1,single,cardiovascular_disease|kidney_disease,egg,,2400,10,normal,1,,,2479,TRUE,Random stratified single
+C-081,v1,single,cardiovascular_disease,peanut,,2400,10,normal,1,,,2480,TRUE,Random stratified single
+C-082,v1,single,kidney_disease,,,1800,10,normal,1,,,2481,TRUE,Random stratified single
+C-083,v1,single,,fish|milk|shellfish,,2000,10,normal,1,,,2482,TRUE,Random stratified single
+C-084,v1,single,cardiovascular_disease|diabetes,fish|soy,,2000,10,normal,1,,,2483,TRUE,Random stratified single
+C-085,v1,single,hypertension|kidney_disease,tree_nut,,2600,10,normal,1,,,2484,TRUE,Random stratified single
+C-086,v1,single,,egg|wheat,,2200,10,normal,1,,,2485,TRUE,Random stratified single
+C-087,v1,single,,egg|fish|wheat,,2000,10,normal,1,,,2486,TRUE,Random stratified single
+C-088,v1,single,kidney_disease,fish|peanut|wheat,,2200,10,normal,1,,,2487,TRUE,Random stratified single
+C-089,v1,single,cardiovascular_disease,fish,,1600,10,normal,1,,,2488,TRUE,Random stratified single
+C-090,v1,single,cardiovascular_disease,,,2600,10,normal,1,,,2489,TRUE,Random stratified single
+C-091,v1,single,kidney_disease,shellfish|soy|tree_nut,,2600,10,normal,1,,,2490,TRUE,Random stratified single
+C-092,v1,single,diabetes|hypertension,wheat,,2000,10,soft,1,,,2491,TRUE,Random stratified single
+C-093,v1,single,,soy|tree_nut,,1600,10,soft,1,,,2492,TRUE,Random stratified single
+C-094,v1,single,hypertension|kidney_disease,soy,,2000,10,normal,1,,,2493,TRUE,Random stratified single
+C-095,v1,single,,milk|peanut|tree_nut,,1400,10,normal,1,,,2494,TRUE,Random stratified single
+C-096,v1,single,hypertension,egg|milk|tree_nut,,2200,10,normal,1,,,2495,TRUE,Random stratified single
+C-097,v1,single,kidney_disease,peanut,,1400,10,normal,1,,,2496,TRUE,Random stratified single
+C-098,v1,single,cardiovascular_disease,peanut|soy,,1600,10,normal,1,,,2497,TRUE,Random stratified single
+C-099,v1,single,,soy,,1400,10,normal,1,,,2498,TRUE,Random stratified single
+C-100,v1,single,,,,2600,10,soft,1,,,2499,TRUE,Random stratified single
+C-101,v1,single,diabetes,tree_nut,,2000,10,normal,1,,,2500,TRUE,Random stratified single
+C-102,v1,single,,fish|milk|peanut,,2400,10,normal,1,,,2501,TRUE,Random stratified single
+C-103,v1,single,cardiovascular_disease|diabetes,,,2400,10,normal,1,,,2502,TRUE,Random stratified single
+C-104,v1,single,cardiovascular_disease,,,2200,10,normal,1,,,2503,TRUE,Random stratified single
+C-105,v1,single,,tree_nut,,2000,10,normal,1,,,2504,TRUE,Random stratified single
+C-106,v1,single,hypertension,,,2200,10,normal,1,,,2505,TRUE,Random stratified single
+C-107,v1,single,,milk|soy|wheat,,2600,10,normal,1,,,2506,TRUE,Random stratified single
+C-108,v1,single,cardiovascular_disease|kidney_disease,egg|milk,,2400,10,normal,1,,,2507,TRUE,Random stratified single
+C-109,v1,single,diabetes|hypertension,peanut,,2000,10,normal,1,,,2508,TRUE,Random stratified single
+C-110,v1,single,cardiovascular_disease,egg|peanut|soy,,1600,10,normal,1,,,2509,TRUE,Random stratified single
+C-111,v1,single,cardiovascular_disease,soy|tree_nut,,1600,10,normal,1,,,2510,TRUE,Random stratified single
+C-112,v1,single,kidney_disease,,,2600,10,normal,1,,,2511,TRUE,Random stratified single
+C-113,v1,single,,,,1400,10,soft,1,,,2512,TRUE,Random stratified single
+C-114,v1,single,diabetes,milk,,1800,10,normal,1,,,2513,TRUE,Random stratified single
+C-115,v1,single,diabetes,egg|soy,,2400,10,normal,1,,,2514,TRUE,Random stratified single
+C-116,v1,single,cardiovascular_disease|kidney_disease,soy|wheat,,2200,10,normal,1,,,2515,TRUE,Random stratified single
+C-117,v1,single,cardiovascular_disease|hypertension,,,1400,10,normal,1,,,2516,TRUE,Random stratified single
+C-118,v1,single,diabetes|kidney_disease,egg|soy,,1800,10,normal,1,,,2517,TRUE,Random stratified single
+C-119,v1,single,hypertension|kidney_disease,soy,,1800,10,normal,1,,,2518,TRUE,Random stratified single
+C-120,v1,single,kidney_disease,fish|milk|shellfish,,1400,10,normal,1,,,2519,TRUE,Random stratified single
+C-121,v1,household,diabetes|hypertension|kidney_disease,shellfish,bitter|sour,1750,10,normal,2,"[{""member_id"":1,""age"":66,""health_conditions"":[""diabetes"",""hypertension""],""allergies"":[],""energy_target_kcal"":1700,""texture_requirements"":""normal"",""selected_tastes"":[""sour""]},{""member_id"":2,""age"":70,""health_conditions"":[""kidney_disease""],""allergies"":[""shellfish""],""energy_target_kcal"":1800,""texture_requirements"":""normal"",""selected_tastes"":[""bitter""]}]",,2600,TRUE,Ba Trung (T2DM+HTN) + Ong Thanh (CKD)
+C-122,v1,household,hypertension,fish|milk|peanut,spicy|sweet,1966,10,normal,3,"[{""member_id"":1,""age"":68,""health_conditions"":[""hypertension""],""allergies"":[""fish""],""energy_target_kcal"":1800,""texture_requirements"":""normal"",""selected_tastes"":[]},{""member_id"":2,""age"":38,""health_conditions"":[],""allergies"":[""peanut""],""energy_target_kcal"":2200,""texture_requirements"":""normal"",""selected_tastes"":[""spicy""]},{""member_id"":3,""age"":12,""health_conditions"":[],""allergies"":[""milk""],""energy_target_kcal"":1900,""texture_requirements"":""normal"",""selected_tastes"":[""sweet""]}]",,2601,TRUE,3-gen family with peanut & fish allergy
+C-123,v1,household,cardiovascular_disease|hypertension,,,1550,10,normal,2,"[{""member_id"":1,""age"":72,""health_conditions"":[""hypertension""],""allergies"":[],""energy_target_kcal"":1600,""texture_requirements"":""soft"",""selected_tastes"":[]},{""member_id"":2,""age"":78,""health_conditions"":[""cardiovascular_disease""],""allergies"":[],""energy_target_kcal"":1500,""texture_requirements"":""liquid"",""selected_tastes"":[]}]",,2602,TRUE,Texture conflict soft vs liquid
+C-124,v1,household,diabetes|hypertension,fish|milk|peanut|shellfish|tree_nut|wheat,bitter|sour,1833,10,normal,3,"[{""member_id"":1,""age"":25,""health_conditions"":[],""allergies"":[""peanut"",""wheat""],""energy_target_kcal"":2100,""texture_requirements"":""normal"",""selected_tastes"":[]},{""member_id"":2,""age"":43,""health_conditions"":[""diabetes""],""allergies"":[""shellfish"",""tree_nut""],""energy_target_kcal"":1500,""texture_requirements"":""normal"",""selected_tastes"":[""bitter""]},{""member_id"":3,""age"":36,""health_conditions"":[""hypertension""],""allergies"":[""fish"",""milk""],""energy_target_kcal"":1900,""texture_requirements"":""normal"",""selected_tastes"":[""sour""]}]",,2610,TRUE,Random household 3 members
+C-125,v1,household,cardiovascular_disease|kidney_disease,milk|soy,bitter,2100,10,normal,3,"[{""member_id"":1,""age"":67,""health_conditions"":[""kidney_disease""],""allergies"":[""milk"",""soy""],""energy_target_kcal"":1900,""texture_requirements"":""normal"",""selected_tastes"":[]},{""member_id"":2,""age"":64,""health_conditions"":[],""allergies"":[],""energy_target_kcal"":2300,""texture_requirements"":""normal"",""selected_tastes"":[]},{""member_id"":3,""age"":26,""health_conditions"":[""cardiovascular_disease"",""kidney_disease""],""allergies"":[""milk"",""soy""],""energy_target_kcal"":2100,""texture_requirements"":""normal"",""selected_tastes"":[""bitter""]}]",,2611,TRUE,Random household 3 members
+C-126,v1,household,cardiovascular_disease|diabetes|kidney_disease,tree_nut,bitter,1900,10,normal,3,"[{""member_id"":1,""age"":42,""health_conditions"":[],""allergies"":[""tree_nut""],""energy_target_kcal"":1700,""texture_requirements"":""normal"",""selected_tastes"":[]},{""member_id"":2,""age"":60,""health_conditions"":[""cardiovascular_disease"",""diabetes""],""allergies"":[],""energy_target_kcal"":1700,""texture_requirements"":""normal"",""selected_tastes"":[""bitter""]},{""member_id"":3,""age"":44,""health_conditions"":[""kidney_disease""],""allergies"":[],""energy_target_kcal"":2300,""texture_requirements"":""normal"",""selected_tastes"":[]}]",,2612,TRUE,Random household 3 members
+C-127,v1,household,diabetes|kidney_disease,milk|peanut|soy|wheat,bitter|sweet,1800,10,normal,4,"[{""member_id"":1,""age"":20,""health_conditions"":[""diabetes"",""kidney_disease""],""allergies"":[""milk"",""wheat""],""energy_target_kcal"":1500,""texture_requirements"":""normal"",""selected_tastes"":[]},{""member_id"":2,""age"":48,""health_conditions"":[],""allergies"":[],""energy_target_kcal"":2300,""texture_requirements"":""soft"",""selected_tastes"":[""sweet""]},{""member_id"":3,""age"":68,""health_conditions"":[],""allergies"":[""peanut"",""soy""],""energy_target_kcal"":1700,""texture_requirements"":""normal"",""selected_tastes"":[""bitter""]},{""member_id"":4,""age"":53,""health_conditions"":[""kidney_disease""],""allergies"":[],""energy_target_kcal"":1700,""texture_requirements"":""normal"",""selected_tastes"":[]}]",,2613,TRUE,Random household 4 members
+C-128,v1,household,kidney_disease,fish|shellfish|soy,spicy,1500,10,normal,3,"[{""member_id"":1,""age"":75,""health_conditions"":[],""allergies"":[""fish""],""energy_target_kcal"":1500,""texture_requirements"":""normal"",""selected_tastes"":[]},{""member_id"":2,""age"":37,""health_conditions"":[""kidney_disease""],""allergies"":[],""energy_target_kcal"":1500,""texture_requirements"":""soft"",""selected_tastes"":[]},{""member_id"":3,""age"":52,""health_conditions"":[],""allergies"":[""shellfish"",""soy""],""energy_target_kcal"":1500,""texture_requirements"":""soft"",""selected_tastes"":[""spicy""]}]",,2614,TRUE,Random household 3 members
+C-129,v1,household,diabetes|hypertension|kidney_disease,egg|fish|milk|soy,sweet,2150,10,normal,4,"[{""member_id"":1,""age"":24,""health_conditions"":[],""allergies"":[],""energy_target_kcal"":2100,""texture_requirements"":""normal"",""selected_tastes"":[""sweet""]},{""member_id"":2,""age"":20,""health_conditions"":[""diabetes"",""hypertension""],""allergies"":[""soy""],""energy_target_kcal"":2300,""texture_requirements"":""normal"",""selected_tastes"":[]},{""member_id"":3,""age"":42,""health_conditions"":[],""allergies"":[""fish"",""milk""],""energy_target_kcal"":2300,""texture_requirements"":""normal"",""selected_tastes"":[""sweet""]},{""member_id"":4,""age"":69,""health_conditions"":[""diabetes"",""kidney_disease""],""allergies"":[""egg"",""milk""],""energy_target_kcal"":1900,""texture_requirements"":""normal"",""selected_tastes"":[]}]",,2615,TRUE,Random household 4 members
+C-130,v1,household,,egg|fish|milk|tree_nut,sour|spicy,1700,10,normal,2,"[{""member_id"":1,""age"":74,""health_conditions"":[],""allergies"":[""fish"",""milk""],""energy_target_kcal"":1900,""texture_requirements"":""normal"",""selected_tastes"":[""spicy""]},{""member_id"":2,""age"":52,""health_conditions"":[],""allergies"":[""egg"",""tree_nut""],""energy_target_kcal"":1500,""texture_requirements"":""soft"",""selected_tastes"":[""sour""]}]",,2616,TRUE,Random household 2 members
+C-131,v1,household,cardiovascular_disease|diabetes|kidney_disease,peanut|shellfish|soy|tree_nut|wheat,sour|sweet,1700,10,normal,4,"[{""member_id"":1,""age"":22,""health_conditions"":[""kidney_disease""],""allergies"":[""soy"",""wheat""],""energy_target_kcal"":1500,""texture_requirements"":""normal"",""selected_tastes"":[""sour""]},{""member_id"":2,""age"":53,""health_conditions"":[""cardiovascular_disease"",""diabetes""],""allergies"":[""shellfish"",""soy""],""energy_target_kcal"":1900,""texture_requirements"":""normal"",""selected_tastes"":[]},{""member_id"":3,""age"":69,""health_conditions"":[""kidney_disease""],""allergies"":[""tree_nut""],""energy_target_kcal"":1700,""texture_requirements"":""normal"",""selected_tastes"":[""sweet""]},{""member_id"":4,""age"":76,""health_conditions"":[""cardiovascular_disease"",""diabetes""],""allergies"":[""peanut""],""energy_target_kcal"":1700,""texture_requirements"":""normal"",""selected_tastes"":[]}]",,2617,TRUE,Random household 4 members
+C-132,v1,household,cardiovascular_disease|hypertension|kidney_disease,fish|milk|peanut,sweet,2050,10,normal,4,"[{""member_id"":1,""age"":76,""health_conditions"":[""kidney_disease""],""allergies"":[""fish""],""energy_target_kcal"":1700,""texture_requirements"":""normal"",""selected_tastes"":[]},{""member_id"":2,""age"":45,""health_conditions"":[""kidney_disease""],""allergies"":[],""energy_target_kcal"":1900,""texture_requirements"":""normal"",""selected_tastes"":[""sweet""]},{""member_id"":3,""age"":27,""health_conditions"":[""hypertension"",""kidney_disease""],""allergies"":[""peanut""],""energy_target_kcal"":2300,""texture_requirements"":""normal"",""selected_tastes"":[""sweet""]},{""member_id"":4,""age"":54,""health_conditions"":[""cardiovascular_disease""],""allergies"":[""milk""],""energy_target_kcal"":2300,""texture_requirements"":""normal"",""selected_tastes"":[""sweet""]}]",,2618,TRUE,Random household 4 members
+C-133,v1,household,diabetes|kidney_disease,wheat,bitter|spicy,1900,10,normal,2,"[{""member_id"":1,""age"":61,""health_conditions"":[""diabetes""],""allergies"":[""wheat""],""energy_target_kcal"":1900,""texture_requirements"":""normal"",""selected_tastes"":[""spicy""]},{""member_id"":2,""age"":18,""health_conditions"":[""kidney_disease""],""allergies"":[],""energy_target_kcal"":1900,""texture_requirements"":""normal"",""selected_tastes"":[""bitter""]}]",,2619,TRUE,Random household 2 members
+C-134,v1,household,diabetes|kidney_disease,soy,sweet,1833,10,normal,3,"[{""member_id"":1,""age"":39,""health_conditions"":[],""allergies"":[],""energy_target_kcal"":1700,""texture_requirements"":""normal"",""selected_tastes"":[""sweet""]},{""member_id"":2,""age"":19,""health_conditions"":[],""allergies"":[""soy""],""energy_target_kcal"":2300,""texture_requirements"":""normal"",""selected_tastes"":[]},{""member_id"":3,""age"":53,""health_conditions"":[""diabetes"",""kidney_disease""],""allergies"":[],""energy_target_kcal"":1500,""texture_requirements"":""normal"",""selected_tastes"":[]}]",,2620,TRUE,Random household 3 members
+C-135,v1,household,diabetes|kidney_disease,egg|fish|wheat,bitter,1900,10,normal,3,"[{""member_id"":1,""age"":31,""health_conditions"":[""diabetes"",""kidney_disease""],""allergies"":[""egg""],""energy_target_kcal"":2300,""texture_requirements"":""normal"",""selected_tastes"":[]},{""member_id"":2,""age"":24,""health_conditions"":[],""allergies"":[""fish""],""energy_target_kcal"":1500,""texture_requirements"":""normal"",""selected_tastes"":[]},{""member_id"":3,""age"":76,""health_conditions"":[""kidney_disease""],""allergies"":[""wheat""],""energy_target_kcal"":1900,""texture_requirements"":""normal"",""selected_tastes"":[""bitter""]}]",,2621,TRUE,Random household 3 members
+C-136,v1,household,diabetes|hypertension,egg|shellfish|soy,bitter|sweet,2033,10,normal,3,"[{""member_id"":1,""age"":71,""health_conditions"":[""hypertension""],""allergies"":[""egg"",""shellfish""],""energy_target_kcal"":1500,""texture_requirements"":""normal"",""selected_tastes"":[""sweet""]},{""member_id"":2,""age"":71,""health_conditions"":[""diabetes""],""allergies"":[""soy""],""energy_target_kcal"":2300,""texture_requirements"":""normal"",""selected_tastes"":[""sweet""]},{""member_id"":3,""age"":31,""health_conditions"":[""diabetes"",""hypertension""],""allergies"":[],""energy_target_kcal"":2300,""texture_requirements"":""normal"",""selected_tastes"":[""bitter""]}]",,2622,TRUE,Random household 3 members
+C-137,v1,household,cardiovascular_disease|diabetes|kidney_disease,egg|fish|soy|tree_nut|wheat,spicy,1950,10,normal,4,"[{""member_id"":1,""age"":23,""health_conditions"":[""diabetes"",""kidney_disease""],""allergies"":[""wheat""],""energy_target_kcal"":1900,""texture_requirements"":""normal"",""selected_tastes"":[]},{""member_id"":2,""age"":66,""health_conditions"":[""cardiovascular_disease""],""allergies"":[""egg"",""soy""],""energy_target_kcal"":1700,""texture_requirements"":""normal"",""selected_tastes"":[]},{""member_id"":3,""age"":31,""health_conditions"":[""diabetes""],""allergies"":[""fish"",""tree_nut""],""energy_target_kcal"":1900,""texture_requirements"":""normal"",""selected_tastes"":[""spicy""]},{""member_id"":4,""age"":53,""health_conditions"":[""diabetes"",""kidney_disease""],""allergies"":[""fish"",""soy""],""energy_target_kcal"":2300,""texture_requirements"":""normal"",""selected_tastes"":[]}]",,2623,TRUE,Random household 4 members
+C-138,v1,household,diabetes|hypertension|kidney_disease,peanut,spicy,1700,10,normal,2,"[{""member_id"":1,""age"":56,""health_conditions"":[""diabetes"",""kidney_disease""],""allergies"":[],""energy_target_kcal"":1700,""texture_requirements"":""normal"",""selected_tastes"":[]},{""member_id"":2,""age"":69,""health_conditions"":[""diabetes"",""hypertension""],""allergies"":[""peanut""],""energy_target_kcal"":1700,""texture_requirements"":""normal"",""selected_tastes"":[""spicy""]}]",,2624,TRUE,Random household 2 members
+C-139,v1,household,cardiovascular_disease|diabetes|hypertension,fish|milk|peanut,bitter,2100,10,normal,3,"[{""member_id"":1,""age"":28,""health_conditions"":[],""allergies"":[""fish"",""milk""],""energy_target_kcal"":1700,""texture_requirements"":""normal"",""selected_tastes"":[""bitter""]},{""member_id"":2,""age"":76,""health_conditions"":[""diabetes"",""hypertension""],""allergies"":[],""energy_target_kcal"":2300,""texture_requirements"":""normal"",""selected_tastes"":[]},{""member_id"":3,""age"":47,""health_conditions"":[""cardiovascular_disease"",""hypertension""],""allergies"":[""peanut""],""energy_target_kcal"":2300,""texture_requirements"":""normal"",""selected_tastes"":[]}]",,2625,TRUE,Random household 3 members
+C-140,v1,household,cardiovascular_disease|hypertension|kidney_disease,milk,spicy,1700,10,normal,2,"[{""member_id"":1,""age"":24,""health_conditions"":[""kidney_disease""],""allergies"":[""milk""],""energy_target_kcal"":1700,""texture_requirements"":""normal"",""selected_tastes"":[]},{""member_id"":2,""age"":45,""health_conditions"":[""cardiovascular_disease"",""hypertension""],""allergies"":[],""energy_target_kcal"":1700,""texture_requirements"":""normal"",""selected_tastes"":[""spicy""]}]",,2626,TRUE,Random household 2 members
+C-141,v1,household,cardiovascular_disease|diabetes|hypertension|kidney_disease,shellfish,bitter,1766,10,normal,3,"[{""member_id"":1,""age"":28,""health_conditions"":[""cardiovascular_disease"",""kidney_disease""],""allergies"":[""shellfish""],""energy_target_kcal"":1900,""texture_requirements"":""normal"",""selected_tastes"":[""bitter""]},{""member_id"":2,""age"":53,""health_conditions"":[""cardiovascular_disease"",""hypertension""],""allergies"":[],""energy_target_kcal"":1700,""texture_requirements"":""normal"",""selected_tastes"":[]},{""member_id"":3,""age"":40,""health_conditions"":[""diabetes"",""hypertension""],""allergies"":[],""energy_target_kcal"":1700,""texture_requirements"":""normal"",""selected_tastes"":[]}]",,2627,TRUE,Random household 3 members
+C-142,v1,household,cardiovascular_disease|diabetes|kidney_disease,milk|peanut|soy|wheat,bitter|sour,1900,10,normal,3,"[{""member_id"":1,""age"":19,""health_conditions"":[""diabetes"",""kidney_disease""],""allergies"":[""peanut"",""soy""],""energy_target_kcal"":1900,""texture_requirements"":""normal"",""selected_tastes"":[""bitter""]},{""member_id"":2,""age"":74,""health_conditions"":[""kidney_disease""],""allergies"":[""peanut""],""energy_target_kcal"":1500,""texture_requirements"":""normal"",""selected_tastes"":[]},{""member_id"":3,""age"":40,""health_conditions"":[""cardiovascular_disease""],""allergies"":[""milk"",""wheat""],""energy_target_kcal"":2300,""texture_requirements"":""normal"",""selected_tastes"":[""sour""]}]",,2628,TRUE,Random household 3 members
+C-143,v1,household,cardiovascular_disease|hypertension|kidney_disease,soy,bitter,1833,10,normal,3,"[{""member_id"":1,""age"":47,""health_conditions"":[""hypertension""],""allergies"":[""soy""],""energy_target_kcal"":1500,""texture_requirements"":""normal"",""selected_tastes"":[]},{""member_id"":2,""age"":22,""health_conditions"":[""cardiovascular_disease"",""kidney_disease""],""allergies"":[],""energy_target_kcal"":2100,""texture_requirements"":""normal"",""selected_tastes"":[""bitter""]},{""member_id"":3,""age"":52,""health_conditions"":[],""allergies"":[],""energy_target_kcal"":1900,""texture_requirements"":""normal"",""selected_tastes"":[]}]",,2629,TRUE,Random household 3 members
+C-144,v1,household,cardiovascular_disease|hypertension|kidney_disease,milk|peanut|soy,bitter,1833,10,normal,3,"[{""member_id"":1,""age"":23,""health_conditions"":[],""allergies"":[""milk"",""soy""],""energy_target_kcal"":1500,""texture_requirements"":""normal"",""selected_tastes"":[]},{""member_id"":2,""age"":66,""health_conditions"":[""hypertension"",""kidney_disease""],""allergies"":[""peanut""],""energy_target_kcal"":1900,""texture_requirements"":""soft"",""selected_tastes"":[]},{""member_id"":3,""age"":38,""health_conditions"":[""cardiovascular_disease"",""kidney_disease""],""allergies"":[],""energy_target_kcal"":2100,""texture_requirements"":""normal"",""selected_tastes"":[""bitter""]}]",,2630,TRUE,Random household 3 members
+C-145,v1,infeasible,hypertension,fish,,1800,10,other,1,,,2700,FALSE,Unsupported texture=other
+C-146,v1,infeasible,diabetes,shellfish,,2000,10,other,1,,,2701,FALSE,Unsupported texture=other
+C-147,v1,infeasible,kidney_disease,egg|fish|milk|peanut|shellfish|soy|tree_nut|wheat,,1600,10,other,1,,,2702,FALSE,Unsupported texture + all 8 allergens
+C-148,v1,infeasible,,egg|fish|milk|peanut|shellfish|soy|tree_nut|wheat,,2800,10,liquid,1,,,2703,FALSE,Liquid texture + all 8 allergens + high 2800 kcal
+C-149,v1,infeasible,hypertension|kidney_disease,egg|fish|milk|peanut|shellfish|soy|tree_nut|wheat,,2600,10,liquid,1,,,2704,FALSE,Liquid + HTN+CKD + all 8 allergens
+C-150,v1,infeasible,cardiovascular_disease|diabetes,egg|fish|milk|peanut|shellfish|soy|tree_nut|wheat,,2500,10,liquid,1,,,2705,FALSE,Liquid + T2DM+CVD + all 8 allergens
+C-151,v1,infeasible,cardiovascular_disease|diabetes|hypertension|kidney_disease,egg|fish|milk|peanut|shellfish|soy|tree_nut|wheat,,2400,10,liquid,1,,,2706,FALSE,Liquid + all 4 diseases + all 8 allergens
+C-152,v1,infeasible,,egg|fish|milk|peanut|shellfish|soy|tree_nut|wheat,,3000,10,liquid,1,,,2707,FALSE,Liquid + all 8 allergens + 3000 kcal
+C-153,v1,infeasible,hypertension,egg|fish|milk|peanut|shellfish|soy|tree_nut|wheat,,1000,10,liquid,1,,,2708,FALSE,Liquid + all 8 allergens + 1000 kcal
+C-154,v1,infeasible,kidney_disease,egg|fish|milk|peanut|shellfish|soy|tree_nut|wheat,,2200,10,liquid,1,,,2709,FALSE,Liquid + CKD + all 8 allergens
+C-155,v1,infeasible,diabetes,egg|fish|milk|peanut|shellfish|soy|tree_nut|wheat,,2200,10,liquid,1,,,2710,FALSE,Liquid + T2DM + all 8 allergens
+C-156,v1,infeasible,cardiovascular_disease,egg|fish|milk|peanut|shellfish|soy|tree_nut|wheat,,2200,10,liquid,1,,,2711,FALSE,Liquid + CVD + all 8 allergens
+C-157,v1,infeasible,diabetes|hypertension,egg|fish|milk|shellfish|soy|wheat,,2600,10,liquid,1,,,2712,FALSE,Liquid + 6 allergens + 2600 kcal
+C-158,v1,infeasible,,egg|fish|milk|peanut|shellfish|soy|tree_nut|wheat,,1800,10,other,1,,,2713,FALSE,All 8 allergens + other texture
+C-159,v1,infeasible,hypertension,,,1500,10,other,1,,,2714,FALSE,HTN + other texture
+C-160,v1,infeasible,cardiovascular_disease,peanut|soy,,2200,10,other,1,,,2715,FALSE,CVD + other texture
+C-161,v1,lock,hypertension,milk,,1700,10,normal,1,,breakfast:0|lunch:0,2800,TRUE,Lock breakfast+lunch first item and regenerate remaining
+C-162,v1,lock,diabetes,,,1850,10,normal,1,,breakfast:0|lunch:0,2801,TRUE,Lock breakfast+lunch first item and regenerate remaining
+C-163,v1,lock,kidney_disease,peanut,,2000,10,normal,1,,breakfast:0|lunch:0,2802,TRUE,Lock breakfast+lunch first item and regenerate remaining
+C-164,v1,lock,cardiovascular_disease,,,2150,10,normal,1,,breakfast:0|lunch:0,2803,TRUE,Lock breakfast+lunch first item and regenerate remaining
+C-165,v1,lock,hypertension,soy,,1700,10,normal,1,,breakfast:0|lunch:0,2804,TRUE,Lock breakfast+lunch first item and regenerate remaining
+C-166,v1,lock,diabetes,,,1850,10,normal,1,,breakfast:0|lunch:0,2805,TRUE,Lock breakfast+lunch first item and regenerate remaining
+C-167,v1,lock,kidney_disease,fish,,2000,10,normal,1,,breakfast:0|lunch:0,2806,TRUE,Lock breakfast+lunch first item and regenerate remaining
+C-168,v1,lock,cardiovascular_disease,,,2150,10,normal,1,,breakfast:0|lunch:0,2807,TRUE,Lock breakfast+lunch first item and regenerate remaining
+C-169,v1,lock,hypertension,milk,,1700,10,normal,1,,breakfast:0|lunch:0,2808,TRUE,Lock breakfast+lunch first item and regenerate remaining
+C-170,v1,lock,diabetes,,,1850,10,normal,1,,breakfast:0|lunch:0,2809,TRUE,Lock breakfast+lunch first item and regenerate remaining
+C-171,v1,lock,kidney_disease,peanut,,2000,10,normal,1,,breakfast:0|lunch:0,2810,TRUE,Lock breakfast+lunch first item and regenerate remaining
+C-172,v1,lock,cardiovascular_disease,,,2150,10,normal,1,,breakfast:0|lunch:0,2811,TRUE,Lock breakfast+lunch first item and regenerate remaining
+C-173,v1,lock,hypertension,soy,,1700,10,normal,1,,breakfast:0|lunch:0,2812,TRUE,Lock breakfast+lunch first item and regenerate remaining
+C-174,v1,lock,diabetes,,,1850,10,normal,1,,breakfast:0|lunch:0,2813,TRUE,Lock breakfast+lunch first item and regenerate remaining
+C-175,v1,lock,kidney_disease,fish,,2000,10,normal,1,,breakfast:0|lunch:0,2814,TRUE,Lock breakfast+lunch first item and regenerate remaining
+C-176,v1,swap,hypertension,peanut,,1800,10,normal,1,,,2850,TRUE,Swap lunch item with compliant alternative
+C-177,v1,swap,diabetes,,,2000,10,normal,1,,,2851,TRUE,Swap lunch item with compliant alternative
+C-178,v1,swap,kidney_disease,soy,,2200,10,normal,1,,,2852,TRUE,Swap lunch item with compliant alternative
+C-179,v1,swap,cardiovascular_disease,,,1800,10,normal,1,,,2853,TRUE,Swap lunch item with compliant alternative
+C-180,v1,swap,hypertension,fish,,2000,10,normal,1,,,2854,TRUE,Swap lunch item with compliant alternative
+C-181,v1,swap,diabetes,,,2200,10,normal,1,,,2855,TRUE,Swap lunch item with compliant alternative
+C-182,v1,swap,kidney_disease,milk,,1800,10,normal,1,,,2856,TRUE,Swap lunch item with compliant alternative
+C-183,v1,swap,cardiovascular_disease,,,2000,10,normal,1,,,2857,TRUE,Swap lunch item with compliant alternative
+C-184,v1,swap,hypertension,peanut,,2200,10,normal,1,,,2858,TRUE,Swap lunch item with compliant alternative
+C-185,v1,swap,diabetes,,,1800,10,normal,1,,,2859,TRUE,Swap lunch item with compliant alternative
+C-186,v1,swap,kidney_disease,soy,,2000,10,normal,1,,,2860,TRUE,Swap lunch item with compliant alternative
+C-187,v1,swap,cardiovascular_disease,,,2200,10,normal,1,,,2861,TRUE,Swap lunch item with compliant alternative
+C-188,v1,swap,hypertension,fish,,1800,10,normal,1,,,2862,TRUE,Swap lunch item with compliant alternative
+C-189,v1,swap,diabetes,,,2000,10,normal,1,,,2863,TRUE,Swap lunch item with compliant alternative
+C-190,v1,swap,kidney_disease,milk,,2200,10,normal,1,,,2864,TRUE,Swap lunch item with compliant alternative
+C-191,v1,regenerate,hypertension,milk,,1800,10,normal,1,,dinner:0,2900,TRUE,Lock dinner item and regenerate unlocked meals
+C-192,v1,regenerate,cardiovascular_disease|hypertension,egg,,1950,10,normal,1,,dinner:0,2901,TRUE,Lock dinner item and regenerate unlocked meals
+C-193,v1,regenerate,diabetes,peanut,,2100,10,normal,1,,dinner:0,2902,TRUE,Lock dinner item and regenerate unlocked meals
+C-194,v1,regenerate,cardiovascular_disease|hypertension,tree_nut,,1800,10,normal,1,,dinner:0,2903,TRUE,Lock dinner item and regenerate unlocked meals
+C-195,v1,regenerate,hypertension,soy,,1950,10,normal,1,,dinner:0,2904,TRUE,Lock dinner item and regenerate unlocked meals
+C-196,v1,regenerate,cardiovascular_disease|kidney_disease,wheat,,2100,10,normal,1,,dinner:0,2905,TRUE,Lock dinner item and regenerate unlocked meals
+C-197,v1,regenerate,cardiovascular_disease,fish,,1800,10,normal,1,,dinner:0,2906,TRUE,Lock dinner item and regenerate unlocked meals
+C-198,v1,regenerate,cardiovascular_disease|kidney_disease,shellfish,,1950,10,normal,1,,dinner:0,2907,TRUE,Lock dinner item and regenerate unlocked meals
+C-199,v1,regenerate,hypertension,milk,,2100,10,normal,1,,dinner:0,2908,TRUE,Lock dinner item and regenerate unlocked meals
+C-200,v1,regenerate,cardiovascular_disease|hypertension,egg,,1800,10,normal,1,,dinner:0,2909,TRUE,Lock dinner item and regenerate unlocked meals

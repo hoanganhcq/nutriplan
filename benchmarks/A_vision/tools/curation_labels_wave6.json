@@ -1,0 +1,112 @@
+{
+  "notes": "Visual curation batch wave6_00..03 (8 verified 2-dish images reaching exact 150-image Benchmark A v1 target; never pre-labeled by YOLO11m)",
+  "accepted": [
+    {
+      "cand_id": "CAND-1271",
+      "dishes": [
+        {"class": "Ca", "bbox": [0.25, 0.25, 0.96, 0.85]},
+        {"class": "Khoai tay chien", "bbox": [0.13, 0.22, 0.86, 0.87]}
+      ],
+      "lighting": "normal",
+      "view_angle": "angled",
+      "layout": "same_tray"
+    },
+    {
+      "cand_id": "CAND-1276",
+      "dishes": [
+        {"class": "Hamburger", "bbox": [0.39, 0.20, 0.82, 0.76]},
+        {"class": "Khoai tay chien", "bbox": [0.11, 0.43, 0.77, 0.91]}
+      ],
+      "lighting": "normal",
+      "view_angle": "angled",
+      "layout": "same_tray"
+    },
+    {
+      "cand_id": "CAND-1278",
+      "dishes": [
+        {"class": "Hamburger", "bbox": [0.43, 0.04, 0.99, 0.99]},
+        {"class": "Khoai tay chien", "bbox": [0.00, 0.07, 0.45, 0.62]}
+      ],
+      "lighting": "normal",
+      "view_angle": "angled",
+      "layout": "separate_plates"
+    },
+    {
+      "cand_id": "CAND-1282",
+      "dishes": [
+        {"class": "Hamburger", "bbox": [0.57, 0.27, 0.91, 0.77]},
+        {"class": "Khoai tay chien", "bbox": [0.00, 0.37, 0.59, 0.84]}
+      ],
+      "lighting": "normal",
+      "view_angle": "angled",
+      "layout": "same_tray"
+    },
+    {
+      "cand_id": "CAND-1283",
+      "dishes": [
+        {"class": "Hamburger", "bbox": [0.42, 0.14, 0.96, 0.88]},
+        {"class": "Khoai tay chien", "bbox": [0.00, 0.02, 0.48, 0.84]}
+      ],
+      "lighting": "normal",
+      "view_angle": "angled",
+      "layout": "same_tray"
+    },
+    {
+      "cand_id": "CAND-1284",
+      "dishes": [
+        {"class": "Hamburger", "bbox": [0.00, 0.01, 0.57, 0.99]},
+        {"class": "Khoai tay chien", "bbox": [0.50, 0.15, 0.99, 0.82]}
+      ],
+      "lighting": "normal",
+      "view_angle": "angled",
+      "layout": "same_tray"
+    },
+    {
+      "cand_id": "CAND-1293",
+      "dishes": [
+        {"class": "Bun bo Hue", "bbox": [0.09, 0.03, 0.91, 0.99]},
+        {"class": "Rau", "bbox": [0.10, 0.00, 0.46, 0.55]}
+      ],
+      "lighting": "normal",
+      "view_angle": "angled",
+      "layout": "separate_plates"
+    },
+    {
+      "cand_id": "CAND-1294",
+      "dishes": [
+        {"class": "Canh", "bbox": [0.00, 0.13, 0.53, 0.84]},
+        {"class": "Banh mi", "bbox": [0.64, 0.22, 0.99, 0.99]}
+      ],
+      "lighting": "normal",
+      "view_angle": "angled",
+      "layout": "separate_plates"
+    }
+  ],
+  "rejected": [
+    {"cand_id": "CAND-1266", "reject_reason": "people"},
+    {"cand_id": "CAND-1267", "reject_reason": "3_or_more_dishes"},
+    {"cand_id": "CAND-1268", "reject_reason": "people"},
+    {"cand_id": "CAND-1269", "reject_reason": "wrapped_hidden_food"},
+    {"cand_id": "CAND-1270", "reject_reason": "non_food_sign"},
+    {"cand_id": "CAND-1272", "reject_reason": "3_or_more_dishes"},
+    {"cand_id": "CAND-1273", "reject_reason": "3_or_more_dishes"},
+    {"cand_id": "CAND-1274", "reject_reason": "people"},
+    {"cand_id": "CAND-1275", "reject_reason": "people_counter"},
+    {"cand_id": "CAND-1277", "reject_reason": "single_dish"},
+    {"cand_id": "CAND-1279", "reject_reason": "non_food_meme"},
+    {"cand_id": "CAND-1280", "reject_reason": "non_food_dog"},
+    {"cand_id": "CAND-1281", "reject_reason": "3_or_more_dishes"},
+    {"cand_id": "CAND-1285", "reject_reason": "3_or_more_dishes"},
+    {"cand_id": "CAND-1286", "reject_reason": "3_or_more_coleslaw"},
+    {"cand_id": "CAND-1287", "reject_reason": "single_dish"},
+    {"cand_id": "CAND-1288", "reject_reason": "single_dish"},
+    {"cand_id": "CAND-1289", "reject_reason": "3_or_more_dishes"},
+    {"cand_id": "CAND-1290", "reject_reason": "single_dish"},
+    {"cand_id": "CAND-1291", "reject_reason": "single_dish"},
+    {"cand_id": "CAND-1292", "reject_reason": "single_dish"},
+    {"cand_id": "CAND-1295", "reject_reason": "single_dish"},
+    {"cand_id": "CAND-1296", "reject_reason": "single_dish"},
+    {"cand_id": "CAND-1297", "reject_reason": "single_dish"}
+  ]
+}
+

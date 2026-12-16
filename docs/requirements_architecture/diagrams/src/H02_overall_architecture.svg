@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760" role="img" aria-label="Hình 2: Kiến trúc Tổng thể Hệ thống NutriPlan (Modular Monolith — Tổng quan 1 trang)">
+  <defs>
+    <style>
+      text { font-family: 'Segoe UI', 'Arial', 'Tahoma', sans-serif; }
+      .title { font-size: 20.5px; font-weight: 700; fill: #1B3B6F; }
+      .subtitle { font-size: 13.5px; font-weight: 400; fill: #475569; }
+      .layer-title { font-size: 15.5px; font-weight: 700; }
+      .box-title { font-size: 14.5px; font-weight: 700; fill: #1E293B; }
+      .box-sub { font-size: 13.2px; font-weight: 400; fill: #475569; }
+      .box-ref { font-size: 12.8px; font-weight: 600; fill: #1B3B6F; }
+      .arrow-label { font-size: 13px; font-weight: 600; fill: #1E293B; }
+      .legend-text { font-size: 13px; fill: #1E293B; }
+      .small-bold { font-size: 13.5px; font-weight: 700; }
+      .plan-text { font-size: 13px; font-style: italic; fill: #64748B; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.2" markerHeight="7.2" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
+    </marker>
+    <marker id="arr-fb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.2" markerHeight="7.2" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#C05621" />
+    </marker>
+    <marker id="arr-async" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.2" markerHeight="7.2" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#6B46C1" />
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.2" markerHeight="7.2" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626" />
+    </marker>
+    <filter id="shadow" x="-3%" y="-3%" width="106%" height="110%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="1.8" flood-color="#0F172A" flood-opacity="0.08" />
+    </filter>
+  </defs>
+  <rect x="0" y="0" width="1200" height="760" fill="#FFFFFF" />
+  <rect x="14" y="10" width="1172" height="52" rx="8" fill="#F4F7FB" stroke="#CBD5E1" stroke-width="1" />
+  <text x="28" y="34" class="title">Hình 2: Kiến trúc Tổng thể Hệ thống NutriPlan (Modular Monolith — Tổng quan 1 trang)</text>
+  <text x="28" y="53" class="subtitle">14 khối thành phần chính theo 5 lớp thực tế từ mã nguồn (không sử dụng kiến trúc Microservices tách rời từng nghiệp vụ)</text>
+  <rect x="18" y="70" width="882" height="110" rx="10" fill="#EAF3FF" stroke="#2B6CB0" stroke-width="1.8" />
+  <text x="32" y="93" class="layer-title" fill="#1E4E8C">1. Client Layer (Giao diện Web &amp; Proxy bảo vệ)</text>
+  <rect x="796" y="77" width="94" height="22" rx="11" fill="#FFFFFF" stroke="#2B6CB0" stroke-width="1.1" />
+  <text x="843" y="92" text-anchor="middle" class="box-ref" fill="#1E4E8C">Xem Hình 3</text>
+  <g filter="url(#shadow)">
+    <rect x="36" y="108" width="384" height="62" rx="8" fill="#FFFFFF" stroke="#2B6CB0" stroke-width="1.6" />
+    <text x="228" y="139.75" text-anchor="middle" class="box-title" fill="#1E293B">React 18 Web SPA (Vite 8)</text>
+    <text x="228" y="157.25" text-anchor="middle" class="box-sub">UC1 Bữa ăn · UC2 Thực đơn · Nhật ký · Hồ sơ gia đình</text>
+    <rect x="360" y="100" width="54" height="17" rx="8.5" fill="#2B6CB0" />
+    <text x="387" y="112.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">:5173</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="498" y="108" width="384" height="62" rx="8" fill="#FFFFFF" stroke="#2B6CB0" stroke-width="1.6" />
+    <text x="690" y="139.75" text-anchor="middle" class="box-title" fill="#1E293B">Frontend API Proxy (Vite Dev / Vercel)</text>
+    <text x="690" y="157.25" text-anchor="middle" class="box-sub">Same-Origin · 31-route Allowlist · ✕ Chặn /internal/testing</text>
+    <rect x="817" y="100" width="59" height="17" rx="8.5" fill="#2B6CB0" />
+    <text x="846.5" y="112.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">/api/*</text>
+  </g>
+  <rect x="18" y="204" width="882" height="114" rx="10" fill="#EEF9F3" stroke="#2F855A" stroke-width="1.8" />
+  <text x="32" y="227" class="layer-title" fill="#1E563B">2. Backend / API &amp; Orchestration Layer (FastAPI Modular Monolith)</text>
+  <rect x="796" y="211" width="94" height="22" rx="11" fill="#FFFFFF" stroke="#2F855A" stroke-width="1.1" />
+  <text x="843" y="226" text-anchor="middle" class="box-ref" fill="#1E563B">Xem Hình 4</text>
+  <g filter="url(#shadow)">
+    <rect x="36" y="242" width="256" height="66" rx="8" fill="#FFFFFF" stroke="#2F855A" stroke-width="1.6" />
+    <text x="164" y="267" text-anchor="middle" class="box-title" fill="#1E293B">Security, Auth &amp; Consent Gate</text>
+    <text x="164" y="284.5" text-anchor="middle" class="box-sub">Staging · CORS · Limit 42MiB</text>
+    <text x="164" y="302" text-anchor="middle" class="box-sub">PBKDF2 · 4 Opt-in Consents</text>
+    <rect x="232" y="234" width="54" height="17" rx="8.5" fill="#2F855A" />
+    <text x="259" y="246.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">:8000</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="318" y="242" width="294" height="66" rx="8" fill="#FFFFFF" stroke="#2F855A" stroke-width="1.6" />
+    <text x="465" y="262.5" text-anchor="middle" class="box-title" fill="#1E293B">API Routers &amp; Orchestrators</text>
+    <text x="465" y="280" text-anchor="middle" class="box-sub">79 routes (15 routers) · Raw SQL Repo</text>
+    <text x="465" y="297.5" text-anchor="middle" class="box-sub">Meals · Profiles · Menu · Rules · Events</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="638" y="242" width="244" height="66" rx="8" fill="#F8FAFC" stroke="#475569" stroke-width="1.6" />
+    <rect x="638" y="242" width="6" height="66" rx="3" fill="#475569" />
+    <text x="763" y="262.5" text-anchor="middle" class="box-title" fill="#1E293B">Testing Console nội bộ (QA)</text>
+    <text x="763" y="280" text-anchor="middle" class="box-sub">32 ô · 6 Release Gates · SSE</text>
+    <text x="763" y="297.5" text-anchor="middle" class="box-sub">Chỉ ở BE (/internal/testing/ui)</text>
+  </g>
+  <rect x="18" y="342" width="882" height="142" rx="10" fill="#FFF7ED" stroke="#C05621" stroke-width="1.8" />
+  <text x="32" y="365" class="layer-title" fill="#9C4221">3. AI, Rules &amp; Recommender Modules (Tách vai: Vision ≠ Toán ≠ Luật ≠ LLM)</text>
+  <rect x="780.8" y="349" width="109.19999999999999" height="22" rx="11" fill="#FFFFFF" stroke="#C05621" stroke-width="1.1" />
+  <text x="835.4" y="364" text-anchor="middle" class="box-ref" fill="#9C4221">Xem Hình 5–7</text>
+  <g filter="url(#shadow)">
+    <rect x="34" y="380" width="198" height="94" rx="8" fill="#FFFFFF" stroke="#C05621" stroke-width="1.6" />
+    <text x="133" y="410.25" text-anchor="middle" class="box-title" fill="#1E293B">Vision &amp; Khẩu phần</text>
+    <text x="133" y="427.75" text-anchor="middle" class="box-sub">YOLO11m (57/68 lớp)</text>
+    <text x="133" y="445.25" text-anchor="middle" class="box-sub">FoodCNNv2 (ước lượng g)</text>
+    <text x="133" y="462.75" text-anchor="middle" class="box-ref">→ Xem H5</text>
+    <rect x="129.5" y="372" width="96.5" height="17" rx="8.5" fill="#C05621" />
+    <text x="177.75" y="384.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">:8001 / CPU</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="248" y="380" width="198" height="94" rx="8" fill="#FFFFFF" stroke="#C05621" stroke-width="1.6" />
+    <text x="347" y="405.75" text-anchor="middle" class="box-title" fill="#1E293B">Toán Dinh dưỡng &amp; Luật</text>
+    <text x="347" y="423.25" text-anchor="middle" class="box-sub">11 chỉ số (None ≠ 0)</text>
+    <text x="347" y="440.75" text-anchor="middle" class="box-sub">12 HEALTH_RULE + Dị ứng</text>
+    <text x="347" y="458.25" text-anchor="middle" class="box-ref">→ Xem H6</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="462" y="380" width="202" height="94" rx="8" fill="#FFFFFF" stroke="#C05621" stroke-width="1.6" />
+    <text x="563" y="405.75" text-anchor="middle" class="box-title" fill="#1E293B">Bộ sinh Thực đơn &amp; CL</text>
+    <text x="563" y="423.25" text-anchor="middle" class="box-sub">Menu 1 ngày + Mâm chung</text>
+    <text x="563" y="440.75" text-anchor="middle" class="box-sub">PDF · BBox Learning CSV</text>
+    <text x="563" y="458.25" text-anchor="middle" class="box-ref">→ Xem H7</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="680" y="380" width="204" height="94" rx="8" fill="#FFFFFF" stroke="#C05621" stroke-width="1.6" />
+    <text x="782" y="405.75" text-anchor="middle" class="box-title" fill="#1E293B">RAG + LLM + Guardrails</text>
+    <text x="782" y="423.25" text-anchor="middle" class="box-sub">IDF Index (55 chunks)</text>
+    <text x="782" y="440.75" text-anchor="middle" class="box-sub">PII Strip · 6 luật chống bịa</text>
+    <text x="782" y="458.25" text-anchor="middle" class="box-ref">→ Xem H6</text>
+  </g>
+  <rect x="18" y="510" width="882" height="152" rx="10" fill="#F3EFFE" stroke="#6B46C1" stroke-width="1.8" />
+  <text x="32" y="533" class="layer-title" fill="#44337A">4. Data Layer (Lưu trữ Quan hệ, Kho Tri thức &amp; Artifacts)</text>
+  <rect x="796" y="517" width="94" height="22" rx="11" fill="#FFFFFF" stroke="#6B46C1" stroke-width="1.1" />
+  <text x="843" y="532" text-anchor="middle" class="box-ref" fill="#44337A">Xem Hình 8</text>
+  <g filter="url(#shadow)">
+    <path d="M 36 554.5 L 36 639.5 A 126 10.5 0 0 0 288 639.5 L 288 554.5 Z" fill="#FFFFFF" stroke="#6B46C1" stroke-width="1.6" />
+    <ellipse cx="162" cy="554.5" rx="126" ry="10.5" fill="#EDE9FE" stroke="#6B46C1" stroke-width="1.6" />
+    <text x="162" y="591.375" text-anchor="middle" class="box-title" fill="#44337A">MySQL 8.4 (InnoDB)</text>
+    <text x="162" y="608.875" text-anchor="middle" class="box-sub">23 bảng nghiệp vụ (utf8mb4)</text>
+    <text x="162" y="626.375" text-anchor="middle" class="box-sub">Hồ sơ · Bữa · Menu · Consent · Rules</text>
+    <rect x="170.5" y="540" width="111.5" height="18" rx="9" fill="#6B46C1" />
+    <text x="226.25" y="553" text-anchor="middle" font-size="11.8" font-weight="700" fill="#FFFFFF">:3308 / :3306</text>
+  </g>
+  <g filter="url(#shadow)">
+    <path d="M 332 554.5 L 332 639.5 A 127 10.5 0 0 0 586 639.5 L 586 554.5 Z" fill="#FFFFFF" stroke="#6B46C1" stroke-width="1.6" />
+    <ellipse cx="459" cy="554.5" rx="127" ry="10.5" fill="#EDE9FE" stroke="#6B46C1" stroke-width="1.6" />
+    <text x="459" y="591.375" text-anchor="middle" class="box-title" fill="#44337A">VietFood KB (File phẳng)</text>
+    <text x="459" y="608.875" text-anchor="middle" class="box-sub">335 món (100g) · 2.680 dị nguyên</text>
+    <text x="459" y="626.375" text-anchor="middle" class="box-sub">55 chunks · 37 advice · SHA-256</text>
+  </g>
+  <g filter="url(#shadow)">
+    <path d="M 630 554.5 L 630 639.5 A 126 10.5 0 0 0 882 639.5 L 882 554.5 Z" fill="#FFFFFF" stroke="#6B46C1" stroke-width="1.6" />
+    <ellipse cx="756" cy="554.5" rx="126" ry="10.5" fill="#EDE9FE" stroke="#6B46C1" stroke-width="1.6" />
+    <text x="756" y="591.375" text-anchor="middle" class="box-title" fill="#44337A">Model Weights &amp; Local Store</text>
+    <text x="756" y="608.875" text-anchor="middle" class="box-sub">food_detector.pt · foodcnn_v2.pt</text>
+    <text x="756" y="626.375" text-anchor="middle" class="box-sub">continue_learning.csv · SQLite QA</text>
+  </g>
+  <rect x="942" y="70" width="240" height="592" rx="10" fill="#FDF2F4" stroke="#C53030" stroke-width="1.8" />
+  <text x="956" y="93" class="layer-title" fill="#9B2C2C">5. Model Providers</text>
+  <g filter="url(#shadow)">
+    <rect x="958" y="114" width="208" height="102" rx="8" fill="#FFFFFF" stroke="#C53030" stroke-width="1.6" />
+    <text x="1062" y="157" text-anchor="middle" class="box-title" fill="#1E293B">Groq Cloud API (Chính)</text>
+    <text x="1062" y="174.5" text-anchor="middle" class="box-sub">gpt-oss-120b → 20b (429)</text>
+    <text x="1062" y="192" text-anchor="middle" class="box-sub">Circuit Breaker + Cache 90s</text>
+    <rect x="1106" y="106" width="54" height="17" rx="8.5" fill="#C53030" />
+    <text x="1133" y="118.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">HTTPS</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="958" y="240" width="208" height="92" rx="8" fill="#FFFFFF" stroke="#C05621" stroke-width="1.6" stroke-dasharray="6,4" />
+    <text x="1062" y="278" text-anchor="middle" class="box-title" fill="#1E293B">Gemini / OpenAI-Compat</text>
+    <text x="1062" y="295.5" text-anchor="middle" class="plan-text">Dự phòng mức 2 (HTTPS)</text>
+    <text x="1062" y="313" text-anchor="middle" class="plan-text">Xoay vòng API key</text>
+    <rect x="1106" y="232" width="54" height="17" rx="8.5" fill="#C05621" />
+    <text x="1133" y="244.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">HTTPS</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="958" y="358" width="208" height="102" rx="8" fill="#FFFFFF" stroke="#C05621" stroke-width="1.6" stroke-dasharray="6,4" />
+    <text x="1062" y="401" text-anchor="middle" class="box-title" fill="#1E293B">llama.cpp Cục bộ</text>
+    <text x="1062" y="418.5" text-anchor="middle" class="plan-text">:8081 Text LLM dự phòng</text>
+    <text x="1062" y="436" text-anchor="middle" class="plan-text">:8082 VLM duyệt khung CL</text>
+    <rect x="1063.5" y="350" width="96.5" height="17" rx="8.5" fill="#C05621" />
+    <text x="1111.75" y="362.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">:8081/:8082</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="958" y="486" width="208" height="76" rx="8" fill="#F0FDF4" stroke="#2F855A" stroke-width="1.6" stroke-dasharray="6,4" />
+    <text x="1062" y="511.5" text-anchor="middle" class="box-title" fill="#1E293B">KB Template Fallback</text>
+    <text x="1062" y="529" text-anchor="middle" class="plan-text">Lời khuyên xác định có nguồn</text>
+    <text x="1062" y="546.5" text-anchor="middle" class="plan-text">Khi LLM lỗi / Guardrail chặn</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="958" y="584" width="208" height="62" rx="8" fill="#F8FAFC" stroke="#475569" stroke-width="1.6" stroke-dasharray="6,4" />
+    <text x="1062" y="611.25" text-anchor="middle" class="box-title" fill="#1E293B" style="font-size:13.8px">S3/R2 Registry (Tùy chọn)</text>
+    <text x="1062" y="628.75" text-anchor="middle" class="plan-text">Nạp nóng trọng số YOLO</text>
+  </g>
+  <path d="M 420 139 L 498 139" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <rect x="436.4" y="111.5" width="45.2" height="20" rx="6" fill="#FFFFFF" stroke="#334155" stroke-width="1" />
+  <text x="459" y="126" text-anchor="middle" class="arrow-label" fill="#1E293B">REST</text>
+  <path d="M 690 170 L 690 192 L 164 192 L 164 204" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <rect x="338.05" y="181.5" width="183.9" height="20" rx="6" fill="#FFFFFF" stroke="#334155" stroke-width="1" />
+  <text x="430" y="196" text-anchor="middle" class="arrow-label" fill="#1E293B">HTTP / JSON / Multipart</text>
+  <path d="M 292 275 L 318 275" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <path d="M 465 308 L 465 329 L 133 329 L 133 342" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <rect x="235.9" y="318.5" width="118.2" height="20" rx="6" fill="#FFFFFF" stroke="#334155" stroke-width="1" />
+  <text x="295" y="333" text-anchor="middle" class="arrow-label" fill="#1E293B">HTTP / In-proc</text>
+  <path d="M 347 329 L 347 342" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <path d="M 563 329 L 563 342" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <path d="M 465 329 L 782 329 L 782 342" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <path d="M 347 474 L 347 496 L 162 496 L 162 510" fill="none" stroke="#334155" stroke-width="1.85" marker-start="url(#arr)" marker-end="url(#arr)" />
+  <rect x="191.15" y="485.5" width="81.7" height="20" rx="6" fill="#FFFFFF" stroke="#334155" stroke-width="1" />
+  <text x="232" y="500" text-anchor="middle" class="arrow-label" fill="#1E293B">SQL / TCP</text>
+  <path d="M 520 474 L 520 544" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <rect x="426.45" y="485.5" width="67.1" height="20" rx="6" fill="#FFFFFF" stroke="#334155" stroke-width="1" />
+  <text x="460" y="500" text-anchor="middle" class="arrow-label" fill="#1E293B">Read KB</text>
+  <path d="M 740 474 L 740 544" fill="none" stroke="#6B46C1" stroke-width="1.85" stroke-dasharray="3,4" marker-end="url(#arr-async)" />
+  <rect x="684.55" y="485.5" width="110.89999999999999" height="20" rx="6" fill="#FFFFFF" stroke="#6B46C1" stroke-width="1" />
+  <text x="740" y="500" text-anchor="middle" class="arrow-label" fill="#6B46C1">Weights / CSV</text>
+  <path d="M 884 405 L 920 405 L 920 165 L 958 165" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <rect x="893.75" y="125.5" width="52.5" height="20" rx="6" fill="#FFFFFF" stroke="#334155" stroke-width="1" />
+  <text x="920" y="140" text-anchor="middle" class="arrow-label" fill="#1E293B">HTTPS</text>
+  <path d="M 920 286 L 958 286" fill="none" stroke="#C05621" stroke-width="1.85" stroke-dasharray="6,4" marker-end="url(#arr-fb)" />
+  <rect x="898" y="255.5" width="44" height="20" rx="6" fill="#FFFFFF" stroke="#C05621" stroke-width="1" />
+  <text x="920" y="270" text-anchor="middle" class="arrow-label" fill="#C05621">429</text>
+  <path d="M 920 405 L 958 405" fill="none" stroke="#C05621" stroke-width="1.85" stroke-dasharray="6,4" marker-end="url(#arr-fb)" />
+  <path d="M 884 444 L 920 444 L 920 524 L 958 524" fill="none" stroke="#C05621" stroke-width="1.85" stroke-dasharray="6,4" marker-end="url(#arr-fb)" />
+  <rect x="882.8" y="533.5" width="74.4" height="20" rx="6" fill="#FFFFFF" stroke="#C05621" stroke-width="1" />
+  <text x="920" y="548" text-anchor="middle" class="arrow-label" fill="#C05621">Fallback</text>
+  <rect x="14" y="672" width="1172" height="30" rx="6" fill="#EEF2FF" stroke="#C7D2FE" stroke-width="1" />
+  <text x="600" y="692" text-anchor="middle" font-size="13.5" font-weight="600" fill="#1B3B6F">Luồng chính: Client (React) → Proxy bảo mật → FastAPI Monolith → Vision/Rule/Menu/RAG+LLM → MySQL 8.4 + VietFood KB (mọi lỗi AI đều có Fallback an toàn).</text>
+  <rect x="14" y="712" width="1172" height="34" rx="7" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1" />
+  <rect x="26" y="721" width="17" height="14" rx="3" fill="#EAF3FF" stroke="#2B6CB0" stroke-width="1.5" />
+  <text x="49" y="733" class="legend-text">Client</text>
+  <rect x="111.3" y="721" width="17" height="14" rx="3" fill="#EEF9F3" stroke="#2F855A" stroke-width="1.5" />
+  <text x="134.3" y="733" class="legend-text">Backend/Orch.</text>
+  <rect x="245.95" y="721" width="17" height="14" rx="3" fill="#FFF7ED" stroke="#C05621" stroke-width="1.5" />
+  <text x="268.95" y="733" class="legend-text">AI/Rules/Menu</text>
+  <ellipse cx="389.09999999999997" cy="723" rx="8.5" ry="3.4" fill="#EDE9FE" stroke="#6B46C1" stroke-width="1.3" />
+  <path d="M 380.59999999999997 723 L 380.59999999999997 733 A 8.5 3.4 0 0 0 397.59999999999997 733 L 397.59999999999997 723" fill="#FFFFFF" stroke="#6B46C1" stroke-width="1.3" />
+  <text x="403.59999999999997" y="733" class="legend-text">Kho dữ liệu</text>
+  <rect x="501.15" y="721" width="17" height="14" rx="3" fill="#FDF2F4" stroke="#C53030" stroke-width="1.5" />
+  <text x="524.15" y="733" class="legend-text">Provider ngoài</text>
+  <line x1="642.85" y1="729" x2="668.85" y2="729" stroke="#334155" stroke-width="2.2" />
+  <text x="675.85" y="733" class="legend-text">Luồng chính</text>
+  <line x1="773.4" y1="729" x2="799.4" y2="729" stroke="#C05621" stroke-width="2.2" stroke-dasharray="6,4" />
+  <text x="806.4" y="733" class="legend-text">Fallback</text>
+  <line x1="882.8" y1="729" x2="908.8" y2="729" stroke="#6B46C1" stroke-width="2.2" stroke-dasharray="3,4" />
+  <text x="915.8" y="733" class="legend-text">Nền / Nạp tệp</text>
+
+</svg>

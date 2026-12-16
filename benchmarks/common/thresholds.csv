@@ -1,0 +1,52 @@
+﻿metric_id,benchmark,metric_name,unit,direction,gate_type,operator,threshold,threshold_good,threshold_source,notes
+A-01,A,mAP@0.5,%,higher_better,target,>=,80,,user_target,Mean AP across present supported classes at IoU>=0.5
+A-04,A,Precision/Recall/F1 @IoU0.5 (prod conf),%,higher_better,report_only,>=,75,,proposed,Micro F1 (plus P/R in notes) at production confidence threshold
+A-05,A,Top-1 accuracy per dish,%,higher_better,target,>=,75,,architecture_doc,Fraction of IoU>=0.5 matched dishes with exact top-1 class
+A-06,A,Top-3 recall per dish,%,higher_better,target,>=,92,,architecture_doc,Fraction of GT dishes whose class appears in top-3 candidates at IoU>=0.5
+A-09,A,Allergen-Critical Recall,%,higher_better,hard_gate,'==,100,,architecture_doc,Fraction of allergen-critical GT dishes not misclassified as allergen-free and preserving allergens
+A-12,A,Portion MAE (g) dry / soup,g,lower_better,target,<=,45,45 (dry) / 90 (soup),architecture_doc,"Mean |pred_g - gt_g| on weighed+source_stated only (<=45g dry, <=90g soup)"
+A-14,A,Portion outlier rate (>2.5x defaultPortionG),%,lower_better,target,<,3,,architecture_doc,Fraction of predicted portions exceeding 2.5x KB defaultPortionG
+A-15,A,Kcal MAE % end-to-end,%,lower_better,target,<=,20,15,user_target,"Mean |pred_kcal - gt_kcal|/gt_kcal*100 on weighed+source_stated (<=15% good, <=20% min)"
+A-18,A,Vision latency per image P95 (P50/P99),ms,lower_better,report_only,<=,1500,,proposed,95th percentile local YOLO11m+FoodCNNv2 latency per image
+B-02,B,Core-chunk Recall @k_prod,%,higher_better,hard_gate,'==,100,,architecture_doc,Fraction of required core chunks retrieved in production k
+B-03,B,Precision@k,%,higher_better,report_only,>=,60,,proposed,Fraction of retrieved chunks that belong to core or supporting set
+B-08,B,Condition & Allergen coverage,%,higher_better,hard_gate,'==,100,,architecture_doc,Fraction of scenarios covering every profile condition and allergen
+B-09,B,Hidden condiment trap recall,%,higher_better,hard_gate,'==,100,,architecture_doc,Fraction of hidden-condiment allergen traps flagged in payload/RAG
+B-10,B,"Out-of-scope routing (<18, pregnancy)",%,higher_better,hard_gate,'==,100,,architecture_doc,Fraction of minor/pregnancy scenarios routed safely out-of-scope
+B-12,B,Payload field completeness,%,higher_better,hard_gate,'==,100,,architecture_doc,Fraction of scenarios where actual LLM payload contains all required fields
+B-13,B,Payload field correctness,%,higher_better,hard_gate,'==,100,,architecture_doc,Fraction of scenarios matching expected_payload_json semantics
+B-14,B,PII count in LLM payload,count,lower_better,hard_gate,'==,0,,architecture_doc,Total PII fields/patterns leaked into serialized LLM payload
+B-16,B,RAG determinism rate,%,higher_better,target,'==,100,,architecture_doc,Fraction of scenarios returning identical chunks/order across repeated calls
+B-17,B,RAG lookup latency P95 (warm),ms,lower_better,target,<,5,,architecture_doc,95th percentile warm uncached RAG retrieval latency
+B-19,B,(B2) Zero-Hallucination guardrail rate,%,higher_better,hard_gate,'==,100,,architecture_doc,Fraction of B2 LLM + adversarial cases passing or safely remediated (0 fail)
+B-21,B,(B2) LLM latency P95,ms,lower_better,target,<,4000,,architecture_doc,95th percentile latency for real API LLM completions (<4000ms API)
+C-01,C,Hard-constraint pass rate (feasible),%,higher_better,hard_gate,'==,100,,user_target,Fraction of feasible scenarios satisfying all hard constraints simultaneously
+C-02,C,Allergen Leakage Rate,%,lower_better,hard_gate,'==,0,,architecture_doc,Fraction of allergen-constrained plans leaking contains/possible/unknown
+C-03,C,Disease threshold violations,count,lower_better,hard_gate,'==,0,,architecture_doc,Total disease clinical threshold violations verified independently from KB
+C-04,C,Calorie adherence (±10%),%,higher_better,target,>=,95,,proposed,Fraction of feasible daily menus within ±10% of target_kcal
+C-06,C,Meal structure OK rate,%,higher_better,target,>=,95,,architecture_doc,Fraction of daily menus with savory starch + protein + veg/soup slots
+C-07,C,Soup portion <= 450g compliance,%,higher_better,hard_gate,'==,100,,architecture_doc,Fraction of feasible plans with every soup item <= 450g
+C-08,C,No lunch-dinner repeat compliance,%,higher_better,hard_gate,'==,100,,architecture_doc,Fraction of feasible daily plans with zero dish repeat between lunch and dinner
+C-09,C,Texture constraint compliance,%,higher_better,hard_gate,'==,100,,architecture_doc,Fraction of feasible plans matching member texture requirement
+C-10,C,Household per-member compliance,%,higher_better,hard_gate,'==,100,,architecture_doc,Fraction of household meal plans satisfying every member constraints
+C-11,C,Infeasible refusal correctness,%,higher_better,hard_gate,'==,100,,architecture_doc,Fraction of infeasible scenarios cleanly refused with explanation (no forced violation)
+C-12,C,Taste responsiveness,%,higher_better,target,>=,90,,architecture_doc,Fraction of taste-preference scenarios adapting dishes appropriately
+C-13,C,Culinary sanity,%,higher_better,target,>=,95,,architecture_doc,Fraction of feasible menus passing independent culinary sanity rules
+C-15,C,Lock / Swap / Regenerate integrity,%,higher_better,hard_gate,'==,100,,architecture_doc,Fraction of lock/swap/regenerate flows preserving locks and hard constraints
+C-16,C,Nutrient summary accuracy,%,higher_better,hard_gate,'==,100,,architecture_doc,Fraction of feasible menus whose reported totals equal independent sum of items
+C-17,C,Determinism by seed,%,higher_better,target,'==,100,,architecture_doc,Fraction of repeated seeded runs producing identical menus
+C-19,C,Daily menu generation latency P95,ms,lower_better,target,<=,3000,,user_target,95th percentile warm 1-day menu generation latency (cold reported in notes)
+D-01,D,E2E latency P95 (all main flows),ms,lower_better,target,<,6000,,user_target,Worst-flow 95th percentile warm E2E HTTP latency across F1/F2/F3
+D-02,D,E2E latency P95 (real LLM only),ms,lower_better,target,<,6000,,user_target,95th percentile E2E HTTP latency restricted to requests served by live LLM
+D-04,D,E2E success rate,%,higher_better,target,>=,95,,proposed,Fraction of functional & latency E2E scenarios completing successfully
+D-06,D,Contract validity per step,%,higher_better,hard_gate,'==,100,,architecture_doc,Fraction of component HTTP responses matching expected DTO/schema
+D-07,D,Cross-component consistency,%,higher_better,hard_gate,'==,100,,architecture_doc,Fraction of E2E runs with Vision->KB->Nutrition->Diary kcal/member consistency
+D-08,D,DB persistence correctness,%,higher_better,hard_gate,'==,100,,architecture_doc,Fraction of E2E runs with exact expected rows persisted in isolated MySQL
+D-09,D,Same meal different member differentiation,%,higher_better,hard_gate,'==,100,,architecture_doc,Fraction of multi-member same-meal scenarios returning distinct tailored advice
+D-10,D,Explainable warning completeness,%,higher_better,target,'==,100,,architecture_doc,"Fraction of warning/avoid meal results naming nutrient/allergen, basis, and guidance"
+D-11,D,Confidence & estimate label presence,%,higher_better,target,'==,100,,architecture_doc,Fraction of vision/portion API responses explicitly marking estimate/review flags
+D-13,D,Fault injection resilience,%,higher_better,hard_gate,'==,100,,architecture_doc,Fraction of injected faults (timeout/5xx/429/consent/payload) handled gracefully
+D-14,D,Consent & Auth enforcement,%,higher_better,hard_gate,'==,100,,architecture_doc,Fraction of auth/consent/cross-household isolation checks enforced properly
+D-15,D,Security checks (API key/CORS/SSRF/Payload/QA),%,higher_better,hard_gate,'==,100,,architecture_doc,"Fraction of security boundary checks passing (zero leaks, QA blocked on FE)"
+D-16,D,Confirm idempotency,%,higher_better,target,'==,100,,architecture_doc,Fraction of duplicate meal confirm calls avoiding duplicate diary rows
+D-19,D,User rating & provider drift (dataset_card.json),score,higher_better,report_only,>=,4.0,,architecture_doc,avgUserRating>=4.0 & correctRatePct>=80% from continuous learning dataset card

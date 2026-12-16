@@ -1,0 +1,27 @@
+engine,table_name,primary_key,foreign_keys,role,evidence
+MySQL 8.4,SESSION,session_id,None,Bearer token hashes (SHA-256) and expiration,backend/app/db/schema.sql:1-6
+MySQL 8.4,HOUSEHOLD,household_id,session_id -> SESSION,Family household container scoped to session,backend/app/db/schema.sql:8-14
+MySQL 8.4,ACCOUNT,account_id,household_id -> HOUSEHOLD (1:1 CASCADE),Login credentials (PBKDF2 600k) lockout state and terms acceptance,backend/app/db/schema.sql:16-39
+MySQL 8.4,MEMBER,member_id,household_id -> HOUSEHOLD,Member demographics conditions allergies tastes energy goal texture profile_version,backend/app/db/schema.sql:41-58
+MySQL 8.4,FOOD_ITEM,food_id,None (vietfood_food_id UNIQUE),Catalog of 335 Vietnamese foods synced from VietFood KB (100g basis),backend/app/db/schema.sql:60-85
+MySQL 8.4,MEAL,meal_id,household_id -> HOUSEHOLD; created_by_member_id -> MEMBER,Meal capture draft/confirmed header image_digests recognition_json revision,backend/app/db/schema.sql:87-107
+MySQL 8.4,MEAL_REVISION_HISTORY,revision_id,meal_id -> MEAL (CASCADE),Snapshots for 1-5 step draft meal undo,backend/app/db/schema.sql:109-119
+MySQL 8.4,MEAL_ITEM,meal_item_id,meal_id -> MEAL; food_id -> FOOD_ITEM,Confirmed/estimated dish portions image_regions bbox and confidence,backend/app/db/schema.sql:121-134
+MySQL 8.4,MEAL_MEMBER,(meal_id; member_id),meal_id -> MEAL; member_id -> MEMBER,Many-to-many link between meals and household members,backend/app/db/schema.sql:232-239
+MySQL 8.4,ASSESSMENT,assessment_id,meal_id -> MEAL; member_id -> MEMBER,Per-member meal assessment suitability_level reasons stale-tracking versions,backend/app/db/schema.sql:155-171
+MySQL 8.4,MENU_PLAN,menu_plan_id,member_id -> MEMBER,Generated/saved daily menu plan validation_json soft_score revision,backend/app/db/schema.sql:173-187
+MySQL 8.4,MENU_ITEM,menu_item_id,menu_plan_id -> MENU_PLAN; food_id -> FOOD_ITEM,Individual meal slots portion_g day_index locked flag,backend/app/db/schema.sql:189-200
+MySQL 8.4,MENU_PLAN_REVISION_HISTORY,(menu_plan_id; revision),menu_plan_id -> MENU_PLAN,Snapshots for 1-5 step menu plan undo,backend/app/db/schema.sql:202-209
+MySQL 8.4,CONSENT,(household_id; consent_type),household_id -> HOUSEHOLD,Current opt-in state for 4 consent types and policy_version,backend/app/db/schema.sql:211-219
+MySQL 8.4,CONSENT_HISTORY,consent_history_id,household_id -> HOUSEHOLD,Append-only audit trail of consent grants and revocations,backend/app/db/schema.sql:221-230
+MySQL 8.4,RULE_SOURCE,source_id,None,Authoritative medical guidelines metadata (organization/year/URL),backend/app/db/schema.sql:255-263
+MySQL 8.4,HEALTH_RULE,rule_id,source_id -> RULE_SOURCE (RESTRICT),12 active adult clinical threshold rules (CHECK enabled requires source_id),backend/app/db/schema.sql:265-287
+MySQL 8.4,NUTRITION_RULE,rule_id,None,Legacy fail-closed rule engine table (active + verified),backend/app/db/schema.sql:241-253
+MySQL 8.4,USAGE_EVENT,event_id,session_id -> SESSION (CASCADE),Privacy-filtered usability study telemetry events,backend/app/db/schema.sql:289-302
+MySQL 8.4,DEMO_DATASET,dataset_key,household_id -> HOUSEHOLD (SET NULL),Tracks synthetic demo dataset seed household,backend/app/db/schema.sql:304-308
+MySQL 8.4,VISION_LABEL_FEEDBACK,recognition_id,meal_id -> MEAL (CASCADE); session_id -> SESSION,Post-session LLM moderation votes for re-ranking YOLO candidate variants,backend/app/db/schema.sql:136-153
+MySQL 8.4,VISION_TRAINING_SAMPLE,sample_id,meal_id -> MEAL (CASCADE); session_id -> SESSION (CASCADE),User verdict/rating samples for YOLO & portion regression export (API only),backend/app/db/schema.sql:310-331
+MySQL 8.4,CONTINUOUS_LEARNING_LABEL,sample_id (SHA-256),None (decoupled from user/meal IDs),De-identified bbox region queue for VLM review and continue_learning.csv export,backend/app/db/schema.sql:333-346
+SQLite 3 (QA),runs,id,None,Internal Testing Console run history (max 30 runs single-active constraint),backend/app/testing/runner.py:76-84
+SQLite 3 (Offline AI),samples / rounds,sample_id / round_id,None,Offline incremental YOLO continuous retraining queue and release rounds,ai/training/learning_dataset.py
+

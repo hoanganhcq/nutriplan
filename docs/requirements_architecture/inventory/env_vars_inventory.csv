@@ -1,0 +1,71 @@
+component,var_name,secret_flag,purpose,evidence
+Backend,APP_NAME,No,FastAPI application title,backend/app/core/config.py
+Backend,APP_VERSION,No,API version string,backend/app/core/config.py
+Backend,ENVIRONMENT,No,Runtime mode (development/dev/test/demo/production),backend/app/core/config.py
+Backend,PORT,No,Uvicorn listen port (default 8000),backend/Dockerfile
+Backend,CORS_ORIGINS,No,JSON array of exact allowed origins (HTTPS only in prod),backend/app/core/config.py
+Backend,MAX_REQUEST_BYTES,No,Global streaming body cap (default 42 MiB max 64 MiB),backend/app/core/config.py
+Backend,DATABASE_URL,Yes (contains DB credential),MySQL connection URI (mysql:// or mysql+mysqlconnector://),backend/app/core/config.py
+Backend,DATABASE_CONNECT_TIMEOUT_SECONDS,No,MySQL connect timeout (default 5s),backend/app/core/config.py
+Backend,DATABASE_SSL_CA,No,Optional PEM CA path enabling TLS cert+host verification,backend/app/core/config.py
+Backend,AUTH_TOKEN_TTL_SECONDS,No,Session bearer token TTL (default 86400s),backend/app/core/config.py
+Backend,AUTH_MAX_FAILURES,No,Failed logins before lockout (default 5),backend/app/core/config.py
+Backend,AUTH_LOCK_SECONDS,No,Account lockout duration (default 900s),backend/app/core/config.py
+Backend,AUTH_POLICY_VERSION,No,Required terms/privacy policy version (default 0.1),backend/app/core/config.py
+Backend,STAGING_ACCESS_ENABLED,No,Enable staging ingress header gate,backend/app/core/config.py
+Backend,STAGING_ACCESS_TOKEN,Yes,43-256 char URL-safe staging ingress token,backend/app/core/config.py
+Backend,TESTING_CONSOLE_ENABLED,No,Mount internal /internal/testing/* router (default false),backend/app/core/config.py
+Backend,TESTING_CONSOLE_TOKEN,Yes,43-256 char URL-safe QA auth token,backend/app/core/config.py
+Backend,TESTING_CONSOLE_DIR,No,SQLite history folder (default tests/reports/testing-console),backend/app/core/config.py
+Backend,VISION_PROVIDER,No,Vision mode (unavailable/vietfood/http/mock),backend/app/core/config.py
+Backend,VISION_URL,No,Remote Vision predict endpoint (when VISION_PROVIDER=http),backend/app/core/config.py
+Backend,VISION_HEALTH_URL,No,Remote Vision readiness endpoint,backend/app/core/config.py
+Backend,VISION_HTTP_CONTRACT,No,HTTP payload contract (vietfood-v1 or detections),backend/app/core/config.py
+Backend,VISION_HTTP_FALLBACK_LOCAL,No,Fallback to local VietFood model if HTTP Vision fails,backend/app/core/config.py
+Backend,VISION_API_KEY,Yes,Bearer key authenticating Backend to Vision HTTP API,backend/app/core/config.py
+Backend,VISION_HEALTH_TIMEOUT_SECONDS,No,Vision health check timeout (default 1s),backend/app/core/config.py
+Backend,VISION_TIMEOUT_SECONDS,No,Vision predict timeout (default 30s; capped 8s with local fallback),backend/app/core/config.py
+Backend,VISION_MOCK_DETECTIONS,No,Mock detections JSON (forbidden in production),backend/app/core/config.py
+Backend,VISION_FEEDBACK_ENABLED,No,Enable post-session variant ranking worker (dev/test only),backend/app/core/config.py
+Backend,CONTINUOUS_LEARNING_ENABLED,No,Enable region bbox continuous-learning CSV pipeline,backend/app/core/config.py
+Backend,CONTINUOUS_LEARNING_DIR,No,Continuous learning export directory,backend/app/core/config.py
+Backend,LLM_PROVIDER_ORDER,No,Ordered failover chain (default groq,gemini,local),backend/app/core/config.py
+Backend,GROQ_API_KEY,Yes,Groq API key for primary LLM explanation,backend/app/core/config.py
+Backend,GROQ_MODEL,No,Groq model selector (default auto: gpt-oss-120b -> gpt-oss-20b),backend/app/core/config.py
+Backend,GROQ_BASE_URL,No,Groq OpenAI-compatible base URL,backend/app/core/config.py
+Backend,LLM_TIMEOUT_S,No,Per-provider LLM timeout (default 8s),backend/app/core/config.py
+Backend,LLM_MAX_RETRIES,No,Retry count on retryable errors (default 1 max 2),backend/app/core/config.py
+Backend,LLM_FALLBACK_LOCAL,No,Include loopback local llama.cpp in failover chain,backend/app/core/config.py
+Backend,EXPLAIN_ALWAYS_CALL_LLM,No,Always attempt LLM explanation before template fallback,backend/app/core/config.py
+Backend,EXPLAIN_FALLBACK_TEMPLATE,No,Fallback to KB template when LLM unavailable or remediated,backend/app/core/config.py
+Backend,LLM_PROVIDER,No,Legacy single LLM provider mode,backend/app/core/config.py
+Backend,LOCAL_LLM_HOST,No,Loopback host for llama.cpp text server (default 127.0.0.1),backend/app/core/config.py
+Backend,LOCAL_LLM_PORT,No,Port for llama.cpp text server (default 8081),backend/app/core/config.py
+Backend,LOCAL_LLM_MODEL,No,Model alias for local llama.cpp (default nutriplan-local),backend/app/core/config.py
+Backend,LOCAL_MEDICAL_LLM_API_KEY,Yes,Optional API key for local llama-server,backend/app/core/config.py
+Backend,OPENAI_BASE_URL,No,OpenAI-compatible / Gemini HTTPS endpoint,backend/app/core/config.py
+Backend,OPENAI_MODEL,No,Model ID for OpenAI-compatible / Gemini provider,backend/app/core/config.py
+Backend,OPENAI_API_KEY,Yes,Primary API key for Gemini/OpenAI-compatible provider,backend/app/core/config.py
+Backend,OPENAI_API_KEY_BACKUP,Yes,Secondary API key for Gemini/OpenAI-compatible provider,backend/app/core/config.py
+Backend,OPENAI_API_KEYS,Yes,Comma-separated backup API keys,backend/app/core/config.py
+Backend,MEDICAL_LLM_URL,No,Alternative HTTPS LLM completion URL,backend/app/core/config.py
+Backend,MEDICAL_LLM_MODEL,No,Model ID for MEDICAL_LLM_URL,backend/app/core/config.py
+Backend,MEDICAL_LLM_API_KEY,Yes,API key for MEDICAL_LLM_URL,backend/app/core/config.py
+Vision Service,YOLO_DEVICE,No,Compute device (cpu or cuda:N),ai/src/vision/http_service.py
+Vision Service,VISION_DEVICE,No,Compute device for local tunnel API,ai/vision_api/app.py
+Vision Service,VISION_CPU_THREADS,No,CPU inference thread count (default 2),ai/vision_api/app.py
+Vision Service,YOLO_REGISTRY_BUCKET,No,Optional S3/R2 bucket for hot-swapping YOLO weights,ai/src/vision/model_registry.py
+Vision Service,YOLO_REGISTRY_ENDPOINT,No,HTTPS S3/R2 endpoint,ai/src/vision/model_registry.py
+Vision Service,YOLO_CHANNEL,No,Model release channel (staging/production),ai/src/vision/model_registry.py
+Vision Service,YOLO_PIN_SHA,No,Optional pinned model SHA-256,ai/src/vision/model_registry.py
+Frontend,VITE_API_URL,No,Browser API base (must equal /api in production build),frontend/vite.config.js
+Frontend,DEV_API_TARGET,No,Local Vite dev proxy target (default http://127.0.0.1:8000),frontend/vite.config.js
+Frontend Proxy,BACKEND_API_ORIGIN,No,HTTPS non-loopback backend origin for Vercel serverless proxy,frontend/server/api-proxy.js
+Frontend Proxy,ENABLE_VISION_UPLOAD,No,Set 1 to permit 4 MiB multipart image upload via Vercel proxy,frontend/server/api-proxy.js
+Docker Compose,MYSQL_PORT,No,Host port mapped to MySQL 3306 (default 3308),docker-compose.yml
+Docker Compose,MYSQL_DATABASE,No,MySQL database name (default nutriplan),docker-compose.yml
+Docker Compose,MYSQL_USER,No,MySQL application user name,docker-compose.yml
+Docker Compose,MYSQL_PASSWORD,Yes,MySQL application user password,docker-compose.yml
+Docker Compose,MYSQL_ROOT_PASSWORD,Yes,MySQL root password,docker-compose.yml
+Docker Compose,DOCKER_VISION_API_KEY,Yes,Shared bearer key between docker backend and vision containers,docker-compose.yml
+

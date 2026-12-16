@@ -1,0 +1,15 @@
+﻿run_id,benchmark,benchmark_version,started_at,finished_at,git_commit,model_info,provider,seed,n_rows,status,notes
+benchB_v1_run1,B,v1,2026-12-16T04:37:27+00:00,2026-12-16T04:40:02+00:00,986a59f,IDF_clinical_index+auto,local_rag+groq,2026,0,ok,b1=0 b2=36 pace_s=3.5
+benchC_v1_run1,C,v1,2026-12-16T04:45:13+00:00,2026-12-16T04:45:36+00:00,986a59f,menu_plan_service+household_meal_service,local_deterministic,2026,200,ok,items=1059
+benchD_v1_run1,D,v1,2026-12-16T04:59:53+00:00,2026-12-16T05:03:04+00:00,986a59f,YOLO11m+FoodCNNv2+auto,isolated_http_mysql+groq,2026,201,ok,functional=48 latency_per_flow=50 sec_checks=12
+benchC_v1_isolated,C,v1,2026-12-16T05:37:02+00:00,2026-12-16T05:37:22+00:00,986a59f,menu_plan_service+household_meal_service,local_deterministic,2026,200,ok,items=1076
+benchB_v1_paced,B,v1,2026-12-16T05:31:34+00:00,2026-12-16T05:39:15+00:00,986a59f,IDF_clinical_index+auto,local_rag+groq,2026,130,ok,b1=130 b2=51 pace_s=7.0
+benchA_pilot1,A,pilot-v1,2026-12-16T05:40:21+00:00,2026-12-16T05:40:34+00:00,986a59f,YOLO11m+FoodCNNv2/34a238bddf07,vietfood_local,2026,38,ok,mAP50=50.65% classes_present=21/57 vlm_blocked=2
+benchC_v1_verified,C,v1,2026-12-16T05:57:51+00:00,2026-12-16T05:58:14+00:00,986a59f,menu_plan_service+household_meal_service,local_deterministic,2026,200,ok,items=1076 rule_verifier=2 entry=generate_and_suggest
+benchD_v1_checked,D,v1,2026-12-16T05:47:46+00:00,2026-12-16T06:06:48+00:00,986a59f,YOLO11m+FoodCNNv2+auto,isolated_http_mysql+groq,2026,201,ok,functional=48 latency_per_flow=50 sec_checks=12 provision_and_ready_ms=12928.13 pace_s=7.0
+benchC_v1_phase6,C,v1,2026-12-16T07:24:21+00:00,2026-12-16T07:24:46+00:00,986a59f,menu_plan_service+household_meal_service,local_deterministic,2026,200,ok,items=1076 rule_verifier=2 entry=generate_and_suggest
+benchC_v1_phase6_final,C,v1,2026-12-16T07:29:06+00:00,2026-12-16T07:29:41+00:00,986a59f,menu_plan_service+household_meal_service,local_deterministic,2026,200,ok,items=1076 rule_verifier=2 entry=generate_and_suggest
+benchC_v1_phase6_v2,C,v1,2026-12-16T07:33:34+00:00,2026-12-16T07:33:59+00:00,986a59f,menu_plan_service+household_meal_service,local_deterministic,2026,200,ok,items=1081 rule_verifier=2 entry=generate_and_suggest
+benchA_v1_run1,A,v1,2026-12-16T07:41:49+00:00,2026-12-16T07:42:44+00:00,986a59f,YOLO11m+FoodCNNv2/34a238bddf07,vietfood_local,2026,144,ok,mAP50=38.06% classes_present=32/57 vlm_blocked=2
+benchD_v1_phase6,D,v1,2026-12-16T07:36:20+00:00,2026-12-16T07:49:45+00:00,986a59f,YOLO11m+FoodCNNv2+auto,isolated_http_mysql+groq,2026,201,ok,functional=48 latency_per_flow=50 sec_checks=12 provision_and_ready_ms=15325.47 pace_s=5.0
+benchB_v2_diverse,B,v2,2026-12-16T08:19:34+00:00,2026-12-16T08:31:06+00:00,986a59f,IDF_clinical_index+auto,local_rag+groq,2026,0,ok,b1=0 b2=32 pace_s=5.5

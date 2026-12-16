@@ -266,6 +266,7 @@ test('separate dishes are offered for diners with incompatible textures', async 
   await page.getByRole('combobox', { name: 'Bữa muốn gợi ý' }).selectOption('snack');
   await page.getByRole('checkbox', { name: 'An', exact: true }).check();
   await page.getByRole('checkbox', { name: 'Bình', exact: true }).check();
+  await page.waitForTimeout(6000);
   const request = waitForPost(page, '/suggest-meal');
   await page.getByRole('button', { name: 'Gợi ý bữa ăn' }).click();
   const result = await request;

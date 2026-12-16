@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760" role="img" aria-label="Hình 1: Sơ đồ Ngữ cảnh Hệ thống NutriPlan (System Context)">
+  <defs>
+    <style>
+      text { font-family: 'Segoe UI', 'Arial', 'Tahoma', sans-serif; }
+      .title { font-size: 20.5px; font-weight: 700; fill: #1B3B6F; }
+      .subtitle { font-size: 13.5px; font-weight: 400; fill: #475569; }
+      .layer-title { font-size: 15.5px; font-weight: 700; }
+      .box-title { font-size: 14.5px; font-weight: 700; fill: #1E293B; }
+      .box-sub { font-size: 13.2px; font-weight: 400; fill: #475569; }
+      .box-ref { font-size: 12.8px; font-weight: 600; fill: #1B3B6F; }
+      .arrow-label { font-size: 13px; font-weight: 600; fill: #1E293B; }
+      .legend-text { font-size: 13px; fill: #1E293B; }
+      .small-bold { font-size: 13.5px; font-weight: 700; }
+      .plan-text { font-size: 13px; font-style: italic; fill: #64748B; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.2" markerHeight="7.2" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
+    </marker>
+    <marker id="arr-fb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.2" markerHeight="7.2" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#C05621" />
+    </marker>
+    <marker id="arr-async" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.2" markerHeight="7.2" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#6B46C1" />
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.2" markerHeight="7.2" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626" />
+    </marker>
+    <filter id="shadow" x="-3%" y="-3%" width="106%" height="110%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="1.8" flood-color="#0F172A" flood-opacity="0.08" />
+    </filter>
+  </defs>
+  <rect x="0" y="0" width="1200" height="760" fill="#FFFFFF" />
+  <rect x="14" y="10" width="1172" height="52" rx="8" fill="#F4F7FB" stroke="#CBD5E1" stroke-width="1" />
+  <text x="28" y="34" class="title">Hình 1: Sơ đồ Ngữ cảnh Hệ thống NutriPlan (System Context)</text>
+  <text x="28" y="53" class="subtitle">Phạm vi hệ thống, tác nhân tương tác và các nhà cung cấp mô hình / nguồn dữ liệu bên ngoài (khớp mã nguồn nhánh VAnh)</text>
+  <rect x="18" y="76" width="305" height="620" rx="10" fill="#EAF3FF" stroke="#2B6CB0" stroke-width="1.8" />
+  <text x="32" y="99" class="layer-title" fill="#1E4E8C">Tác nhân sử dụng &amp; Vận hành</text>
+  <g filter="url(#shadow)">
+    <rect x="36" y="118" width="269" height="108" rx="8" fill="#FFFFFF" stroke="#2B6CB0" stroke-width="1.6" />
+    <rect x="36" y="118" width="6" height="108" rx="3" fill="#2B6CB0" />
+    <text x="173.5" y="150.75" text-anchor="middle" class="box-title" fill="#1E293B">Người lớn tuổi có bệnh mạn tính</text>
+    <text x="173.5" y="168.25" text-anchor="middle" class="box-sub">Tác nhân chính (Bà Trung, Ông Thanh)</text>
+    <text x="173.5" y="185.75" text-anchor="middle" class="box-sub">Chụp bữa ăn, xem lời khuyên dễ hiểu</text>
+    <text x="173.5" y="203.25" text-anchor="middle" class="box-sub">Chỉnh gram, xem thực đơn cỡ chữ lớn</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="36" y="246" width="269" height="108" rx="8" fill="#FFFFFF" stroke="#2B6CB0" stroke-width="1.6" />
+    <rect x="36" y="246" width="6" height="108" rx="3" fill="#2B6CB0" />
+    <text x="173.5" y="278.75" text-anchor="middle" class="box-title" fill="#1E293B">Người chăm sóc / Con cháu</text>
+    <text x="173.5" y="296.25" text-anchor="middle" class="box-sub">Quản lý hồ sơ thành viên &amp; đồng ý</text>
+    <text x="173.5" y="313.75" text-anchor="middle" class="box-sub">Lập thực đơn 1 ngày &amp; mâm hộ gia đình</text>
+    <text x="173.5" y="331.25" text-anchor="middle" class="box-sub">Khóa/đổi món, xuất PDF in dán bếp</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="36" y="374" width="269" height="104" rx="8" fill="#FFFFFF" stroke="#2B6CB0" stroke-width="1.6" />
+    <rect x="36" y="374" width="6" height="104" rx="3" fill="#2B6CB0" />
+    <text x="173.5" y="404.75" text-anchor="middle" class="box-title" fill="#1E293B">Thành viên có nhu cầu riêng</text>
+    <text x="173.5" y="422.25" text-anchor="middle" class="box-sub">Khai báo dị ứng (8 nhóm), kết cấu món</text>
+    <text x="173.5" y="439.75" text-anchor="middle" class="box-sub">Khẩu vị (5 vị) &amp; mục tiêu năng lượng</text>
+    <text x="173.5" y="457.25" text-anchor="middle" class="box-sub">Tuổi &lt;18: tự giới hạn phạm vi tư vấn</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="36" y="504" width="269" height="108" rx="8" fill="#F8FAFC" stroke="#475569" stroke-width="1.6" />
+    <rect x="36" y="504" width="6" height="108" rx="3" fill="#475569" />
+    <text x="173.5" y="536.75" text-anchor="middle" class="box-title" fill="#1E293B">Quản trị / QA nội bộ</text>
+    <text x="173.5" y="554.25" text-anchor="middle" class="box-sub">Truy cập trực tiếp /internal/testing/ui</text>
+    <text x="173.5" y="571.75" text-anchor="middle" class="box-sub">Chạy 32 ô kiểm thử &amp; 6 Release Gate</text>
+    <text x="173.5" y="589.25" text-anchor="middle" class="box-sub">Bị chặn hoàn toàn qua Frontend Proxy</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="36" y="626" width="269" height="54" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.6" stroke-dasharray="6,4" />
+    <text x="170.5" y="649.25" text-anchor="middle" class="box-title" fill="#1E293B" style="font-size:13.8px">Chuyên gia dinh dưỡng (Ngoài tuyến)</text>
+    <text x="170.5" y="666.75" text-anchor="middle" class="plan-text">Chấm T3: t3_expert_review_template.csv</text>
+  </g>
+  <rect x="392" y="112" width="412" height="548" rx="10" fill="#EEF9F3" stroke="#2F855A" stroke-width="1.8" />
+  <text x="406" y="135" class="layer-title" fill="#1E563B">HỆ THỐNG NUTRIPLAN</text>
+  <rect x="586" y="119" width="208" height="22" rx="11" fill="#FFFFFF" stroke="#2F855A" stroke-width="1.1" />
+  <text x="690" y="134" text-anchor="middle" class="box-ref" fill="#1E563B">v0.1.0 · Modular Monolith</text>
+  <g filter="url(#shadow)">
+    <rect x="414" y="156" width="368" height="92" rx="8" fill="#FFFFFF" stroke="#2B6CB0" stroke-width="1.6" />
+    <text x="598" y="194" text-anchor="middle" class="box-title" fill="#1E293B">Web Frontend SPA + API Proxy</text>
+    <text x="598" y="211.5" text-anchor="middle" class="box-sub">React 18 + Vite 8 + Vercel/Dev Security Proxy</text>
+    <text x="598" y="229" text-anchor="middle" class="box-sub">UC1 Bữa ăn · UC2 Thực đơn · Nhật ký · Gia đình</text>
+    <rect x="664.5" y="148" width="111.5" height="17" rx="8.5" fill="#2B6CB0" />
+    <text x="720.25" y="160.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">:5173 / HTTPS</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="414" y="268" width="368" height="108" rx="8" fill="#FFFFFF" stroke="#2F855A" stroke-width="1.6" />
+    <text x="598" y="305.25" text-anchor="middle" class="box-title" fill="#1E293B">Backend FastAPI &amp; Điều phối Nghiệp vụ</text>
+    <text x="598" y="322.75" text-anchor="middle" class="box-sub">Auth PBKDF2 + 4 Consent + 12 HEALTH_RULE</text>
+    <text x="598" y="340.25" text-anchor="middle" class="box-sub">Tính dinh dưỡng xác định + Bộ sinh thực đơn 1 ngày</text>
+    <text x="598" y="357.75" text-anchor="middle" class="box-sub">RAG chỉ mục IDF + 6 Guardrails + Học liên tục CSV</text>
+    <rect x="722" y="260" width="54" height="17" rx="8.5" fill="#2F855A" />
+    <text x="749" y="272.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">:8000</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="414" y="396" width="368" height="96" rx="8" fill="#FFFFFF" stroke="#C05621" stroke-width="1.6" />
+    <text x="598" y="436" text-anchor="middle" class="box-title" fill="#1E293B">Pipeline Thị giác &amp; Khẩu phần VietFood</text>
+    <text x="598" y="453.5" text-anchor="middle" class="box-sub">YOLO11m (57/68 lớp) + FoodCNNv2 (ước lượng gram)</text>
+    <text x="598" y="471" text-anchor="middle" class="box-sub">Chạy in-process CPU hoặc Vision HTTP riêng (:8001)</text>
+    <rect x="722" y="388" width="54" height="17" rx="8.5" fill="#C05621" />
+    <text x="749" y="400.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">:8001</text>
+  </g>
+  <g filter="url(#shadow)">
+    <path d="M 414 524.5 L 414 629.5 A 87 10.5 0 0 0 588 629.5 L 588 524.5 Z" fill="#FFFFFF" stroke="#6B46C1" stroke-width="1.6" />
+    <ellipse cx="501" cy="524.5" rx="87" ry="10.5" fill="#EDE9FE" stroke="#6B46C1" stroke-width="1.6" />
+    <text x="501" y="562.625" text-anchor="middle" class="box-title" fill="#44337A">MySQL 8.4</text>
+    <text x="501" y="580.125" text-anchor="middle" class="box-sub">23 bảng InnoDB</text>
+    <text x="501" y="597.625" text-anchor="middle" class="box-sub">Hồ sơ · Bữa ăn</text>
+    <text x="501" y="615.125" text-anchor="middle" class="box-sub">Thực đơn · Consent</text>
+    <rect x="524" y="510" width="58" height="18" rx="9" fill="#6B46C1" />
+    <text x="553" y="523" text-anchor="middle" font-size="11.8" font-weight="700" fill="#FFFFFF">:3308</text>
+  </g>
+  <g filter="url(#shadow)">
+    <path d="M 608 524.5 L 608 629.5 A 87 10.5 0 0 0 782 629.5 L 782 524.5 Z" fill="#FFFFFF" stroke="#6B46C1" stroke-width="1.6" />
+    <ellipse cx="695" cy="524.5" rx="87" ry="10.5" fill="#EDE9FE" stroke="#6B46C1" stroke-width="1.6" />
+    <text x="695" y="562.625" text-anchor="middle" class="box-title" fill="#44337A">VietFood KB &amp; File</text>
+    <text x="695" y="580.125" text-anchor="middle" class="box-sub">335 món (100g)</text>
+    <text x="695" y="597.625" text-anchor="middle" class="box-sub">2.680 dị nguyên</text>
+    <text x="695" y="615.125" text-anchor="middle" class="box-sub">55 clinical chunks</text>
+  </g>
+  <rect x="872" y="76" width="310" height="620" rx="10" fill="#FDF2F4" stroke="#C53030" stroke-width="1.8" />
+  <text x="886" y="99" class="layer-title" fill="#9B2C2C">Hệ thống &amp; Nguồn bên ngoài</text>
+  <g filter="url(#shadow)">
+    <rect x="890" y="118" width="274" height="106" rx="8" fill="#FFFFFF" stroke="#C53030" stroke-width="1.6" />
+    <text x="1027" y="154.25" text-anchor="middle" class="box-title" fill="#1E293B">Groq Cloud API (LLM chính)</text>
+    <text x="1027" y="171.75" text-anchor="middle" class="box-sub">gpt-oss-120b → failover gpt-oss-20b</text>
+    <text x="1027" y="189.25" text-anchor="middle" class="box-sub">Diễn giải bữa ăn &amp; chọn phương án menu</text>
+    <text x="1027" y="206.75" text-anchor="middle" class="box-sub">Chỉ nhận dữ liệu đã lọc 31 trường PII</text>
+    <rect x="1104" y="110" width="54" height="17" rx="8.5" fill="#C53030" />
+    <text x="1131" y="122.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">HTTPS</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="890" y="246" width="274" height="96" rx="8" fill="#FFFFFF" stroke="#C05621" stroke-width="1.6" stroke-dasharray="6,4" />
+    <text x="1027" y="286" text-anchor="middle" class="box-title" fill="#1E293B">Gemini / OpenAI-Compat API</text>
+    <text x="1027" y="303.5" text-anchor="middle" class="plan-text">LLM dự phòng mức 2 (HTTPS NoRedirect)</text>
+    <text x="1027" y="321" text-anchor="middle" class="plan-text">Hỗ trợ xoay vòng nhiều API key</text>
+    <rect x="1104" y="238" width="54" height="17" rx="8.5" fill="#C05621" />
+    <text x="1131" y="250.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">HTTPS</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="890" y="364" width="274" height="106" rx="8" fill="#FFFFFF" stroke="#C05621" stroke-width="1.6" />
+    <text x="1027" y="400.25" text-anchor="middle" class="box-title" fill="#1E293B">Local llama.cpp (Loopback)</text>
+    <text x="1027" y="417.75" text-anchor="middle" class="box-sub">:8081 — Text LLM dự phòng mức 3</text>
+    <text x="1027" y="435.25" text-anchor="middle" class="box-sub">:8082 — VLM duyệt khung học liên tục</text>
+    <text x="1027" y="452.75" text-anchor="middle" class="box-sub">Không gửi ảnh hay dữ liệu ra Internet</text>
+    <rect x="1046.5" y="356" width="111.5" height="17" rx="8.5" fill="#C05621" />
+    <text x="1102.25" y="368.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">:8081 / :8082</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="890" y="492" width="274" height="94" rx="8" fill="#FFFFFF" stroke="#6B46C1" stroke-width="1.6" />
+    <text x="1027" y="526.5" text-anchor="middle" class="box-title" fill="#1E293B" style="font-size:13.8px">Nguồn Tri thức Dinh dưỡng &amp; Y khoa</text>
+    <text x="1027" y="544" text-anchor="middle" class="box-sub">NIN Việt Nam · USDA FDC · Calobee</text>
+    <text x="1027" y="561.5" text-anchor="middle" class="box-sub">WHO · ADA 2026 · KDIGO 2024 · AHA · FDA</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="890" y="604" width="274" height="76" rx="8" fill="#FFFFFF" stroke="#475569" stroke-width="1.6" stroke-dasharray="6,4" />
+    <text x="1027" y="642.75" text-anchor="middle" class="box-title" fill="#1E293B" style="font-size:13.8px">Object Storage S3/R2 (Tùy chọn)</text>
+    <text x="1027" y="660.25" text-anchor="middle" class="plan-text">Model Registry nạp nóng trọng số YOLO</text>
+    <rect x="1104" y="596" width="54" height="17" rx="8.5" fill="#475569" />
+    <text x="1131" y="608.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">HTTPS</text>
+  </g>
+  <path d="M 305 172 L 358 172 L 358 195 L 414 195" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <rect x="331.75" y="147.5" width="52.5" height="20" rx="6" fill="#FFFFFF" stroke="#334155" stroke-width="1" />
+  <text x="358" y="162" text-anchor="middle" class="arrow-label" fill="#1E293B">HTTPS</text>
+  <path d="M 305 300 L 358 300 L 358 212 L 414 212" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <path d="M 305 426 L 358 426 L 358 228 L 414 228" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <path d="M 305 558 L 358 558 L 358 326 L 414 326" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <rect x="320.8" y="525.5" width="74.4" height="20" rx="6" fill="#FFFFFF" stroke="#334155" stroke-width="1" />
+  <text x="358" y="540" text-anchor="middle" class="arrow-label" fill="#1E293B">QA Token</text>
+  <path d="M 598 248 L 598 268" fill="none" stroke="#334155" stroke-width="1.85" marker-start="url(#arr)" marker-end="url(#arr)" />
+  <path d="M 598 376 L 598 396" fill="none" stroke="#334155" stroke-width="1.85" marker-start="url(#arr)" marker-end="url(#arr)" />
+  <path d="M 501 492 L 501 514" fill="none" stroke="#334155" stroke-width="1.85" marker-start="url(#arr)" marker-end="url(#arr)" />
+  <path d="M 695 492 L 695 514" fill="none" stroke="#334155" stroke-width="1.85" marker-start="url(#arr)" marker-end="url(#arr)" />
+  <path d="M 782 294 L 836 294 L 836 170 L 890 170" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <rect x="809.75" y="143.5" width="52.5" height="20" rx="6" fill="#FFFFFF" stroke="#334155" stroke-width="1" />
+  <text x="836" y="158" text-anchor="middle" class="arrow-label" fill="#1E293B">HTTPS</text>
+  <path d="M 782 314 L 890 314" fill="none" stroke="#C05621" stroke-width="1.85" stroke-dasharray="6,4" marker-end="url(#arr-fb)" />
+  <rect x="798.8" y="283.5" width="74.4" height="20" rx="6" fill="#FFFFFF" stroke="#C05621" stroke-width="1" />
+  <text x="836" y="298" text-anchor="middle" class="arrow-label" fill="#C05621">Fallback</text>
+  <path d="M 782 338 L 836 338 L 836 412 L 890 412" fill="none" stroke="#C05621" stroke-width="1.85" stroke-dasharray="6,4" marker-end="url(#arr-fb)" />
+  <rect x="798.8" y="383.5" width="74.4" height="20" rx="6" fill="#FFFFFF" stroke="#C05621" stroke-width="1" />
+  <text x="836" y="398" text-anchor="middle" class="arrow-label" fill="#C05621">Loopback</text>
+  <path d="M 890 540 L 782 540" fill="none" stroke="#6B46C1" stroke-width="1.85" stroke-dasharray="3,4" marker-end="url(#arr-async)" />
+  <rect x="806.1" y="511.5" width="59.8" height="20" rx="6" fill="#FFFFFF" stroke="#6B46C1" stroke-width="1" />
+  <text x="836" y="526" text-anchor="middle" class="arrow-label" fill="#6B46C1">Nạp KB</text>
+  <path d="M 890 642 L 836 642 L 836 456 L 782 456" fill="none" stroke="#6B46C1" stroke-width="1.85" stroke-dasharray="3,4" marker-end="url(#arr-async)" />
+  <rect x="813.4" y="615.5" width="45.2" height="20" rx="6" fill="#FFFFFF" stroke="#6B46C1" stroke-width="1" />
+  <text x="836" y="630" text-anchor="middle" class="arrow-label" fill="#6B46C1">Sync</text>
+  <rect x="14" y="712" width="1172" height="34" rx="7" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1" />
+  <line x1="26" y1="729" x2="52" y2="729" stroke="#334155" stroke-width="2.2" />
+  <text x="59" y="733" class="legend-text">Luồng đồng bộ chính</text>
+  <line x1="212.95" y1="729" x2="238.95" y2="729" stroke="#C05621" stroke-width="2.2" stroke-dasharray="6,4" />
+  <text x="245.95" y="733" class="legend-text">Đường dự phòng (Fallback)</text>
+  <line x1="442.2" y1="729" x2="468.2" y2="729" stroke="#6B46C1" stroke-width="2.2" stroke-dasharray="3,4" />
+  <text x="475.2" y="733" class="legend-text">Nạp dữ liệu / Đồng bộ nền</text>
+  <ellipse cx="679.95" cy="723" rx="8.5" ry="3.4" fill="#EDE9FE" stroke="#6B46C1" stroke-width="1.3" />
+  <path d="M 671.45 723 L 671.45 733 A 8.5 3.4 0 0 0 688.45 733 L 688.45 723" fill="#FFFFFF" stroke="#6B46C1" stroke-width="1.3" />
+  <text x="694.45" y="733" class="legend-text">Kho dữ liệu / CSDL</text>
+  <rect x="841.35" y="721" width="17" height="14" rx="3" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="5,3" />
+  <text x="864.35" y="733" class="legend-text">Tùy chọn / Ngoài tuyến</text>
+
+</svg>

@@ -1,0 +1,44 @@
+{
+  "sheets": ["wave4_12.jpg","wave4_13.jpg","wave4_14.jpg","wave4_15.jpg"],
+  "accepted": [
+    {"cand_id": "CAND-1136", "d1_class": "Banh mi", "d1_bbox": [0.00, 0.00, 0.46, 0.99], "d2_class": "Canh", "d2_bbox": [0.46, 0.14, 1.00, 0.97], "layout": "separate_plates", "lighting": "normal", "view_angle": "top_down", "notes": "Crusty bread slices left and yellow soup bowl right"},
+    {"cand_id": "CAND-1138", "d1_class": "Canh", "d1_bbox": [0.07, 0.25, 0.78, 0.94], "d2_class": "Banh mi", "d2_bbox": [0.64, 0.34, 1.00, 0.87], "layout": "same_tray", "lighting": "low", "view_angle": "top_down", "notes": "Chicken vegetable soup bowl with slice of bread on rim"},
+    {"cand_id": "CAND-1142", "d1_class": "Banh mi", "d1_bbox": [0.23, 0.21, 0.56, 0.51], "d2_class": "Canh", "d2_bbox": [0.42, 0.42, 0.84, 0.95], "layout": "separate_plates", "lighting": "low", "view_angle": "top_down", "notes": "Bread slice top-left and vegetable barley soup bowl bottom-right"},
+    {"cand_id": "CAND-1143", "d1_class": "Banh mi", "d1_bbox": [0.00, 0.14, 0.47, 0.75], "d2_class": "Canh", "d2_bbox": [0.35, 0.23, 0.96, 0.95], "layout": "separate_plates", "lighting": "normal", "view_angle": "angled", "notes": "Whole-grain bread slices left and cream soup bowl right"},
+    {"cand_id": "CAND-1144", "d1_class": "Hamburger", "d1_bbox": [0.11, 0.00, 0.92, 0.85], "d2_class": "Khoai tay chien", "d2_bbox": [0.49, 0.19, 1.00, 0.99], "layout": "same_tray", "lighting": "normal", "view_angle": "angled", "notes": "Close-up burger left and fries right on blue plate"},
+    {"cand_id": "CAND-1148", "d1_class": "Hamburger", "d1_bbox": [0.37, 0.42, 0.65, 0.82], "d2_class": "Khoai tay chien", "d2_bbox": [0.59, 0.21, 0.80, 0.49], "layout": "same_tray", "lighting": "normal", "view_angle": "angled", "notes": "Tray with burger foreground and fries container behind; bottles ignored"},
+    {"cand_id": "CAND-1157", "d1_class": "Khoai tay chien", "d1_bbox": [0.20, 0.36, 0.60, 0.69], "d2_class": "Hamburger", "d2_bbox": [0.30, 0.55, 0.63, 0.88], "layout": "same_tray", "lighting": "normal", "view_angle": "angled", "notes": "Outdoor tray with fries and cheeseburger; drink cup and ketchup ignored"},
+    {"cand_id": "CAND-1158", "d1_class": "Khoai tay chien", "d1_bbox": [0.00, 0.06, 0.66, 0.54], "d2_class": "Hamburger", "d2_bbox": [0.22, 0.19, 0.85, 0.79], "layout": "same_tray", "lighting": "low", "view_angle": "angled", "notes": "Dim lighting cheeseburger foreground and fries behind"},
+    {"cand_id": "CAND-1160", "d1_class": "Hamburger", "d1_bbox": [0.00, 0.24, 0.47, 0.88], "d2_class": "Khoai tay chien", "d2_bbox": [0.27, 0.18, 0.71, 0.88], "layout": "same_tray", "lighting": "normal", "view_angle": "angled", "notes": "Burger left and seasoned fries center; drink jar right ignored"},
+    {"cand_id": "CAND-1161", "d1_class": "Hamburger", "d1_bbox": [0.03, 0.27, 0.50, 0.83], "d2_class": "Khoai tay chien", "d2_bbox": [0.41, 0.35, 0.99, 0.85], "layout": "same_tray", "lighting": "low", "view_angle": "angled", "notes": "Low-light cheeseburger left and fries right"},
+    {"cand_id": "CAND-1162", "d1_class": "Khoai tay chien", "d1_bbox": [0.10, 0.22, 0.73, 0.88], "d2_class": "Hamburger", "d2_bbox": [0.55, 0.01, 0.99, 0.77], "layout": "same_tray", "lighting": "normal", "view_angle": "angled", "notes": "Fries left and cheeseburger right on wooden board"},
+    {"cand_id": "CAND-1163", "d1_class": "Hamburger", "d1_bbox": [0.05, 0.22, 0.61, 0.89], "d2_class": "Khoai tay chien", "d2_bbox": [0.48, 0.54, 1.00, 0.99], "layout": "same_tray", "lighting": "normal", "view_angle": "angled", "notes": "Cheeseburger left and french fries bottom-right"},
+    {"cand_id": "CAND-1164", "d1_class": "Hamburger", "d1_bbox": [0.00, 0.21, 0.67, 0.97], "d2_class": "Khoai tay chien", "d2_bbox": [0.46, 0.18, 0.99, 0.90], "layout": "same_tray", "lighting": "normal", "view_angle": "angled", "notes": "Open cheeseburger left and fries right"},
+    {"cand_id": "CAND-1165", "d1_class": "Hamburger", "d1_bbox": [0.06, 0.11, 0.69, 0.86], "d2_class": "Khoai tay chien", "d2_bbox": [0.44, 0.13, 1.00, 0.99], "layout": "same_tray", "lighting": "normal", "view_angle": "angled", "notes": "Cheeseburger left and pile of fries right"},
+    {"cand_id": "CAND-1166", "d1_class": "Khoai tay chien", "d1_bbox": [0.00, 0.14, 0.61, 0.99], "d2_class": "Hamburger", "d2_bbox": [0.54, 0.02, 0.99, 0.98], "layout": "same_tray", "lighting": "normal", "view_angle": "angled", "notes": "Animal-style fries left and wrapped burger right"},
+    {"cand_id": "CAND-1168", "d1_class": "Hamburger", "d1_bbox": [0.00, 0.04, 0.64, 0.99], "d2_class": "Khoai tay chien", "d2_bbox": [0.50, 0.15, 0.99, 0.84], "layout": "same_tray", "lighting": "normal", "view_angle": "angled", "notes": "Cheeseburger left and fries right on plate"}
+  ],
+  "rejected": [
+    {"cand_id": "CAND-1134", "reject_reason": "three_or_more_dishes"},
+    {"cand_id": "CAND-1135", "reject_reason": "unsupported_class"},
+    {"cand_id": "CAND-1137", "reject_reason": "blurry_or_cropped"},
+    {"cand_id": "CAND-1139", "reject_reason": "single_dish"},
+    {"cand_id": "CAND-1140", "reject_reason": "single_dish"},
+    {"cand_id": "CAND-1141", "reject_reason": "single_dish"},
+    {"cand_id": "CAND-1145", "reject_reason": "watermark_or_text"},
+    {"cand_id": "CAND-1146", "reject_reason": "non_food_or_people"},
+    {"cand_id": "CAND-1147", "reject_reason": "blurry_or_cropped"},
+    {"cand_id": "CAND-1149", "reject_reason": "duplicate_visual"},
+    {"cand_id": "CAND-1150", "reject_reason": "single_dish"},
+    {"cand_id": "CAND-1151", "reject_reason": "single_dish"},
+    {"cand_id": "CAND-1152", "reject_reason": "non_food_or_people"},
+    {"cand_id": "CAND-1153", "reject_reason": "non_food_or_people"},
+    {"cand_id": "CAND-1154", "reject_reason": "single_dish"},
+    {"cand_id": "CAND-1155", "reject_reason": "non_food_or_people"},
+    {"cand_id": "CAND-1156", "reject_reason": "non_food_or_people"},
+    {"cand_id": "CAND-1159", "reject_reason": "non_food_or_people"},
+    {"cand_id": "CAND-1167", "reject_reason": "single_dish"},
+    {"cand_id": "CAND-1169", "reject_reason": "three_or_more_dishes"}
+  ]
+}
+

@@ -4,6 +4,7 @@ import { useSession } from '../../hooks/sessionContext.js';
 import { useAction } from '../../hooks/useAction.js';
 import { service } from '../../services/nutriplan.js';
 import Icon from '../../components/Icon.jsx';
+import BrandLink from '../../components/BrandLogo.jsx';
 import { FoodPhoto } from '../../components/FoodPhotography.jsx';
 import SystemIntroduction from './SystemIntroduction.jsx';
 
@@ -20,7 +21,7 @@ export default function LoginPage() {
     if (result) setSession(result);
   }
   return <div className="auth-page auth-page--photographic">
-    <Link className="brand" to="/welcome"><span className="brand__mark"><Icon name="logo" size={22} /></span> NutriPlan</Link>
+    <BrandLink to="/welcome" className="brand auth-brand" />
     <div className="auth-photo-layout">
     <div className="auth-photo"><FoodPhoto variant="family" loading="eager" /><div><span className="feature-kicker">BỮA CƠM LÀ NƠI TRỞ VỀ</span><h2>Một chút quan tâm.<br />Mỗi ngày, cho cả nhà.</h2><p>Bắt đầu câu chuyện bữa ăn của gia đình bạn.</p></div></div>
     <div className="auth-card">

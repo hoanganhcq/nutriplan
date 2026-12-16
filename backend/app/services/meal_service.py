@@ -161,6 +161,7 @@ def detail(db, session_id, meal_id):
     totals = nutrition_service.meal_totals(confirmed)
     known_items = [{"nutrition": item["_knownNutrition"]} for item in confirmed]
     complete = nutrition_service.totals(known_items, keys=keys)
+    recognition = _recognition(row) if row["status"] == "draft" else []
     return {
         "mealId": meal_id,
         "householdId": row["household_id"],
@@ -190,9 +191,9 @@ def detail(db, session_id, meal_id):
             key for key, value in complete.items() if confirmed and value is None
         ],
         "memberIds": meal_repository.member_ids(db, meal_id),
-        "isEstimate": any(item["isEstimate"] for item in items),
+        "isEstimate": any(item["isEstimate"] for item in items) or bool(recognition),
         "warnings": json.loads(row.get("warnings") or "[]"),
-        "recognition": _recognition(row) if row["status"] == "draft" else [],
+        "recognition": recognition,
         "imageDigests": json.loads(row.get("image_digests") or "[]"),
     }
 

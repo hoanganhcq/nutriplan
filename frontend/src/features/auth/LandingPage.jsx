@@ -1,12 +1,13 @@
 import { Link } from 'react-router-dom';
 import Icon from '../../components/Icon.jsx';
+import BrandLink from '../../components/BrandLogo.jsx';
 import { FoodShowcase } from '../../components/FoodPhotography.jsx';
 import SystemIntroduction from './SystemIntroduction.jsx';
 
 export default function LandingPage() {
   return <div className="landing landing--photographic">
     <header className="landing__header">
-      <Link className="brand" to="/welcome"><span className="brand__mark"><Icon name="logo" size={22} /></span> NutriPlan</Link>
+      <BrandLink to="/welcome" className="brand auth-brand" />
       <nav className="auth-entry-actions" aria-label="Tài khoản"><Link className="button button--quiet" to="/dang-nhap">Đăng nhập</Link><Link className="button button--primary" to="/dang-ky">Đăng ký</Link></nav>
     </header>
     <main className="landing__main">

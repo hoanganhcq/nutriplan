@@ -1,0 +1,37 @@
+﻿check_id,run_id,category,method,expected,actual,status,evidence
+SEC-01,benchD_v1_run1,security,static_bundle_scan,0 API keys/secrets in frontend/dist,leaks=0,pass,frontend/dist/assets/*.js
+SEC-02,benchD_v1_run1,security,static_source_scan,0 /internal/testing refs in frontend/src,refs=0,pass,frontend/src/**
+SEC-03,benchD_v1_run1,security,GET /internal/testing/registry (cross-origin),HTTP 403,HTTP 403,pass,backend/app/routers/testing.py:60
+SEC-04,benchD_v1_run1,security,GET /internal/testing/ui (no auth),HTTP 401,HTTP 401,pass,backend/app/routers/testing.py:76
+SEC-05,benchD_v1_run1,security,POST /internal/testing/run (missing CSRF header),HTTP 403,HTTP 403,pass,backend/app/routers/testing.py:77
+SEC-06,benchD_v1_run1,security,GET /openapi.json,0 /internal/testing paths in OpenAPI,present=False,pass,backend/app/routers/testing.py:95
+SEC-07,benchD_v1_run1,auth_consent,GET /members (no Bearer),HTTP 401,HTTP 401,pass,backend/app/routers/members.py
+SEC-08,benchD_v1_run1,auth_consent,POST /members (store_health_profile=false),HTTP 403 CONSENT_REQUIRED,HTTP 403,pass,backend/app/services/consent_service.py
+SEC-09,benchD_v1_run1,auth_consent,GET /profiles/{other_household_member},HTTP 403/404,HTTP 404,pass,backend/app/routers/profiles.py
+SEC-10,benchD_v1_run1,security,POST /meals/analyze (spoofed magic bytes),HTTP 415/400/422,HTTP 415,pass,backend/app/services/meal_service.py
+SEC-11,benchD_v1_run1,auth_consent,POST /auth/login (6 wrong passwords),HTTP 429 lockout,HTTP 429,pass,backend/app/services/auth_service.py
+SEC-12,benchD_v1_run1,security,SSRF + Proxy boundary verification,NoRedirect & proxy block active,verified=True,pass,vision_http.py; llm_providers.py; api-proxy.js
+SEC-01,benchD_v1_checked,security,static_bundle_scan,0 API keys/secrets in frontend/dist,leaks=0,pass,frontend/dist/assets/*.js
+SEC-02,benchD_v1_checked,security,static_source_scan,0 /internal/testing refs in frontend/src,refs=0,pass,frontend/src/**
+SEC-03,benchD_v1_checked,security,GET /internal/testing/registry (cross-origin),HTTP 403,HTTP 403,pass,backend/app/routers/testing.py:60
+SEC-04,benchD_v1_checked,security,GET /internal/testing/ui (no auth),HTTP 401,HTTP 401,pass,backend/app/routers/testing.py:76
+SEC-05,benchD_v1_checked,security,POST /internal/testing/run (missing CSRF header),HTTP 403,HTTP 403,pass,backend/app/routers/testing.py:77
+SEC-06,benchD_v1_checked,security,GET /openapi.json,0 /internal/testing paths in OpenAPI,present=False,pass,backend/app/routers/testing.py:95
+SEC-07,benchD_v1_checked,auth_consent,GET /members (no Bearer),HTTP 401,HTTP 401,pass,backend/app/routers/members.py
+SEC-08,benchD_v1_checked,auth_consent,POST /members (store_health_profile=false),HTTP 403 CONSENT_REQUIRED,HTTP 403,pass,backend/app/services/consent_service.py
+SEC-09,benchD_v1_checked,auth_consent,GET /profiles/{other_household_member},HTTP 403/404,HTTP 404,pass,backend/app/routers/profiles.py
+SEC-10,benchD_v1_checked,security,POST /meals/analyze (spoofed magic bytes),HTTP 415/400/422,HTTP 415,pass,backend/app/services/meal_service.py
+SEC-11,benchD_v1_checked,auth_consent,POST /auth/login (6 wrong passwords),HTTP 429 lockout,HTTP 429,pass,backend/app/services/auth_service.py
+SEC-12,benchD_v1_checked,security,SSRF + Proxy boundary verification,NoRedirect & proxy block active,verified=True,pass,vision_http.py; llm_providers.py; api-proxy.js
+SEC-01,benchD_v1_phase6,security,static_bundle_scan,0 API keys/secrets in frontend/dist,leaks=0,pass,frontend/dist/assets/*.js
+SEC-02,benchD_v1_phase6,security,static_source_scan,0 /internal/testing refs in frontend/src,refs=0,pass,frontend/src/**
+SEC-03,benchD_v1_phase6,security,GET /internal/testing/registry (cross-origin),HTTP 403,HTTP 403,pass,backend/app/routers/testing.py:60
+SEC-04,benchD_v1_phase6,security,GET /internal/testing/ui (no auth),HTTP 401,HTTP 401,pass,backend/app/routers/testing.py:76
+SEC-05,benchD_v1_phase6,security,POST /internal/testing/run (missing CSRF header),HTTP 403,HTTP 403,pass,backend/app/routers/testing.py:77
+SEC-06,benchD_v1_phase6,security,GET /openapi.json,0 /internal/testing paths in OpenAPI,present=False,pass,backend/app/routers/testing.py:95
+SEC-07,benchD_v1_phase6,auth_consent,GET /members (no Bearer),HTTP 401,HTTP 401,pass,backend/app/routers/members.py
+SEC-08,benchD_v1_phase6,auth_consent,POST /members (store_health_profile=false),HTTP 403 CONSENT_REQUIRED,HTTP 403,pass,backend/app/services/consent_service.py
+SEC-09,benchD_v1_phase6,auth_consent,GET /profiles/{other_household_member},HTTP 403/404,HTTP 404,pass,backend/app/routers/profiles.py
+SEC-10,benchD_v1_phase6,security,POST /meals/analyze (spoofed magic bytes),HTTP 415/400/422,HTTP 415,pass,backend/app/services/meal_service.py
+SEC-11,benchD_v1_phase6,auth_consent,POST /auth/login (6 wrong passwords),HTTP 429 lockout,HTTP 429,pass,backend/app/services/auth_service.py
+SEC-12,benchD_v1_phase6,security,SSRF + Proxy boundary verification,NoRedirect & proxy block active,verified=True,pass,vision_http.py; llm_providers.py; api-proxy.js

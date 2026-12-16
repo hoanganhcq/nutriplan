@@ -1,0 +1,138 @@
+{
+  "notes": "Visual curation batch pending_31..39 (2-dish verified against 57 supported VietFood classes; never pre-labeled by YOLO11m)",
+  "accepted": [
+    {
+      "cand_id": "CAND-0773",
+      "dishes": [
+        {"class": "Thit ga", "bbox": [0.01, 0.08, 0.68, 0.98]},
+        {"class": "Com", "bbox": [0.55, 0.04, 0.99, 0.96]}
+      ],
+      "lighting": "normal",
+      "view_angle": "angled",
+      "layout": "same_tray"
+    },
+    {
+      "cand_id": "CAND-0621",
+      "dishes": [
+        {"class": "Thit ga", "bbox": [0.09, 0.08, 0.72, 0.90]},
+        {"class": "Bong cai", "bbox": [0.42, 0.03, 0.81, 0.65]}
+      ],
+      "lighting": "normal",
+      "view_angle": "top_down",
+      "layout": "same_tray"
+    },
+    {
+      "cand_id": "CAND-0922",
+      "dishes": [
+        {"class": "Heo quay", "bbox": [0.04, 0.44, 0.95, 0.99]},
+        {"class": "Com", "bbox": [0.16, 0.14, 0.74, 0.49]}
+      ],
+      "lighting": "normal",
+      "view_angle": "angled",
+      "layout": "separate_plates"
+    },
+    {
+      "cand_id": "CAND-0809",
+      "dishes": [
+        {"class": "Canh", "bbox": [0.40, 0.05, 0.99, 0.95]},
+        {"class": "Banh mi", "bbox": [0.00, 0.23, 0.60, 0.99]}
+      ],
+      "lighting": "normal",
+      "view_angle": "angled",
+      "layout": "separate_plates"
+    },
+    {
+      "cand_id": "CAND-0639",
+      "dishes": [
+        {"class": "Ca", "bbox": [0.00, 0.25, 0.85, 0.99]},
+        {"class": "Com", "bbox": [0.72, 0.14, 0.99, 0.49]}
+      ],
+      "lighting": "normal",
+      "view_angle": "angled",
+      "layout": "separate_plates"
+    },
+    {
+      "cand_id": "CAND-0995",
+      "dishes": [
+        {"class": "Banh xeo", "bbox": [0.00, 0.25, 0.88, 0.99]},
+        {"class": "Rau", "bbox": [0.57, 0.13, 0.94, 0.56]}
+      ],
+      "lighting": "normal",
+      "view_angle": "angled",
+      "layout": "separate_plates"
+    }
+  ],
+  "rejected": [
+    {"cand_id": "CAND-0830", "reject_reason": "single_salad_bowl"},
+    {"cand_id": "CAND-0832", "reject_reason": "single_salad_bowl"},
+    {"cand_id": "CAND-0834", "reject_reason": "single_salad_bowl"},
+    {"cand_id": "CAND-0784", "reject_reason": "3_or_more_dishes"},
+    {"cand_id": "CAND-0796", "reject_reason": "single_dish"},
+    {"cand_id": "CAND-0646", "reject_reason": "crowd_people_many_dishes"},
+    {"cand_id": "CAND-0648", "reject_reason": "unsupported_condiment"},
+    {"cand_id": "CAND-0633", "reject_reason": "ambiguous_overlap"},
+    {"cand_id": "CAND-0636", "reject_reason": "single_dish"},
+    {"cand_id": "CAND-0747", "reject_reason": "unsupported_kimchi"},
+    {"cand_id": "CAND-0748", "reject_reason": "unsupported_oyster"},
+    {"cand_id": "CAND-0749", "reject_reason": "3_or_more_dishes"},
+    {"cand_id": "CAND-0750", "reject_reason": "watermark_and_3_or_more"},
+    {"cand_id": "CAND-0751", "reject_reason": "watermark_and_3_or_more"},
+    {"cand_id": "CAND-0772", "reject_reason": "ambiguous_wrapped_item"},
+    {"cand_id": "CAND-0774", "reject_reason": "unsupported_slaw"},
+    {"cand_id": "CAND-0775", "reject_reason": "3_or_more_dishes"},
+    {"cand_id": "CAND-0777", "reject_reason": "single_dish"},
+    {"cand_id": "CAND-0778", "reject_reason": "3_or_more_dishes"},
+    {"cand_id": "CAND-0683", "reject_reason": "single_or_unsupported"},
+    {"cand_id": "CAND-0684", "reject_reason": "single_or_unsupported"},
+    {"cand_id": "CAND-0685", "reject_reason": "single_or_unsupported"},
+    {"cand_id": "CAND-0686", "reject_reason": "single_or_unsupported"},
+    {"cand_id": "CAND-0687", "reject_reason": "non_food_drink"},
+    {"cand_id": "CAND-0688", "reject_reason": "single_or_unsupported"},
+    {"cand_id": "CAND-0689", "reject_reason": "unsupported_lobster"},
+    {"cand_id": "CAND-0690", "reject_reason": "single_dish"},
+    {"cand_id": "CAND-0691", "reject_reason": "single_dish"},
+    {"cand_id": "CAND-0693", "reject_reason": "single_dish"},
+    {"cand_id": "CAND-0694", "reject_reason": "single_dish"},
+    {"cand_id": "CAND-0695", "reject_reason": "3_or_more_dishes"},
+    {"cand_id": "CAND-0696", "reject_reason": "3_or_more_dishes"},
+    {"cand_id": "CAND-0702", "reject_reason": "3_or_more_or_unsupported"},
+    {"cand_id": "CAND-0703", "reject_reason": "single_dish"},
+    {"cand_id": "CAND-0704", "reject_reason": "single_dish"},
+    {"cand_id": "CAND-0915", "reject_reason": "single_dish"},
+    {"cand_id": "CAND-0622", "reject_reason": "3_or_more_dishes"},
+    {"cand_id": "CAND-0623", "reject_reason": "raw_ingredients_and_bottles"},
+    {"cand_id": "CAND-0624", "reject_reason": "collage"},
+    {"cand_id": "CAND-0807", "reject_reason": "3_or_more_stacked_items"},
+    {"cand_id": "CAND-0813", "reject_reason": "single_dish"},
+    {"cand_id": "CAND-0865", "reject_reason": "3_or_more_stacked_items"},
+    {"cand_id": "CAND-0533", "reject_reason": "single_mixed_bowl"},
+    {"cand_id": "CAND-0534", "reject_reason": "single_mixed_bowl"},
+    {"cand_id": "CAND-0713", "reject_reason": "non_food"},
+    {"cand_id": "CAND-0714", "reject_reason": "unsupported_plantain"},
+    {"cand_id": "CAND-0715", "reject_reason": "non_food"},
+    {"cand_id": "CAND-0716", "reject_reason": "unsupported_dessert"},
+    {"cand_id": "CAND-0717", "reject_reason": "watermark_and_unsupported"},
+    {"cand_id": "CAND-0640", "reject_reason": "single_dish"},
+    {"cand_id": "CAND-0641", "reject_reason": "single_dish"},
+    {"cand_id": "CAND-0642", "reject_reason": "single_dish"},
+    {"cand_id": "CAND-0643", "reject_reason": "collage_and_people"},
+    {"cand_id": "CAND-0644", "reject_reason": "single_dish"},
+    {"cand_id": "CAND-0645", "reject_reason": "unsupported_raw_chili"},
+    {"cand_id": "CAND-1005", "reject_reason": "ambiguous_side_dish"},
+    {"cand_id": "CAND-0705", "reject_reason": "people"},
+    {"cand_id": "CAND-0706", "reject_reason": "people"},
+    {"cand_id": "CAND-0707", "reject_reason": "single_dish"},
+    {"cand_id": "CAND-0708", "reject_reason": "people"},
+    {"cand_id": "CAND-0709", "reject_reason": "unsupported_arepa"},
+    {"cand_id": "CAND-0710", "reject_reason": "people"},
+    {"cand_id": "CAND-0711", "reject_reason": "people"},
+    {"cand_id": "CAND-0994", "reject_reason": "single_dish"},
+    {"cand_id": "CAND-0996", "reject_reason": "people_faces"},
+    {"cand_id": "CAND-0998", "reject_reason": "3_or_more_dishes"},
+    {"cand_id": "CAND-1000", "reject_reason": "unsupported_pie"},
+    {"cand_id": "CAND-1001", "reject_reason": "single_dish"},
+    {"cand_id": "CAND-1004", "reject_reason": "unsupported_thai_curry"},
+    {"cand_id": "CAND-0992", "reject_reason": "single_mixed_bowl"}
+  ]
+}
+

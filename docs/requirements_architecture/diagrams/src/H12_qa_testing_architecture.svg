@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760" role="img" aria-label="Hình 12: Kiến trúc Đảm bảo Chất lượng 5 Tầng, Testing Console Nội bộ, CI &amp; Benchmarks">
+  <defs>
+    <style>
+      text { font-family: 'Segoe UI', 'Arial', 'Tahoma', sans-serif; }
+      .title { font-size: 20.5px; font-weight: 700; fill: #1B3B6F; }
+      .subtitle { font-size: 13.5px; font-weight: 400; fill: #475569; }
+      .layer-title { font-size: 15.5px; font-weight: 700; }
+      .box-title { font-size: 14.5px; font-weight: 700; fill: #1E293B; }
+      .box-sub { font-size: 13.2px; font-weight: 400; fill: #475569; }
+      .box-ref { font-size: 12.8px; font-weight: 600; fill: #1B3B6F; }
+      .arrow-label { font-size: 13px; font-weight: 600; fill: #1E293B; }
+      .legend-text { font-size: 13px; fill: #1E293B; }
+      .small-bold { font-size: 13.5px; font-weight: 700; }
+      .plan-text { font-size: 13px; font-style: italic; fill: #64748B; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.2" markerHeight="7.2" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
+    </marker>
+    <marker id="arr-fb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.2" markerHeight="7.2" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#C05621" />
+    </marker>
+    <marker id="arr-async" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.2" markerHeight="7.2" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#6B46C1" />
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.2" markerHeight="7.2" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626" />
+    </marker>
+    <filter id="shadow" x="-3%" y="-3%" width="106%" height="110%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="1.8" flood-color="#0F172A" flood-opacity="0.08" />
+    </filter>
+  </defs>
+  <rect x="0" y="0" width="1200" height="760" fill="#FFFFFF" />
+  <rect x="14" y="10" width="1172" height="52" rx="8" fill="#F4F7FB" stroke="#CBD5E1" stroke-width="1" />
+  <text x="28" y="34" class="title">Hình 12: Kiến trúc Đảm bảo Chất lượng 5 Tầng, Testing Console Nội bộ, CI &amp; Benchmarks</text>
+  <text x="28" y="53" class="subtitle">32 ô kiểm thử (31 tự động + 1 thủ công) cô lập tại backend, 6 cổng Release Gate, 3 job CI và bộ benchmark T1–T6 độc lập</text>
+  <rect x="18" y="72" width="412" height="622" rx="10" fill="#EEF9F3" stroke="#2F855A" stroke-width="1.8" />
+  <text x="32" y="95" class="layer-title" fill="#1E563B">Kiến trúc Kiểm thử 5 Tầng (32 Ô trong registry.py)</text>
+  <g filter="url(#shadow)">
+    <rect x="34" y="112" width="380" height="92" rx="8" fill="#FFFFFF" stroke="#6B46C1" stroke-width="1.6" />
+    <rect x="34" y="112" width="6" height="92" rx="3" fill="#6B46C1" />
+    <text x="227" y="145.5" text-anchor="middle" class="box-title" fill="#1E293B">Tầng 1 — Data &amp; KB QA (5 ô)</text>
+    <text x="227" y="163" text-anchor="middle" class="box-sub">kb_validate · vietfood_schema · kb_integrity_sha256</text>
+    <text x="227" y="180.5" text-anchor="middle" class="box-sub">allergen_invariants · nutrient_invariants (None ≠ 0)</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="34" y="218" width="380" height="108" rx="8" fill="#FFFFFF" stroke="#2F855A" stroke-width="1.6" />
+    <rect x="34" y="218" width="6" height="108" rx="3" fill="#2F855A" />
+    <text x="227" y="250.75" text-anchor="middle" class="box-title" fill="#1E293B">Tầng 2 — Unit, Rules, Guardrails &amp; Lint (10 ô)</text>
+    <text x="227" y="268.25" text-anchor="middle" class="box-sub" style="font-size:12.8px">vision_contract · class_to_kb_mapping · clinical_index</text>
+    <text x="227" y="285.75" text-anchor="middle" class="box-sub" style="font-size:12.8px">llm_guardrails · medical_advice_scope · nutrition_math</text>
+    <text x="227" y="303.25" text-anchor="middle" class="box-sub" style="font-size:12.8px">allergen_leakage · household_meal · ruff · llm_live_smoke*</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="34" y="340" width="380" height="92" rx="8" fill="#FFFFFF" stroke="#2B6CB0" stroke-width="1.6" />
+    <rect x="34" y="340" width="6" height="92" rx="3" fill="#2B6CB0" />
+    <text x="227" y="373.5" text-anchor="middle" class="box-title" fill="#1E293B">Tầng 3 — Contract, Proxy &amp; Build (7 ô)</text>
+    <text x="227" y="391" text-anchor="middle" class="box-sub" style="font-size:12.6px">ai_contract_ci (56) · vision_http_providers · api_contracts</text>
+    <text x="227" y="408.5" text-anchor="middle" class="box-sub" style="font-size:12.6px">upload_security · proxy_security (26) · fe_unit (52) · fe_build</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="34" y="446" width="380" height="108" rx="8" fill="#FFFFFF" stroke="#C05621" stroke-width="1.6" />
+    <rect x="34" y="446" width="6" height="108" rx="3" fill="#C05621" />
+    <text x="227" y="478.75" text-anchor="middle" class="box-title" fill="#1E293B">Tầng 4 — MySQL Dùng một lần &amp; Browser (8 ô)</text>
+    <text x="227" y="496.25" text-anchor="middle" class="box-sub">vision_local_yolo · continuous_learning · menu_plans</text>
+    <text x="227" y="513.75" text-anchor="middle" class="box-sub">auth_consent · mysql_migration · backend_mysql (321)</text>
+    <text x="227" y="531.25" text-anchor="middle" class="box-sub">meal_flow_api · e2e_browser (Playwright 28 ca)</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="34" y="568" width="380" height="108" rx="8" fill="#FFFFFF" stroke="#C53030" stroke-width="1.6" />
+    <rect x="34" y="568" width="6" height="108" rx="3" fill="#C53030" />
+    <text x="227" y="609.5" text-anchor="middle" class="box-title" fill="#1E293B">Tầng 5 — Full-Stack Live E2E &amp; Docker Linux (2 ô)</text>
+    <text x="227" y="627" text-anchor="middle" class="box-sub" style="font-size:12.6px">e2e_live (Playwright + VietFood + Groq + MySQL tạm: 6/6)</text>
+    <text x="227" y="644.5" text-anchor="middle" class="box-sub" style="font-size:12.6px">linux_image (Docker API UID 10001 + MySQL 8.4 + readiness)</text>
+  </g>
+  <rect x="454" y="72" width="376" height="622" rx="10" fill="#F1F5F9" stroke="#475569" stroke-width="1.8" />
+  <text x="468" y="95" class="layer-title" fill="#334155">Testing Console</text>
+  <rect x="612" y="79" width="208" height="22" rx="11" fill="#FFFFFF" stroke="#475569" stroke-width="1.1" />
+  <text x="716" y="94" text-anchor="middle" class="box-ref" fill="#334155">:8000/internal/testing/ui</text>
+  <g filter="url(#shadow)">
+    <rect x="472" y="114" width="340" height="114" rx="8" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.6" />
+    <rect x="472" y="114" width="6" height="114" rx="3" fill="#DC2626" />
+    <text x="645" y="142" text-anchor="middle" class="box-title" fill="#1E293B">Cổng Kiểm soát Truy cập QA</text>
+    <text x="645" y="159" text-anchor="middle" class="box-sub" style="font-size:12.8px">Mặc định TẮT (TESTING_CONSOLE_ENABLED=false)</text>
+    <text x="645" y="176" text-anchor="middle" class="box-sub" style="font-size:12.8px">Xác thực Basic qa:&lt;token&gt; / Bearer (43–256 ký tự)</text>
+    <text x="645" y="193" text-anchor="middle" class="box-sub" style="font-size:12.8px">Same-Origin · POST cần X-NutriPlan-Testing: 1</text>
+    <text x="645" y="210" text-anchor="middle" class="box-sub" style="font-size:12.8px">CSP strict · Omitted từ OpenAPI schema</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="472" y="246" width="340" height="108" rx="8" fill="#FFFFFF" stroke="#475569" stroke-width="1.6" />
+    <text x="642" y="271" text-anchor="middle" class="box-title" fill="#1E293B" style="font-size:14px">Bộ điều phối &amp; Thực thi (runner / execution)</text>
+    <text x="642" y="288" text-anchor="middle" class="box-sub" style="font-size:12.8px">Single-worker executor · 6 nhóm · 9 luồng</text>
+    <text x="642" y="305" text-anchor="middle" class="box-sub" style="font-size:12.8px">SSE live stream (/runs/{id}/stream)</text>
+    <text x="642" y="322" text-anchor="middle" class="box-sub" style="font-size:12.8px">Phân loại L1 (Mã) / L2 (Cấu hình) / L3 (Ngoài)</text>
+    <text x="642" y="339" text-anchor="middle" class="box-sub" style="font-size:12.8px">Hủy cây tiến trình · Xóa stdout/secret thô</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="472" y="372" width="340" height="120" rx="8" fill="#F0FDF4" stroke="#2F855A" stroke-width="1.6" />
+    <text x="642" y="403" text-anchor="middle" class="box-title" fill="#1E293B">6 Cổng Release Gate (evidence.py)</text>
+    <text x="642" y="420" text-anchor="middle" class="box-sub" style="font-size:12.8px">① Data (kb_validate) · ② Static (ruff_backend)</text>
+    <text x="642" y="437" text-anchor="middle" class="box-sub" style="font-size:12.8px">③ AI (ai_contract_ci) · ④ FE (proxy+unit+build)</text>
+    <text x="642" y="454" text-anchor="middle" class="box-sub" style="font-size:12.8px">⑤ MySQL (migration + backend_mysql)</text>
+    <text x="642" y="471" text-anchor="middle" class="box-sub" style="font-size:12.8px">⑥ Safety (llm_guardrails + allergen_leakage)</text>
+  </g>
+  <g filter="url(#shadow)">
+    <path d="M 472 522.5 L 472 575.5 A 170 10.5 0 0 0 812 575.5 L 812 522.5 Z" fill="#FFFFFF" stroke="#6B46C1" stroke-width="1.6" />
+    <ellipse cx="642" cy="522.5" rx="170" ry="10.5" fill="#EDE9FE" stroke="#6B46C1" stroke-width="1.6" />
+    <text x="642" y="552.125" text-anchor="middle" class="box-title" fill="#44337A" style="font-size:14px">SQLite QA History (history.sqlite3)</text>
+    <text x="642" y="569.625" text-anchor="middle" class="box-sub">Lưu tối đa 30 lượt gần nhất · 1 lượt chạy đồng thời</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="472" y="602" width="340" height="76" rx="8" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.6" />
+    <text x="642" y="627.5" text-anchor="middle" class="box-title" fill="#DC2626">Ranh giới Cấm Tuyệt Đối với Frontend</text>
+    <text x="642" y="645" text-anchor="middle" class="box-sub">✕ Vite proxy &amp; Vercel api-proxy trả 404</text>
+    <text x="642" y="662.5" text-anchor="middle" class="box-sub">✕ 0 tham chiếu /internal/testing trong frontend/src</text>
+  </g>
+  <rect x="854" y="72" width="328" height="304" rx="10" fill="#EAF3FF" stroke="#2B6CB0" stroke-width="1.8" />
+  <text x="868" y="95" class="layer-title" fill="#1E4E8C">GitHub Actions CI (ci.yml)</text>
+  <g filter="url(#shadow)">
+    <rect x="872" y="112" width="292" height="74" rx="8" fill="#FFFFFF" stroke="#2B6CB0" stroke-width="1.6" />
+    <text x="1018" y="145.25" text-anchor="middle" class="box-title" fill="#1E293B">Job 1: frontend (Node 22)</text>
+    <text x="1018" y="162.75" text-anchor="middle" class="box-sub">npm test · vite build · Playwright E2E</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="872" y="200" width="292" height="74" rx="8" fill="#FFFFFF" stroke="#2F855A" stroke-width="1.6" />
+    <text x="1018" y="233.25" text-anchor="middle" class="box-title" fill="#1E293B" style="font-size:13.8px">Job 2: backend (Py 3.12 + MySQL 8.4)</text>
+    <text x="1018" y="250.75" text-anchor="middle" class="box-sub" style="font-size:12.6px">Account upgrade · schema ×2 · pytest BE + AI</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="872" y="288" width="292" height="74" rx="8" fill="#FFFFFF" stroke="#C05621" stroke-width="1.6" />
+    <text x="1018" y="321.25" text-anchor="middle" class="box-title" fill="#1E293B">Job 3: linux-image (Docker)</text>
+    <text x="1018" y="338.75" text-anchor="middle" class="box-sub" style="font-size:12.6px">Build API · Staging gate · Readiness UP/DOWN</text>
+  </g>
+  <rect x="854" y="392" width="328" height="302" rx="10" fill="#FFF7ED" stroke="#C05621" stroke-width="1.8" />
+  <text x="868" y="415" class="layer-title" fill="#9C4221">Benchmarks Độc Lập (benchmarks/)</text>
+  <g filter="url(#shadow)">
+    <rect x="872" y="432" width="292" height="114" rx="8" fill="#FFFFFF" stroke="#C05621" stroke-width="1.6" />
+    <text x="1018" y="460" text-anchor="middle" class="box-title" fill="#1E293B">run_benchmarks.py (T1–T6)</text>
+    <text x="1018" y="477" text-anchor="middle" class="box-sub" style="font-size:12.6px">Append-only CSV (t1_t2..t6_*.csv)</text>
+    <text x="1018" y="494" text-anchor="middle" class="box-sub" style="font-size:12.6px">T4: 100/100 · T5: P95 52,5–166,4 ms</text>
+    <text x="1018" y="511" text-anchor="middle" class="box-sub" style="font-size:12.6px">T6 HTTP: P95 2,57 s (LLM thật 2,72 s)</text>
+    <text x="1018" y="528" text-anchor="middle" class="box-sub" style="font-size:12.6px">T1/T2: Chưa đo (thiếu held-out / cân thật)</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="872" y="562" width="292" height="114" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.6" stroke-dasharray="6,4" />
+    <text x="1018" y="590" text-anchor="middle" class="box-title" fill="#1E293B">Chấm Chuyên gia &amp; Usability</text>
+    <text x="1018" y="607" text-anchor="middle" class="plan-text" style="font-size:12.6px">T3: t3_expert_review_template.csv (30 ca)</text>
+    <text x="1018" y="624" text-anchor="middle" class="plan-text" style="font-size:12.6px">score_t3_expert.py (Chờ chuyên gia thật)</text>
+    <text x="1018" y="641" text-anchor="middle" class="plan-text" style="font-size:12.6px">Proxy KB 30/30 ≠ Chuyên gia</text>
+    <text x="1018" y="658" text-anchor="middle" class="plan-text" style="font-size:12.6px">Usability SUS/NASA-TLX: Chưa đo</text>
+  </g>
+  <path d="M 430 300 L 472 300" fill="none" stroke="#334155" stroke-width="1.85" marker-start="url(#arr)" marker-end="url(#arr)" />
+  <path d="M 642 354 L 642 372" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <path d="M 642 492 L 642 512" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <path d="M 830 226 L 854 226" fill="none" stroke="#6B46C1" stroke-width="1.85" stroke-dasharray="3,4" marker-end="url(#arr-async)" />
+  <rect x="14" y="712" width="1172" height="34" rx="7" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1" />
+  <rect x="26" y="721" width="17" height="14" rx="3" fill="#F0FDF4" stroke="#2F855A" stroke-width="1.5" />
+  <text x="49" y="733" class="legend-text">31/31 ô tự động Đạt (2026-12-16) · *1 ô thủ công llm_live_smoke</text>
+  <rect x="513.15" y="721" width="17" height="14" rx="3" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.5" />
+  <text x="536.15" y="733" class="legend-text">Cách ly hoàn toàn khỏi FE</text>
+  <rect x="732.4" y="721" width="17" height="14" rx="3" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="5,3" />
+  <text x="755.4" y="733" class="legend-text">Chờ đo thực nghiệm / chuyên gia</text>
+
+</svg>

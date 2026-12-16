@@ -72,7 +72,11 @@ try {
   console.log('Starting the NutriPlan backend…');
   const backendArgs = ['-m', 'uvicorn', 'app.main:app', '--host', '127.0.0.1', '--port', String(backendPort)];
   if (process.env.NUTRIPLAN_RELOAD === '1') backendArgs.push('--reload', '--reload-dir', 'app');
-  launch(python, backendArgs, resolve(root, 'backend'), { PYTHONUTF8: '1' });
+  launch(python, backendArgs, resolve(root, 'backend'), {
+    PYTHONUTF8: '1',
+    TESTING_CONSOLE_ENABLED: process.env.TESTING_CONSOLE_ENABLED ?? 'true',
+    TESTING_CONSOLE_AUTH_REQUIRED: process.env.TESTING_CONSOLE_AUTH_REQUIRED ?? 'false',
+  });
   await waitForBackend(`http://127.0.0.1:${backendPort}`);
   launch(process.execPath, [vite, '--host', '127.0.0.1', '--port', String(frontendPort), '--strictPort'], resolve(root, 'frontend'), {
     DEV_API_TARGET: `http://127.0.0.1:${backendPort}`,
@@ -80,7 +84,8 @@ try {
     CI: process.env.CI || '1',
   });
   console.log(`\nNutriPlan: http://127.0.0.1:${frontendPort}`);
-  console.log(`API docs: http://127.0.0.1:${backendPort}/docs\n`);
+  console.log(`API docs: http://127.0.0.1:${backendPort}/docs`);
+  console.log(`QA Console: http://127.0.0.1:${backendPort}/internal/testing/ui\n`);
 } catch (error) {
   console.error(error.message);
   stop(1);

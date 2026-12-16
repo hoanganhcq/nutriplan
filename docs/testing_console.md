@@ -12,7 +12,9 @@ Chạy trên checkout mã nguồn dành cho QA với các phụ thuộc dev củ
 
 Đặt `TESTING_CONSOLE_ENABLED=false` rồi khởi động lại để bỏ đăng ký router. Khi staging ingress được bật, yêu cầu vẫn đi qua kiểm tra staging trước kiểm tra quyền QA. Frontend Proxy từ chối toàn bộ tiền tố `/internal/testing`.
 
-Các API cùng tiền tố nhận `Authorization: Bearer <QA_TOKEN>` hoặc HTTP Basic. Khi gọi API ghi, gửi thêm `X-NutriPlan-Testing: 1`. Các endpoint gồm `registry`, `run`, `runs/{run_id}`, `runs/{run_id}/stream`, `runs/{run_id}/cancel`, `history` và `gate`.
+Các API cùng tiền tố nhận `Authorization: Bearer <QA_TOKEN>` hoặc HTTP Basic. Khi gọi API ghi, gửi thêm `X-NutriPlan-Testing: 1`. Các endpoint gồm `registry`, `run`, `runs/{run_id}`, `runs/{run_id}/stream`, `runs/{run_id}/cancel`, `history`, `gate`, `evaluation` và `evaluation/recompute`.
+
+**Đánh giá**, ngay dưới **Lịch sử kiểm thử**, đọc số liệu của bốn bộ A–D theo `run_id`. Mỗi bộ có cỡ mẫu, chi tiết nhóm mẫu, các chỉ số và ngưỡng. **Tính lại tổng hợp** tính lại CSV tổng hợp từ kết quả đã ghi. Để lấy số đo mới, chạy bộ đo tương ứng trên máy QA. [Hướng dẫn benchmark](../benchmarks/README.md)
 
 ## Kiểm thử và đọc kết quả
 

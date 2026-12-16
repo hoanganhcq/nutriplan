@@ -1,0 +1,96 @@
+{
+  "notes": "Visual curation batch wave4_16 + pending_28..30 (2-dish verified against 57 supported VietFood classes; never pre-labeled by YOLO11m)",
+  "accepted": [
+    {
+      "cand_id": "CAND-1171",
+      "dishes": [
+        {"class": "Hamburger", "bbox": [0.19, 0.44, 0.50, 0.87]},
+        {"class": "Khoai tay chien", "bbox": [0.45, 0.25, 0.81, 0.67]}
+      ],
+      "lighting": "low",
+      "view_angle": "angled",
+      "layout": "same_tray"
+    },
+    {
+      "cand_id": "CAND-1172",
+      "dishes": [
+        {"class": "Khoai tay chien", "bbox": [0.13, 0.08, 0.56, 0.66]},
+        {"class": "Hamburger", "bbox": [0.38, 0.16, 0.90, 0.85]}
+      ],
+      "lighting": "normal",
+      "view_angle": "angled",
+      "layout": "same_tray"
+    },
+    {
+      "cand_id": "CAND-1173",
+      "dishes": [
+        {"class": "Khoai tay chien", "bbox": [0.16, 0.41, 0.49, 0.99]},
+        {"class": "Hamburger", "bbox": [0.33, 0.17, 0.83, 0.89]}
+      ],
+      "lighting": "low",
+      "view_angle": "angled",
+      "layout": "same_tray"
+    },
+    {
+      "cand_id": "CAND-0934",
+      "dishes": [
+        {"class": "Thit ga", "bbox": [0.00, 0.00, 0.99, 0.99]},
+        {"class": "Com", "bbox": [0.44, 0.10, 0.82, 0.54]}
+      ],
+      "lighting": "normal",
+      "view_angle": "angled",
+      "layout": "same_tray"
+    },
+    {
+      "cand_id": "CAND-0669",
+      "dishes": [
+        {"class": "Bun bo Hue", "bbox": [0.02, 0.25, 0.72, 0.99]},
+        {"class": "Rau", "bbox": [0.56, 0.15, 0.99, 0.64]}
+      ],
+      "lighting": "normal",
+      "view_angle": "angled",
+      "layout": "separate_plates"
+    },
+    {
+      "cand_id": "CAND-0544",
+      "dishes": [
+        {"class": "Cha gio", "bbox": [0.04, 0.06, 0.96, 0.98]},
+        {"class": "Bun", "bbox": [0.24, 0.27, 0.83, 0.78]}
+      ],
+      "lighting": "normal",
+      "view_angle": "top_down",
+      "layout": "same_tray"
+    }
+  ],
+  "rejected": [
+    {"cand_id": "CAND-1170", "reject_reason": "3_or_more_dishes"},
+    {"cand_id": "CAND-1174", "reject_reason": "3_or_more_dishes"},
+    {"cand_id": "CAND-1175", "reject_reason": "non_food_or_text_people"},
+    {"cand_id": "CAND-0653", "reject_reason": "unsupported_raw_ingredient"},
+    {"cand_id": "CAND-0661", "reject_reason": "watermark"},
+    {"cand_id": "CAND-0672", "reject_reason": "single_or_unsupported"},
+    {"cand_id": "CAND-0673", "reject_reason": "single_or_unsupported"},
+    {"cand_id": "CAND-0676", "reject_reason": "single_or_unsupported"},
+    {"cand_id": "CAND-0674", "reject_reason": "watermark"},
+    {"cand_id": "CAND-0675", "reject_reason": "watermark"},
+    {"cand_id": "CAND-0654", "reject_reason": "non_food"},
+    {"cand_id": "CAND-0655", "reject_reason": "non_food"},
+    {"cand_id": "CAND-0656", "reject_reason": "non_food"},
+    {"cand_id": "CAND-0657", "reject_reason": "non_food"},
+    {"cand_id": "CAND-0658", "reject_reason": "non_food"},
+    {"cand_id": "CAND-0659", "reject_reason": "non_food"},
+    {"cand_id": "CAND-0660", "reject_reason": "non_food"},
+    {"cand_id": "CAND-0931", "reject_reason": "single_dish"},
+    {"cand_id": "CAND-0935", "reject_reason": "single_dish"},
+    {"cand_id": "CAND-0936", "reject_reason": "non_food_or_people"},
+    {"cand_id": "CAND-0418", "reject_reason": "single_dish"},
+    {"cand_id": "CAND-0545", "reject_reason": "3_or_more_or_unsupported"},
+    {"cand_id": "CAND-0677", "reject_reason": "non_food"},
+    {"cand_id": "CAND-0678", "reject_reason": "non_food"},
+    {"cand_id": "CAND-0679", "reject_reason": "non_food"},
+    {"cand_id": "CAND-0680", "reject_reason": "non_food"},
+    {"cand_id": "CAND-0681", "reject_reason": "non_food"},
+    {"cand_id": "CAND-0682", "reject_reason": "non_food"}
+  ]
+}
+

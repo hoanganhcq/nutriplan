@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760" role="img" aria-label="Hình 11: Sơ đồ Trình tự UC2 — Sinh Thực đơn 1 Ngày &amp; Gợi Ý Bữa Ăn Hộ Gia Đình">
+  <defs>
+    <style>
+      text { font-family: 'Segoe UI', 'Arial', 'Tahoma', sans-serif; }
+      .title { font-size: 20.5px; font-weight: 700; fill: #1B3B6F; }
+      .subtitle { font-size: 13.5px; font-weight: 400; fill: #475569; }
+      .layer-title { font-size: 15.5px; font-weight: 700; }
+      .box-title { font-size: 14.5px; font-weight: 700; fill: #1E293B; }
+      .box-sub { font-size: 13.2px; font-weight: 400; fill: #475569; }
+      .box-ref { font-size: 12.8px; font-weight: 600; fill: #1B3B6F; }
+      .arrow-label { font-size: 13px; font-weight: 600; fill: #1E293B; }
+      .legend-text { font-size: 13px; fill: #1E293B; }
+      .small-bold { font-size: 13.5px; font-weight: 700; }
+      .plan-text { font-size: 13px; font-style: italic; fill: #64748B; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.2" markerHeight="7.2" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
+    </marker>
+    <marker id="arr-fb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.2" markerHeight="7.2" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#C05621" />
+    </marker>
+    <marker id="arr-async" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.2" markerHeight="7.2" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#6B46C1" />
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.2" markerHeight="7.2" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626" />
+    </marker>
+    <filter id="shadow" x="-3%" y="-3%" width="106%" height="110%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="1.8" flood-color="#0F172A" flood-opacity="0.08" />
+    </filter>
+  </defs>
+  <rect x="0" y="0" width="1200" height="760" fill="#FFFFFF" />
+  <rect x="14" y="10" width="1172" height="52" rx="8" fill="#F4F7FB" stroke="#CBD5E1" stroke-width="1" />
+  <text x="28" y="34" class="title">Hình 11: Sơ đồ Trình tự UC2 — Sinh Thực đơn 1 Ngày &amp; Gợi Ý Bữa Ăn Hộ Gia Đình</text>
+  <text x="28" y="53" class="subtitle">Minh họa quy trình sinh thực đơn 1 ngày, vòng lặp tương tác khóa/đổi/hoàn tác/PDF và cơ chế mâm chung hộ gia đình</text>
+  <line x1="88" y1="128" x2="88" y2="696" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="5,5" />
+  <g filter="url(#shadow)">
+    <rect x="4" y="78" width="168" height="50" rx="8" fill="#EAF3FF" stroke="#2B6CB0" stroke-width="1.6" />
+    <text x="88" y="99.25" text-anchor="middle" class="box-title" fill="#1E293B" style="font-size:14px">Người dùng</text>
+    <text x="88" y="116.75" text-anchor="middle" class="box-sub" style="font-size:12.6px">Người chăm sóc</text>
+  </g>
+  <line x1="293" y1="128" x2="293" y2="696" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="5,5" />
+  <g filter="url(#shadow)">
+    <rect x="209" y="78" width="168" height="50" rx="8" fill="#FFFFFF" stroke="#2B6CB0" stroke-width="1.6" />
+    <text x="293" y="99.25" text-anchor="middle" class="box-title" fill="#1E293B" style="font-size:14px">Frontend SPA</text>
+    <text x="293" y="116.75" text-anchor="middle" class="box-sub" style="font-size:12.6px">Menu &amp; Household</text>
+  </g>
+  <line x1="498" y1="128" x2="498" y2="696" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="5,5" />
+  <g filter="url(#shadow)">
+    <rect x="414" y="78" width="168" height="50" rx="8" fill="#EEF9F3" stroke="#2F855A" stroke-width="1.6" />
+    <text x="498" y="99.25" text-anchor="middle" class="box-title" fill="#1E293B" style="font-size:14px">Backend Router</text>
+    <text x="498" y="116.75" text-anchor="middle" class="box-sub" style="font-size:12.6px">menu_plans.py</text>
+  </g>
+  <line x1="702" y1="128" x2="702" y2="696" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="5,5" />
+  <g filter="url(#shadow)">
+    <rect x="618" y="78" width="168" height="50" rx="8" fill="#FFF7ED" stroke="#C05621" stroke-width="1.6" />
+    <text x="702" y="99.25" text-anchor="middle" class="box-title" fill="#1E293B" style="font-size:14px">Recommender</text>
+    <text x="702" y="116.75" text-anchor="middle" class="box-sub" style="font-size:12.6px">Menu / HH Service</text>
+  </g>
+  <line x1="907" y1="128" x2="907" y2="696" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="5,5" />
+  <g filter="url(#shadow)">
+    <rect x="823" y="78" width="168" height="50" rx="8" fill="#F3EFFE" stroke="#6B46C1" stroke-width="1.6" />
+    <text x="907" y="99.25" text-anchor="middle" class="box-title" fill="#1E293B" style="font-size:14px">MySQL + KB</text>
+    <text x="907" y="116.75" text-anchor="middle" class="box-sub" style="font-size:12.6px">Rules · 335 món</text>
+  </g>
+  <line x1="1112" y1="128" x2="1112" y2="696" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="5,5" />
+  <g filter="url(#shadow)">
+    <rect x="1028" y="78" width="168" height="50" rx="8" fill="#FDF2F4" stroke="#C53030" stroke-width="1.6" />
+    <text x="1112" y="99.25" text-anchor="middle" class="box-title" fill="#1E293B" style="font-size:14px">LLM Picker</text>
+    <text x="1112" y="116.75" text-anchor="middle" class="box-sub" style="font-size:12.6px">Groq / Fallback</text>
+  </g>
+  <rect x="26" y="140" width="1148" height="300" rx="7" fill="#F0FDF4" stroke="#2F855A" stroke-width="1.4" stroke-dasharray="6,4" />
+  <text x="38" y="158" class="small-bold" fill="#1E563B">Luồng A: Thực đơn Cá nhân 1 Ngày (Khóa món · Đổi món · Sinh lại · Hoàn tác · Xuất PDF)</text>
+  <rect x="26" y="452" width="1148" height="236" rx="7" fill="#FFF7ED" stroke="#C05621" stroke-width="1.4" stroke-dasharray="6,4" />
+  <text x="38" y="470" class="small-bold" fill="#9C4221">Luồng B: Bữa ăn Hộ Gia Đình (&quot;Hôm nay ăn gì?&quot; — Mâm chung / Tách riêng)</text>
+  <path d="M 88 192 L 293 192" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <rect x="40.150000000000006" y="169.5" width="300.7" height="20" rx="6" fill="#FFFFFF" stroke="#334155" stroke-width="1" />
+  <text x="190.5" y="184" text-anchor="middle" class="arrow-label" fill="#1E293B">1. Chọn thành viên, ngày, mục tiêu kcal</text>
+  <path d="M 293 222 L 498 222" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <rect x="263.4" y="199.5" width="264.2" height="20" rx="6" fill="#FFFFFF" stroke="#334155" stroke-width="1" />
+  <text x="395.5" y="214" text-anchor="middle" class="arrow-label" fill="#1E293B">2. POST /menu-plans/draft (days=1)</text>
+  <path d="M 498 252 L 702 252" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <rect x="405.85" y="229.5" width="388.3" height="20" rx="6" fill="#FFFFFF" stroke="#334155" stroke-width="1" />
+  <text x="600" y="244" text-anchor="middle" class="arrow-label" fill="#1E293B">3. Kiểm tra consent store_health_profile → Lọc cứng</text>
+  <path d="M 702 282 L 907 282" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <rect x="635.9" y="259.5" width="337.2" height="20" rx="6" fill="#FFFFFF" stroke="#334155" stroke-width="1" />
+  <text x="804.5" y="274" text-anchor="middle" class="arrow-label" fill="#1E293B">4. Đọc 326 DISH + 12 HEALTH_RULE + dị nguyên</text>
+  <path d="M 702 312 L 293 312" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <rect x="317.95000000000005" y="289.5" width="359.09999999999997" height="20" rx="6" fill="#FFFFFF" stroke="#334155" stroke-width="1" />
+  <text x="497.5" y="304" text-anchor="middle" class="arrow-label" fill="#1E293B">5. Quay lui + điểm mềm → Bản nháp 3 bữa (≤0,2s)</text>
+  <path d="M 88 344 L 498 344" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <rect x="44.099999999999994" y="321.5" width="497.8" height="20" rx="6" fill="#FFFFFF" stroke="#334155" stroke-width="1" />
+  <text x="293" y="336" text-anchor="middle" class="arrow-label" fill="#1E293B">6. Đổi món (/alternatives, PATCH) · Khóa (/lock) · Sinh lại · Undo</text>
+  <path d="M 293 376 L 498 376" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <rect x="186.75" y="353.5" width="417.5" height="20" rx="6" fill="#FFFFFF" stroke="#334155" stroke-width="1" />
+  <text x="395.5" y="368" text-anchor="middle" class="arrow-label" fill="#1E293B">7. POST /menu-plans/confirm → Lưu MENU_PLAN &amp; MENU_ITEM</text>
+  <path d="M 293 410 L 498 410" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <rect x="135.64999999999998" y="387.5" width="519.7" height="20" rx="6" fill="#FFFFFF" stroke="#334155" stroke-width="1" />
+  <text x="395.5" y="402" text-anchor="middle" class="arrow-label" fill="#1E293B">8. GET /export?format=pdf&amp;fontScale=large → Kiểm tra hợp lệ → Tải PDF</text>
+  <path d="M 88 506 L 293 506" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <rect x="25.55000000000001" y="483.5" width="329.9" height="20" rx="6" fill="#FFFFFF" stroke="#334155" stroke-width="1" />
+  <text x="190.5" y="498" text-anchor="middle" class="arrow-label" fill="#1E293B">9. Chọn nhiều thành viên, buổi ăn &amp; khẩu vị</text>
+  <path d="M 293 536 L 702 536" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <rect x="307" y="513.5" width="381" height="20" rx="6" fill="#FFFFFF" stroke="#334155" stroke-width="1" />
+  <text x="497.5" y="528" text-anchor="middle" class="arrow-label" fill="#1E293B">10. POST /menu-plans/suggest-meal (seenDishes ≤24)</text>
+  <path d="M 702 566 L 907 566" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <rect x="581.15" y="543.5" width="446.7" height="20" rx="6" fill="#FFFFFF" stroke="#334155" stroke-width="1" />
+  <text x="804.5" y="558" text-anchor="middle" class="arrow-label" fill="#1E293B">11. Lọc chéo dị nguyên → Giao tập món (shared / individual)</text>
+  <path d="M 702 598 L 1112 598" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <rect x="720.15" y="575.5" width="373.7" height="20" rx="6" fill="#FFFFFF" stroke="#334155" stroke-width="1" />
+  <text x="907" y="590" text-anchor="middle" class="arrow-label" fill="#1E293B">12. Gửi tối đa 4 phương án A..D → LLM chọn tối ưu</text>
+  <path d="M 1112 630 L 702 630" fill="none" stroke="#C05621" stroke-width="1.85" stroke-dasharray="6,4" marker-end="url(#arr-fb)" />
+  <rect x="720.15" y="607.5" width="373.7" height="20" rx="6" fill="#FFFFFF" stroke="#C05621" stroke-width="1" />
+  <text x="907" y="622" text-anchor="middle" class="arrow-label" fill="#C05621">12b. Nếu LLM lỗi → Fallback options[0] (template)</text>
+  <path d="M 702 662 L 293 662" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <rect x="266.85" y="639.5" width="461.3" height="20" rx="6" fill="#FFFFFF" stroke="#334155" stroke-width="1" />
+  <text x="497.5" y="654" text-anchor="middle" class="arrow-label" fill="#1E293B">13. Hiển thị khẩu phần riêng từng người · 1-click Lưu Nhật ký</text>
+  <rect x="14" y="712" width="1172" height="34" rx="7" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1" />
+  <line x1="26" y1="729" x2="52" y2="729" stroke="#334155" stroke-width="2.2" />
+  <text x="59" y="733" class="legend-text">Yêu cầu / Phản hồi đồng bộ</text>
+  <line x1="262.29999999999995" y1="729" x2="288.29999999999995" y2="729" stroke="#C05621" stroke-width="2.2" stroke-dasharray="6,4" />
+  <text x="295.29999999999995" y="733" class="legend-text">Đường dự phòng khi lỗi / bị chặn</text>
+  <line x1="540.9" y1="729" x2="566.9" y2="729" stroke="#6B46C1" stroke-width="2.2" stroke-dasharray="3,4" />
+  <text x="573.9" y="733" class="legend-text">Ghi bất đồng bộ (Học liên tục)</text>
+  <rect x="805.4" y="721" width="17" height="14" rx="3" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.5" stroke-dasharray="5,3" />
+  <text x="828.4" y="733" class="legend-text">Vùng Guardrails / An toàn</text>
+
+</svg>

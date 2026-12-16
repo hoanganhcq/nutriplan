@@ -1,0 +1,289 @@
+﻿row_id,instance_idx,benchmark_version,image_file,food_id,food_name_vi,class_id,class_name,bbox_xyxy_norm,bbox_source,is_allergen_critical,allergens,portion_group,default_portion_g,gt_portion_g,portion_gt_source,gt_kcal,gt_protein_g,gt_fat_g,gt_carb_g,gt_sodium_mg
+A-001,1,v1,images/A-001.jpg,NIN_F_1020,"Bún, tươi",11,Bun,"0.1600,0.4400,0.5300,0.9600",agent_manual,FALSE,,dry,100.0,100.0,reference_estimate,116.0,1.7,0.9,25.3,
+A-001,2,v1,images/A-001.jpg,NIN_F_15034,Bún chả,13,Bun cha,"0.5500,0.3500,0.9600,0.8900",agent_manual,TRUE,fish,soup,400.0,400.0,reference_estimate,544.0,24.4,17.6,71.6,
+A-002,1,v1,images/A-002.jpg,CALOBEE_banh_mi_bo_kho,Bò kho bánh mì,8,Bo kho,"0.0100,0.1900,0.7200,1.0000",agent_manual,TRUE,fish|wheat,soup,605.0,605.0,reference_estimate,632.0,55.7,18.3,63.1,1888.0
+A-002,2,v1,images/A-002.jpg,NIN_F_1012,Bánh mỳ,4,Banh mi,"0.5300,0.1500,1.0000,0.8400",agent_manual,TRUE,egg|milk|soy|wheat,dry,100.0,100.0,reference_estimate,250.0,7.9,0.8,52.8,
+A-003,1,v1,images/A-003.jpg,CALOBEE_banh_mi_bo_kho,Bò kho bánh mì,8,Bo kho,"0.1700,0.4100,0.9200,0.9900",agent_manual,TRUE,fish|wheat,soup,605.0,605.0,reference_estimate,632.0,55.7,18.3,63.1,1888.0
+A-003,2,v1,images/A-003.jpg,NIN_F_4083002,"Rau muống, luộc",48,Rau,"0.0000,0.2800,0.3000,0.6200",agent_manual,TRUE,fish,dry,150.0,150.0,reference_estimate,40.5,4.91,,5.36,57.24
+A-004,1,v1,images/A-004.jpg,NIN_F_1012,Bánh mỳ,4,Banh mi,"0.0000,0.1600,0.3200,0.9300",agent_manual,TRUE,egg|milk|soy|wheat,dry,100.0,100.0,reference_estimate,250.0,7.9,0.8,52.8,
+A-004,2,v1,images/A-004.jpg,CALOBEE_banh_mi_bo_kho,Bò kho bánh mì,8,Bo kho,"0.2800,0.1600,1.0000,0.9900",agent_manual,TRUE,fish|wheat,soup,605.0,605.0,reference_estimate,632.0,55.7,18.3,63.1,1888.0
+A-005,1,v1,images/A-005.jpg,NIN_F_15009,Bánh cuốn,2,Banh cuon,"0.1000,0.2100,0.8900,0.9600",agent_manual,TRUE,fish|shellfish,dry,200.0,200.0,reference_estimate,258.0,6.0,10.6,34.8,
+A-005,2,v1,images/A-005.jpg,NIN_F_7069,"Giò lụa, chín",22,Cha,"0.3300,0.3400,0.5900,0.7600",agent_manual,TRUE,fish,dry,100.0,100.0,reference_estimate,205.0,16.9,15.0,1.8,
+A-006,1,v1,images/A-006.jpg,NIN_F_15009,Bánh cuốn,2,Banh cuon,"0.0300,0.0600,1.0000,0.8800",agent_manual,TRUE,fish|shellfish,dry,200.0,200.0,reference_estimate,258.0,6.0,10.6,34.8,
+A-006,2,v1,images/A-006.jpg,NIN_F_7069,"Giò lụa, chín",22,Cha,"0.0200,0.1300,0.7800,0.9700",agent_manual,TRUE,fish,dry,100.0,100.0,reference_estimate,205.0,16.9,15.0,1.8,
+A-007,1,v1,images/A-007.jpg,NIN_F_15009,Bánh cuốn,2,Banh cuon,"0.0700,0.2400,0.9800,0.8500",agent_manual,TRUE,fish|shellfish,dry,200.0,200.0,reference_estimate,258.0,6.0,10.6,34.8,
+A-007,2,v1,images/A-007.jpg,NIN_F_7069,"Giò lụa, chín",22,Cha,"0.1500,0.1400,0.9600,0.7000",agent_manual,TRUE,fish,dry,100.0,100.0,reference_estimate,205.0,16.9,15.0,1.8,
+A-008,1,v1,images/A-008.jpg,NIN_DISH_VPF_000336,Bánh xèo,7,Banh xeo,"0.4800,0.2200,1.0000,0.9600",agent_manual,TRUE,fish|shellfish,dry,305.0,305.0,reference_estimate,685.0,20.2,41.8,59.2,1250.0
+A-008,2,v1,images/A-008.jpg,NIN_F_4083002,"Rau muống, luộc",48,Rau,"0.0000,0.1600,0.4200,0.8800",agent_manual,TRUE,fish,dry,150.0,150.0,reference_estimate,40.5,4.91,,5.36,57.24
+A-009,1,v1,images/A-009.jpg,NIN_DISH_VPF_000336,Bánh xèo,7,Banh xeo,"0.0000,0.2400,0.7200,0.8100",agent_manual,TRUE,fish|shellfish,dry,305.0,305.0,reference_estimate,685.0,20.2,41.8,59.2,1250.0
+A-009,2,v1,images/A-009.jpg,NIN_F_4083002,"Rau muống, luộc",48,Rau,"0.4600,0.0900,1.0000,0.8300",agent_manual,TRUE,fish,dry,150.0,150.0,reference_estimate,40.5,4.91,,5.36,57.24
+A-010,1,v1,images/A-010.jpg,NIN_DISH_VPF_000336,Bánh xèo,7,Banh xeo,"0.2800,0.0100,0.9400,0.4700",agent_manual,TRUE,fish|shellfish,dry,305.0,305.0,reference_estimate,685.0,20.2,41.8,59.2,1250.0
+A-010,2,v1,images/A-010.jpg,NIN_F_4083002,"Rau muống, luộc",48,Rau,"0.0000,0.4200,1.0000,0.9900",agent_manual,TRUE,fish,dry,150.0,150.0,reference_estimate,40.5,4.91,,5.36,57.24
+A-011,1,v1,images/A-011.jpg,DD2598_banh_khot,Bánh khọt,3,Banh khot,"0.0600,0.0700,0.4500,0.8100",agent_manual,TRUE,fish|shellfish,dry,218.0,218.0,reference_estimate,484.0,17.1,23.8,51.6,1013.0
+A-011,2,v1,images/A-011.jpg,NIN_F_4083002,"Rau muống, luộc",48,Rau,"0.4100,0.0100,0.7500,0.9000",agent_manual,TRUE,fish,dry,150.0,150.0,reference_estimate,40.5,4.91,,5.36,57.24
+A-012,1,v1,images/A-012.jpg,DD2598_banh_khot,Bánh khọt,3,Banh khot,"0.1300,0.3700,0.6200,0.8800",agent_manual,TRUE,fish|shellfish,dry,218.0,218.0,reference_estimate,484.0,17.1,23.8,51.6,1013.0
+A-012,2,v1,images/A-012.jpg,NIN_F_4083002,"Rau muống, luộc",48,Rau,"0.2900,0.0100,0.9800,0.4100",agent_manual,TRUE,fish,dry,150.0,150.0,reference_estimate,40.5,4.91,,5.36,57.24
+A-013,1,v1,images/A-013.jpg,NIN_F_4083002,"Rau muống, luộc",48,Rau,"0.0000,0.2400,0.3800,0.8700",agent_manual,TRUE,fish,dry,150.0,150.0,reference_estimate,40.5,4.91,,5.36,57.24
+A-013,2,v1,images/A-013.jpg,DD2598_bun_bo_hue,Bún bò Huế,12,Bun bo Hue,"0.4100,0.1100,0.9200,0.9100",agent_manual,TRUE,fish|shellfish,soup,920.0,920.0,reference_estimate,703.0,54.9,20.8,71.8,2156.0
+A-014,1,v1,images/A-014.jpg,NIN_DISH_VPF_000233,Bún riêu cua,16,Bun rieu,"0.0000,0.2700,0.9900,0.9800",agent_manual,TRUE,fish|shellfish,soup,790.0,790.0,reference_estimate,285.0,17.6,2.0,48.5,2691.0
+A-014,2,v1,images/A-014.jpg,NIN_F_4083002,"Rau muống, luộc",48,Rau,"0.3700,0.0400,0.9100,0.3500",agent_manual,TRUE,fish,dry,150.0,150.0,reference_estimate,40.5,4.91,,5.36,57.24
+A-015,1,v1,images/A-015.jpg,NIN_DISH_SFF_213019,Bún mắm,15,Bun mam,"0.0200,0.1400,0.9500,0.9300",agent_manual,TRUE,fish|shellfish,soup,943.0,943.0,reference_estimate,647.0,39.8,23.4,67.0,2276.0
+A-015,2,v1,images/A-015.jpg,NIN_F_4083002,"Rau muống, luộc",48,Rau,"0.4100,0.0000,0.9500,0.2500",agent_manual,TRUE,fish,dry,150.0,150.0,reference_estimate,40.5,4.91,,5.36,57.24
+A-016,1,v1,images/A-016.jpg,DD2598_goi_cuon_tom_thit,Gỏi cuốn tôm thịt,33,Goi cuon,"0.3900,0.0900,0.7600,0.4900",agent_manual,TRUE,peanut|shellfish|soy,dry,248.0,248.0,reference_estimate,386.0,29.0,8.8,47.9,342.0
+A-016,2,v1,images/A-016.jpg,DD2598_cao_lau,Cao lầu,59,Cao lau,"0.4700,0.4900,0.8100,0.9900",agent_manual,TRUE,egg|soy|wheat,soup,450.0,450.0,reference_estimate,550.0,30.9,19.5,62.5,943.0
+A-017,1,v1,images/A-017.jpg,USDA_FDC_170693,"Hamburger một miếng thịt, loại nhỏ, không sốt",34,Hamburger,"0.0500,0.2100,0.5600,0.8100",agent_manual,TRUE,wheat,dry,78.0,78.0,reference_estimate,231.66,12.89,9.37,24.57,258.18
+A-017,2,v1,images/A-017.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.4900,0.0100,0.9000,0.4700",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-018,1,v1,images/A-018.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.0200,0.2700,0.4200,0.7800",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-018,2,v1,images/A-018.jpg,USDA_FDC_170693,"Hamburger một miếng thịt, loại nhỏ, không sốt",34,Hamburger,"0.3900,0.2500,0.9800,0.8000",agent_manual,TRUE,wheat,dry,78.0,78.0,reference_estimate,231.66,12.89,9.37,24.57,258.18
+A-019,1,v1,images/A-019.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.1300,0.1300,0.4800,0.3600",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-019,2,v1,images/A-019.jpg,USDA_FDC_170693,"Hamburger một miếng thịt, loại nhỏ, không sốt",34,Hamburger,"0.3900,0.2200,0.8500,0.8100",agent_manual,TRUE,wheat,dry,78.0,78.0,reference_estimate,231.66,12.89,9.37,24.57,258.18
+A-020,1,v1,images/A-020.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.0100,0.0200,0.5300,0.9700",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-020,2,v1,images/A-020.jpg,USDA_FDC_170693,"Hamburger một miếng thịt, loại nhỏ, không sốt",34,Hamburger,"0.3900,0.0500,0.8000,0.7700",agent_manual,TRUE,wheat,dry,78.0,78.0,reference_estimate,231.66,12.89,9.37,24.57,258.18
+A-021,1,v1,images/A-021.jpg,USDA_FDC_170693,"Hamburger một miếng thịt, loại nhỏ, không sốt",34,Hamburger,"0.0000,0.2400,0.4500,0.9900",agent_manual,TRUE,wheat,dry,78.0,78.0,reference_estimate,231.66,12.89,9.37,24.57,258.18
+A-021,2,v1,images/A-021.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.6000,0.0700,1.0000,0.5400",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-022,1,v1,images/A-022.jpg,USDA_FDC_170693,"Hamburger một miếng thịt, loại nhỏ, không sốt",34,Hamburger,"0.2000,0.1300,0.5000,0.6600",agent_manual,TRUE,wheat,dry,78.0,78.0,reference_estimate,231.66,12.89,9.37,24.57,258.18
+A-022,2,v1,images/A-022.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.4100,0.2200,0.7800,0.8100",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-023,1,v1,images/A-023.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.0000,0.1500,0.4800,0.9900",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-023,2,v1,images/A-023.jpg,USDA_FDC_170693,"Hamburger một miếng thịt, loại nhỏ, không sốt",34,Hamburger,"0.2700,0.0000,0.9800,0.9400",agent_manual,TRUE,wheat,dry,78.0,78.0,reference_estimate,231.66,12.89,9.37,24.57,258.18
+A-024,1,v1,images/A-024.jpg,USDA_FDC_170693,"Hamburger một miếng thịt, loại nhỏ, không sốt",34,Hamburger,"0.0000,0.0200,0.5400,0.6800",agent_manual,TRUE,wheat,dry,78.0,78.0,reference_estimate,231.66,12.89,9.37,24.57,258.18
+A-024,2,v1,images/A-024.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.3800,0.2200,0.9100,0.8400",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-025,1,v1,images/A-025.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.0000,0.1900,0.4600,0.9900",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-025,2,v1,images/A-025.jpg,USDA_FDC_170693,"Hamburger một miếng thịt, loại nhỏ, không sốt",34,Hamburger,"0.3200,0.1300,0.9600,0.9800",agent_manual,TRUE,wheat,dry,78.0,78.0,reference_estimate,231.66,12.89,9.37,24.57,258.18
+A-026,1,v1,images/A-026.jpg,USDA_FDC_170693,"Hamburger một miếng thịt, loại nhỏ, không sốt",34,Hamburger,"0.0000,0.0200,0.6100,1.0000",agent_manual,TRUE,wheat,dry,78.0,78.0,reference_estimate,231.66,12.89,9.37,24.57,258.18
+A-026,2,v1,images/A-026.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.6500,0.0300,1.0000,0.4900",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-027,1,v1,images/A-027.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.1400,0.4400,0.4100,0.8800",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-027,2,v1,images/A-027.jpg,USDA_FDC_170693,"Hamburger một miếng thịt, loại nhỏ, không sốt",34,Hamburger,"0.3800,0.3100,0.7700,0.9400",agent_manual,TRUE,wheat,dry,78.0,78.0,reference_estimate,231.66,12.89,9.37,24.57,258.18
+A-028,1,v1,images/A-028.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.0700,0.3400,0.5200,0.9900",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-028,2,v1,images/A-028.jpg,USDA_FDC_170693,"Hamburger một miếng thịt, loại nhỏ, không sốt",34,Hamburger,"0.4600,0.3600,0.8400,0.8500",agent_manual,TRUE,wheat,dry,78.0,78.0,reference_estimate,231.66,12.89,9.37,24.57,258.18
+A-029,1,v1,images/A-029.jpg,USDA_FDC_170693,"Hamburger một miếng thịt, loại nhỏ, không sốt",34,Hamburger,"0.0100,0.0000,0.9800,0.7900",agent_manual,TRUE,wheat,dry,78.0,78.0,reference_estimate,231.66,12.89,9.37,24.57,258.18
+A-029,2,v1,images/A-029.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.0000,0.2500,0.9500,1.0000",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-030,1,v1,images/A-030.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.0000,0.3600,0.3100,0.9900",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-030,2,v1,images/A-030.jpg,USDA_FDC_170693,"Hamburger một miếng thịt, loại nhỏ, không sốt",34,Hamburger,"0.1600,0.0000,0.9700,0.9600",agent_manual,TRUE,wheat,dry,78.0,78.0,reference_estimate,231.66,12.89,9.37,24.57,258.18
+A-031,1,v1,images/A-031.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.0000,0.4400,0.6400,1.0000",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-031,2,v1,images/A-031.jpg,USDA_FDC_170693,"Hamburger một miếng thịt, loại nhỏ, không sốt",34,Hamburger,"0.3500,0.0000,0.8500,0.7300",agent_manual,TRUE,wheat,dry,78.0,78.0,reference_estimate,231.66,12.89,9.37,24.57,258.18
+A-032,1,v1,images/A-032.jpg,USDA_FDC_170693,"Hamburger một miếng thịt, loại nhỏ, không sốt",34,Hamburger,"0.2200,0.0000,1.0000,0.7200",agent_manual,TRUE,wheat,dry,78.0,78.0,reference_estimate,231.66,12.89,9.37,24.57,258.18
+A-032,2,v1,images/A-032.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.0000,0.1500,1.0000,1.0000",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-033,1,v1,images/A-033.jpg,USDA_FDC_170693,"Hamburger một miếng thịt, loại nhỏ, không sốt",34,Hamburger,"0.1100,0.0000,0.7000,0.7100",agent_manual,TRUE,wheat,dry,78.0,78.0,reference_estimate,231.66,12.89,9.37,24.57,258.18
+A-033,2,v1,images/A-033.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.2700,0.4400,1.0000,0.8600",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-034,1,v1,images/A-034.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.3200,0.1400,0.6800,0.7700",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-034,2,v1,images/A-034.jpg,USDA_FDC_170693,"Hamburger một miếng thịt, loại nhỏ, không sốt",34,Hamburger,"0.7100,0.0200,0.9800,0.8200",agent_manual,TRUE,wheat,dry,78.0,78.0,reference_estimate,231.66,12.89,9.37,24.57,258.18
+A-035,1,v1,images/A-035.jpg,NIN_F_15063,Nem rán,23,Cha gio,"0.3800,0.1400,0.9200,0.8700",agent_manual,TRUE,egg|fish|shellfish|wheat,dry,100.0,100.0,reference_estimate,145.0,4.5,7.7,14.42,
+A-035,2,v1,images/A-035.jpg,NIN_F_4083002,"Rau muống, luộc",48,Rau,"0.0200,0.0800,0.5600,0.9500",agent_manual,TRUE,fish,dry,150.0,150.0,reference_estimate,40.5,4.91,,5.36,57.24
+A-036,1,v1,images/A-036.jpg,NIN_F_1012,Bánh mỳ,4,Banh mi,"0.0200,0.3700,0.6400,0.8700",agent_manual,TRUE,egg|milk|soy|wheat,dry,100.0,100.0,reference_estimate,250.0,7.9,0.8,52.8,
+A-036,2,v1,images/A-036.jpg,DD2598_goi_cuon_tom_thit,Gỏi cuốn tôm thịt,33,Goi cuon,"0.5400,0.4500,0.9900,0.9300",agent_manual,TRUE,peanut|shellfish|soy,dry,248.0,248.0,reference_estimate,386.0,29.0,8.8,47.9,342.0
+A-037,1,v1,images/A-037.jpg,CALOBEE_banh_mi_bo_kho,Bò kho bánh mì,8,Bo kho,"0.2300,0.1900,0.8600,0.9800",agent_manual,TRUE,fish|wheat,soup,605.0,605.0,reference_estimate,632.0,55.7,18.3,63.1,1888.0
+A-037,2,v1,images/A-037.jpg,NIN_F_1012,Bánh mỳ,4,Banh mi,"0.0500,0.1100,0.5500,0.4200",agent_manual,TRUE,egg|milk|soy|wheat,dry,100.0,100.0,reference_estimate,250.0,7.9,0.8,52.8,
+A-038,1,v1,images/A-038.jpg,NIN_F_4083002,"Rau muống, luộc",48,Rau,"0.0000,0.0000,0.3700,0.4200",agent_manual,TRUE,fish,dry,150.0,150.0,reference_estimate,40.5,4.91,,5.36,57.24
+A-038,2,v1,images/A-038.jpg,DD2598_bun_bo_hue,Bún bò Huế,12,Bun bo Hue,"0.1600,0.1200,0.8700,0.9200",agent_manual,TRUE,fish|shellfish,soup,920.0,920.0,reference_estimate,703.0,54.9,20.8,71.8,2156.0
+A-039,1,v1,images/A-039.jpg,NIN_F_8020002,"Cá nục, luộc",17,Ca,"0.1600,0.2200,0.8400,0.7600",agent_manual,TRUE,fish,dry,100.0,100.0,reference_estimate,133.0,24.34,3.98,,125.3
+A-039,2,v1,images/A-039.jpg,NIN_F_4083002,"Rau muống, luộc",48,Rau,"0.0900,0.1700,0.9400,0.8700",agent_manual,TRUE,fish,dry,150.0,150.0,reference_estimate,40.5,4.91,,5.36,57.24
+A-040,1,v1,images/A-040.jpg,NIN_F_15063,Nem rán,23,Cha gio,"0.0000,0.1900,0.9900,0.9600",agent_manual,TRUE,egg|fish|shellfish|wheat,dry,100.0,100.0,reference_estimate,145.0,4.5,7.7,14.42,
+A-040,2,v1,images/A-040.jpg,DD2598_oc_buou_hap_sa,Ốc bươu hấp sả,44,Oc,"0.2800,0.5600,0.6500,0.9900",agent_manual,TRUE,shellfish,dry,150.0,150.0,reference_estimate,159.17,16.58,3.58,15.08,129.17
+A-041,1,v1,images/A-041.jpg,NIN_F_15063,Nem rán,23,Cha gio,"0.0400,0.0600,0.9600,0.9800",agent_manual,TRUE,egg|fish|shellfish|wheat,dry,100.0,100.0,reference_estimate,145.0,4.5,7.7,14.42,
+A-041,2,v1,images/A-041.jpg,NIN_F_1020,"Bún, tươi",11,Bun,"0.2400,0.2700,0.8300,0.7800",agent_manual,FALSE,,dry,100.0,100.0,reference_estimate,116.0,1.7,0.9,25.3,
+A-042,1,v1,images/A-042.jpg,DD2598_com_tam_suon_nuong,Cơm tấm sườn nướng,26,Com tam,"0.1300,0.3500,0.7800,0.9600",agent_manual,TRUE,fish,dry,451.0,451.0,reference_estimate,690.0,37.7,25.0,75.4,1514.0
+A-042,2,v1,images/A-042.jpg,NIN_F_4083002,"Rau muống, luộc",48,Rau,"0.2200,0.0200,0.6700,0.4000",agent_manual,TRUE,fish,dry,150.0,150.0,reference_estimate,40.5,4.91,,5.36,57.24
+A-043,1,v1,images/A-043.jpg,NIN_F_1012,Bánh mỳ,4,Banh mi,"0.2100,0.1900,0.6400,0.8500",agent_manual,TRUE,egg|milk|soy|wheat,dry,100.0,100.0,reference_estimate,250.0,7.9,0.8,52.8,
+A-043,2,v1,images/A-043.jpg,NIN_F_10009,Phó mát,47,Pho mai,"0.2100,0.1800,0.6400,0.8500",agent_manual,TRUE,milk,dry,20.0,20.0,reference_estimate,76.0,5.1,6.18,,124.2
+A-044,1,v1,images/A-044.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.0000,0.2500,0.5600,0.9900",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-044,2,v1,images/A-044.jpg,NIN_F_7106002,"Thịt gà, ta, lườn, đùi, luộc",51,Thit ga,"0.4000,0.2800,1.0000,0.9900",agent_manual,FALSE,,dry,100.0,100.0,reference_estimate,186.0,31.75,6.5,,
+A-045,1,v1,images/A-045.jpg,NIN_F_7106002,"Thịt gà, ta, lườn, đùi, luộc",51,Thit ga,"0.0000,0.0800,0.9600,0.9700",agent_manual,FALSE,,dry,100.0,100.0,reference_estimate,186.0,31.75,6.5,,
+A-045,2,v1,images/A-045.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.1600,0.0800,0.8000,0.6200",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-046,1,v1,images/A-046.jpg,NIN_F_7106002,"Thịt gà, ta, lườn, đùi, luộc",51,Thit ga,"0.0900,0.0800,0.7200,0.9000",agent_manual,FALSE,,dry,100.0,100.0,reference_estimate,186.0,31.75,6.5,,
+A-046,2,v1,images/A-046.jpg,NIN_F_4100002,"Súp lơ xanh, luộc",10,Bong cai,"0.4200,0.0300,0.8100,0.6500",agent_manual,FALSE,,dry,150.0,150.0,reference_estimate,51.0,3.85,0.39,7.93,30.0
+A-047,1,v1,images/A-047.jpg,NIN_F_8020002,"Cá nục, luộc",17,Ca,"0.0900,0.1800,0.8700,0.5300",agent_manual,TRUE,fish,dry,100.0,100.0,reference_estimate,133.0,24.34,3.98,,125.3
+A-047,2,v1,images/A-047.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.0400,0.4200,0.9100,0.9300",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-048,1,v1,images/A-048.jpg,NIN_F_8020002,"Cá nục, luộc",17,Ca,"0.0000,0.2500,0.8500,0.9900",agent_manual,TRUE,fish,dry,100.0,100.0,reference_estimate,133.0,24.34,3.98,,125.3
+A-048,2,v1,images/A-048.jpg,USDA_FDC_168878,"Cơm trắng chín, gạo hạt dài",25,Com,"0.7200,0.1400,0.9900,0.4900",agent_manual,FALSE,,dry,158.0,158.0,reference_estimate,205.4,4.25,0.44,44.51,1.58
+A-049,1,v1,images/A-049.jpg,NIN_F_4083002,"Rau muống, luộc",48,Rau,"0.0000,0.0800,1.0000,1.0000",agent_manual,TRUE,fish,dry,150.0,150.0,reference_estimate,40.5,4.91,,5.36,57.24
+A-049,2,v1,images/A-049.jpg,NIN_F_5003,"Chanh, tươi",24,Chanh,"0.4400,0.4200,0.7200,0.8500",agent_manual,FALSE,,dry,15.0,15.0,reference_estimate,4.35,0.14,0.02,0.89,0.45
+A-050,1,v1,images/A-050.jpg,DD2598_bun_bo_hue,Bún bò Huế,12,Bun bo Hue,"0.0200,0.2500,0.7200,0.9900",agent_manual,TRUE,fish|shellfish,soup,920.0,920.0,reference_estimate,703.0,54.9,20.8,71.8,2156.0
+A-050,2,v1,images/A-050.jpg,NIN_F_4083002,"Rau muống, luộc",48,Rau,"0.5600,0.1500,0.9900,0.6400",agent_manual,TRUE,fish,dry,150.0,150.0,reference_estimate,40.5,4.91,,5.36,57.24
+A-051,1,v1,images/A-051.jpg,NIN_F_1012,Bánh mỳ,4,Banh mi,"0.1500,0.1400,0.5700,0.7800",agent_manual,TRUE,egg|milk|soy|wheat,dry,100.0,100.0,reference_estimate,250.0,7.9,0.8,52.8,
+A-051,2,v1,images/A-051.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.4100,0.2300,0.9100,0.8000",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-052,1,v1,images/A-052.jpg,NIN_F_8020002,"Cá nục, luộc",17,Ca,"0.0100,0.2400,0.6400,0.8900",agent_manual,TRUE,fish,dry,100.0,100.0,reference_estimate,133.0,24.34,3.98,,125.3
+A-052,2,v1,images/A-052.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.0100,0.4700,0.6000,0.9900",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-053,1,v1,images/A-053.jpg,NIN_F_8020002,"Cá nục, luộc",17,Ca,"0.0100,0.4800,0.9700,0.8200",agent_manual,TRUE,fish,dry,100.0,100.0,reference_estimate,133.0,24.34,3.98,,125.3
+A-053,2,v1,images/A-053.jpg,NIN_F_4083002,"Rau muống, luộc",48,Rau,"0.3200,0.1900,1.0000,0.6000",agent_manual,TRUE,fish,dry,150.0,150.0,reference_estimate,40.5,4.91,,5.36,57.24
+A-054,1,v1,images/A-054.jpg,USDA_FDC_170693,"Hamburger một miếng thịt, loại nhỏ, không sốt",34,Hamburger,"0.0200,0.0000,0.6900,0.8900",agent_manual,TRUE,wheat,dry,78.0,78.0,reference_estimate,231.66,12.89,9.37,24.57,258.18
+A-054,2,v1,images/A-054.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.3500,0.0400,1.0000,1.0000",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-055,1,v1,images/A-055.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.0000,0.4100,0.7700,1.0000",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-055,2,v1,images/A-055.jpg,NIN_F_7106002,"Thịt gà, ta, lườn, đùi, luộc",51,Thit ga,"0.4300,0.0000,1.0000,0.9000",agent_manual,FALSE,,dry,100.0,100.0,reference_estimate,186.0,31.75,6.5,,
+A-056,1,v1,images/A-056.jpg,NIN_F_7106002,"Thịt gà, ta, lườn, đùi, luộc",51,Thit ga,"0.0100,0.0800,0.6800,0.9800",agent_manual,FALSE,,dry,100.0,100.0,reference_estimate,186.0,31.75,6.5,,
+A-056,2,v1,images/A-056.jpg,USDA_FDC_168878,"Cơm trắng chín, gạo hạt dài",25,Com,"0.5500,0.0400,0.9900,0.9600",agent_manual,FALSE,,dry,158.0,158.0,reference_estimate,205.4,4.25,0.44,44.51,1.58
+A-057,1,v1,images/A-057.jpg,NIN_F_7106002,"Thịt gà, ta, lườn, đùi, luộc",51,Thit ga,"0.0700,0.3900,0.6900,0.6900",agent_manual,FALSE,,dry,100.0,100.0,reference_estimate,186.0,31.75,6.5,,
+A-057,2,v1,images/A-057.jpg,USDA_FDC_168878,"Cơm trắng chín, gạo hạt dài",25,Com,"0.5600,0.2600,0.9600,0.5200",agent_manual,FALSE,,dry,158.0,158.0,reference_estimate,205.4,4.25,0.44,44.51,1.58
+A-058,1,v1,images/A-058.jpg,NIN_F_1012,Bánh mỳ,4,Banh mi,"0.0400,0.3400,0.3100,0.6100",agent_manual,TRUE,egg|milk|soy|wheat,dry,100.0,100.0,reference_estimate,250.0,7.9,0.8,52.8,
+A-058,2,v1,images/A-058.jpg,CALOBEE_canh_cai_thit_bam,Canh cải thịt bằm,21,Canh,"0.3200,0.2500,0.8500,0.7700",agent_manual,TRUE,fish|shellfish,soup,520.0,520.0,reference_estimate,240.0,21.6,13.8,9.0,1642.0
+A-059,1,v1,images/A-059.jpg,NIN_F_1012,Bánh mỳ,4,Banh mi,"0.0900,0.1400,0.6200,0.8700",agent_manual,TRUE,egg|milk|soy|wheat,dry,100.0,100.0,reference_estimate,250.0,7.9,0.8,52.8,
+A-059,2,v1,images/A-059.jpg,CALOBEE_canh_cai_thit_bam,Canh cải thịt bằm,21,Canh,"0.1600,0.2200,0.8900,0.9500",agent_manual,TRUE,fish|shellfish,soup,520.0,520.0,reference_estimate,240.0,21.6,13.8,9.0,1642.0
+A-060,1,v1,images/A-060.jpg,NIN_F_1012,Bánh mỳ,4,Banh mi,"0.0000,0.1600,0.2300,0.4400",agent_manual,TRUE,egg|milk|soy|wheat,dry,100.0,100.0,reference_estimate,250.0,7.9,0.8,52.8,
+A-060,2,v1,images/A-060.jpg,CALOBEE_canh_cai_thit_bam,Canh cải thịt bằm,21,Canh,"0.2700,0.2400,0.9400,0.9200",agent_manual,TRUE,fish|shellfish,soup,520.0,520.0,reference_estimate,240.0,21.6,13.8,9.0,1642.0
+A-061,1,v1,images/A-061.jpg,CALOBEE_canh_cai_thit_bam,Canh cải thịt bằm,21,Canh,"0.4000,0.0500,0.9900,0.9500",agent_manual,TRUE,fish|shellfish,soup,520.0,520.0,reference_estimate,240.0,21.6,13.8,9.0,1642.0
+A-061,2,v1,images/A-061.jpg,NIN_F_1012,Bánh mỳ,4,Banh mi,"0.0000,0.2300,0.6000,0.9900",agent_manual,TRUE,egg|milk|soy|wheat,dry,100.0,100.0,reference_estimate,250.0,7.9,0.8,52.8,
+A-062,1,v1,images/A-062.jpg,USDA_FDC_170693,"Hamburger một miếng thịt, loại nhỏ, không sốt",34,Hamburger,"0.0000,0.0600,0.5700,0.9100",agent_manual,TRUE,wheat,dry,78.0,78.0,reference_estimate,231.66,12.89,9.37,24.57,258.18
+A-062,2,v1,images/A-062.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.3600,0.0700,0.9800,0.9600",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-063,1,v1,images/A-063.jpg,USDA_FDC_170693,"Hamburger một miếng thịt, loại nhỏ, không sốt",34,Hamburger,"0.1100,0.0800,0.6700,0.8300",agent_manual,TRUE,wheat,dry,78.0,78.0,reference_estimate,231.66,12.89,9.37,24.57,258.18
+A-063,2,v1,images/A-063.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.6800,0.4400,1.0000,0.9900",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-064,1,v1,images/A-064.jpg,USDA_FDC_170693,"Hamburger một miếng thịt, loại nhỏ, không sốt",34,Hamburger,"0.4000,0.0200,0.9900,0.9300",agent_manual,TRUE,wheat,dry,78.0,78.0,reference_estimate,231.66,12.89,9.37,24.57,258.18
+A-064,2,v1,images/A-064.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.0200,0.1200,0.4700,0.8500",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-065,1,v1,images/A-065.jpg,USDA_FDC_170693,"Hamburger một miếng thịt, loại nhỏ, không sốt",34,Hamburger,"0.4400,0.0500,0.9900,0.6400",agent_manual,TRUE,wheat,dry,78.0,78.0,reference_estimate,231.66,12.89,9.37,24.57,258.18
+A-065,2,v1,images/A-065.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.0000,0.2700,0.7200,1.0000",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-066,1,v1,images/A-066.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.1800,0.2700,0.6100,0.9200",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-066,2,v1,images/A-066.jpg,USDA_FDC_170693,"Hamburger một miếng thịt, loại nhỏ, không sốt",34,Hamburger,"0.4900,0.0500,0.9600,0.8200",agent_manual,TRUE,wheat,dry,78.0,78.0,reference_estimate,231.66,12.89,9.37,24.57,258.18
+A-067,1,v1,images/A-067.jpg,USDA_FDC_170693,"Hamburger một miếng thịt, loại nhỏ, không sốt",34,Hamburger,"0.0800,0.0500,0.5800,0.5500",agent_manual,TRUE,wheat,dry,78.0,78.0,reference_estimate,231.66,12.89,9.37,24.57,258.18
+A-067,2,v1,images/A-067.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.3400,0.2400,0.9900,0.9400",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-068,1,v1,images/A-068.jpg,USDA_FDC_170693,"Hamburger một miếng thịt, loại nhỏ, không sốt",34,Hamburger,"0.0000,0.0000,0.7400,0.9900",agent_manual,TRUE,wheat,dry,78.0,78.0,reference_estimate,231.66,12.89,9.37,24.57,258.18
+A-068,2,v1,images/A-068.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.6100,0.3000,1.0000,1.0000",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-069,1,v1,images/A-069.jpg,USDA_FDC_170693,"Hamburger một miếng thịt, loại nhỏ, không sốt",34,Hamburger,"0.0000,0.0000,0.7200,0.9000",agent_manual,TRUE,wheat,dry,78.0,78.0,reference_estimate,231.66,12.89,9.37,24.57,258.18
+A-069,2,v1,images/A-069.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.5800,0.1400,1.0000,1.0000",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-070,1,v1,images/A-070.jpg,USDA_FDC_170693,"Hamburger một miếng thịt, loại nhỏ, không sốt",34,Hamburger,"0.0000,0.1800,0.4300,0.8700",agent_manual,TRUE,wheat,dry,78.0,78.0,reference_estimate,231.66,12.89,9.37,24.57,258.18
+A-070,2,v1,images/A-070.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.4000,0.2500,1.0000,0.8700",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-071,1,v1,images/A-071.jpg,USDA_FDC_170693,"Hamburger một miếng thịt, loại nhỏ, không sốt",34,Hamburger,"0.0400,0.3200,0.6500,0.9700",agent_manual,TRUE,wheat,dry,78.0,78.0,reference_estimate,231.66,12.89,9.37,24.57,258.18
+A-071,2,v1,images/A-071.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.5500,0.0000,0.9600,0.5600",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-072,1,v1,images/A-072.jpg,USDA_FDC_170693,"Hamburger một miếng thịt, loại nhỏ, không sốt",34,Hamburger,"0.0400,0.1600,0.7200,0.9900",agent_manual,TRUE,wheat,dry,78.0,78.0,reference_estimate,231.66,12.89,9.37,24.57,258.18
+A-072,2,v1,images/A-072.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.2200,0.2200,1.0000,1.0000",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-073,1,v1,images/A-073.jpg,USDA_FDC_170693,"Hamburger một miếng thịt, loại nhỏ, không sốt",34,Hamburger,"0.1600,0.1900,0.5200,0.6900",agent_manual,TRUE,wheat,dry,78.0,78.0,reference_estimate,231.66,12.89,9.37,24.57,258.18
+A-073,2,v1,images/A-073.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.6000,0.4800,0.9800,0.9100",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-074,1,v1,images/A-074.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.0200,0.2700,0.9200,0.9900",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-074,2,v1,images/A-074.jpg,USDA_FDC_170693,"Hamburger một miếng thịt, loại nhỏ, không sốt",34,Hamburger,"0.3500,0.0900,0.8200,0.7500",agent_manual,TRUE,wheat,dry,78.0,78.0,reference_estimate,231.66,12.89,9.37,24.57,258.18
+A-075,1,v1,images/A-075.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.0800,0.2000,0.5300,0.7800",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-075,2,v1,images/A-075.jpg,USDA_FDC_170693,"Hamburger một miếng thịt, loại nhỏ, không sốt",34,Hamburger,"0.3600,0.1400,0.9800,0.9700",agent_manual,TRUE,wheat,dry,78.0,78.0,reference_estimate,231.66,12.89,9.37,24.57,258.18
+A-076,1,v1,images/A-076.jpg,USDA_FDC_170693,"Hamburger một miếng thịt, loại nhỏ, không sốt",34,Hamburger,"0.1000,0.0900,0.6500,0.9100",agent_manual,TRUE,wheat,dry,78.0,78.0,reference_estimate,231.66,12.89,9.37,24.57,258.18
+A-076,2,v1,images/A-076.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.4000,0.1800,1.0000,1.0000",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-077,1,v1,images/A-077.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.0600,0.2200,0.4100,0.5600",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-077,2,v1,images/A-077.jpg,USDA_FDC_170693,"Hamburger một miếng thịt, loại nhỏ, không sốt",34,Hamburger,"0.3800,0.0800,0.9500,0.9700",agent_manual,TRUE,wheat,dry,78.0,78.0,reference_estimate,231.66,12.89,9.37,24.57,258.18
+A-078,1,v1,images/A-078.jpg,DD2598_heo_quay,Heo quay,35,Heo quay,"0.0400,0.4400,0.9500,0.9900",agent_manual,FALSE,,dry,150.0,150.0,reference_estimate,264.95,40.55,10.65,1.7,400.95
+A-078,2,v1,images/A-078.jpg,USDA_FDC_168878,"Cơm trắng chín, gạo hạt dài",25,Com,"0.1600,0.1400,0.7400,0.4900",agent_manual,FALSE,,dry,158.0,158.0,reference_estimate,205.4,4.25,0.44,44.51,1.58
+A-079,1,v1,images/A-079.jpg,USDA_FDC_168878,"Cơm trắng chín, gạo hạt dài",25,Com,"0.0000,0.4100,0.4000,0.8600",agent_manual,FALSE,,dry,158.0,158.0,reference_estimate,205.4,4.25,0.44,44.51,1.58
+A-079,2,v1,images/A-079.jpg,NIN_F_15061,Mỳ xào,41,Mi,"0.3500,0.1500,0.9900,1.0000",agent_manual,TRUE,wheat,dry,100.0,100.0,reference_estimate,139.0,5.7,7.0,13.41,
+A-080,1,v1,images/A-080.jpg,NIN_F_7106002,"Thịt gà, ta, lườn, đùi, luộc",51,Thit ga,"0.3500,0.3100,0.9100,0.9900",agent_manual,FALSE,,dry,100.0,100.0,reference_estimate,186.0,31.75,6.5,,
+A-080,2,v1,images/A-080.jpg,USDA_FDC_168878,"Cơm trắng chín, gạo hạt dài",25,Com,"0.1200,0.4800,0.8800,0.9800",agent_manual,FALSE,,dry,158.0,158.0,reference_estimate,205.4,4.25,0.44,44.51,1.58
+A-081,1,v1,images/A-081.jpg,NIN_F_7106002,"Thịt gà, ta, lườn, đùi, luộc",51,Thit ga,"0.0000,0.0000,0.9900,0.9900",agent_manual,FALSE,,dry,100.0,100.0,reference_estimate,186.0,31.75,6.5,,
+A-081,2,v1,images/A-081.jpg,USDA_FDC_168878,"Cơm trắng chín, gạo hạt dài",25,Com,"0.4400,0.1000,0.8200,0.5400",agent_manual,FALSE,,dry,158.0,158.0,reference_estimate,205.4,4.25,0.44,44.51,1.58
+A-082,1,v1,images/A-082.jpg,NIN_F_15063,Nem rán,23,Cha gio,"0.1800,0.3600,0.5600,0.8400",agent_manual,TRUE,egg|fish|shellfish|wheat,dry,100.0,100.0,reference_estimate,145.0,4.5,7.7,14.42,
+A-082,2,v1,images/A-082.jpg,NIN_F_4083002,"Rau muống, luộc",48,Rau,"0.5600,0.2500,0.9200,0.8900",agent_manual,TRUE,fish,dry,150.0,150.0,reference_estimate,40.5,4.91,,5.36,57.24
+A-083,1,v1,images/A-083.jpg,DD2598_goi_cuon_tom_thit,Gỏi cuốn tôm thịt,33,Goi cuon,"0.0500,0.2500,0.7200,0.9700",agent_manual,TRUE,peanut|shellfish|soy,dry,248.0,248.0,reference_estimate,386.0,29.0,8.8,47.9,342.0
+A-083,2,v1,images/A-083.jpg,NIN_F_4083002,"Rau muống, luộc",48,Rau,"0.6400,0.3300,1.0000,0.9900",agent_manual,TRUE,fish,dry,150.0,150.0,reference_estimate,40.5,4.91,,5.36,57.24
+A-084,1,v1,images/A-084.jpg,NIN_F_15063,Nem rán,23,Cha gio,"0.1200,0.2800,0.8400,0.9100",agent_manual,TRUE,egg|fish|shellfish|wheat,dry,100.0,100.0,reference_estimate,145.0,4.5,7.7,14.42,
+A-084,2,v1,images/A-084.jpg,NIN_F_4083002,"Rau muống, luộc",48,Rau,"0.0500,0.2600,0.9600,0.9900",agent_manual,TRUE,fish,dry,150.0,150.0,reference_estimate,40.5,4.91,,5.36,57.24
+A-085,1,v1,images/A-085.jpg,NIN_DISH_VPF_000336,Bánh xèo,7,Banh xeo,"0.0000,0.2500,0.8800,0.9900",agent_manual,TRUE,fish|shellfish,dry,305.0,305.0,reference_estimate,685.0,20.2,41.8,59.2,1250.0
+A-085,2,v1,images/A-085.jpg,NIN_F_4083002,"Rau muống, luộc",48,Rau,"0.5700,0.1300,0.9400,0.5600",agent_manual,TRUE,fish,dry,150.0,150.0,reference_estimate,40.5,4.91,,5.36,57.24
+A-086,1,v1,images/A-086.jpg,NIN_F_15063,Nem rán,23,Cha gio,"0.1000,0.5300,0.9900,0.9400",agent_manual,TRUE,egg|fish|shellfish|wheat,dry,100.0,100.0,reference_estimate,145.0,4.5,7.7,14.42,
+A-086,2,v1,images/A-086.jpg,NIN_F_4083002,"Rau muống, luộc",48,Rau,"0.0000,0.0200,0.9700,0.5200",agent_manual,TRUE,fish,dry,150.0,150.0,reference_estimate,40.5,4.91,,5.36,57.24
+A-087,1,v1,images/A-087.jpg,DD2598_goi_cuon_tom_thit,Gỏi cuốn tôm thịt,33,Goi cuon,"0.0400,0.2200,0.5100,0.9900",agent_manual,TRUE,peanut|shellfish|soy,dry,248.0,248.0,reference_estimate,386.0,29.0,8.8,47.9,342.0
+A-087,2,v1,images/A-087.jpg,NIN_F_15068,Thịt xiên nướng,54,Thit nuong,"0.5100,0.2100,0.9700,0.6400",agent_manual,TRUE,fish|soy,dry,100.0,100.0,reference_estimate,322.0,26.5,23.8,0.54,
+A-088,1,v1,images/A-088.jpg,NIN_F_15065,Phở bò chín,46,Pho,"0.0200,0.0600,0.5900,0.8900",agent_manual,TRUE,fish,soup,400.0,400.0,reference_estimate,292.0,20.8,3.6,44.4,
+A-088,2,v1,images/A-088.jpg,DD2598_goi_cuon_tom_thit,Gỏi cuốn tôm thịt,33,Goi cuon,"0.7400,0.1400,0.9300,0.4800",agent_manual,TRUE,peanut|shellfish|soy,dry,248.0,248.0,reference_estimate,386.0,29.0,8.8,47.9,342.0
+A-089,1,v1,images/A-089.jpg,NIN_F_4083002,"Rau muống, luộc",48,Rau,"0.0100,0.0300,0.7500,0.9400",agent_manual,TRUE,fish,dry,150.0,150.0,reference_estimate,40.5,4.91,,5.36,57.24
+A-089,2,v1,images/A-089.jpg,NIN_F_5003,"Chanh, tươi",24,Chanh,"0.6400,0.2900,0.9500,0.5600",agent_manual,FALSE,,dry,15.0,15.0,reference_estimate,4.35,0.14,0.02,0.89,0.45
+A-090,1,v1,images/A-090.jpg,NIN_F_1020,"Bún, tươi",11,Bun,"0.0600,0.2500,0.7700,0.9000",agent_manual,FALSE,,dry,100.0,100.0,reference_estimate,116.0,1.7,0.9,25.3,
+A-090,2,v1,images/A-090.jpg,NIN_F_4083002,"Rau muống, luộc",48,Rau,"0.6900,0.2800,1.0000,0.8700",agent_manual,TRUE,fish,dry,150.0,150.0,reference_estimate,40.5,4.91,,5.36,57.24
+A-091,1,v1,images/A-091.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.0400,0.2500,0.6200,0.7800",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-091,2,v1,images/A-091.jpg,NIN_F_8020002,"Cá nục, luộc",17,Ca,"0.4400,0.0600,1.0000,0.6400",agent_manual,TRUE,fish,dry,100.0,100.0,reference_estimate,133.0,24.34,3.98,,125.3
+A-092,1,v1,images/A-092.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.1900,0.0000,0.7100,0.5900",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-092,2,v1,images/A-092.jpg,NIN_F_8020002,"Cá nục, luộc",17,Ca,"0.0700,0.3100,0.9100,0.9700",agent_manual,TRUE,fish,dry,100.0,100.0,reference_estimate,133.0,24.34,3.98,,125.3
+A-093,1,v1,images/A-093.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.2400,0.0000,0.8000,0.4200",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-093,2,v1,images/A-093.jpg,NIN_F_8020002,"Cá nục, luộc",17,Ca,"0.1400,0.6100,0.8000,0.9700",agent_manual,TRUE,fish,dry,100.0,100.0,reference_estimate,133.0,24.34,3.98,,125.3
+A-094,1,v1,images/A-094.jpg,NIN_F_8020002,"Cá nục, luộc",17,Ca,"0.2100,0.3600,0.8000,0.7800",agent_manual,TRUE,fish,dry,100.0,100.0,reference_estimate,133.0,24.34,3.98,,125.3
+A-094,2,v1,images/A-094.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.1800,0.5600,0.7800,0.9000",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-095,1,v1,images/A-095.jpg,NIN_F_8020002,"Cá nục, luộc",17,Ca,"0.0400,0.2100,0.7800,0.5100",agent_manual,TRUE,fish,dry,100.0,100.0,reference_estimate,133.0,24.34,3.98,,125.3
+A-095,2,v1,images/A-095.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.0200,0.4100,0.8600,0.9600",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-096,1,v1,images/A-096.jpg,NIN_F_8020002,"Cá nục, luộc",17,Ca,"0.1000,0.0600,0.7400,0.8200",agent_manual,TRUE,fish,dry,100.0,100.0,reference_estimate,133.0,24.34,3.98,,125.3
+A-096,2,v1,images/A-096.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.2600,0.2300,0.9600,0.9600",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-097,1,v1,images/A-097.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.0000,0.0000,0.9700,0.8700",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-097,2,v1,images/A-097.jpg,NIN_F_8020002,"Cá nục, luộc",17,Ca,"0.0000,0.4100,0.9900,0.9900",agent_manual,TRUE,fish,dry,100.0,100.0,reference_estimate,133.0,24.34,3.98,,125.3
+A-098,1,v1,images/A-098.jpg,NIN_F_8020002,"Cá nục, luộc",17,Ca,"0.0900,0.2200,0.5800,0.6700",agent_manual,TRUE,fish,dry,100.0,100.0,reference_estimate,133.0,24.34,3.98,,125.3
+A-098,2,v1,images/A-098.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.4300,0.0700,0.7800,0.3200",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-099,1,v1,images/A-099.jpg,USDA_FDC_168878,"Cơm trắng chín, gạo hạt dài",25,Com,"0.0000,0.0900,0.5600,0.7200",agent_manual,FALSE,,dry,158.0,158.0,reference_estimate,205.4,4.25,0.44,44.51,1.58
+A-099,2,v1,images/A-099.jpg,DD2598_thit_kho_trung,Thịt kho trứng,53,Thit kho,"0.2100,0.3000,0.9100,0.9900",agent_manual,TRUE,egg|fish,dry,268.0,268.0,reference_estimate,569.0,28.8,45.0,10.3,1162.0
+A-100,1,v1,images/A-100.jpg,CALOBEE_canh_cai_thit_bam,Canh cải thịt bằm,21,Canh,"0.0400,0.0300,0.4400,0.6200",agent_manual,TRUE,fish|shellfish,soup,520.0,520.0,reference_estimate,240.0,21.6,13.8,9.0,1642.0
+A-100,2,v1,images/A-100.jpg,NIN_F_1012,Bánh mỳ,4,Banh mi,"0.4400,0.0000,1.0000,0.8700",agent_manual,TRUE,egg|milk|soy|wheat,dry,100.0,100.0,reference_estimate,250.0,7.9,0.8,52.8,
+A-101,1,v1,images/A-101.jpg,NIN_F_1012,Bánh mỳ,4,Banh mi,"0.0200,0.3100,0.3400,0.9600",agent_manual,TRUE,egg|milk|soy|wheat,dry,100.0,100.0,reference_estimate,250.0,7.9,0.8,52.8,
+A-101,2,v1,images/A-101.jpg,CALOBEE_canh_cai_thit_bam,Canh cải thịt bằm,21,Canh,"0.2200,0.1200,0.9500,0.8100",agent_manual,TRUE,fish|shellfish,soup,520.0,520.0,reference_estimate,240.0,21.6,13.8,9.0,1642.0
+A-102,1,v1,images/A-102.jpg,NIN_F_1012,Bánh mỳ,4,Banh mi,"0.0000,0.0000,0.4600,0.9900",agent_manual,TRUE,egg|milk|soy|wheat,dry,100.0,100.0,reference_estimate,250.0,7.9,0.8,52.8,
+A-102,2,v1,images/A-102.jpg,CALOBEE_canh_cai_thit_bam,Canh cải thịt bằm,21,Canh,"0.4600,0.1400,1.0000,0.9700",agent_manual,TRUE,fish|shellfish,soup,520.0,520.0,reference_estimate,240.0,21.6,13.8,9.0,1642.0
+A-103,1,v1,images/A-103.jpg,CALOBEE_canh_cai_thit_bam,Canh cải thịt bằm,21,Canh,"0.0700,0.2500,0.7800,0.9400",agent_manual,TRUE,fish|shellfish,soup,520.0,520.0,reference_estimate,240.0,21.6,13.8,9.0,1642.0
+A-103,2,v1,images/A-103.jpg,NIN_F_1012,Bánh mỳ,4,Banh mi,"0.6400,0.3400,1.0000,0.8700",agent_manual,TRUE,egg|milk|soy|wheat,dry,100.0,100.0,reference_estimate,250.0,7.9,0.8,52.8,
+A-104,1,v1,images/A-104.jpg,NIN_F_1012,Bánh mỳ,4,Banh mi,"0.2300,0.2100,0.5600,0.5100",agent_manual,TRUE,egg|milk|soy|wheat,dry,100.0,100.0,reference_estimate,250.0,7.9,0.8,52.8,
+A-104,2,v1,images/A-104.jpg,CALOBEE_canh_cai_thit_bam,Canh cải thịt bằm,21,Canh,"0.4200,0.4200,0.8400,0.9500",agent_manual,TRUE,fish|shellfish,soup,520.0,520.0,reference_estimate,240.0,21.6,13.8,9.0,1642.0
+A-105,1,v1,images/A-105.jpg,NIN_F_1012,Bánh mỳ,4,Banh mi,"0.0000,0.1400,0.4700,0.7500",agent_manual,TRUE,egg|milk|soy|wheat,dry,100.0,100.0,reference_estimate,250.0,7.9,0.8,52.8,
+A-105,2,v1,images/A-105.jpg,CALOBEE_canh_cai_thit_bam,Canh cải thịt bằm,21,Canh,"0.3500,0.2300,0.9600,0.9500",agent_manual,TRUE,fish|shellfish,soup,520.0,520.0,reference_estimate,240.0,21.6,13.8,9.0,1642.0
+A-106,1,v1,images/A-106.jpg,USDA_FDC_170693,"Hamburger một miếng thịt, loại nhỏ, không sốt",34,Hamburger,"0.1100,0.0000,0.9200,0.8500",agent_manual,TRUE,wheat,dry,78.0,78.0,reference_estimate,231.66,12.89,9.37,24.57,258.18
+A-106,2,v1,images/A-106.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.4900,0.1900,1.0000,0.9900",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-107,1,v1,images/A-107.jpg,USDA_FDC_170693,"Hamburger một miếng thịt, loại nhỏ, không sốt",34,Hamburger,"0.3700,0.4200,0.6500,0.8200",agent_manual,TRUE,wheat,dry,78.0,78.0,reference_estimate,231.66,12.89,9.37,24.57,258.18
+A-107,2,v1,images/A-107.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.5900,0.2100,0.8000,0.4900",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-108,1,v1,images/A-108.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.2000,0.3600,0.6000,0.6900",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-108,2,v1,images/A-108.jpg,USDA_FDC_170693,"Hamburger một miếng thịt, loại nhỏ, không sốt",34,Hamburger,"0.3000,0.5500,0.6300,0.8800",agent_manual,TRUE,wheat,dry,78.0,78.0,reference_estimate,231.66,12.89,9.37,24.57,258.18
+A-109,1,v1,images/A-109.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.0000,0.0600,0.6600,0.5400",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-109,2,v1,images/A-109.jpg,USDA_FDC_170693,"Hamburger một miếng thịt, loại nhỏ, không sốt",34,Hamburger,"0.2200,0.1900,0.8500,0.7900",agent_manual,TRUE,wheat,dry,78.0,78.0,reference_estimate,231.66,12.89,9.37,24.57,258.18
+A-110,1,v1,images/A-110.jpg,USDA_FDC_170693,"Hamburger một miếng thịt, loại nhỏ, không sốt",34,Hamburger,"0.0000,0.2400,0.4700,0.8800",agent_manual,TRUE,wheat,dry,78.0,78.0,reference_estimate,231.66,12.89,9.37,24.57,258.18
+A-110,2,v1,images/A-110.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.2700,0.1800,0.7100,0.8800",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-111,1,v1,images/A-111.jpg,USDA_FDC_170693,"Hamburger một miếng thịt, loại nhỏ, không sốt",34,Hamburger,"0.0300,0.2700,0.5000,0.8300",agent_manual,TRUE,wheat,dry,78.0,78.0,reference_estimate,231.66,12.89,9.37,24.57,258.18
+A-111,2,v1,images/A-111.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.4100,0.3500,0.9900,0.8500",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-112,1,v1,images/A-112.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.1000,0.2200,0.7300,0.8800",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-112,2,v1,images/A-112.jpg,USDA_FDC_170693,"Hamburger một miếng thịt, loại nhỏ, không sốt",34,Hamburger,"0.5500,0.0100,0.9900,0.7700",agent_manual,TRUE,wheat,dry,78.0,78.0,reference_estimate,231.66,12.89,9.37,24.57,258.18
+A-113,1,v1,images/A-113.jpg,USDA_FDC_170693,"Hamburger một miếng thịt, loại nhỏ, không sốt",34,Hamburger,"0.0500,0.2200,0.6100,0.8900",agent_manual,TRUE,wheat,dry,78.0,78.0,reference_estimate,231.66,12.89,9.37,24.57,258.18
+A-113,2,v1,images/A-113.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.4800,0.5400,1.0000,0.9900",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-114,1,v1,images/A-114.jpg,USDA_FDC_170693,"Hamburger một miếng thịt, loại nhỏ, không sốt",34,Hamburger,"0.0000,0.2100,0.6700,0.9700",agent_manual,TRUE,wheat,dry,78.0,78.0,reference_estimate,231.66,12.89,9.37,24.57,258.18
+A-114,2,v1,images/A-114.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.4600,0.1800,0.9900,0.9000",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-115,1,v1,images/A-115.jpg,USDA_FDC_170693,"Hamburger một miếng thịt, loại nhỏ, không sốt",34,Hamburger,"0.0600,0.1100,0.6900,0.8600",agent_manual,TRUE,wheat,dry,78.0,78.0,reference_estimate,231.66,12.89,9.37,24.57,258.18
+A-115,2,v1,images/A-115.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.4400,0.1300,1.0000,0.9900",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-116,1,v1,images/A-116.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.0000,0.1400,0.6100,0.9900",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-116,2,v1,images/A-116.jpg,USDA_FDC_170693,"Hamburger một miếng thịt, loại nhỏ, không sốt",34,Hamburger,"0.5400,0.0200,0.9900,0.9800",agent_manual,TRUE,wheat,dry,78.0,78.0,reference_estimate,231.66,12.89,9.37,24.57,258.18
+A-117,1,v1,images/A-117.jpg,USDA_FDC_170693,"Hamburger một miếng thịt, loại nhỏ, không sốt",34,Hamburger,"0.0000,0.0400,0.6400,0.9900",agent_manual,TRUE,wheat,dry,78.0,78.0,reference_estimate,231.66,12.89,9.37,24.57,258.18
+A-117,2,v1,images/A-117.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.5000,0.1500,0.9900,0.8400",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-118,1,v1,images/A-118.jpg,USDA_FDC_170693,"Hamburger một miếng thịt, loại nhỏ, không sốt",34,Hamburger,"0.1900,0.4400,0.5000,0.8700",agent_manual,TRUE,wheat,dry,78.0,78.0,reference_estimate,231.66,12.89,9.37,24.57,258.18
+A-118,2,v1,images/A-118.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.4500,0.2500,0.8100,0.6700",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-119,1,v1,images/A-119.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.1300,0.0800,0.5600,0.6600",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-119,2,v1,images/A-119.jpg,USDA_FDC_170693,"Hamburger một miếng thịt, loại nhỏ, không sốt",34,Hamburger,"0.3800,0.1600,0.9000,0.8500",agent_manual,TRUE,wheat,dry,78.0,78.0,reference_estimate,231.66,12.89,9.37,24.57,258.18
+A-120,1,v1,images/A-120.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.1600,0.4100,0.4900,0.9900",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-120,2,v1,images/A-120.jpg,USDA_FDC_170693,"Hamburger một miếng thịt, loại nhỏ, không sốt",34,Hamburger,"0.3300,0.1700,0.8300,0.8900",agent_manual,TRUE,wheat,dry,78.0,78.0,reference_estimate,231.66,12.89,9.37,24.57,258.18
+A-121,1,v1,images/A-121.jpg,NIN_F_7106002,"Thịt gà, ta, lườn, đùi, luộc",51,Thit ga,"0.2900,0.2100,0.7200,0.6600",agent_manual,FALSE,,dry,100.0,100.0,reference_estimate,186.0,31.75,6.5,,
+A-121,2,v1,images/A-121.jpg,USDA_FDC_168878,"Cơm trắng chín, gạo hạt dài",25,Com,"0.1800,0.1600,0.8000,0.8800",agent_manual,FALSE,,dry,158.0,158.0,reference_estimate,205.4,4.25,0.44,44.51,1.58
+A-122,1,v1,images/A-122.jpg,NIN_F_7106002,"Thịt gà, ta, lườn, đùi, luộc",51,Thit ga,"0.3500,0.2800,0.7100,0.6500",agent_manual,FALSE,,dry,100.0,100.0,reference_estimate,186.0,31.75,6.5,,
+A-122,2,v1,images/A-122.jpg,USDA_FDC_168878,"Cơm trắng chín, gạo hạt dài",25,Com,"0.1600,0.2100,0.7300,0.8300",agent_manual,FALSE,,dry,158.0,158.0,reference_estimate,205.4,4.25,0.44,44.51,1.58
+A-123,1,v1,images/A-123.jpg,NIN_F_15065,Phở bò chín,46,Pho,"0.0100,0.0900,0.7300,0.8600",agent_manual,TRUE,fish,soup,400.0,400.0,reference_estimate,292.0,20.8,3.6,44.4,
+A-123,2,v1,images/A-123.jpg,NIN_F_4083002,"Rau muống, luộc",48,Rau,"0.6400,0.2900,0.9900,0.7300",agent_manual,TRUE,fish,dry,150.0,150.0,reference_estimate,40.5,4.91,,5.36,57.24
+A-124,1,v1,images/A-124.jpg,NIN_F_15065,Phở bò chín,46,Pho,"0.0100,0.2200,0.8500,0.9900",agent_manual,TRUE,fish,soup,400.0,400.0,reference_estimate,292.0,20.8,3.6,44.4,
+A-124,2,v1,images/A-124.jpg,NIN_F_4083002,"Rau muống, luộc",48,Rau,"0.2700,0.0500,0.7100,0.3100",agent_manual,TRUE,fish,dry,150.0,150.0,reference_estimate,40.5,4.91,,5.36,57.24
+A-125,1,v1,images/A-125.jpg,NIN_F_15063,Nem rán,23,Cha gio,"0.2400,0.0200,0.9900,0.7800",agent_manual,TRUE,egg|fish|shellfish|wheat,dry,100.0,100.0,reference_estimate,145.0,4.5,7.7,14.42,
+A-125,2,v1,images/A-125.jpg,NIN_F_4083002,"Rau muống, luộc",48,Rau,"0.0000,0.6700,0.3700,0.9900",agent_manual,TRUE,fish,dry,150.0,150.0,reference_estimate,40.5,4.91,,5.36,57.24
+A-126,1,v1,images/A-126.jpg,NIN_F_15063,Nem rán,23,Cha gio,"0.0600,0.2500,0.9600,0.9100",agent_manual,TRUE,egg|fish|shellfish|wheat,dry,100.0,100.0,reference_estimate,145.0,4.5,7.7,14.42,
+A-126,2,v1,images/A-126.jpg,NIN_F_4083002,"Rau muống, luộc",48,Rau,"0.2100,0.1300,0.9200,0.9500",agent_manual,TRUE,fish,dry,150.0,150.0,reference_estimate,40.5,4.91,,5.36,57.24
+A-127,1,v1,images/A-127.jpg,NIN_F_7106002,"Thịt gà, ta, lườn, đùi, luộc",51,Thit ga,"0.0100,0.2700,0.5900,0.8000",agent_manual,FALSE,,dry,100.0,100.0,reference_estimate,186.0,31.75,6.5,,
+A-127,2,v1,images/A-127.jpg,USDA_FDC_168878,"Cơm trắng chín, gạo hạt dài",25,Com,"0.4600,0.1300,0.9900,0.8000",agent_manual,FALSE,,dry,158.0,158.0,reference_estimate,205.4,4.25,0.44,44.51,1.58
+A-128,1,v1,images/A-128.jpg,NIN_F_7106002,"Thịt gà, ta, lườn, đùi, luộc",51,Thit ga,"0.0100,0.2100,0.6800,0.9900",agent_manual,FALSE,,dry,100.0,100.0,reference_estimate,186.0,31.75,6.5,,
+A-128,2,v1,images/A-128.jpg,NIN_F_4100002,"Súp lơ xanh, luộc",10,Bong cai,"0.5900,0.0200,0.9900,0.9100",agent_manual,FALSE,,dry,150.0,150.0,reference_estimate,51.0,3.85,0.39,7.93,30.0
+A-129,1,v1,images/A-129.jpg,NIN_F_7106002,"Thịt gà, ta, lườn, đùi, luộc",51,Thit ga,"0.2400,0.4300,0.7300,0.8600",agent_manual,FALSE,,dry,100.0,100.0,reference_estimate,186.0,31.75,6.5,,
+A-129,2,v1,images/A-129.jpg,USDA_FDC_168878,"Cơm trắng chín, gạo hạt dài",25,Com,"0.5000,0.1200,0.7300,0.3900",agent_manual,FALSE,,dry,158.0,158.0,reference_estimate,205.4,4.25,0.44,44.51,1.58
+A-130,1,v1,images/A-130.jpg,NIN_F_7106002,"Thịt gà, ta, lườn, đùi, luộc",51,Thit ga,"0.1300,0.0600,0.5900,0.6200",agent_manual,FALSE,,dry,100.0,100.0,reference_estimate,186.0,31.75,6.5,,
+A-130,2,v1,images/A-130.jpg,NIN_F_15069,Xôi đỗ xanh,57,Xoi,"0.5200,0.3700,0.9900,0.9600",agent_manual,TRUE,peanut,dry,200.0,200.0,reference_estimate,460.0,11.0,0.8,102.0,
+A-131,1,v1,images/A-131.jpg,NIN_F_8020002,"Cá nục, luộc",17,Ca,"0.1600,0.2800,0.9900,0.6600",agent_manual,TRUE,fish,dry,100.0,100.0,reference_estimate,133.0,24.34,3.98,,125.3
+A-131,2,v1,images/A-131.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.0200,0.3500,0.9600,0.9600",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-132,1,v1,images/A-132.jpg,NIN_F_8020002,"Cá nục, luộc",17,Ca,"0.4700,0.0500,0.9800,0.8900",agent_manual,TRUE,fish,dry,100.0,100.0,reference_estimate,133.0,24.34,3.98,,125.3
+A-132,2,v1,images/A-132.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.1200,0.2500,0.5400,0.9900",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-133,1,v1,images/A-133.jpg,NIN_F_8020002,"Cá nục, luộc",17,Ca,"0.0900,0.4400,0.9700,0.6900",agent_manual,TRUE,fish,dry,100.0,100.0,reference_estimate,133.0,24.34,3.98,,125.3
+A-133,2,v1,images/A-133.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.2100,0.6200,0.8200,0.7800",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-134,1,v1,images/A-134.jpg,NIN_F_8020002,"Cá nục, luộc",17,Ca,"0.0600,0.0200,0.9600,0.8100",agent_manual,TRUE,fish,dry,100.0,100.0,reference_estimate,133.0,24.34,3.98,,125.3
+A-134,2,v1,images/A-134.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.1800,0.5100,0.9200,0.9200",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-135,1,v1,images/A-135.jpg,NIN_F_7106002,"Thịt gà, ta, lườn, đùi, luộc",51,Thit ga,"0.0700,0.2000,0.5600,0.8900",agent_manual,FALSE,,dry,100.0,100.0,reference_estimate,186.0,31.75,6.5,,
+A-135,2,v1,images/A-135.jpg,USDA_FDC_168878,"Cơm trắng chín, gạo hạt dài",25,Com,"0.5000,0.1600,0.8400,0.6700",agent_manual,FALSE,,dry,158.0,158.0,reference_estimate,205.4,4.25,0.44,44.51,1.58
+A-136,1,v1,images/A-136.jpg,NIN_DISH_SFF_213019,Bún mắm,15,Bun mam,"0.1100,0.2000,0.8700,0.9900",agent_manual,TRUE,fish|shellfish,soup,943.0,943.0,reference_estimate,647.0,39.8,23.4,67.0,2276.0
+A-136,2,v1,images/A-136.jpg,NIN_F_4083002,"Rau muống, luộc",48,Rau,"0.4200,0.0100,0.9300,0.3700",agent_manual,TRUE,fish,dry,150.0,150.0,reference_estimate,40.5,4.91,,5.36,57.24
+A-137,1,v1,images/A-137.jpg,NIN_F_8020002,"Cá nục, luộc",17,Ca,"0.2500,0.2500,0.9600,0.8500",agent_manual,TRUE,fish,dry,100.0,100.0,reference_estimate,133.0,24.34,3.98,,125.3
+A-137,2,v1,images/A-137.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.1300,0.2200,0.8600,0.8700",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-138,1,v1,images/A-138.jpg,USDA_FDC_170693,"Hamburger một miếng thịt, loại nhỏ, không sốt",34,Hamburger,"0.3900,0.2000,0.8200,0.7600",agent_manual,TRUE,wheat,dry,78.0,78.0,reference_estimate,231.66,12.89,9.37,24.57,258.18
+A-138,2,v1,images/A-138.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.1100,0.4300,0.7700,0.9100",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-139,1,v1,images/A-139.jpg,USDA_FDC_170693,"Hamburger một miếng thịt, loại nhỏ, không sốt",34,Hamburger,"0.4300,0.0400,0.9900,0.9900",agent_manual,TRUE,wheat,dry,78.0,78.0,reference_estimate,231.66,12.89,9.37,24.57,258.18
+A-139,2,v1,images/A-139.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.0000,0.0700,0.4500,0.6200",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-140,1,v1,images/A-140.jpg,USDA_FDC_170693,"Hamburger một miếng thịt, loại nhỏ, không sốt",34,Hamburger,"0.5700,0.2700,0.9100,0.7700",agent_manual,TRUE,wheat,dry,78.0,78.0,reference_estimate,231.66,12.89,9.37,24.57,258.18
+A-140,2,v1,images/A-140.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.0000,0.3700,0.5900,0.8400",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-141,1,v1,images/A-141.jpg,USDA_FDC_170693,"Hamburger một miếng thịt, loại nhỏ, không sốt",34,Hamburger,"0.4200,0.1400,0.9600,0.8800",agent_manual,TRUE,wheat,dry,78.0,78.0,reference_estimate,231.66,12.89,9.37,24.57,258.18
+A-141,2,v1,images/A-141.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.0000,0.0200,0.4800,0.8400",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-142,1,v1,images/A-142.jpg,USDA_FDC_170693,"Hamburger một miếng thịt, loại nhỏ, không sốt",34,Hamburger,"0.0000,0.0100,0.5700,0.9900",agent_manual,TRUE,wheat,dry,78.0,78.0,reference_estimate,231.66,12.89,9.37,24.57,258.18
+A-142,2,v1,images/A-142.jpg,USDA_FDC_170698,Khoai tây chiên dầu thực vật,38,Khoai tay chien,"0.5000,0.1500,0.9900,0.8200",agent_manual,FALSE,,dry,117.0,117.0,reference_estimate,365.04,4.01,17.23,48.48,245.7
+A-143,1,v1,images/A-143.jpg,DD2598_bun_bo_hue,Bún bò Huế,12,Bun bo Hue,"0.0900,0.0300,0.9100,0.9900",agent_manual,TRUE,fish|shellfish,soup,920.0,920.0,reference_estimate,703.0,54.9,20.8,71.8,2156.0
+A-143,2,v1,images/A-143.jpg,NIN_F_4083002,"Rau muống, luộc",48,Rau,"0.1000,0.0000,0.4600,0.5500",agent_manual,TRUE,fish,dry,150.0,150.0,reference_estimate,40.5,4.91,,5.36,57.24
+A-144,1,v1,images/A-144.jpg,CALOBEE_canh_cai_thit_bam,Canh cải thịt bằm,21,Canh,"0.0000,0.1300,0.5300,0.8400",agent_manual,TRUE,fish|shellfish,soup,520.0,520.0,reference_estimate,240.0,21.6,13.8,9.0,1642.0
+A-144,2,v1,images/A-144.jpg,NIN_F_1012,Bánh mỳ,4,Banh mi,"0.6400,0.2200,0.9900,0.9900",agent_manual,TRUE,egg|milk|soy|wheat,dry,100.0,100.0,reference_estimate,250.0,7.9,0.8,52.8,

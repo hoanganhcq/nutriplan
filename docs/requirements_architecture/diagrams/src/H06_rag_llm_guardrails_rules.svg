@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760" role="img" aria-label="Hình 6: Pipeline RAG + LLM + Guardrails + Rule Engine (Phân vai Xác định vs Diễn giải)">
+  <defs>
+    <style>
+      text { font-family: 'Segoe UI', 'Arial', 'Tahoma', sans-serif; }
+      .title { font-size: 20.5px; font-weight: 700; fill: #1B3B6F; }
+      .subtitle { font-size: 13.5px; font-weight: 400; fill: #475569; }
+      .layer-title { font-size: 15.5px; font-weight: 700; }
+      .box-title { font-size: 14.5px; font-weight: 700; fill: #1E293B; }
+      .box-sub { font-size: 13.2px; font-weight: 400; fill: #475569; }
+      .box-ref { font-size: 12.8px; font-weight: 600; fill: #1B3B6F; }
+      .arrow-label { font-size: 13px; font-weight: 600; fill: #1E293B; }
+      .legend-text { font-size: 13px; fill: #1E293B; }
+      .small-bold { font-size: 13.5px; font-weight: 700; }
+      .plan-text { font-size: 13px; font-style: italic; fill: #64748B; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.2" markerHeight="7.2" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
+    </marker>
+    <marker id="arr-fb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.2" markerHeight="7.2" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#C05621" />
+    </marker>
+    <marker id="arr-async" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.2" markerHeight="7.2" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#6B46C1" />
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.2" markerHeight="7.2" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626" />
+    </marker>
+    <filter id="shadow" x="-3%" y="-3%" width="106%" height="110%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="1.8" flood-color="#0F172A" flood-opacity="0.08" />
+    </filter>
+  </defs>
+  <rect x="0" y="0" width="1200" height="760" fill="#FFFFFF" />
+  <rect x="14" y="10" width="1172" height="52" rx="8" fill="#F4F7FB" stroke="#CBD5E1" stroke-width="1" />
+  <text x="28" y="34" class="title">Hình 6: Pipeline RAG + LLM + Guardrails + Rule Engine (Phân vai Xác định vs Diễn giải)</text>
+  <text x="28" y="53" class="subtitle">Truy xuất chỉ mục IDF, loại bỏ 31 trường PII, định tuyến đa LLM có failover và kiểm duyệt hậu sinh 6 luật chống ảo giác</text>
+  <rect x="18" y="72" width="360" height="622" rx="10" fill="#EEF9F3" stroke="#2F855A" stroke-width="1.8" />
+  <text x="32" y="95" class="layer-title" fill="#1E563B">A. Động cơ Xác định (Quyết định Dữ kiện)</text>
+  <g filter="url(#shadow)">
+    <rect x="36" y="114" width="324" height="90" rx="8" fill="#FFFFFF" stroke="#2F855A" stroke-width="1.6" />
+    <text x="198" y="137.75" text-anchor="middle" class="box-title" fill="#1E293B">1. Tính Dinh dưỡng Xác định</text>
+    <text x="198" y="155.25" text-anchor="middle" class="box-sub">nutrition_service.py (11 chỉ số chuẩn 100g)</text>
+    <text x="198" y="172.75" text-anchor="middle" class="box-sub">Giữ None cho missingNutrients (không = 0)</text>
+    <text x="198" y="190.25" text-anchor="middle" class="box-sub">Tách riêng estimates[] tham khảo tài liệu</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="36" y="224" width="324" height="108" rx="8" fill="#FFFFFF" stroke="#2F855A" stroke-width="1.6" />
+    <rect x="36" y="224" width="6" height="108" rx="3" fill="#2F855A" />
+    <text x="201" y="249" text-anchor="middle" class="box-title" fill="#1E293B">2. Rule Engine &amp; Đối chiếu Hồ sơ</text>
+    <text x="201" y="266" text-anchor="middle" class="box-sub">medical_advice.py · rules_service.py</text>
+    <text x="201" y="283" text-anchor="middle" class="box-sub">12 HEALTH_RULE đang bật (v2026.12.1)</text>
+    <text x="201" y="300" text-anchor="middle" class="box-sub">4 bệnh người lớn (HTN, T2DM, CKD, CVD)</text>
+    <text x="201" y="317" text-anchor="middle" class="box-sub">8 dị nguyên (contains / possible / unknown)</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="36" y="352" width="324" height="96" rx="8" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.6" />
+    <text x="198" y="378.75" text-anchor="middle" class="box-title" fill="#1E293B">3. Kiểm tra Phạm vi An toàn</text>
+    <text x="198" y="396.25" text-anchor="middle" class="box-sub">Tuổi &lt; 18: trả out_of_scope cho luật bệnh lý</text>
+    <text x="198" y="413.75" text-anchor="middle" class="box-sub">(chỉ giữ cảnh báo dị ứng)</text>
+    <text x="198" y="431.25" text-anchor="middle" class="box-sub">Nhắc đồng mắc (4 cặp) &amp; ngưỡng Na 2000mg</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="36" y="468" width="324" height="100" rx="8" fill="#FFFFFF" stroke="#2F855A" stroke-width="1.6" />
+    <text x="198" y="496.75" text-anchor="middle" class="box-title" fill="#1E293B">4. Đầu ra Xác định (clinicalOverview)</text>
+    <text x="198" y="514.25" text-anchor="middle" class="box-sub">Tổng năng lượng, % macro, món đóng góp</text>
+    <text x="198" y="531.75" text-anchor="middle" class="box-sub">notes[] gộp gọn: Tránh / Cần lưu ý / Tham khảo</text>
+    <text x="198" y="549.25" text-anchor="middle" class="box-sub">Không bao giờ bị LLM ghi đè hoặc sửa số</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="36" y="588" width="324" height="88" rx="8" fill="#FFFBEB" stroke="#C05621" stroke-width="1.6" stroke-dasharray="6,4" />
+    <text x="198" y="610.75" text-anchor="middle" class="box-title" fill="#1E293B">Dự phòng Mẫu KB (Template Fallback)</text>
+    <text x="198" y="628.25" text-anchor="middle" class="plan-text">meal_guidance.py → generatedBy = &quot;template&quot;</text>
+    <text x="198" y="645.75" text-anchor="middle" class="plan-text">Kèm adviceId + URL nguồn + miễn trừ y khoa</text>
+    <text x="198" y="663.25" text-anchor="middle" class="plan-text">Kích hoạt khi LLM lỗi / 429 / Guardrail chặn</text>
+  </g>
+  <path d="M 198 204 L 198 224" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <path d="M 198 332 L 198 352" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <path d="M 198 448 L 198 468" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <rect x="402" y="72" width="780" height="622" rx="10" fill="#FFF7ED" stroke="#C05621" stroke-width="1.8" />
+  <text x="416" y="95" class="layer-title" fill="#9C4221">B. Pipeline RAG + LLM + Guardrails (CHỈ DIỄN GIẢI Tự nhiên)</text>
+  <rect x="971.6" y="79" width="200.39999999999998" height="22" rx="11" fill="#FFFFFF" stroke="#C05621" stroke-width="1.1" />
+  <text x="1071.8" y="94" text-anchor="middle" class="box-ref" fill="#9C4221">POST /meals/{id}/explain</text>
+  <g filter="url(#shadow)">
+    <path d="M 420 124.5 L 420 225.5 A 99 10.5 0 0 0 618 225.5 L 618 124.5 Z" fill="#FFFFFF" stroke="#6B46C1" stroke-width="1.6" />
+    <ellipse cx="519" cy="124.5" rx="99" ry="10.5" fill="#EDE9FE" stroke="#6B46C1" stroke-width="1.6" />
+    <text x="519" y="160.625" text-anchor="middle" class="box-title" fill="#44337A">clinical_kb.json</text>
+    <text x="519" y="178.125" text-anchor="middle" class="box-sub">55 chunks (4 bệnh + 8 dị ứng</text>
+    <text x="519" y="195.625" text-anchor="middle" class="box-sub">+ 10 đồng mắc + dinh dưỡng)</text>
+    <text x="519" y="213.125" text-anchor="middle" class="box-sub">Tự xóa cache theo mtime+size</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="644" y="114" width="246" height="122" rx="8" fill="#FFFFFF" stroke="#C05621" stroke-width="1.6" />
+    <text x="767" y="146" text-anchor="middle" class="box-title" fill="#1E293B" style="font-size:14px">1. Truy xuất RAG Chỉ mục IDF</text>
+    <text x="767" y="163" text-anchor="middle" class="box-sub">vietfood.py:_build_clinical_index</text>
+    <text x="767" y="180" text-anchor="middle" class="box-sub">LRU 256 · &lt; 0,04 ms (warm)</text>
+    <text x="767" y="197" text-anchor="middle" class="box-sub">Lọc SYSTEM_V2 / dialysis / &lt;18t</text>
+    <text x="767" y="214" text-anchor="middle" class="box-sub">Đảm bảo ≥1 chunk/bệnh &amp; dị nguyên</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="914" y="114" width="250" height="122" rx="8" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.6" />
+    <text x="1039" y="146" text-anchor="middle" class="box-title" fill="#1E293B" style="font-size:14px">2. Lọc PII &amp; Dựng Prompt</text>
+    <text x="1039" y="163" text-anchor="middle" class="box-sub">llm_privacy.py:private_context()</text>
+    <text x="1039" y="180" text-anchor="middle" class="box-sub">Xóa 31 PII &amp; che email/SĐT/key</text>
+    <text x="1039" y="197" text-anchor="middle" class="box-sub">Gửi overview gọn + top 4 chunks</text>
+    <text x="1039" y="214" text-anchor="middle" class="box-sub">Phạm vi: ≥18 tuổi, không mang thai</text>
+  </g>
+  <path d="M 618 175 L 644 175" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <path d="M 890 175 L 914 175" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <rect x="420" y="260" width="744" height="162" rx="10" fill="#FFFFFF" stroke="#C53030" stroke-width="1.8" />
+  <text x="434" y="283" class="layer-title" fill="#9B2C2C">3. Bộ Định tuyến LLM (llm_providers.py · Budget ≤24s · Circuit Breaker · Cache 90s)</text>
+  <g filter="url(#shadow)">
+    <rect x="436" y="300" width="224" height="104" rx="8" fill="#FFFFFF" stroke="#C53030" stroke-width="1.6" />
+    <text x="548" y="327.5" text-anchor="middle" class="box-title" fill="#1E293B">Ưu tiên 1: Groq Cloud</text>
+    <text x="548" y="344.5" text-anchor="middle" class="box-sub">openai/gpt-oss-120b</text>
+    <text x="548" y="361.5" text-anchor="middle" class="box-sub">429 → xoay sang gpt-oss-20b</text>
+    <text x="548" y="378.5" text-anchor="middle" class="box-sub">(_MODEL_COOLDOWNS độc lập)</text>
+    <text x="548" y="395.5" text-anchor="middle" class="box-sub">reasoning_effort=&quot;low&quot; · JSON</text>
+    <rect x="600" y="292" width="54" height="17" rx="8.5" fill="#C53030" />
+    <text x="627" y="304.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">HTTPS</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="688" y="300" width="214" height="104" rx="8" fill="#FFFFFF" stroke="#C05621" stroke-width="1.6" stroke-dasharray="6,4" />
+    <text x="795" y="327.5" text-anchor="middle" class="box-title" fill="#1E293B">Ưu tiên 2: Gemini / OAI</text>
+    <text x="795" y="344.5" text-anchor="middle" class="plan-text">OPENAI_BASE_URL (HTTPS)</text>
+    <text x="795" y="361.5" text-anchor="middle" class="plan-text">reasoning_effort=&quot;none&quot;</text>
+    <text x="795" y="378.5" text-anchor="middle" class="plan-text">Hỗ trợ nhiều backup key</text>
+    <text x="795" y="395.5" text-anchor="middle" class="plan-text">NoRedirect · cap 128 KiB</text>
+    <rect x="842" y="292" width="54" height="17" rx="8.5" fill="#C05621" />
+    <text x="869" y="304.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">HTTPS</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="930" y="300" width="218" height="104" rx="8" fill="#FFFFFF" stroke="#C05621" stroke-width="1.6" stroke-dasharray="6,4" />
+    <text x="1039" y="327.5" text-anchor="middle" class="box-title" fill="#1E293B">Ưu tiên 3: Local llama.cpp</text>
+    <text x="1039" y="344.5" text-anchor="middle" class="plan-text">127.0.0.1:8081 (Loopback)</text>
+    <text x="1039" y="361.5" text-anchor="middle" class="plan-text">ProxyHandler({}) bỏ proxy OS</text>
+    <text x="1039" y="378.5" text-anchor="middle" class="plan-text">TCP probe nhanh 0,35s</text>
+    <text x="1039" y="395.5" text-anchor="middle" class="plan-text">Qwen2.5-1.5B GGUF</text>
+    <rect x="1088" y="292" width="54" height="17" rx="8.5" fill="#C05621" />
+    <text x="1115" y="304.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">:8081</text>
+  </g>
+  <path d="M 1039 236 L 1039 250 L 548 250 L 548 300" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <path d="M 660 352 L 688 352" fill="none" stroke="#C05621" stroke-width="1.85" stroke-dasharray="6,4" marker-end="url(#arr-fb)" />
+  <rect x="651.4" y="321.5" width="45.2" height="20" rx="6" fill="#FFFFFF" stroke="#C05621" stroke-width="1" />
+  <text x="674" y="336" text-anchor="middle" class="arrow-label" fill="#C05621">Fail</text>
+  <path d="M 902 352 L 930 352" fill="none" stroke="#C05621" stroke-width="1.85" stroke-dasharray="6,4" marker-end="url(#arr-fb)" />
+  <rect x="893.4" y="321.5" width="45.2" height="20" rx="6" fill="#FFFFFF" stroke="#C05621" stroke-width="1" />
+  <text x="916" y="336" text-anchor="middle" class="arrow-label" fill="#C05621">Fail</text>
+  <g filter="url(#shadow)">
+    <rect x="420" y="448" width="434" height="134" rx="8" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.6" />
+    <rect x="420" y="448" width="6" height="134" rx="3" fill="#DC2626" />
+    <text x="640" y="477.5" text-anchor="middle" class="box-title" fill="#1E293B" style="font-size:14px">4. Kiểm duyệt Hậu sinh — llm_guardrails.py (6 Luật)</text>
+    <text x="640" y="494.5" text-anchor="middle" class="box-sub" style="font-size:12.6px">① schema_and_citations (khớp định dạng &amp; nguồn)</text>
+    <text x="640" y="511.5" text-anchor="middle" class="box-sub" style="font-size:12.6px">② numeric_grounding (mọi số liệu kcal/mg/g/% trong ±2%)</text>
+    <text x="640" y="528.5" text-anchor="middle" class="box-sub" style="font-size:12.6px">③ missing_data_honesty (cấm bịa dữ liệu chất thiếu)</text>
+    <text x="640" y="545.5" text-anchor="middle" class="box-sub" style="font-size:12.6px">④ safety: cấm kê đơn, chỉnh thuốc, chẩn đoán, &quot;an toàn 100%&quot;</text>
+    <text x="640" y="562.5" text-anchor="middle" class="box-sub" style="font-size:12.6px">⑤ scope &amp; PII: chặn thai kỳ, chống lộ ID · ⑥ word_budget</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="882" y="448" width="282" height="134" rx="8" fill="#F0FDF4" stroke="#2F855A" stroke-width="1.6" />
+    <rect x="882" y="448" width="6" height="134" rx="3" fill="#2F855A" />
+    <text x="1026" y="486" text-anchor="middle" class="box-title" fill="#1E293B" style="font-size:14px">5. Phản hồi Hợp nhất (HTTP 200)</text>
+    <text x="1026" y="503" text-anchor="middle" class="box-sub">clinicalOverview + notes[] (từ A)</text>
+    <text x="1026" y="520" text-anchor="middle" class="box-sub">explanation (LLM đạt chuẩn / Template)</text>
+    <text x="1026" y="537" text-anchor="middle" class="box-sub">advice[] + sources[] + retrievedChunks</text>
+    <text x="1026" y="554" text-anchor="middle" class="box-sub">generatedBy · guardrails · disclaimer</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="420" y="602" width="744" height="72" rx="8" fill="#EEF2FF" stroke="#1B3B6F" stroke-width="1.6" />
+    <text x="792" y="634.25" text-anchor="middle" class="box-title" fill="#1E293B" style="font-size:13.8px">Bất biến Phân vai: Rule Engine quyết định dữ kiện &amp; cảnh báo; LLM chỉ diễn đạt tự nhiên</text>
+    <text x="792" y="651.75" text-anchor="middle" class="box-sub" style="font-size:12.8px">Mọi phản hồi vi phạm bất kỳ luật nào (1–6) đều bị hủy (remediated) và chuyển sang Template KB có nguồn.</text>
+  </g>
+  <path d="M 360 518 L 386 518 L 386 248 L 914 248" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <rect x="423.95" y="237.5" width="140.1" height="20" rx="6" fill="#FFFFFF" stroke="#334155" stroke-width="1" />
+  <text x="494" y="252" text-anchor="middle" class="arrow-label" fill="#1E293B">Ngữ cảnh xác định</text>
+  <path d="M 637 404 L 637 448" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <path d="M 854 515 L 882 515" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <rect x="834.45" y="481.5" width="67.1" height="20" rx="6" fill="#FFFFFF" stroke="#334155" stroke-width="1" />
+  <text x="868" y="496" text-anchor="middle" class="arrow-label" fill="#1E293B">Đạt 6/6</text>
+  <path d="M 420 548 L 390 548 L 390 632 L 360 632" fill="none" stroke="#C05621" stroke-width="1.85" stroke-dasharray="6,4" marker-end="url(#arr-fb)" />
+  <rect x="345.5" y="577.5" width="89" height="20" rx="6" fill="#FFFFFF" stroke="#C05621" stroke-width="1" />
+  <text x="390" y="592" text-anchor="middle" class="arrow-label" fill="#C05621">Chặn / Lỗi</text>
+  <path d="M 198 676 L 198 686 L 1173 686 L 1173 515 L 1164 515" fill="none" stroke="#C05621" stroke-width="1.85" stroke-dasharray="6,4" marker-end="url(#arr-fb)" />
+  <rect x="529.95" y="675.5" width="140.1" height="20" rx="6" fill="#FFFFFF" stroke="#C05621" stroke-width="1" />
+  <text x="600" y="690" text-anchor="middle" class="arrow-label" fill="#C05621">Template có nguồn</text>
+  <rect x="14" y="712" width="1172" height="34" rx="7" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1" />
+  <rect x="26" y="721" width="17" height="14" rx="3" fill="#EEF9F3" stroke="#2F855A" stroke-width="1.5" />
+  <text x="49" y="733" class="legend-text">Động cơ xác định (Rules/Math)</text>
+  <rect x="273.45" y="721" width="17" height="14" rx="3" fill="#FFF7ED" stroke="#C05621" stroke-width="1.5" />
+  <text x="296.45" y="733" class="legend-text">RAG &amp; LLM diễn giải</text>
+  <rect x="450.4" y="721" width="17" height="14" rx="3" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.5" />
+  <text x="473.4" y="733" class="legend-text">Lọc PII / Guardrails 6 luật</text>
+  <line x1="683.75" y1="729" x2="709.75" y2="729" stroke="#C05621" stroke-width="2.2" stroke-dasharray="6,4" />
+  <text x="716.75" y="733" class="legend-text">Failover model / Fallback Template KB</text>
+
+</svg>

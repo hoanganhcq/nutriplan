@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 from itertools import product
 
 from app.core.exceptions import AppException
-from app.repositories import dish_repository
+from app.repositories import dish_repository, rule_repository
 from app.services import (
     consent_service,
     local_explanation,
@@ -308,6 +308,113 @@ def _scaled_grams(option, target):
     return [round(min(10000.0, grams), 1) for grams in scaled(lower)]
 
 
+_CONDITION_RULE_CODES = {
+    "hypertension": {"htn", "hypertension"},
+    "diabetes": {"t2d", "t2dm", "diabetes"},
+    "kidney_disease": {"ckd", "kidney_disease"},
+    "cardiovascular_disease": {"cvd", "cardiovascular_disease"},
+}
+_RULE_TO_CATALOG_KEY = {
+    "energyKcal": "energy_kcal",
+    "energy_kcal": "energy_kcal",
+    "kcal": "energy_kcal",
+    "proteinG": "protein_g",
+    "protein_g": "protein_g",
+    "carbG": "carb_g",
+    "carb_g": "carb_g",
+    "fatG": "fat_g",
+    "fat_g": "fat_g",
+    "satFatG": "sat_fat_g",
+    "sat_fat_g": "sat_fat_g",
+    "sugarG": "sugar_g",
+    "sugar_g": "sugar_g",
+    "addedSugarG": "added_sugar_g",
+    "added_sugar_g": "added_sugar_g",
+    "sodiumMg": "sodium_mg",
+    "sodium_mg": "sodium_mg",
+    "potassiumMg": "potassium_mg",
+    "potassium_mg": "potassium_mg",
+    "phosphorusMg": "phosphorus_mg",
+    "phosphorus_mg": "phosphorus_mg",
+}
+
+
+def _meal_upper_limits(profile, enabled_rules):
+    if not enabled_rules or (profile.get("age") or 0) < 18:
+        return []
+    codes = {"general"}
+    for cond in profile.get("selected_conditions") or ():
+        codes |= _CONDITION_RULE_CODES.get(cond, {cond.casefold()})
+    limits = []
+    for rule in enabled_rules:
+        if rule.get("scope") != "meal":
+            continue
+        if rule.get("operator") not in {"lt", "lte"}:
+            continue
+        if (rule.get("condition_name") or "").casefold() not in codes:
+            continue
+        key = _RULE_TO_CATALOG_KEY.get(rule.get("nutrient"))
+        if key:
+            limits.append((key, rule["operator"], float(rule["threshold"])))
+    return limits
+
+
+def _rule_exceeded(op, total, limit):
+    return total >= limit if op == "lt" else total > limit
+
+
+def _scaled_grams_for_profile(profile, option, target, enabled_rules=()):
+    grams = _scaled_grams(option, target)
+    limits = _meal_upper_limits(profile, enabled_rules)
+    if not limits:
+        return grams
+    base = [
+        min(float(food["grams"]), SOUP_CAP_G)
+        if _is_soupy(food)
+        else float(food["grams"])
+        for food in option
+    ]
+    adjusted = list(grams)
+    for _ in range(3):
+        changed = False
+        for key, op, threshold in limits:
+            contribs = [
+                (food["nutrition"]["values"].get(key) or 0.0) * g / 100.0
+                for food, g in zip(option, adjusted)
+            ]
+            total = sum(contribs)
+            if not _rule_exceeded(op, total, threshold) or total <= 0:
+                continue
+            target_total = threshold * (0.95 if op == "lt" else 0.97)
+            ratio = target_total / total
+            for idx, contrib in enumerate(contribs):
+                if contrib > 0:
+                    min_g = max(25.0, base[idx] * 0.45)
+                    new_g = round(max(min_g, adjusted[idx] * ratio), 1)
+                    if new_g < adjusted[idx]:
+                        adjusted[idx] = new_g
+                        changed = True
+        if not changed:
+            break
+    return adjusted
+
+
+def _meal_rule_violations(profile, option, target, enabled_rules=()):
+    limits = _meal_upper_limits(profile, enabled_rules)
+    if not limits:
+        return 0
+    grams = _scaled_grams_for_profile(profile, option, target, enabled_rules)
+    count = 0
+    for key, op, threshold in limits:
+        vals = [food["nutrition"]["values"].get(key) for food in option]
+        if any(v is None for v in vals):
+            continue
+        total = sum(v * g / 100.0 for v, g in zip(vals, grams))
+        if _rule_exceeded(op, total, threshold):
+            count += 1
+    return count
+
+
 def _option_kcal(option, grams):
     return sum(
         weight * food["nutrition"]["values"]["energy_kcal"] / 100
@@ -315,7 +422,9 @@ def _option_kcal(option, grams):
     )
 
 
-def _options(pool, profiles, meal_type, excluded_ids=frozenset()):
+def _options(
+    pool, profiles, meal_type, excluded_ids=frozenset(), enabled_rules=()
+):
     meal_salt = {"breakfast": 0, "lunch": 1, "dinner": 2, "snack": 3}.get(meal_type, 0)
     day_seed = datetime.now(TODAY_ZONE).date().toordinal()
     targets = [_meal_target(profile, meal_type) for profile in profiles]
@@ -353,15 +462,21 @@ def _options(pool, profiles, meal_type, excluded_ids=frozenset()):
 
     def kcal_penalty(option):
         penalty = 0.0
-        for target in targets:
+        for profile, target in zip(profiles, targets):
             if target:
-                reached = _option_kcal(option, _scaled_grams(option, target))
+                grams = _scaled_grams_for_profile(
+                    profile, option, target, enabled_rules
+                )
+                reached = _option_kcal(option, grams)
                 penalty += max(0.0, abs(reached - target) / target - 0.1) * 1.5
             else:
                 low, high = REFERENCE_BANDS.get(meal_type, (0, 10000))
                 reached = _option_kcal(option, [item["grams"] for item in option])
                 outside = max(low - reached, reached - high, 0.0)
                 penalty += outside / high * 1.5
+            penalty += 25.0 * _meal_rule_violations(
+                profile, option, target, enabled_rules
+            )
         soupy = sum(
             1
             for item in option
@@ -433,12 +548,16 @@ def _candidates(db, catalog, attributes, meal_type):
     return result
 
 
-def _portions(profile, option, meal_type, definitions, shared_ids):
+def _portions(
+    profile, option, meal_type, definitions, shared_ids, enabled_rules=()
+):
     target = _meal_target(profile, meal_type)
     selected = profile.get("selected_tastes") or set()
     items = []
     missing = set()
-    for food, grams in zip(option, _scaled_grams(option, target)):
+    for food, grams in zip(
+        option, _scaled_grams_for_profile(profile, option, target, enabled_rules)
+    ):
         known = nutrition_service.catalog_portion(food["nutrition"], definitions, grams)
         missing.update(
             key for key in nutrition_service.CATALOG_KEYS if known[key] is None
@@ -614,7 +733,9 @@ def _reasons(profile, option, totals, missing, meal_type, target):
     return reasons
 
 
-def _member_result(profile, option, meal_type, definitions, shared_ids, llm_advice):
+def _member_result(
+    profile, option, meal_type, definitions, shared_ids, llm_advice, enabled_rules=()
+):
     allergies = profile["selected_allergies"]
     target = _meal_target(profile, meal_type)
     if not option:
@@ -644,7 +765,9 @@ def _member_result(profile, option, meal_type, definitions, shared_ids, llm_advi
             "targetKcal": target,
             "reasons": [],
         }
-    items, missing = _portions(profile, option, meal_type, definitions, shared_ids)
+    items, missing = _portions(
+        profile, option, meal_type, definitions, shared_ids, enabled_rules
+    )
     totals = nutrition_service.meal_totals(items)
     advice = meal_guidance.priority_advice(profile, totals, missing)
     if allergies:
@@ -700,6 +823,7 @@ def suggest(db, session_id, payload):
         profiles.append(profile)
 
     _, kb, foods, _ = vietfood._catalog()
+    enabled_rules = rule_repository.enabled_rules(db)
     pool = _candidates(db, foods, kb["attributes"], payload.meal_type)
     household_allergies = set().union(
         *(profile["selected_allergies"] for profile in profiles)
@@ -715,12 +839,13 @@ def suggest(db, session_id, payload):
         profiles,
         payload.meal_type,
         excluded_ids,
+        enabled_rules,
     )
     if common:
         options = [[option] * len(profiles) for option in common]
     else:
         individual = [
-            _options(pool, [profile], payload.meal_type, excluded_ids)
+            _options(pool, [profile], payload.meal_type, excluded_ids, enabled_rules)
             for profile, pool in zip(profiles, eligible)
         ]
         options = [
@@ -737,7 +862,13 @@ def suggest(db, session_id, payload):
     shared_ids = set.intersection(*served) if len(served) > 1 else set()
     diners = [
         _member_result(
-            profile, option, payload.meal_type, kb["nutrients"], shared_ids, advice_id
+            profile,
+            option,
+            payload.meal_type,
+            kb["nutrients"],
+            shared_ids,
+            advice_id,
+            enabled_rules,
         )
         for profile, option in zip(profiles, chosen)
     ]

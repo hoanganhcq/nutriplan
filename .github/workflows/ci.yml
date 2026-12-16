@@ -10,6 +10,16 @@ concurrency:
   group: mvp-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  benchmarks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python benchmarks/common/validate_csv.py
+      - run: python benchmarks/common/check_metric_completeness.py
   frontend:
     runs-on: ubuntu-latest
     timeout-minutes: 15

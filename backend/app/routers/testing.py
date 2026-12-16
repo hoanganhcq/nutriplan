@@ -16,7 +16,7 @@ from starlette.responses import FileResponse, JSONResponse, StreamingResponse
 
 from app.core.config import settings
 from app.core.exceptions import AppException
-from app.testing import evidence
+from app.testing import evaluation, evidence
 from app.testing.execution import blocked_diagnostic, blocked_reason
 from app.testing.registry import FLOWS, GATES, GROUPS, NODES, TARGETS, describe
 from app.testing.runner import RunBusy, node_history, overall_status
@@ -66,14 +66,15 @@ def authorize(request: Request):
         raise AppException(
             "TESTING_ORIGIN_DENIED", "Yêu cầu phải cùng nguồn với console.", 403
         )
-    token = settings.testing_console_token
-    credentials = request.headers.getlist("authorization")
-    if (
-        token is None
-        or len(credentials) != 1
-        or not _authorized(credentials[0], token.get_secret_value().encode("ascii"))
-    ):
-        raise QAAuthenticationRequired
+    if settings.testing_console_auth_required:
+        token = settings.testing_console_token
+        credentials = request.headers.getlist("authorization")
+        if (
+            token is None
+            or len(credentials) != 1
+            or not _authorized(credentials[0], token.get_secret_value().encode("ascii"))
+        ):
+            raise QAAuthenticationRequired
     if request.method == "POST" and request.headers.get("x-nutriplan-testing") != "1":
         raise AppException("TESTING_REQUEST_DENIED", "Thiếu xác nhận yêu cầu QA.", 403)
 
@@ -237,3 +238,13 @@ def read_gate(request: Request):
         _runner(request).recent(),
         {key: blocked_reason(NODES[key]) for _, _, nodes in GATES for key in nodes},
     )
+
+
+@router.get("/evaluation")
+async def read_evaluation():
+    return await run_in_threadpool(evaluation.load_evaluation_payload)
+
+
+@router.post("/evaluation/recompute")
+async def recompute_evaluation():
+    return await run_in_threadpool(evaluation.recompute_summary)

@@ -68,6 +68,7 @@ class Settings(BaseSettings):
     staging_access_enabled: bool = False
     staging_access_token: SecretStr | None = None
     testing_console_enabled: bool = False
+    testing_console_auth_required: bool = True
     testing_console_token: SecretStr | None = None
     testing_console_dir: str = "tests/reports/testing-console"
 
@@ -81,15 +82,24 @@ class Settings(BaseSettings):
                 raise ValueError(
                     "LLM_PROVIDER_ORDER requires unique values: groq, gemini, local"
                 )
-        if self.testing_console_enabled and (
-            self.testing_console_token is None
-            or not re.fullmatch(
-                r"[A-Za-z0-9_-]{43,256}", self.testing_console_token.get_secret_value()
-            )
-        ):
-            raise ValueError(
-                "Testing console requires a 43-256 character URL-safe token"
-            )
+        if self.testing_console_enabled:
+            if (
+                self.environment == "production"
+                and not self.testing_console_auth_required
+            ):
+                raise ValueError(
+                    "TESTING_CONSOLE_AUTH_REQUIRED must be true in production"
+                )
+            if self.testing_console_auth_required and (
+                self.testing_console_token is None
+                or not re.fullmatch(
+                    r"[A-Za-z0-9_-]{43,256}",
+                    self.testing_console_token.get_secret_value(),
+                )
+            ):
+                raise ValueError(
+                    "Testing console requires a 43-256 character URL-safe token"
+                )
         if self.local_llm_host not in {"127.0.0.1", "localhost", "::1"}:
             raise ValueError(
                 "Local LLM host must be loopback; use HTTPS provider for remote LLM"

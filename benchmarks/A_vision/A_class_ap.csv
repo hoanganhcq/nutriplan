@@ -1,0 +1,115 @@
+﻿run_id,class_id,class_name,food_id,gt_instances,pred_instances_prod,tp_prod,fp_prod,fn_prod,precision_prod,recall_prod,ap50,ap50_95,is_allergen_critical,low_sample,status
+benchA_pilot1,0,Banh canh,CALOBEE_banh_canh_cua,0,0,0,0,0,,,,,TRUE,TRUE,no_samples
+benchA_pilot1,1,Banh chung,NIN_F_15006,0,0,0,0,0,,,,,FALSE,TRUE,no_samples
+benchA_pilot1,2,Banh cuon,NIN_F_15009,3,1,0,1,3,0.0,0.0,0.0,0.0,TRUE,TRUE,ok
+benchA_pilot1,3,Banh khot,DD2598_banh_khot,2,2,1,1,1,0.5,0.5,0.70297,0.612871,TRUE,TRUE,ok
+benchA_pilot1,4,Banh mi,NIN_F_1012,3,2,2,0,1,1.0,0.6667,0.663366,0.39802,TRUE,TRUE,ok
+benchA_pilot1,5,Banh trang,NIN_F_1010,0,0,0,0,0,,,,,FALSE,TRUE,no_samples
+benchA_pilot1,6,Banh trang tron,NIN_DISH_HAN_121045,0,0,0,0,0,,,,,TRUE,TRUE,no_samples
+benchA_pilot1,7,Banh xeo,NIN_DISH_VPF_000336,3,2,2,0,1,1.0,0.6667,1.0,0.9,TRUE,TRUE,ok
+benchA_pilot1,8,Bo kho,CALOBEE_banh_mi_bo_kho,4,3,3,0,1,1.0,0.75,0.752475,0.083828,TRUE,TRUE,ok
+benchA_pilot1,9,Bo la lot,DD2598_bo_la_lot,0,0,0,0,0,,,,,FALSE,TRUE,no_samples
+benchA_pilot1,10,Bong cai,NIN_F_4100002,0,0,0,0,0,,,,,FALSE,TRUE,no_samples
+benchA_pilot1,11,Bun,NIN_F_1020,1,1,1,0,0,1.0,1.0,1.0,0.2,FALSE,TRUE,ok
+benchA_pilot1,12,Bun bo Hue,DD2598_bun_bo_hue,1,4,1,3,0,0.25,1.0,1.0,0.5,TRUE,TRUE,ok
+benchA_pilot1,13,Bun cha,NIN_F_15034,1,0,0,0,1,0.0,0.0,0.0,0.0,TRUE,TRUE,ok
+benchA_pilot1,14,Bun dau,NIN_F_15036,0,0,0,0,0,,,,,TRUE,TRUE,no_samples
+benchA_pilot1,15,Bun mam,NIN_DISH_SFF_213019,1,0,0,0,1,0.0,0.0,0.0,0.0,TRUE,TRUE,ok
+benchA_pilot1,16,Bun rieu,NIN_DISH_VPF_000233,1,1,1,0,0,1.0,1.0,1.0,0.6,TRUE,TRUE,ok
+benchA_pilot1,17,Ca,NIN_F_8020002,3,1,1,0,2,1.0,0.3333,0.336634,0.117822,TRUE,TRUE,ok
+benchA_pilot1,18,Ca chua,NIN_F_4005,0,0,0,0,0,,,,,FALSE,TRUE,no_samples
+benchA_pilot1,19,Ca phao,NIN_F_4114,0,0,0,0,0,,,,,TRUE,TRUE,no_samples
+benchA_pilot1,21,Canh,CALOBEE_canh_cai_thit_bam,0,0,0,0,0,,,,,TRUE,TRUE,no_samples
+benchA_pilot1,22,Cha,NIN_F_7069,3,0,0,0,3,0.0,0.0,0.056106,0.005611,TRUE,TRUE,ok
+benchA_pilot1,23,Cha gio,NIN_F_15063,1,1,1,0,0,1.0,1.0,1.0,0.9,TRUE,TRUE,ok
+benchA_pilot1,24,Chanh,NIN_F_5003,0,2,0,2,0,,,,,FALSE,TRUE,no_samples
+benchA_pilot1,25,Com,USDA_FDC_168878,3,1,0,1,3,0.0,0.0,0.084158,0.042079,FALSE,FALSE,ok
+benchA_pilot1,26,Com tam,DD2598_com_tam_suon_nuong,0,1,0,1,0,,,,,TRUE,TRUE,no_samples
+benchA_pilot1,28,Cu kieu,NIN_F_4121,0,0,0,0,0,,,,,FALSE,TRUE,no_samples
+benchA_pilot1,31,Dua chua,NIN_F_4116,0,0,0,0,0,,,,,FALSE,TRUE,no_samples
+benchA_pilot1,33,Goi cuon,DD2598_goi_cuon_tom_thit,1,1,1,0,0,1.0,1.0,1.0,0.9,TRUE,TRUE,ok
+benchA_pilot1,34,Hamburger,USDA_FDC_170693,14,9,9,0,5,1.0,0.6429,0.643564,0.465044,TRUE,FALSE,ok
+benchA_pilot1,35,Heo quay,DD2598_heo_quay,0,0,0,0,0,,,,,FALSE,TRUE,no_samples
+benchA_pilot1,36,Hu tieu,NIN_DISH_HAN_112014,0,0,0,0,0,,,,,TRUE,TRUE,no_samples
+benchA_pilot1,37,Kho qua thit,DD2598_canh_kho_qua_nhoi_thit,0,0,0,0,0,,,,,TRUE,TRUE,no_samples
+benchA_pilot1,38,Khoai tay chien,USDA_FDC_170698,16,8,7,1,9,0.875,0.4375,0.901437,0.376514,FALSE,FALSE,ok
+benchA_pilot1,39,Lau,CALOBEE_canh_ga_la_giang,0,0,0,0,0,,,,,TRUE,TRUE,no_samples
+benchA_pilot1,40,Long heo,NIN_F_7047002,0,0,0,0,0,,,,,FALSE,TRUE,no_samples
+benchA_pilot1,41,Mi,NIN_F_15061,1,0,0,0,1,0.0,0.0,0.0,0.0,TRUE,TRUE,ok
+benchA_pilot1,43,Nam,CALOBEE_nam_xao_rau_cu,0,0,0,0,0,,,,,TRUE,TRUE,no_samples
+benchA_pilot1,44,Oc,DD2598_oc_buou_hap_sa,0,1,0,1,0,,,,,TRUE,TRUE,no_samples
+benchA_pilot1,45,Ot chuong,NIN_F_4063,0,0,0,0,0,,,,,FALSE,TRUE,no_samples
+benchA_pilot1,46,Pho,NIN_F_15065,0,0,0,0,0,,,,,TRUE,TRUE,no_samples
+benchA_pilot1,47,Pho mai,NIN_F_10009,0,0,0,0,0,,,,,TRUE,TRUE,no_samples
+benchA_pilot1,48,Rau,NIN_F_4083002,11,1,1,0,10,1.0,0.0909,0.494748,0.316028,TRUE,FALSE,ok
+benchA_pilot1,51,Thit ga,NIN_F_7106002,2,0,0,0,2,0.0,0.0,0.0,0.0,FALSE,TRUE,ok
+benchA_pilot1,53,Thit kho,DD2598_thit_kho_trung,0,0,0,0,0,,,,,TRUE,TRUE,no_samples
+benchA_pilot1,54,Thit nuong,NIN_F_15068,0,0,0,0,0,,,,,TRUE,TRUE,no_samples
+benchA_pilot1,57,Xoi,NIN_F_15069,0,0,0,0,0,,,,,TRUE,TRUE,no_samples
+benchA_pilot1,58,Banh beo,NIN_F_15002,0,0,0,0,0,,,,,TRUE,TRUE,no_samples
+benchA_pilot1,59,Cao lau,DD2598_cao_lau,1,0,0,0,1,0.0,0.0,0.0,0.0,TRUE,TRUE,ok
+benchA_pilot1,60,Mi Quang,DD2598_mi_quang_tom_thit,0,0,0,0,0,,,,,TRUE,TRUE,no_samples
+benchA_pilot1,61,Com chien duong chau,CALOBEE_com_chien_duong_chau,0,0,0,0,0,,,,,TRUE,TRUE,no_samples
+benchA_pilot1,62,Bun cha ca,NIN_DISH_VPF_000222,0,1,0,1,0,,,,,TRUE,TRUE,no_samples
+benchA_pilot1,63,Com chien ga,USDA_FDC_2708953,0,0,0,0,0,,,,,FALSE,TRUE,no_samples
+benchA_pilot1,64,Chao long,NIN_F_15042,0,0,0,0,0,,,,,TRUE,TRUE,no_samples
+benchA_pilot1,65,Nom hoa chuoi,NIN_DISH_VPF_000210,0,0,0,0,0,,,,,FALSE,TRUE,no_samples
+benchA_pilot1,66,Nui xao bo,DD2598_nui_xao_bo,0,1,0,1,0,,,,,TRUE,TRUE,no_samples
+benchA_pilot1,67,Sup cua,DD2598_sup_cua,0,0,0,0,0,,,,,TRUE,TRUE,no_samples
+benchA_v1_run1,0,Banh canh,CALOBEE_banh_canh_cua,0,0,0,0,0,,,,,TRUE,TRUE,no_samples
+benchA_v1_run1,1,Banh chung,NIN_F_15006,0,1,0,1,0,,,,,FALSE,TRUE,no_samples
+benchA_v1_run1,2,Banh cuon,NIN_F_15009,3,1,0,1,3,0.0,0.0,0.0,0.0,TRUE,TRUE,ok
+benchA_v1_run1,3,Banh khot,DD2598_banh_khot,2,2,1,1,1,0.5,0.5,0.70297,0.612871,TRUE,TRUE,ok
+benchA_v1_run1,4,Banh mi,NIN_F_1012,17,8,5,3,12,0.625,0.2941,0.281843,0.171324,TRUE,FALSE,ok
+benchA_v1_run1,5,Banh trang,NIN_F_1010,0,0,0,0,0,,,,,FALSE,TRUE,no_samples
+benchA_v1_run1,6,Banh trang tron,NIN_DISH_HAN_121045,0,0,0,0,0,,,,,TRUE,TRUE,no_samples
+benchA_v1_run1,7,Banh xeo,NIN_DISH_VPF_000336,4,3,3,0,1,1.0,0.75,0.950495,0.825742,TRUE,TRUE,ok
+benchA_v1_run1,8,Bo kho,CALOBEE_banh_mi_bo_kho,4,4,3,1,1,0.75,0.75,0.752475,0.083828,TRUE,TRUE,ok
+benchA_v1_run1,9,Bo la lot,DD2598_bo_la_lot,0,0,0,0,0,,,,,FALSE,TRUE,no_samples
+benchA_v1_run1,10,Bong cai,NIN_F_4100002,2,1,1,0,1,1.0,0.5,0.752475,0.453465,FALSE,TRUE,ok
+benchA_v1_run1,11,Bun,NIN_F_1020,3,1,1,0,2,1.0,0.3333,0.663366,0.2,FALSE,FALSE,ok
+benchA_v1_run1,12,Bun bo Hue,DD2598_bun_bo_hue,4,6,3,3,1,0.5,0.75,0.752475,0.393399,TRUE,TRUE,ok
+benchA_v1_run1,13,Bun cha,NIN_F_15034,1,0,0,0,1,0.0,0.0,0.0,0.0,TRUE,TRUE,ok
+benchA_v1_run1,14,Bun dau,NIN_F_15036,0,0,0,0,0,,,,,TRUE,TRUE,no_samples
+benchA_v1_run1,15,Bun mam,NIN_DISH_SFF_213019,2,1,1,0,1,1.0,0.5,0.50495,0.353465,TRUE,TRUE,ok
+benchA_v1_run1,16,Bun rieu,NIN_DISH_VPF_000233,1,2,1,1,0,0.5,1.0,0.5,0.3,TRUE,TRUE,ok
+benchA_v1_run1,17,Ca,NIN_F_8020002,18,3,1,2,17,0.3333,0.0556,0.029703,0.007214,TRUE,FALSE,ok
+benchA_v1_run1,18,Ca chua,NIN_F_4005,0,0,0,0,0,,,,,FALSE,TRUE,no_samples
+benchA_v1_run1,19,Ca phao,NIN_F_4114,0,0,0,0,0,,,,,TRUE,TRUE,no_samples
+benchA_v1_run1,21,Canh,CALOBEE_canh_cai_thit_bam,11,1,0,1,11,0.0,0.0,0.0,0.0,TRUE,FALSE,ok
+benchA_v1_run1,22,Cha,NIN_F_7069,3,0,0,0,3,0.0,0.0,0.037404,0.00374,TRUE,TRUE,ok
+benchA_v1_run1,23,Cha gio,NIN_F_15063,8,6,5,1,3,0.8333,0.625,0.698727,0.363923,TRUE,FALSE,ok
+benchA_v1_run1,24,Chanh,NIN_F_5003,2,2,0,2,2,0.0,0.0,0.25,0.041832,FALSE,TRUE,ok
+benchA_v1_run1,25,Com,USDA_FDC_168878,13,6,5,1,8,0.8333,0.3846,0.387789,0.114191,FALSE,FALSE,ok
+benchA_v1_run1,26,Com tam,DD2598_com_tam_suon_nuong,1,1,0,1,1,0.0,0.0,0.25,0.15,TRUE,TRUE,ok
+benchA_v1_run1,28,Cu kieu,NIN_F_4121,0,0,0,0,0,,,,,FALSE,TRUE,no_samples
+benchA_v1_run1,31,Dua chua,NIN_F_4116,0,0,0,0,0,,,,,FALSE,TRUE,no_samples
+benchA_v1_run1,33,Goi cuon,DD2598_goi_cuon_tom_thit,5,2,2,0,3,1.0,0.4,0.60396,0.365347,TRUE,TRUE,ok
+benchA_v1_run1,34,Hamburger,USDA_FDC_170693,55,34,33,1,22,0.9706,0.6,0.726709,0.436302,TRUE,FALSE,ok
+benchA_v1_run1,35,Heo quay,DD2598_heo_quay,1,1,1,0,0,1.0,1.0,1.0,0.6,FALSE,TRUE,ok
+benchA_v1_run1,36,Hu tieu,NIN_DISH_HAN_112014,0,0,0,0,0,,,,,TRUE,TRUE,no_samples
+benchA_v1_run1,37,Kho qua thit,DD2598_canh_kho_qua_nhoi_thit,0,0,0,0,0,,,,,TRUE,TRUE,no_samples
+benchA_v1_run1,38,Khoai tay chien,USDA_FDC_170698,74,39,24,15,50,0.6154,0.3243,0.573062,0.228433,FALSE,FALSE,ok
+benchA_v1_run1,39,Lau,CALOBEE_canh_ga_la_giang,0,0,0,0,0,,,,,TRUE,TRUE,no_samples
+benchA_v1_run1,40,Long heo,NIN_F_7047002,0,0,0,0,0,,,,,FALSE,TRUE,no_samples
+benchA_v1_run1,41,Mi,NIN_F_15061,1,0,0,0,1,0.0,0.0,0.0,0.0,TRUE,TRUE,ok
+benchA_v1_run1,43,Nam,CALOBEE_nam_xao_rau_cu,0,0,0,0,0,,,,,TRUE,TRUE,no_samples
+benchA_v1_run1,44,Oc,DD2598_oc_buou_hap_sa,1,2,0,2,1,0.0,0.0,0.0,0.0,TRUE,TRUE,ok
+benchA_v1_run1,45,Ot chuong,NIN_F_4063,0,0,0,0,0,,,,,FALSE,TRUE,no_samples
+benchA_v1_run1,46,Pho,NIN_F_15065,3,1,1,0,2,1.0,0.3333,0.336634,0.067327,TRUE,TRUE,ok
+benchA_v1_run1,47,Pho mai,NIN_F_10009,1,0,0,0,1,0.0,0.0,0.0,0.0,TRUE,TRUE,ok
+benchA_v1_run1,48,Rau,NIN_F_4083002,29,3,3,0,26,1.0,0.1034,0.311548,0.150107,TRUE,FALSE,ok
+benchA_v1_run1,51,Thit ga,NIN_F_7106002,15,1,0,1,15,0.0,0.0,0.112871,0.079703,FALSE,FALSE,ok
+benchA_v1_run1,53,Thit kho,DD2598_thit_kho_trung,1,0,0,0,1,0.0,0.0,0.0,0.0,TRUE,TRUE,ok
+benchA_v1_run1,54,Thit nuong,NIN_F_15068,1,0,0,0,1,0.0,0.0,0.0,0.0,TRUE,TRUE,ok
+benchA_v1_run1,57,Xoi,NIN_F_15069,1,2,1,1,0,0.5,1.0,1.0,0.6,TRUE,TRUE,ok
+benchA_v1_run1,58,Banh beo,NIN_F_15002,0,0,0,0,0,,,,,TRUE,TRUE,no_samples
+benchA_v1_run1,59,Cao lau,DD2598_cao_lau,1,0,0,0,1,0.0,0.0,0.0,0.0,TRUE,TRUE,ok
+benchA_v1_run1,60,Mi Quang,DD2598_mi_quang_tom_thit,0,0,0,0,0,,,,,TRUE,TRUE,no_samples
+benchA_v1_run1,61,Com chien duong chau,CALOBEE_com_chien_duong_chau,0,0,0,0,0,,,,,TRUE,TRUE,no_samples
+benchA_v1_run1,62,Bun cha ca,NIN_DISH_VPF_000222,0,1,0,1,0,,,,,TRUE,TRUE,no_samples
+benchA_v1_run1,63,Com chien ga,USDA_FDC_2708953,0,2,0,2,0,,,,,FALSE,TRUE,no_samples
+benchA_v1_run1,64,Chao long,NIN_F_15042,0,0,0,0,0,,,,,TRUE,TRUE,no_samples
+benchA_v1_run1,65,Nom hoa chuoi,NIN_DISH_VPF_000210,0,0,0,0,0,,,,,FALSE,TRUE,no_samples
+benchA_v1_run1,66,Nui xao bo,DD2598_nui_xao_bo,0,1,0,1,0,,,,,TRUE,TRUE,no_samples
+benchA_v1_run1,67,Sup cua,DD2598_sup_cua,0,0,0,0,0,,,,,TRUE,TRUE,no_samples

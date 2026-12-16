@@ -1,0 +1,1445 @@
+{
+  "accepted": [
+    {
+      "cand_id": "CAND-0375",
+      "dishes": [
+        {
+          "class": "Hamburger",
+          "bbox": [
+            0,
+            0.02,
+            0.54,
+            0.68
+          ]
+        },
+        {
+          "class": "Khoai tay chien",
+          "bbox": [
+            0.38,
+            0.22,
+            0.91,
+            0.84
+          ]
+        }
+      ],
+      "lighting": "normal",
+      "view_angle": "angled",
+      "layout": "same_tray"
+    },
+    {
+      "cand_id": "CAND-0729",
+      "dishes": [
+        {
+          "class": "Ca",
+          "bbox": [
+            0.01,
+            0.24,
+            0.64,
+            0.89
+          ]
+        },
+        {
+          "class": "Khoai tay chien",
+          "bbox": [
+            0.01,
+            0.47,
+            0.6,
+            0.99
+          ]
+        }
+      ],
+      "lighting": "normal",
+      "view_angle": "angled",
+      "layout": "same_tray"
+    },
+    {
+      "cand_id": "CAND-0841",
+      "dishes": [
+        {
+          "class": "Hamburger",
+          "bbox": [
+            0.44,
+            0.05,
+            0.99,
+            0.64
+          ]
+        },
+        {
+          "class": "Khoai tay chien",
+          "bbox": [
+            0,
+            0.27,
+            0.72,
+            1
+          ]
+        }
+      ],
+      "lighting": "normal",
+      "view_angle": "angled",
+      "layout": "same_tray"
+    },
+    {
+      "cand_id": "CAND-0881",
+      "dishes": [
+        {
+          "class": "Hamburger",
+          "bbox": [
+            0.1,
+            0.09,
+            0.65,
+            0.91
+          ]
+        },
+        {
+          "class": "Khoai tay chien",
+          "bbox": [
+            0.4,
+            0.18,
+            1,
+            1
+          ]
+        }
+      ],
+      "lighting": "low",
+      "view_angle": "angled",
+      "layout": "same_tray"
+    },
+    {
+      "cand_id": "CAND-0929",
+      "dishes": [
+        {
+          "class": "Com",
+          "bbox": [
+            0,
+            0.41,
+            0.4,
+            0.86
+          ]
+        },
+        {
+          "class": "Mi",
+          "bbox": [
+            0.35,
+            0.15,
+            0.99,
+            1
+          ]
+        }
+      ],
+      "lighting": "normal",
+      "view_angle": "top_down",
+      "layout": "separate_plates"
+    },
+    {
+      "cand_id": "CAND-1003",
+      "dishes": [
+        {
+          "class": "Bo kho",
+          "bbox": [
+            0.01,
+            0.12,
+            0.93,
+            0.98
+          ]
+        },
+        {
+          "class": "Banh mi",
+          "bbox": [
+            0.5,
+            0,
+            1,
+            0.25
+          ]
+        }
+      ],
+      "lighting": "normal",
+      "view_angle": "angled",
+      "layout": "separate_plates"
+    },
+    {
+      "cand_id": "CAND-1019",
+      "dishes": [
+        {
+          "class": "Cha gio",
+          "bbox": [
+            0.1,
+            0.53,
+            0.99,
+            0.94
+          ]
+        },
+        {
+          "class": "Rau",
+          "bbox": [
+            0,
+            0.02,
+            0.97,
+            0.52
+          ]
+        }
+      ],
+      "lighting": "normal",
+      "view_angle": "angled",
+      "layout": "separate_plates"
+    },
+    {
+      "cand_id": "CAND-0421",
+      "dishes": [
+        {
+          "class": "Bo kho",
+          "bbox": [
+            0.23,
+            0.19,
+            0.86,
+            0.98
+          ]
+        },
+        {
+          "class": "Banh mi",
+          "bbox": [
+            0.05,
+            0.11,
+            0.55,
+            0.42
+          ]
+        }
+      ],
+      "lighting": "normal",
+      "view_angle": "top_down",
+      "layout": "separate_plates"
+    },
+    {
+      "cand_id": "CAND-0788",
+      "dishes": [
+        {
+          "class": "Thit ga",
+          "bbox": [
+            0.07,
+            0.39,
+            0.69,
+            0.69
+          ]
+        },
+        {
+          "class": "Com",
+          "bbox": [
+            0.56,
+            0.26,
+            0.96,
+            0.52
+          ]
+        }
+      ],
+      "lighting": "normal",
+      "view_angle": "angled",
+      "layout": "separate_plates"
+    },
+    {
+      "cand_id": "CAND-0840",
+      "dishes": [
+        {
+          "class": "Hamburger",
+          "bbox": [
+            0.4,
+            0.02,
+            0.99,
+            0.93
+          ]
+        },
+        {
+          "class": "Khoai tay chien",
+          "bbox": [
+            0.02,
+            0.12,
+            0.47,
+            0.85
+          ]
+        }
+      ],
+      "lighting": "normal",
+      "view_angle": "angled",
+      "layout": "same_tray"
+    },
+    {
+      "cand_id": "CAND-0933",
+      "dishes": [
+        {
+          "class": "Thit ga",
+          "bbox": [
+            0.35,
+            0.31,
+            0.91,
+            0.99
+          ]
+        },
+        {
+          "class": "Com",
+          "bbox": [
+            0.12,
+            0.48,
+            0.88,
+            0.98
+          ]
+        }
+      ],
+      "lighting": "normal",
+      "view_angle": "angled",
+      "layout": "same_tray"
+    },
+    {
+      "cand_id": "CAND-0377",
+      "dishes": [
+        {
+          "class": "Hamburger",
+          "bbox": [
+            0,
+            0.02,
+            0.61,
+            1
+          ]
+        },
+        {
+          "class": "Khoai tay chien",
+          "bbox": [
+            0.65,
+            0.03,
+            1,
+            0.49
+          ]
+        }
+      ],
+      "lighting": "normal",
+      "view_angle": "angled",
+      "layout": "same_tray"
+    },
+    {
+      "cand_id": "CAND-0391",
+      "dishes": [
+        {
+          "class": "Hamburger",
+          "bbox": [
+            0.22,
+            0,
+            1,
+            0.72
+          ]
+        },
+        {
+          "class": "Khoai tay chien",
+          "bbox": [
+            0,
+            0.15,
+            1,
+            1
+          ]
+        }
+      ],
+      "lighting": "normal",
+      "view_angle": "angled",
+      "layout": "same_tray"
+    },
+    {
+      "cand_id": "CAND-0393",
+      "dishes": [
+        {
+          "class": "Hamburger",
+          "bbox": [
+            0.11,
+            0,
+            0.7,
+            0.71
+          ]
+        },
+        {
+          "class": "Khoai tay chien",
+          "bbox": [
+            0.27,
+            0.44,
+            1,
+            0.86
+          ]
+        }
+      ],
+      "lighting": "normal",
+      "view_angle": "angled",
+      "layout": "same_tray"
+    },
+    {
+      "cand_id": "CAND-0632",
+      "dishes": [
+        {
+          "class": "Ca",
+          "bbox": [
+            0.09,
+            0.18,
+            0.87,
+            0.53
+          ]
+        },
+        {
+          "class": "Khoai tay chien",
+          "bbox": [
+            0.04,
+            0.42,
+            0.91,
+            0.93
+          ]
+        }
+      ],
+      "lighting": "normal",
+      "view_angle": "angled",
+      "layout": "same_tray"
+    },
+    {
+      "cand_id": "CAND-0737",
+      "dishes": [
+        {
+          "class": "Ca",
+          "bbox": [
+            0.01,
+            0.48,
+            0.97,
+            0.82
+          ]
+        },
+        {
+          "class": "Rau",
+          "bbox": [
+            0.32,
+            0.19,
+            1,
+            0.6
+          ]
+        }
+      ],
+      "lighting": "low",
+      "view_angle": "angled",
+      "layout": "same_tray"
+    }
+  ],
+  "review_exclusions": {
+    "CAND-0031": "extra_visible_dish",
+    "CAND-0032": "extra_visible_dish",
+    "CAND-0057": "mixed_single_dish",
+    "CAND-0076": "mixed_single_dish",
+    "CAND-0234": "extra_visible_dish"
+  },
+  "rejected": [
+    {
+      "cand_id": "CAND-0379",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0387",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0390",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0399",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0400",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0402",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0408",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0417",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0419",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0420",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0422",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0423",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0426",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0427",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0436",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0444",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0445",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0447",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0448",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0449",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0450",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0451",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0452",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0453",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0454",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0455",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0456",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0457",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0458",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0459",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0460",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0461",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0469",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0473",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0475",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0476",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0477",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0478",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0479",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0481",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0482",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0483",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0487",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0488",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0489",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0490",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0491",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0492",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0493",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0494",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0495",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0496",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0498",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0499",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0500",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0501",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0502",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0503",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0504",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0505",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0506",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0507",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0508",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0509",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0510",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0511",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0512",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0513",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0514",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0515",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0516",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0517",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0518",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0519",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0520",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0521",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0522",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0523",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0526",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0532",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0535",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0536",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0537",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0538",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0539",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0543",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0546",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0547",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0548",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0549",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0550",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0551",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0552",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0553",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0561",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0562",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0563",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0564",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0565",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0566",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0567",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0568",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0569",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0570",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0573",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0575",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0576",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0577",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0578",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0579",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0580",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0582",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0583",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0584",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0592",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0594",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0595",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0604",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0606",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0608",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0609",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0610",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0612",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0616",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0618",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0619",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0620",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0634",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0635",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0637",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0638",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0662",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0668",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0671",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0692",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0697",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0698",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0699",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0700",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0701",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0712",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0718",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0722",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0724",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0730",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0744",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0745",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0746",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0755",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0765",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0768",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0770",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0776",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0779",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0780",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0781",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0782",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0783",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0785",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0786",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0787",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0789",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0790",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0791",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0792",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0793",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0794",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0795",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0797",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0798",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0806",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0808",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0810",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0811",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0812",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0822",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0823",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0827",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0829",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0831",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0833",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0835",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0836",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0842",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0846",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0853",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0862",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0864",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0869",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0870",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0876",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0886",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0890",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0892",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0893",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0894",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0895",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0896",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0897",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0898",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0899",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0900",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0906",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0907",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0909",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0910",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0911",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0912",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0913",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0914",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0916",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0917",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0918",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0919",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0920",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0921",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0923",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0924",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0925",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0926",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0927",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0928",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0930",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0932",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0937",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0943",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0944",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0946",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0947",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0948",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0949",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0950",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0953",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0963",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0964",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0967",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0968",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0969",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0971",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0973",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0974",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0976",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0979",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0982",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0987",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0989",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0993",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0997",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-0999",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-1002",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-1006",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-1007",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-1014",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    },
+    {
+      "cand_id": "CAND-1020",
+      "reject_reason": "not_two_unambiguous_supported_servings"
+    }
+  ]
+}

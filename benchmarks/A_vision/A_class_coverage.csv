@@ -1,0 +1,58 @@
+﻿class_id,class_name,food_id,food_name_vi,is_allergen_critical,allergens,required_min,actual_count,gap_needed,low_sample
+0,Banh canh,CALOBEE_banh_canh_cua,Bánh canh cua trứng cút,TRUE,egg|fish|shellfish,8,0,8,TRUE
+1,Banh chung,NIN_F_15006,Bánh chưng,FALSE,,3,0,3,TRUE
+2,Banh cuon,NIN_F_15009,Bánh cuốn,TRUE,fish|shellfish,8,3,5,TRUE
+3,Banh khot,DD2598_banh_khot,Bánh khọt,TRUE,fish|shellfish,8,2,6,TRUE
+4,Banh mi,NIN_F_1012,Bánh mỳ,TRUE,egg|milk|soy|wheat,8,17,0,FALSE
+5,Banh trang,NIN_F_1010,Bánh đa nem,FALSE,,3,0,3,TRUE
+6,Banh trang tron,NIN_DISH_HAN_121045,Bánh tráng trộn,TRUE,egg|fish|peanut,8,0,8,TRUE
+7,Banh xeo,NIN_DISH_VPF_000336,Bánh xèo,TRUE,fish|shellfish,8,4,4,TRUE
+8,Bo kho,CALOBEE_banh_mi_bo_kho,Bò kho bánh mì,TRUE,fish|wheat,8,4,4,TRUE
+9,Bo la lot,DD2598_bo_la_lot,Bò lá lốt,FALSE,,3,0,3,TRUE
+10,Bong cai,NIN_F_4100002,"Súp lơ xanh, luộc",FALSE,,3,2,1,TRUE
+11,Bun,NIN_F_1020,"Bún, tươi",FALSE,,3,3,0,FALSE
+12,Bun bo Hue,DD2598_bun_bo_hue,Bún bò Huế,TRUE,fish|shellfish,8,4,4,TRUE
+13,Bun cha,NIN_F_15034,Bún chả,TRUE,fish,8,1,7,TRUE
+14,Bun dau,NIN_F_15036,Bún đậu,TRUE,fish|shellfish|soy,8,0,8,TRUE
+15,Bun mam,NIN_DISH_SFF_213019,Bún mắm,TRUE,fish|shellfish,8,2,6,TRUE
+16,Bun rieu,NIN_DISH_VPF_000233,Bún riêu cua,TRUE,fish|shellfish,8,1,7,TRUE
+17,Ca,NIN_F_8020002,"Cá nục, luộc",TRUE,fish,8,18,0,FALSE
+18,Ca chua,NIN_F_4005,"Quả cà chua, tươi",FALSE,,3,0,3,TRUE
+19,Ca phao,NIN_F_4114,"Cà pháo, muối sổi",TRUE,fish,8,0,8,TRUE
+21,Canh,CALOBEE_canh_cai_thit_bam,Canh cải thịt bằm,TRUE,fish|shellfish,8,11,0,FALSE
+22,Cha,NIN_F_7069,"Giò lụa, chín",TRUE,fish,8,3,5,TRUE
+23,Cha gio,NIN_F_15063,Nem rán,TRUE,egg|fish|shellfish|wheat,8,8,0,FALSE
+24,Chanh,NIN_F_5003,"Chanh, tươi",FALSE,,3,2,1,TRUE
+25,Com,USDA_FDC_168878,"Cơm trắng chín, gạo hạt dài",FALSE,,3,13,0,FALSE
+26,Com tam,DD2598_com_tam_suon_nuong,Cơm tấm sườn nướng,TRUE,fish,8,1,7,TRUE
+28,Cu kieu,NIN_F_4121,"Kiệu, muối",FALSE,,3,0,3,TRUE
+31,Dua chua,NIN_F_4116,Dưa cải bẹ,FALSE,,3,0,3,TRUE
+33,Goi cuon,DD2598_goi_cuon_tom_thit,Gỏi cuốn tôm thịt,TRUE,peanut|shellfish|soy,8,5,3,TRUE
+34,Hamburger,USDA_FDC_170693,"Hamburger một miếng thịt, loại nhỏ, không sốt",TRUE,wheat,8,55,0,FALSE
+35,Heo quay,DD2598_heo_quay,Heo quay,FALSE,,3,1,2,TRUE
+36,Hu tieu,NIN_DISH_HAN_112014,Hủ tiếu Nam vang nước,TRUE,egg|fish|shellfish,8,0,8,TRUE
+37,Kho qua thit,DD2598_canh_kho_qua_nhoi_thit,Canh khổ qua nhồi thịt,TRUE,fish,8,0,8,TRUE
+38,Khoai tay chien,USDA_FDC_170698,Khoai tây chiên dầu thực vật,FALSE,,3,74,0,FALSE
+39,Lau,CALOBEE_canh_ga_la_giang,Lẩu gà lá giang,TRUE,fish,8,0,8,TRUE
+40,Long heo,NIN_F_7047002,"Lòng lợn (ruột non), luộc",FALSE,,3,0,3,TRUE
+41,Mi,NIN_F_15061,Mỳ xào,TRUE,wheat,8,1,7,TRUE
+43,Nam,CALOBEE_nam_xao_rau_cu,Nấm xào rau củ,TRUE,soy,8,0,8,TRUE
+44,Oc,DD2598_oc_buou_hap_sa,Ốc bươu hấp sả,TRUE,shellfish,8,1,7,TRUE
+45,Ot chuong,NIN_F_4063,"Ớt xanh to, tươi",FALSE,,3,0,3,TRUE
+46,Pho,NIN_F_15065,Phở bò chín,TRUE,fish,8,3,5,TRUE
+47,Pho mai,NIN_F_10009,Phó mát,TRUE,milk,8,1,7,TRUE
+48,Rau,NIN_F_4083002,"Rau muống, luộc",TRUE,fish,8,29,0,FALSE
+51,Thit ga,NIN_F_7106002,"Thịt gà, ta, lườn, đùi, luộc",FALSE,,3,15,0,FALSE
+53,Thit kho,DD2598_thit_kho_trung,Thịt kho trứng,TRUE,egg|fish,8,1,7,TRUE
+54,Thit nuong,NIN_F_15068,Thịt xiên nướng,TRUE,fish|soy,8,1,7,TRUE
+57,Xoi,NIN_F_15069,Xôi đỗ xanh,TRUE,peanut,8,1,7,TRUE
+58,Banh beo,NIN_F_15002,Bánh bèo,TRUE,fish|shellfish,8,0,8,TRUE
+59,Cao lau,DD2598_cao_lau,Cao lầu,TRUE,egg|soy|wheat,8,1,7,TRUE
+60,Mi Quang,DD2598_mi_quang_tom_thit,Mì quảng tôm thịt,TRUE,egg|fish|peanut|shellfish,8,0,8,TRUE
+61,Com chien duong chau,CALOBEE_com_chien_duong_chau,Cơm chiên Dương Châu,TRUE,egg|shellfish|soy,8,0,8,TRUE
+62,Bun cha ca,NIN_DISH_VPF_000222,Bún chả cá,TRUE,fish,8,0,8,TRUE
+63,Com chien ga,USDA_FDC_2708953,Cơm chiên thịt gà,FALSE,,3,0,3,TRUE
+64,Chao long,NIN_F_15042,Cháo lòng,TRUE,fish,8,0,8,TRUE
+65,Nom hoa chuoi,NIN_DISH_VPF_000210,Nộm hoa chuối thịt gà,FALSE,,3,0,3,TRUE
+66,Nui xao bo,DD2598_nui_xao_bo,Nui xào bò,TRUE,wheat,8,0,8,TRUE
+67,Sup cua,DD2598_sup_cua,Súp cua,TRUE,egg|fish|shellfish,8,0,8,TRUE

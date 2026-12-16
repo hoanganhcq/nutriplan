@@ -1,0 +1,21 @@
+﻿run_id,rank,gt_class,pred_class,count,pct_of_gt_class,allergen_risk
+benchA_pilot1,1,Rau,<MISSED>,9,81.82,TRUE
+benchA_pilot1,2,Khoai tay chien,<MISSED>,8,50.0,FALSE
+benchA_pilot1,3,Hamburger,<MISSED>,5,35.71,TRUE
+benchA_pilot1,4,Banh cuon,<MISSED>,3,100.0,TRUE
+benchA_pilot1,5,Cha,<MISSED>,3,100.0,TRUE
+benchA_pilot1,6,Thit ga,<MISSED>,2,100.0,FALSE
+benchA_pilot1,7,Com,<MISSED>,2,66.67,FALSE
+benchA_pilot1,8,Bun cha,<MISSED>,1,100.0,TRUE
+benchA_pilot1,9,Bo kho,Bun bo Hue,1,25.0,TRUE
+benchA_pilot1,10,Banh xeo,<MISSED>,1,33.33,TRUE
+benchA_v1_run1,1,Khoai tay chien,<MISSED>,49,66.22,FALSE
+benchA_v1_run1,2,Rau,<MISSED>,24,82.76,TRUE
+benchA_v1_run1,3,Hamburger,<MISSED>,19,34.55,TRUE
+benchA_v1_run1,4,Banh mi,<MISSED>,11,64.71,TRUE
+benchA_v1_run1,5,Ca,<MISSED>,11,61.11,TRUE
+benchA_v1_run1,6,Thit ga,<MISSED>,11,73.33,FALSE
+benchA_v1_run1,7,Canh,<MISSED>,11,100.0,TRUE
+benchA_v1_run1,8,Ca,Khoai tay chien,6,33.33,TRUE
+benchA_v1_run1,9,Com,<MISSED>,6,46.15,FALSE
+benchA_v1_run1,10,Banh cuon,<MISSED>,3,100.0,TRUE

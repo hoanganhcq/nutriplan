@@ -1,0 +1,240 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760" role="img" aria-label="Hình 8: Kiến trúc Lớp Dữ liệu &amp; Mô hình Thực thể – Quan hệ (23 Bảng MySQL + VietFood KB + SQLite Phụ trợ)">
+  <defs>
+    <style>
+      text { font-family: 'Segoe UI', 'Arial', 'Tahoma', sans-serif; }
+      .title { font-size: 20.5px; font-weight: 700; fill: #1B3B6F; }
+      .subtitle { font-size: 13.5px; font-weight: 400; fill: #475569; }
+      .layer-title { font-size: 15.5px; font-weight: 700; }
+      .box-title { font-size: 14.5px; font-weight: 700; fill: #1E293B; }
+      .box-sub { font-size: 13.2px; font-weight: 400; fill: #475569; }
+      .box-ref { font-size: 12.8px; font-weight: 600; fill: #1B3B6F; }
+      .arrow-label { font-size: 13px; font-weight: 600; fill: #1E293B; }
+      .legend-text { font-size: 13px; fill: #1E293B; }
+      .small-bold { font-size: 13.5px; font-weight: 700; }
+      .plan-text { font-size: 13px; font-style: italic; fill: #64748B; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.2" markerHeight="7.2" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
+    </marker>
+    <marker id="arr-fb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.2" markerHeight="7.2" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#C05621" />
+    </marker>
+    <marker id="arr-async" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.2" markerHeight="7.2" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#6B46C1" />
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.2" markerHeight="7.2" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626" />
+    </marker>
+    <filter id="shadow" x="-3%" y="-3%" width="106%" height="110%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="1.8" flood-color="#0F172A" flood-opacity="0.08" />
+    </filter>
+  </defs>
+  <rect x="0" y="0" width="1200" height="760" fill="#FFFFFF" />
+  <rect x="14" y="10" width="1172" height="52" rx="8" fill="#F4F7FB" stroke="#CBD5E1" stroke-width="1" />
+  <text x="28" y="34" class="title">Hình 8: Kiến trúc Lớp Dữ liệu &amp; Mô hình Thực thể – Quan hệ (23 Bảng MySQL + VietFood KB + SQLite Phụ trợ)</text>
+  <text x="28" y="53" class="subtitle">Lược đồ thực tế rút trực tiếp từ backend/app/db/schema.sql (khác kế hoạch ban đầu dùng SQLite cho ứng dụng)</text>
+  <rect x="18" y="72" width="822" height="622" rx="10" fill="#F3EFFE" stroke="#6B46C1" stroke-width="1.8" />
+  <text x="32" y="95" class="layer-title" fill="#44337A">MySQL 8.4 (InnoDB · utf8mb4 · backend/app/db/schema.sql — 23 Bảng thực tế)</text>
+  <rect x="682.8" y="79" width="147.2" height="22" rx="11" fill="#FFFFFF" stroke="#6B46C1" stroke-width="1.1" />
+  <text x="756.4" y="94" text-anchor="middle" class="box-ref" fill="#44337A">TCP :3308 / :3306</text>
+  <rect x="34" y="108" width="382" height="220" rx="10" fill="#FFFFFF" stroke="#A78BFA" stroke-width="1.8" />
+  <text x="48" y="131" class="layer-title" fill="#44337A">Nhóm 1: Phiên, Tài khoản, Hộ &amp; Đồng ý (6)</text>
+  <g filter="url(#shadow)">
+    <rect x="46" y="142" width="166" height="54" rx="8" fill="#FFFFFF" stroke="#6B46C1" stroke-width="1.6" />
+    <text x="129" y="165.25" text-anchor="middle" class="box-title" fill="#1E293B" style="font-size:13.8px">SESSION</text>
+    <text x="129" y="182.75" text-anchor="middle" class="box-sub" style="font-size:12.4px">PK session_id · token_hash</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="234" y="142" width="168" height="54" rx="8" fill="#FFFFFF" stroke="#6B46C1" stroke-width="1.6" />
+    <text x="318" y="165.25" text-anchor="middle" class="box-title" fill="#1E293B" style="font-size:13.8px">HOUSEHOLD</text>
+    <text x="318" y="182.75" text-anchor="middle" class="box-sub" style="font-size:12.4px">PK household_id · FK sess</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="46" y="206" width="166" height="54" rx="8" fill="#FFFFFF" stroke="#6B46C1" stroke-width="1.6" />
+    <text x="129" y="229.25" text-anchor="middle" class="box-title" fill="#1E293B" style="font-size:13.5px">ACCOUNT (1:1 HH)</text>
+    <text x="129" y="246.75" text-anchor="middle" class="box-sub" style="font-size:12.4px">PBKDF2 · lockout · terms</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="234" y="206" width="168" height="54" rx="8" fill="#FFFFFF" stroke="#6B46C1" stroke-width="1.6" />
+    <rect x="234" y="206" width="6" height="54" rx="3" fill="#6B46C1" />
+    <text x="321" y="229.25" text-anchor="middle" class="box-title" fill="#1E293B" style="font-size:13.8px">MEMBER</text>
+    <text x="321" y="246.75" text-anchor="middle" class="box-sub" style="font-size:12.4px">4 bệnh · 8 dị ứng · ver</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="46" y="270" width="166" height="46" rx="8" fill="#FFFFFF" stroke="#2F855A" stroke-width="1.6" />
+    <text x="129" y="289.25" text-anchor="middle" class="box-title" fill="#1E293B" style="font-size:13.5px">CONSENT</text>
+    <text x="129" y="306.75" text-anchor="middle" class="box-sub" style="font-size:12.2px">PK (hh_id, type) · 4 cờ</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="234" y="270" width="168" height="46" rx="8" fill="#FFFFFF" stroke="#2F855A" stroke-width="1.6" />
+    <text x="318" y="289.25" text-anchor="middle" class="box-title" fill="#1E293B" style="font-size:13px">CONSENT_HISTORY</text>
+    <text x="318" y="306.75" text-anchor="middle" class="box-sub" style="font-size:12.2px">Audit log cấp/thu hồi</text>
+  </g>
+  <path d="M 212 169 L 234 169" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <path d="M 318 196 L 318 206" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <rect x="434" y="108" width="390" height="220" rx="10" fill="#FFFFFF" stroke="#FB923C" stroke-width="1.8" />
+  <text x="448" y="131" class="layer-title" fill="#9C4221">Nhóm 2: Bữa ăn, Món ăn &amp; Đánh giá (5)</text>
+  <g filter="url(#shadow)">
+    <rect x="448" y="142" width="172" height="54" rx="8" fill="#FFFFFF" stroke="#C05621" stroke-width="1.6" />
+    <rect x="448" y="142" width="6" height="54" rx="3" fill="#C05621" />
+    <text x="537" y="165.25" text-anchor="middle" class="box-title" fill="#1E293B" style="font-size:13.8px">MEAL</text>
+    <text x="537" y="182.75" text-anchor="middle" class="box-sub" style="font-size:12.4px">draft/confirmed · digests</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="638" y="142" width="172" height="54" rx="8" fill="#FFFFFF" stroke="#C05621" stroke-width="1.6" />
+    <text x="724" y="165.25" text-anchor="middle" class="box-title" fill="#1E293B" style="font-size:13.8px">MEAL_ITEM</text>
+    <text x="724" y="182.75" text-anchor="middle" class="box-sub" style="font-size:12.4px">est/conf_g · bbox JSON</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="448" y="206" width="172" height="54" rx="8" fill="#FFFFFF" stroke="#C05621" stroke-width="1.6" />
+    <text x="534" y="229.25" text-anchor="middle" class="box-title" fill="#1E293B" style="font-size:12.8px">MEAL_REVISION_HIST</text>
+    <text x="534" y="246.75" text-anchor="middle" class="box-sub" style="font-size:12.4px">Snapshot hoàn tác 1–5</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="638" y="206" width="172" height="54" rx="8" fill="#FFFFFF" stroke="#C05621" stroke-width="1.6" />
+    <text x="724" y="229.25" text-anchor="middle" class="box-title" fill="#1E293B" style="font-size:12.8px">MEAL_MEMBER (M:N)</text>
+    <text x="724" y="246.75" text-anchor="middle" class="box-sub" style="font-size:12.4px">PK (meal_id, member_id)</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="448" y="270" width="362" height="46" rx="8" fill="#FFFFFF" stroke="#C05621" stroke-width="1.6" />
+    <text x="629" y="289.25" text-anchor="middle" class="box-title" fill="#1E293B" style="font-size:13.2px">ASSESSMENT (UNIQUE meal_id, member_id)</text>
+    <text x="629" y="306.75" text-anchor="middle" class="box-sub" style="font-size:12.2px">suitability_level · meal_rev · profile_ver · reasons</text>
+  </g>
+  <path d="M 620 169 L 638 169" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <path d="M 534 196 L 534 206" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <rect x="34" y="354" width="382" height="192" rx="10" fill="#FFFFFF" stroke="#34D399" stroke-width="1.8" />
+  <text x="48" y="377" class="layer-title" fill="#1E563B">Nhóm 3: Danh mục &amp; Thực đơn (4)</text>
+  <g filter="url(#shadow)">
+    <rect x="46" y="388" width="356" height="52" rx="8" fill="#FFFFFF" stroke="#2F855A" stroke-width="1.6" />
+    <rect x="46" y="388" width="6" height="52" rx="3" fill="#2F855A" />
+    <text x="227" y="410.25" text-anchor="middle" class="box-title" fill="#1E293B" style="font-size:13.5px">FOOD_ITEM (335 dòng đồng bộ từ VietFood KB)</text>
+    <text x="227" y="427.75" text-anchor="middle" class="box-sub" style="font-size:12.4px">PK food_id · UNIQUE vietfood_food_id · 100g · allergens</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="46" y="450" width="170" height="84" rx="8" fill="#FFFFFF" stroke="#2F855A" stroke-width="1.6" />
+    <text x="131" y="479.5" text-anchor="middle" class="box-title" fill="#1E293B" style="font-size:13.8px">MENU_PLAN</text>
+    <text x="131" y="497" text-anchor="middle" class="box-sub" style="font-size:12.4px">FK member_id · 1 ngày</text>
+    <text x="131" y="514.5" text-anchor="middle" class="box-sub" style="font-size:12.4px">validation · soft_score</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="232" y="450" width="170" height="38" rx="8" fill="#FFFFFF" stroke="#2F855A" stroke-width="1.6" />
+    <text x="317" y="465.25" text-anchor="middle" class="box-title" fill="#1E293B" style="font-size:13.2px">MENU_ITEM</text>
+    <text x="317" y="482.75" text-anchor="middle" class="box-sub" style="font-size:12px">portion_g · locked</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="232" y="496" width="170" height="38" rx="8" fill="#FFFFFF" stroke="#2F855A" stroke-width="1.6" />
+    <text x="317" y="511.25" text-anchor="middle" class="box-title" fill="#1E293B" style="font-size:12.2px">MENU_PLAN_REV_HIST</text>
+    <text x="317" y="528.75" text-anchor="middle" class="box-sub" style="font-size:12px">Snapshot hoàn tác</text>
+  </g>
+  <path d="M 216 469 L 232 469" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <rect x="434" y="354" width="390" height="326" rx="10" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.8" />
+  <text x="448" y="377" class="layer-title" fill="#334155">Nhóm 4: Quy tắc, Đo đạc &amp; Học Liên tục (8)</text>
+  <g filter="url(#shadow)">
+    <rect x="448" y="388" width="172" height="60" rx="8" fill="#FFFFFF" stroke="#2F855A" stroke-width="1.6" />
+    <text x="534" y="405.5" text-anchor="middle" class="box-title" fill="#1E293B" style="font-size:13.5px">RULE_SOURCE</text>
+    <text x="534" y="423" text-anchor="middle" class="box-sub" style="font-size:12.4px">Tổ chức · Năm · URL</text>
+    <text x="534" y="440.5" text-anchor="middle" class="box-sub" style="font-size:12.4px">Áp dụng người lớn</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="638" y="388" width="172" height="60" rx="8" fill="#FFFFFF" stroke="#2F855A" stroke-width="1.6" />
+    <text x="724" y="405.5" text-anchor="middle" class="box-title" fill="#1E293B" style="font-size:13.2px">HEALTH_RULE (12 bật)</text>
+    <text x="724" y="423" text-anchor="middle" class="box-sub" style="font-size:12.2px">CHECK enabled→source</text>
+    <text x="724" y="440.5" text-anchor="middle" class="box-sub" style="font-size:12.2px">v2026.12.1 · YELLOW/RED</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="448" y="460" width="172" height="52" rx="8" fill="#FFFFFF" stroke="#475569" stroke-width="1.6" />
+    <text x="534" y="482.25" text-anchor="middle" class="box-title" fill="#1E293B" style="font-size:13.2px">NUTRITION_RULE</text>
+    <text x="534" y="499.75" text-anchor="middle" class="box-sub" style="font-size:12.4px">Legacy fail-closed</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="638" y="460" width="172" height="52" rx="8" fill="#FFFFFF" stroke="#475569" stroke-width="1.6" />
+    <text x="724" y="482.25" text-anchor="middle" class="box-title" fill="#1E293B" style="font-size:13.2px">USAGE_EVENT</text>
+    <text x="724" y="499.75" text-anchor="middle" class="box-sub" style="font-size:12.4px">Telemetry lọc PHI</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="448" y="524" width="172" height="60" rx="8" fill="#FFFFFF" stroke="#C05621" stroke-width="1.6" />
+    <text x="534" y="541.5" text-anchor="middle" class="box-title" fill="#1E293B" style="font-size:11.8px">VISION_LABEL_FEEDBACK</text>
+    <text x="534" y="559" text-anchor="middle" class="box-sub" style="font-size:12.2px">Xếp hạng biến thể</text>
+    <text x="534" y="576.5" text-anchor="middle" class="box-sub" style="font-size:12.2px">(dev/test only)</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="638" y="524" width="172" height="60" rx="8" fill="#FFFFFF" stroke="#C05621" stroke-width="1.6" />
+    <text x="724" y="541.5" text-anchor="middle" class="box-title" fill="#1E293B" style="font-size:11.8px">VISION_TRAINING_SAMPLE</text>
+    <text x="724" y="559" text-anchor="middle" class="box-sub" style="font-size:12.2px">Verdict · rating 1–5</text>
+    <text x="724" y="576.5" text-anchor="middle" class="box-sub" style="font-size:12.2px">(API only, ẩn FE)</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="448" y="598" width="224" height="68" rx="8" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.6" />
+    <text x="560" y="619.5" text-anchor="middle" class="box-title" fill="#1E293B" style="font-size:12.2px">CONTINUOUS_LEARNING_LABEL</text>
+    <text x="560" y="637" text-anchor="middle" class="box-sub" style="font-size:12.2px">PK sample_id (SHA-256)</text>
+    <text x="560" y="654.5" text-anchor="middle" class="box-sub" style="font-size:12.2px">Độc lập: KHÔNG FK user/meal</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="684" y="598" width="126" height="68" rx="8" fill="#FFFFFF" stroke="#475569" stroke-width="1.6" />
+    <text x="747" y="619.5" text-anchor="middle" class="box-title" fill="#1E293B" style="font-size:12.5px">DEMO_DATASET</text>
+    <text x="747" y="637" text-anchor="middle" class="box-sub" style="font-size:12.2px">Dữ liệu mẫu</text>
+    <text x="747" y="654.5" text-anchor="middle" class="box-sub" style="font-size:12.2px">dev/demo</text>
+  </g>
+  <path d="M 620 418 L 638 418" fill="none" stroke="#334155" stroke-width="1.85" marker-end="url(#arr)" />
+  <g filter="url(#shadow)">
+    <rect x="34" y="558" width="382" height="122" rx="8" fill="#F8FAFC" stroke="#1B3B6F" stroke-width="1.6" />
+    <text x="225" y="590" text-anchor="middle" class="box-title" fill="#1E293B" style="font-size:13.8px">Quản trị Schema &amp; Diễn tập Migration</text>
+    <text x="225" y="607" text-anchor="middle" class="box-sub" style="font-size:12.5px">Không dùng ORM/Alembic — SQL thuần trong 14 repositories</text>
+    <text x="225" y="624" text-anchor="middle" class="box-sub" style="font-size:12.5px">python -m app.db.schema_admin --apply (GET_LOCK advisory)</text>
+    <text x="225" y="641" text-anchor="middle" class="box-sub" style="font-size:12.5px">python -m app.db.vietfood_catalog (nạp 335 món + 12 rules)</text>
+    <text x="225" y="658" text-anchor="middle" class="box-sub" style="font-size:12.5px">CI xác minh idempotent (chạy --apply 2 lần liên tiếp)</text>
+  </g>
+  <path d="M 402 234 L 448 169" fill="none" stroke="#6B46C1" stroke-width="1.85" stroke-dasharray="3,4" marker-end="url(#arr-async)" />
+  <rect x="862" y="72" width="320" height="622" rx="10" fill="#FAF5FF" stroke="#6B46C1" stroke-width="1.8" />
+  <text x="876" y="95" class="layer-title" fill="#44337A">Kho Tệp Phẳng, Model &amp; SQLite Phụ trợ</text>
+  <g filter="url(#shadow)">
+    <path d="M 880 124.5 L 880 255.5 A 142 10.5 0 0 0 1164 255.5 L 1164 124.5 Z" fill="#FFFFFF" stroke="#6B46C1" stroke-width="1.6" />
+    <ellipse cx="1022" cy="124.5" rx="142" ry="10.5" fill="#EDE9FE" stroke="#6B46C1" stroke-width="1.6" />
+    <text x="1022" y="160.625" text-anchor="middle" class="box-title" fill="#44337A" style="font-size:13.6px">VietFood KB (data/knowledge_base/)</text>
+    <text x="1022" y="177.125" text-anchor="middle" class="box-sub">nutrition.csv: 335 món (100% chuẩn 100g)</text>
+    <text x="1022" y="193.625" text-anchor="middle" class="box-sub">food_allergens.csv: 2.680 dòng (×8)</text>
+    <text x="1022" y="210.125" text-anchor="middle" class="box-sub">clinical_kb.json: 55 chunks + 9 ngưỡng</text>
+    <text x="1022" y="226.625" text-anchor="middle" class="box-sub">nutrition_advice (37) · meal_advice (6)</text>
+    <text x="1022" y="243.125" text-anchor="middle" class="box-sub">provenance SHA-256 · estimates (229)</text>
+  </g>
+  <g filter="url(#shadow)">
+    <path d="M 880 296.5 L 880 389.5 A 142 10.5 0 0 0 1164 389.5 L 1164 296.5 Z" fill="#FFFFFF" stroke="#6B46C1" stroke-width="1.6" />
+    <ellipse cx="1022" cy="296.5" rx="142" ry="10.5" fill="#EDE9FE" stroke="#6B46C1" stroke-width="1.6" />
+    <text x="1022" y="328.625" text-anchor="middle" class="box-title" fill="#44337A" style="font-size:13.4px">Model Artifacts (ai/models/vietfood/)</text>
+    <text x="1022" y="346.125" text-anchor="middle" class="box-sub">food_detector.pt (YOLO11m · 40,62 MB)</text>
+    <text x="1022" y="363.625" text-anchor="middle" class="box-sub">portion_foodcnn_v2.pt (FoodCNNv2 · 1,74 MB)</text>
+    <text x="1022" y="381.125" text-anchor="middle" class="box-sub">manifest.json (SHA-256) · classes.json (68)</text>
+  </g>
+  <g filter="url(#shadow)">
+    <path d="M 880 430.5 L 880 525.5 A 142 10.5 0 0 0 1164 525.5 L 1164 430.5 Z" fill="#FFFFFF" stroke="#6B46C1" stroke-width="1.6" />
+    <ellipse cx="1022" cy="430.5" rx="142" ry="10.5" fill="#EDE9FE" stroke="#6B46C1" stroke-width="1.6" />
+    <text x="1022" y="463.625" text-anchor="middle" class="box-title" fill="#44337A" style="font-size:13.6px">Dataset Học Liên Tục (CSV + JPEG)</text>
+    <text x="1022" y="481.125" text-anchor="middle" class="box-sub">data/continuous_learning/vision_dataset/</text>
+    <text x="1022" y="498.625" text-anchor="middle" class="box-sub">continue_learning_raw.csv &amp; _learning.csv</text>
+    <text x="1022" y="516.125" text-anchor="middle" class="box-sub">region_images/ (JPEG đã xóa EXIF)</text>
+  </g>
+  <g filter="url(#shadow)">
+    <path d="M 880 566.5 L 880 665.5 A 142 10.5 0 0 0 1164 665.5 L 1164 566.5 Z" fill="#FFFFFF" stroke="#6B46C1" stroke-width="1.6" />
+    <ellipse cx="1022" cy="566.5" rx="142" ry="10.5" fill="#EDE9FE" stroke="#6B46C1" stroke-width="1.6" />
+    <text x="1022" y="594.875" text-anchor="middle" class="box-title" fill="#44337A" style="font-size:13.4px">2 Kho SQLite 3 Phụ trợ (Ngoài App DB)</text>
+    <text x="1022" y="611.375" text-anchor="middle" class="box-sub">1) tests/reports/testing-console/history.sqlite3</text>
+    <text x="1022" y="627.875" text-anchor="middle" class="box-sub">   (Bảng runs — 30 lượt QA gần nhất)</text>
+    <text x="1022" y="644.375" text-anchor="middle" class="box-sub">2) %LOCALAPPDATA%/.../learning.sqlite3</text>
+    <text x="1022" y="660.875" text-anchor="middle" class="box-sub">   (samples / rounds — huấn luyện YOLO offline)</text>
+  </g>
+  <path d="M 880 190 L 850 190 L 850 341 L 422 341 L 422 414 L 402 414" fill="none" stroke="#6B46C1" stroke-width="1.85" stroke-dasharray="3,4" marker-end="url(#arr-async)" />
+  <rect x="816.45" y="263.5" width="67.1" height="20" rx="6" fill="#FFFFFF" stroke="#6B46C1" stroke-width="1" />
+  <text x="850" y="278" text-anchor="middle" class="arrow-label" fill="#6B46C1">Sync KB</text>
+  <rect x="14" y="712" width="1172" height="34" rx="7" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1" />
+  <ellipse cx="34.5" cy="723" rx="8.5" ry="3.4" fill="#EDE9FE" stroke="#6B46C1" stroke-width="1.3" />
+  <path d="M 26 723 L 26 733 A 8.5 3.4 0 0 0 43 733 L 43 723" fill="#FFFFFF" stroke="#6B46C1" stroke-width="1.3" />
+  <text x="49" y="733" class="legend-text">Kho tệp / CSDL phụ trợ</text>
+  <rect x="224.1" y="721" width="17" height="14" rx="3" fill="#FFFFFF" stroke="#6B46C1" stroke-width="1.5" />
+  <text x="247.1" y="733" class="legend-text">Bảng MySQL 8.4 (InnoDB)</text>
+  <rect x="429.25" y="721" width="17" height="14" rx="3" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.5" />
+  <text x="452.25" y="733" class="legend-text">Tách định danh quyền riêng tư (không FK)</text>
+  <line x1="754.25" y1="729" x2="780.25" y2="729" stroke="#6B46C1" stroke-width="2.2" stroke-dasharray="3,4" />
+  <text x="787.25" y="733" class="legend-text">Quan hệ liên nhóm / Đồng bộ KB</text>
+
+</svg>

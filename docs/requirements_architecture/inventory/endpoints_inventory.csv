@@ -1,0 +1,81 @@
+group,method,path,auth_consent,purpose,evidence
+Health,GET,/health/live,None (bypass staging),Liveness probe,backend/app/routers/health.py:10
+Health,GET,/health/ready,None (bypass staging),DB connectivity and full schema.sql readiness check,backend/app/routers/health.py:15
+Health,GET,/health,None,Aggregate health status (db/vision/llm) and rulesetVersion,backend/app/routers/health.py:39
+Health,GET,/services/vision,None,Cached vision capability probe (maxImages=5 and 57 supportedDishes),backend/app/routers/health.py:51
+Health,GET,/services/explanation,None,Explanation/LLM availability capability probe,backend/app/routers/health.py:23
+Auth,POST,/auth/register,None + termsAccepted + policyVersion,Register household owner account (PBKDF2 600k) and issue bearer token,backend/app/routers/auth.py:18
+Auth,POST,/auth/login,None (lockout after 5 fails),Login by email/phone/username with FOR UPDATE lockout protection,backend/app/routers/auth.py:24
+Auth,POST,/auth/logout,Bearer session,Expire current session token,backend/app/routers/auth.py:43
+Auth,POST,/sessions,None,Create anonymous demo/API session,backend/app/routers/sessions.py:9
+Household,GET,/households,Bearer session + ownership,Get household detail with members and consents,backend/app/routers/households.py:14
+Household,GET,/households/{household_id},Bearer session + ownership,Get household detail by path ID,backend/app/routers/households.py:23
+Household,GET,/household,Bearer session + ownership,Alias route for household detail,backend/app/routers/households.py:32
+Household,POST,/households,Bearer session,Create household for current session,backend/app/routers/households.py:41
+Household,POST,/households/{household_id}/members,Bearer session + store_health_profile,Add family member to household,backend/app/routers/households.py:50
+Members,POST,/members,Bearer session + store_health_profile,Create member (camelCase E2E schema with BMI and profileVersion),backend/app/routers/members.py:21
+Members,GET,/members,Bearer session + ownership,List household members,backend/app/routers/members.py:29
+Profiles,POST,/profiles,Bearer session (always 403),Disabled legacy route preventing member creation without consent,backend/app/routers/profiles.py:18
+Profiles,GET,/profiles,Bearer session,List households and members of session,backend/app/routers/profiles.py:27
+Profiles,GET,/profiles/{profile_id},Bearer session + ownership,Get member profile detail,backend/app/routers/profiles.py:32
+Profiles,PUT,/profiles/{profile_id},Bearer session + store_health_profile,Update member profile and bump profile_version,backend/app/routers/profiles.py:37
+Profiles,DELETE,/profiles/{profile_id},Bearer session + ownership,Delete member profile,backend/app/routers/profiles.py:49
+Consents,GET,/consents,Bearer session + ownership,Read 4 household opt-in consent flags (policyVersion 0.1),backend/app/routers/consents.py:24
+Consents,PUT,/consents,Bearer session + ownership,Update consents and write CONSENT_HISTORY audit log,backend/app/routers/consents.py:34
+Dishes,GET,/dishes,Bearer session,Search and paginate VietFood catalog (335 foods),backend/app/routers/dishes.py:18
+Dishes,GET,/dishes/{dish_id},Bearer session,Get full dish detail with extraNutrients/allergens/tastes/source,backend/app/routers/dishes.py:30
+Meals,POST,/meals,Bearer session + store_health_profile,Create manual draft meal with confirmed dish items,backend/app/routers/meals.py:78
+Meals,POST,/meals/analyze,Bearer + conditional store_health_profile + send_image_to_ai_provider (http),Multipart 1-5 image upload (<=8 MiB each) + Vision detection + draft creation,backend/app/routers/meals.py:87
+Meals,GET,/meals,Bearer session,List meal diary filtered by member/date/status with cursor,backend/app/routers/meals.py:128
+Meals,GET,/meals/{meal_id},Bearer session + ownership,Get meal detail with items/totals/missingNutrients/recognition,backend/app/routers/meals.py:151
+Meals,GET,/meals/{meal_id}/nutrition,Bearer session + ownership,Deterministic 11-nutrient calculation + literature estimates + revision check,backend/app/routers/meals.py:158
+Meals,POST,/meals/{meal_id}/portion-estimate,Bearer session + ownership,Estimate grams for user-drawn bbox via FoodCNNv2 (SHA-256 verified),backend/app/routers/meals.py:172
+Meals,POST,/meals/{meal_id}/items,Bearer session + ownership,Add dish item or confirm vision suggestion variant + grams,backend/app/routers/meals.py:210
+Meals,POST,/meals/{meal_id}/items/region,Bearer session + ownership,Add user-drawn bbox item and enqueue CONTINUOUS_LEARNING_LABEL,backend/app/routers/meals.py:220
+Meals,PATCH,/meals/{meal_id}/items/{item_id},Bearer session + ownership,Edit item variant/grams/seasoning on draft meal,backend/app/routers/meals.py:195
+Meals,DELETE,/meals/{meal_id}/items/{item_id},Bearer session + ownership,Delete item from draft meal,backend/app/routers/meals.py:275
+Meals,POST,/meals/{meal_id}/recognition/dismiss,Bearer session + ownership,Dismiss unconfirmed AI recognition suggestions,backend/app/routers/meals.py:247
+Meals,POST,/meals/{meal_id}/undo,Bearer session + ownership,Undo 1-5 draft mutations from MEAL_REVISION_HISTORY (BE only; no FE button),backend/app/routers/meals.py:334
+Meals,POST,/meals/{meal_id}/assessments,Bearer session + ownership,Create/update NUTRITION_SUMMARY assessment rows for members,backend/app/routers/meals.py:287
+Meals,GET,/meals/{meal_id}/assessments,Bearer session + ownership,Read saved meal assessments and stale flag,backend/app/routers/meals.py:301
+Meals,POST,/meals/{meal_id}/explain,Bearer session + ownership,Unified RAG + LLM + Guardrails meal analysis and advice (template fallback),backend/app/routers/meals.py:261
+Meals,POST,/assessments/{assessment_id}/explain,Bearer session + ownership,Assessment-scoped explanation alias calling meal_guidance.explain,backend/app/routers/assessment_explanations.py:18
+Meals,POST,/meals/{meal_id}/medical-advice,Bearer + store_health_profile (+ optional llm_explanation),Rule-based clinical advice from meal_advice_kb.json + optional LLM rewrite,backend/app/routers/meals.py:315
+Meals,POST,/meals/{meal_id}/confirm,Bearer session + ownership,Lock draft meal to confirmed status and record diary assessments,backend/app/routers/meals.py:346
+Meals,POST,/meals/{meal_id}/clarifications/{question_id}/answer,Bearer session + ownership,Answer clarification question stub (increments meal revision),backend/app/routers/meals.py:364
+Meals,GET,/meals/{meal_id}/vision-feedback,Bearer session + ownership,List VISION_TRAINING_SAMPLE feedback rows and dataset summary (no FE UI),backend/app/routers/meals.py:382
+Meals,POST,/meals/{meal_id}/vision-feedback,Bearer session + ownership,Submit vision verdict/rating and export JSONL/YOLO metadata (no FE UI),backend/app/routers/meals.py:395
+Meals,POST,/meals/{meal_id}/vision-feedback/image,Bearer session + ownership,Submit vision feedback with SHA-256 verified image export (no FE UI),backend/app/routers/meals.py:414
+Meals,DELETE,/meals/{meal_id},Bearer session + ownership,Delete meal,backend/app/routers/meals.py:446
+Menu,POST,/menu-plans/generate,Bearer session + store_health_profile,Generate and persist 1-day constrained menu plan,backend/app/routers/menu_plans.py:28
+Menu,POST,/menu-plans/draft,Bearer session + store_health_profile,Generate non-persisted 1-day draft menu plan,backend/app/routers/menu_plans.py:37
+Menu,POST,/menu-plans/confirm,Bearer session + store_health_profile,Validate and persist user-edited 1-day draft menu plan,backend/app/routers/menu_plans.py:46
+Menu,POST,/menu-plans/draft/alternatives,Bearer session + ownership,Get up to 5 compliant same-category alternatives for draft item,backend/app/routers/menu_plans.py:55
+Menu,POST,/menu-plans/draft/export,Bearer session + ownership,Export draft menu plan as large-font A4 PDF,backend/app/routers/menu_plans.py:64
+Menu,POST,/menu-plans/preview,Bearer session,Stateless generic 1-day menu preview for calorie target,backend/app/routers/menu_plans.py:73
+Menu,POST,/menu-plans/suggest-meal,Bearer session + store_health_profile,Suggest shared/individual/partial household meal with tastes and LLM choice,backend/app/routers/menu_plans.py:82
+Menu,GET,/menu-plans,Bearer session,List saved menu plans for household,backend/app/routers/menu_plans.py:91
+Menu,GET,/menu-plans/{planId},Bearer session + ownership,Get menu plan detail with days/validation/softScore/canUndo,backend/app/routers/menu_plans.py:203
+Menu,GET,/menu-plans/{planId}/items/{itemId}/alternatives,Bearer session + ownership,Get 1-10 compliant swap alternatives with nutritionDelta and softScoreDelta,backend/app/routers/menu_plans.py:104
+Menu,PATCH,/menu-plans/{planId}/items/{itemId},Bearer session + ownership,Swap dish or grams with hard-constraint validation and revision snapshot,backend/app/routers/menu_plans.py:117
+Menu,PUT,/menu-plans/{planId}/items/{itemId}/lock,Bearer session + ownership,Lock or unlock a menu item,backend/app/routers/menu_plans.py:130
+Menu,POST,/menu-plans/{planId}/regenerate,Bearer session + ownership,Regenerate unlocked items (scope: all_unlocked/day/meal/item),backend/app/routers/menu_plans.py:143
+Menu,POST,/menu-plans/{planId}/undo,Bearer session + ownership,Undo 1-5 plan edits from MENU_PLAN_REVISION_HISTORY preserving locks,backend/app/routers/menu_plans.py:153
+Menu,POST,/menu-plans/{planId}/validate,Bearer session + ownership,Re-validate plan against current member profile and enabled HEALTH_RULEs,backend/app/routers/menu_plans.py:163
+Menu,GET,/menu-plans/{planId}/export,Bearer session + ownership,Export verified menu plan as PDF or HTML (normal/large/xlarge fontScale),backend/app/routers/menu_plans.py:172
+Menu,DELETE,/menu-plans/{planId},Bearer session + ownership,Delete menu plan,backend/app/routers/menu_plans.py:193
+Rules,GET,/rules,None,List HEALTH_RULE and RULE_SOURCE records,backend/app/routers/rules.py:20
+Rules,GET,/rules/{ruleId},None,Get HEALTH_RULE detail with changeLog,backend/app/routers/rules.py:42
+Rules,POST,/rules/evaluate,Dev/test environment only (404 in prod),Evaluate enabled meal-scoped HEALTH_RULEs,backend/app/routers/rules.py:35
+Events,POST,/events,Bearer session + usage_analytics consent,Record privacy-filtered usability study events (strict meta allowlist),backend/app/routers/events.py:11
+Dev,POST,/dev/seed-demo,Not registered in production (dev/demo only),Seed synthetic demo household/members/dishes/rules idempotently,backend/app/routers/dev.py:15
+Testing (Internal),GET,/internal/testing/ui,QA Token (Basic/Bearer) + same-origin + TESTING_CONSOLE_ENABLED,Private QA Testing Console UI (blocked by FE proxy; omitted from OpenAPI),backend/app/routers/testing.py:115
+Testing (Internal),GET,/internal/testing/assets/{asset},QA Token + same-origin,Serve console.js or console.css,backend/app/routers/testing.py:122
+Testing (Internal),GET,/internal/testing/registry,QA Token + same-origin,Get 6 groups / 9 flows / 32 test nodes with blocker status,backend/app/routers/testing.py:129
+Testing (Internal),POST,/internal/testing/run,QA Token + same-origin + X-NutriPlan-Testing: 1,Trigger test node/group/flow/all/release-gate run,backend/app/routers/testing.py:165
+Testing (Internal),GET,/internal/testing/runs/{run_id},QA Token + same-origin,Get test run snapshot,backend/app/routers/testing.py:179
+Testing (Internal),POST,/internal/testing/runs/{run_id}/cancel,QA Token + same-origin + X-NutriPlan-Testing: 1,Cancel active test run and kill child process tree,backend/app/routers/testing.py:184
+Testing (Internal),GET,/internal/testing/runs/{run_id}/stream,QA Token + same-origin,SSE live stream of test run progress,backend/app/routers/testing.py:193
+Testing (Internal),GET,/internal/testing/history,QA Token + same-origin,List last 30 test runs from SQLite history,backend/app/routers/testing.py:216
+Testing (Internal),GET,/internal/testing/gate,QA Token + same-origin,Read 6-stage Release Gate verdict,backend/app/routers/testing.py:234
+

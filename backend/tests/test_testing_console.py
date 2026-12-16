@@ -142,7 +142,13 @@ def test_console_disabled_by_default_and_weak_token_is_rejected():
         Settings(**options, testing_console_enabled=True, testing_console_token="short")
     if not settings.testing_console_enabled:
         with TestClient(app) as client:
-            for path in ("/ui", "/assets/console.js", "/registry", "/gate"):
+            for path in (
+                "/ui",
+                "/assets/console.js",
+                "/registry",
+                "/gate",
+                "/evaluation",
+            ):
                 assert client.get("/internal/testing" + path).status_code == 404
 
 
@@ -188,6 +194,14 @@ def test_console_requires_qa_and_only_accepts_same_origin_writes(console):
     assert ui.headers["cache-control"] == "no-store"
     assert "frame-ancestors 'none'" in ui.headers["content-security-policy"]
     auth = {"Authorization": f"Bearer {TOKEN}"}
+    assert console.get("evaluation").status_code == 401
+    assert (
+        console.post("evaluation/recompute", headers=auth, json={}).status_code == 403
+    )
+    response = console.get("evaluation", headers=auth)
+    assert response.status_code == 200
+    assert response.headers["cache-control"] == "no-store"
+    assert [row["id"] for row in response.json()["pillars"]] == list("ABCD")
     assert (
         console.post(
             "run", headers=auth, json={"target": "vietfood_schema"}
