@@ -126,12 +126,23 @@ class GroqProvider(Provider):
                 return model, _decode(reply, self.keys)
             except ProviderError as exc:
                 last_error = exc
-                if exc.reason == "rate_limited" and len(models) > 1:
-                    wait_s = max(_COOLDOWN_SECONDS, min(exc.retry_after, 900))
-                    with _STATE_LOCK:
-                        _MODEL_COOLDOWNS[(self.identity, model)] = (
-                            time.monotonic() + wait_s
-                        )
+                if (
+                    exc.reason
+                    in {
+                        "rate_limited",
+                        "request_rejected",
+                        "invalid_response",
+                        "provider_unavailable",
+                        "timed_out",
+                    }
+                    and len(models) > 1
+                ):
+                    if exc.reason == "rate_limited":
+                        wait_s = max(_COOLDOWN_SECONDS, min(exc.retry_after, 900))
+                        with _STATE_LOCK:
+                            _MODEL_COOLDOWNS[(self.identity, model)] = (
+                                time.monotonic() + wait_s
+                            )
                     if index + 1 < len(ordered) and time.monotonic() < deadline:
                         continue
                 raise
