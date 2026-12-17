@@ -223,6 +223,7 @@ class MenuConfirmInput(CamelModel):
     start_date: Date
     energy_goal_kcal: float = Field(gt=0, le=10000, allow_inf_nan=False)
     planning_mode: Literal["draft", "verified"] = "draft"
+    allow_fallback: bool = False
     items: list[MenuDraftItem] = Field(min_length=1)
 
 

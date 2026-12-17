@@ -54,6 +54,7 @@ function draftBody(plan) {
     startDate: plan.startDate,
     energyGoalKcal: Number(plan.energyGoalKcal),
     planningMode: plan.planningMode || 'draft',
+    allowFallback: Boolean(plan.validation?.fallbackUsed),
     items: draftItems(plan),
   };
 }

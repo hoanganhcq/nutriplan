@@ -24,13 +24,11 @@ def serialize(row, *, expanded=True):
     nutrition = (
         None
         if is_recipe
-        else nutrition_service.display_portion(
-            nutrition_service.catalog_portion(
-                food["nutrition"], definitions if expanded else {}, 100
-            )
+        else nutrition_service.resolved_catalog_portion(
+            food_id, food["nutrition"], definitions if expanded else {}, 100
         )
         if food
-        else nutrition_service.portion(row, 100, keys=nutrition_service.LEGACY_KEYS)
+        else nutrition_service.resolved_legacy_portion(row, 100)
     )
     return {
         "dishId": row["food_id"],

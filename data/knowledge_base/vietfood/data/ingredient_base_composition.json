@@ -1,0 +1,214 @@
+{
+  "schema_version": "1.0.0",
+  "updated_on": "2026-12-17",
+  "basis_g": 100,
+  "methodology": "FAO/INFOODS Recipe Calculation (Yield Factor + Nutrient Retention Factor)",
+  "sources": {
+    "NIN_VCT": "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham",
+    "USDA_FDC": "https://fdc.nal.usda.gov/",
+    "USDA_RF6": "https://www.ars.usda.gov/ARSUserFiles/80400525/Data/retn/retn06.pdf",
+    "FAO_INFOODS": "https://www.fao.org/infoods/infoods/standards-guidelines/en/"
+  },
+  "cooking_methods": {
+    "raw_fresh": {
+      "label_vi": "Tươi sống / ăn liền",
+      "yield_factor": 1.0,
+      "retention": {
+        "energy_kcal": 1.0, "protein_g": 1.0, "carb_g": 1.0, "fat_g": 1.0,
+        "sat_fat_g": 1.0, "sugar_g": 1.0, "added_sugar_g": 1.0, "fiber_g": 1.0,
+        "sodium_mg": 1.0, "potassium_mg": 1.0, "phosphorus_mg": 1.0
+      }
+    },
+    "boiled_drained": {
+      "label_vi": "Luộc vớt ráo nước",
+      "yield_factor": 0.82,
+      "retention": {
+        "energy_kcal": 0.95, "protein_g": 0.96, "carb_g": 0.94, "fat_g": 0.92,
+        "sat_fat_g": 0.92, "sugar_g": 0.85, "added_sugar_g": 0.90, "fiber_g": 0.96,
+        "sodium_mg": 0.75, "potassium_mg": 0.75, "phosphorus_mg": 0.88
+      }
+    },
+    "boiled_veg_drained": {
+      "label_vi": "Rau củ luộc vớt ráo",
+      "yield_factor": 0.88,
+      "retention": {
+        "energy_kcal": 0.94, "protein_g": 0.92, "carb_g": 0.92, "fat_g": 0.95,
+        "sat_fat_g": 0.95, "sugar_g": 0.80, "added_sugar_g": 0.85, "fiber_g": 0.96,
+        "sodium_mg": 0.75, "potassium_mg": 0.70, "phosphorus_mg": 0.85
+      }
+    },
+    "boiled_grain": {
+      "label_vi": "Nấu/đồ ngũ cốc hấp thụ nước",
+      "yield_factor": 1.0,
+      "retention": {
+        "energy_kcal": 1.0, "protein_g": 1.0, "carb_g": 1.0, "fat_g": 1.0,
+        "sat_fat_g": 1.0, "sugar_g": 1.0, "added_sugar_g": 1.0, "fiber_g": 1.0,
+        "sodium_mg": 0.98, "potassium_mg": 0.95, "phosphorus_mg": 0.98
+      }
+    },
+    "steamed": {
+      "label_vi": "Hấp cách thủy",
+      "yield_factor": 0.88,
+      "retention": {
+        "energy_kcal": 0.98, "protein_g": 0.98, "carb_g": 0.98, "fat_g": 0.96,
+        "sat_fat_g": 0.96, "sugar_g": 0.95, "added_sugar_g": 0.98, "fiber_g": 0.98,
+        "sodium_mg": 0.92, "potassium_mg": 0.92, "phosphorus_mg": 0.95
+      }
+    },
+    "simmered_soup": {
+      "label_vi": "Nấu canh / súp / cháo / phở / bún nước (ăn cả nước dùng)",
+      "yield_factor": 0.94,
+      "retention": {
+        "energy_kcal": 0.99, "protein_g": 0.99, "carb_g": 0.99, "fat_g": 0.98,
+        "sat_fat_g": 0.98, "sugar_g": 0.98, "added_sugar_g": 1.0, "fiber_g": 0.98,
+        "sodium_mg": 1.0, "potassium_mg": 0.98, "phosphorus_mg": 0.98
+      }
+    },
+    "braised": {
+      "label_vi": "Kho / om / rim / tần (giữ nước sốt)",
+      "yield_factor": 0.84,
+      "retention": {
+        "energy_kcal": 0.98, "protein_g": 0.98, "carb_g": 0.98, "fat_g": 0.96,
+        "sat_fat_g": 0.96, "sugar_g": 0.98, "added_sugar_g": 1.0, "fiber_g": 0.96,
+        "sodium_mg": 1.0, "potassium_mg": 0.95, "phosphorus_mg": 0.96
+      }
+    },
+    "stir_fried": {
+      "label_vi": "Xào / cơm rang",
+      "yield_factor": 0.88,
+      "retention": {
+        "energy_kcal": 0.98, "protein_g": 0.98, "carb_g": 0.98, "fat_g": 0.98,
+        "sat_fat_g": 0.98, "sugar_g": 0.96, "added_sugar_g": 1.0, "fiber_g": 0.96,
+        "sodium_mg": 1.0, "potassium_mg": 0.95, "phosphorus_mg": 0.97
+      }
+    },
+    "deep_fried": {
+      "label_vi": "Chiên / rán dầu",
+      "yield_factor": 0.82,
+      "retention": {
+        "energy_kcal": 0.98, "protein_g": 0.96, "carb_g": 0.98, "fat_g": 0.98,
+        "sat_fat_g": 0.98, "sugar_g": 0.95, "added_sugar_g": 0.98, "fiber_g": 0.95,
+        "sodium_mg": 0.98, "potassium_mg": 0.92, "phosphorus_mg": 0.95
+      }
+    },
+    "grilled_roasted": {
+      "label_vi": "Nướng / quay / rang",
+      "yield_factor": 0.78,
+      "retention": {
+        "energy_kcal": 0.96, "protein_g": 0.97, "carb_g": 0.98, "fat_g": 0.90,
+        "sat_fat_g": 0.90, "sugar_g": 0.95, "added_sugar_g": 0.98, "fiber_g": 0.96,
+        "sodium_mg": 0.98, "potassium_mg": 0.92, "phosphorus_mg": 0.95
+      }
+    },
+    "pickled_cured": {
+      "label_vi": "Muối chua / giò chả / chế biến mặn",
+      "yield_factor": 0.95,
+      "retention": {
+        "energy_kcal": 0.96, "protein_g": 0.96, "carb_g": 0.90, "fat_g": 0.98,
+        "sat_fat_g": 0.98, "sugar_g": 0.85, "added_sugar_g": 0.95, "fiber_g": 0.96,
+        "sodium_mg": 1.0, "potassium_mg": 0.85, "phosphorus_mg": 0.92
+      }
+    }
+  },
+  "ingredients": {
+    "white_rice_cooked": {"ref": "USDA_FDC_168878", "energy_kcal": 130.0, "protein_g": 2.69, "carb_g": 28.17, "fat_g": 0.28, "sat_fat_g": 0.08, "sugar_g": 0.05, "added_sugar_g": 0.0, "fiber_g": 0.4, "sodium_mg": 1.0, "potassium_mg": 35.0, "phosphorus_mg": 43.0},
+    "glutinous_rice_cooked": {"ref": "USDA_FDC_168931", "energy_kcal": 169.0, "protein_g": 3.5, "carb_g": 37.0, "fat_g": 0.33, "sat_fat_g": 0.09, "sugar_g": 0.1, "added_sugar_g": 0.0, "fiber_g": 1.0, "sodium_mg": 5.0, "potassium_mg": 28.0, "phosphorus_mg": 34.0},
+    "rice_noodle_pho": {"ref": "USDA_FDC_168934", "energy_kcal": 109.0, "protein_g": 1.8, "carb_g": 24.0, "fat_g": 0.2, "sat_fat_g": 0.05, "sugar_g": 0.1, "added_sugar_g": 0.0, "fiber_g": 1.0, "sodium_mg": 19.0, "potassium_mg": 15.0, "phosphorus_mg": 20.0},
+    "rice_vermicelli_bun": {"ref": "NIN_1015", "energy_kcal": 110.0, "protein_g": 1.7, "carb_g": 25.0, "fat_g": 0.15, "sat_fat_g": 0.04, "sugar_g": 0.1, "added_sugar_g": 0.0, "fiber_g": 0.6, "sodium_mg": 15.0, "potassium_mg": 14.0, "phosphorus_mg": 22.0},
+    "rice_flour_batter": {"ref": "USDA_FDC_169714", "energy_kcal": 145.0, "protein_g": 2.4, "carb_g": 32.0, "fat_g": 0.5, "sat_fat_g": 0.13, "sugar_g": 0.1, "added_sugar_g": 0.0, "fiber_g": 0.9, "sodium_mg": 10.0, "potassium_mg": 30.0, "phosphorus_mg": 38.0},
+    "tapioca_starch": {"ref": "USDA_FDC_169717", "energy_kcal": 358.0, "protein_g": 0.2, "carb_g": 88.7, "fat_g": 0.02, "sat_fat_g": 0.01, "sugar_g": 3.3, "added_sugar_g": 0.0, "fiber_g": 0.9, "sodium_mg": 1.0, "potassium_mg": 11.0, "phosphorus_mg": 7.0},
+    "glass_noodle_mien": {"ref": "USDA_FDC_170492", "energy_kcal": 115.0, "protein_g": 0.15, "carb_g": 28.0, "fat_g": 0.05, "sat_fat_g": 0.01, "sugar_g": 0.0, "added_sugar_g": 0.0, "fiber_g": 0.5, "sodium_mg": 5.0, "potassium_mg": 6.0, "phosphorus_mg": 12.0},
+    "wheat_flour": {"ref": "USDA_FDC_168896", "energy_kcal": 364.0, "protein_g": 10.3, "carb_g": 76.3, "fat_g": 1.0, "sat_fat_g": 0.16, "sugar_g": 0.3, "added_sugar_g": 0.0, "fiber_g": 2.7, "sodium_mg": 2.0, "potassium_mg": 107.0, "phosphorus_mg": 108.0},
+    "wheat_noodle_cooked": {"ref": "USDA_FDC_168928", "energy_kcal": 138.0, "protein_g": 4.5, "carb_g": 25.2, "fat_g": 2.1, "sat_fat_g": 0.42, "sugar_g": 0.4, "added_sugar_g": 0.0, "fiber_g": 1.2, "sodium_mg": 140.0, "potassium_mg": 38.0, "phosphorus_mg": 69.0},
+    "baguette_banh_mi": {"ref": "USDA_FDC_172686", "energy_kcal": 272.0, "protein_g": 9.4, "carb_g": 51.9, "fat_g": 2.4, "sat_fat_g": 0.55, "sugar_g": 4.0, "added_sugar_g": 2.0, "fiber_g": 2.2, "sodium_mg": 580.0, "potassium_mg": 117.0, "phosphorus_mg": 105.0},
+    "rice_paper": {"ref": "USDA_FDC_173991", "energy_kcal": 328.0, "protein_g": 2.5, "carb_g": 79.0, "fat_g": 0.2, "sat_fat_g": 0.05, "sugar_g": 0.2, "added_sugar_g": 0.0, "fiber_g": 1.0, "sodium_mg": 180.0, "potassium_mg": 25.0, "phosphorus_mg": 32.0},
+    "sweet_potato": {"ref": "USDA_FDC_168483", "energy_kcal": 86.0, "protein_g": 1.6, "carb_g": 20.1, "fat_g": 0.1, "sat_fat_g": 0.02, "sugar_g": 4.2, "added_sugar_g": 0.0, "fiber_g": 3.0, "sodium_mg": 27.0, "potassium_mg": 337.0, "phosphorus_mg": 47.0},
+    "potato": {"ref": "USDA_FDC_170030", "energy_kcal": 87.0, "protein_g": 1.9, "carb_g": 20.1, "fat_g": 0.1, "sat_fat_g": 0.03, "sugar_g": 0.9, "added_sugar_g": 0.0, "fiber_g": 1.8, "sodium_mg": 5.0, "potassium_mg": 379.0, "phosphorus_mg": 44.0},
+    "taro": {"ref": "USDA_FDC_169304", "energy_kcal": 112.0, "protein_g": 1.5, "carb_g": 26.5, "fat_g": 0.2, "sat_fat_g": 0.04, "sugar_g": 0.4, "added_sugar_g": 0.0, "fiber_g": 4.1, "sodium_mg": 11.0, "potassium_mg": 484.0, "phosphorus_mg": 76.0},
+    "cassava": {"ref": "USDA_FDC_169985", "energy_kcal": 160.0, "protein_g": 1.4, "carb_g": 38.1, "fat_g": 0.28, "sat_fat_g": 0.07, "sugar_g": 1.7, "added_sugar_g": 0.0, "fiber_g": 1.8, "sodium_mg": 14.0, "potassium_mg": 271.0, "phosphorus_mg": 27.0},
+    "corn_kernel": {"ref": "USDA_FDC_169998", "energy_kcal": 96.0, "protein_g": 3.4, "carb_g": 21.0, "fat_g": 1.5, "sat_fat_g": 0.23, "sugar_g": 4.5, "added_sugar_g": 0.0, "fiber_g": 2.4, "sodium_mg": 15.0, "potassium_mg": 218.0, "phosphorus_mg": 77.0},
+    "green_rice_com": {"ref": "NIN_1006", "energy_kcal": 340.0, "protein_g": 7.5, "carb_g": 74.0, "fat_g": 1.0, "sat_fat_g": 0.25, "sugar_g": 0.5, "added_sugar_g": 0.0, "fiber_g": 1.8, "sodium_mg": 8.0, "potassium_mg": 120.0, "phosphorus_mg": 115.0},
+
+    "pork_lean": {"ref": "USDA_FDC_167820", "energy_kcal": 143.0, "protein_g": 21.4, "carb_g": 0.0, "fat_g": 5.7, "sat_fat_g": 2.0, "sugar_g": 0.0, "added_sugar_g": 0.0, "fiber_g": 0.0, "sodium_mg": 58.0, "potassium_mg": 389.0, "phosphorus_mg": 223.0},
+    "pork_medium_fat": {"ref": "USDA_FDC_167812", "energy_kcal": 242.0, "protein_g": 17.5, "carb_g": 0.0, "fat_g": 18.8, "sat_fat_g": 6.9, "sugar_g": 0.0, "added_sugar_g": 0.0, "fiber_g": 0.0, "sodium_mg": 62.0, "potassium_mg": 325.0, "phosphorus_mg": 195.0},
+    "pork_belly": {"ref": "USDA_FDC_167812", "energy_kcal": 395.0, "protein_g": 13.0, "carb_g": 0.0, "fat_g": 37.5, "sat_fat_g": 14.2, "sugar_g": 0.0, "added_sugar_g": 0.0, "fiber_g": 0.0, "sodium_mg": 55.0, "potassium_mg": 240.0, "phosphorus_mg": 150.0},
+    "pork_ribs": {"ref": "USDA_FDC_167861", "energy_kcal": 277.0, "protein_g": 16.5, "carb_g": 0.0, "fat_g": 23.0, "sat_fat_g": 8.5, "sugar_g": 0.0, "added_sugar_g": 0.0, "fiber_g": 0.0, "sodium_mg": 76.0, "potassium_mg": 295.0, "phosphorus_mg": 185.0},
+    "pork_offal": {"ref": "USDA_FDC_167865", "energy_kcal": 134.0, "protein_g": 18.0, "carb_g": 1.2, "fat_g": 5.5, "sat_fat_g": 1.9, "sugar_g": 0.0, "added_sugar_g": 0.0, "fiber_g": 0.0, "sodium_mg": 85.0, "potassium_mg": 250.0, "phosphorus_mg": 240.0},
+    "pork_ham_gio": {"ref": "NIN_7069", "energy_kcal": 205.0, "protein_g": 16.9, "carb_g": 1.5, "fat_g": 14.5, "sat_fat_g": 5.3, "sugar_g": 0.5, "added_sugar_g": 0.3, "fiber_g": 0.0, "sodium_mg": 760.0, "potassium_mg": 245.0, "phosphorus_mg": 175.0},
+    "beef_lean": {"ref": "USDA_FDC_171797", "energy_kcal": 148.0, "protein_g": 21.8, "carb_g": 0.0, "fat_g": 6.2, "sat_fat_g": 2.6, "sugar_g": 0.0, "added_sugar_g": 0.0, "fiber_g": 0.0, "sodium_mg": 65.0, "potassium_mg": 345.0, "phosphorus_mg": 208.0},
+    "beef_shank": {"ref": "USDA_FDC_170198", "energy_kcal": 165.0, "protein_g": 20.6, "carb_g": 0.0, "fat_g": 8.5, "sat_fat_g": 3.5, "sugar_g": 0.0, "added_sugar_g": 0.0, "fiber_g": 0.0, "sodium_mg": 68.0, "potassium_mg": 330.0, "phosphorus_mg": 200.0},
+    "buffalo_lean": {"ref": "USDA_FDC_171790", "energy_kcal": 131.0, "protein_g": 22.8, "carb_g": 0.0, "fat_g": 3.8, "sat_fat_g": 1.6, "sugar_g": 0.0, "added_sugar_g": 0.0, "fiber_g": 0.0, "sodium_mg": 62.0, "potassium_mg": 335.0, "phosphorus_mg": 210.0},
+    "goat_lean": {"ref": "USDA_FDC_175304", "energy_kcal": 143.0, "protein_g": 27.1, "carb_g": 0.0, "fat_g": 3.0, "sat_fat_g": 0.93, "sugar_g": 0.0, "added_sugar_g": 0.0, "fiber_g": 0.0, "sodium_mg": 86.0, "potassium_mg": 405.0, "phosphorus_mg": 201.0},
+    "chicken_meat": {"ref": "USDA_FDC_171077", "energy_kcal": 165.0, "protein_g": 22.5, "carb_g": 0.0, "fat_g": 7.8, "sat_fat_g": 2.4, "sugar_g": 0.0, "added_sugar_g": 0.0, "fiber_g": 0.0, "sodium_mg": 70.0, "potassium_mg": 295.0, "phosphorus_mg": 210.0},
+    "duck_meat": {"ref": "USDA_FDC_174470", "energy_kcal": 267.0, "protein_g": 18.9, "carb_g": 0.0, "fat_g": 20.8, "sat_fat_g": 7.1, "sugar_g": 0.0, "added_sugar_g": 0.0, "fiber_g": 0.0, "sodium_mg": 74.0, "potassium_mg": 240.0, "phosphorus_mg": 180.0},
+    "goose_meat": {"ref": "USDA_FDC_171490", "energy_kcal": 305.0, "protein_g": 22.8, "carb_g": 0.0, "fat_g": 23.0, "sat_fat_g": 7.3, "sugar_g": 0.0, "added_sugar_g": 0.0, "fiber_g": 0.0, "sodium_mg": 72.0, "potassium_mg": 329.0, "phosphorus_mg": 270.0},
+    "pate_liver": {"ref": "USDA_FDC_174561", "energy_kcal": 319.0, "protein_g": 14.2, "carb_g": 1.5, "fat_g": 28.0, "sat_fat_g": 10.4, "sugar_g": 0.2, "added_sugar_g": 0.0, "fiber_g": 0.0, "sodium_mg": 697.0, "potassium_mg": 138.0, "phosphorus_mg": 200.0},
+
+    "freshwater_fish": {"ref": "USDA_FDC_175176", "energy_kcal": 115.0, "protein_g": 20.1, "carb_g": 0.0, "fat_g": 3.4, "sat_fat_g": 0.85, "sugar_g": 0.0, "added_sugar_g": 0.0, "fiber_g": 0.0, "sodium_mg": 56.0, "potassium_mg": 345.0, "phosphorus_mg": 202.0},
+    "marine_fish": {"ref": "USDA_FDC_175119", "energy_kcal": 140.0, "protein_g": 20.5, "carb_g": 0.0, "fat_g": 6.0, "sat_fat_g": 1.5, "sugar_g": 0.0, "added_sugar_g": 0.0, "fiber_g": 0.0, "sodium_mg": 88.0, "potassium_mg": 370.0, "phosphorus_mg": 217.0},
+    "eel": {"ref": "USDA_FDC_175106", "energy_kcal": 184.0, "protein_g": 18.4, "carb_g": 0.0, "fat_g": 11.7, "sat_fat_g": 2.4, "sugar_g": 0.0, "added_sugar_g": 0.0, "fiber_g": 0.0, "sodium_mg": 51.0, "potassium_mg": 272.0, "phosphorus_mg": 216.0},
+    "shrimp": {"ref": "USDA_FDC_175180", "energy_kcal": 99.0, "protein_g": 21.0, "carb_g": 0.2, "fat_g": 1.0, "sat_fat_g": 0.2, "sugar_g": 0.0, "added_sugar_g": 0.0, "fiber_g": 0.0, "sodium_mg": 150.0, "potassium_mg": 260.0, "phosphorus_mg": 214.0},
+    "crab_meat": {"ref": "NIN_8007", "energy_kcal": 89.0, "protein_g": 16.5, "carb_g": 0.8, "fat_g": 2.0, "sat_fat_g": 0.35, "sugar_g": 0.0, "added_sugar_g": 0.0, "fiber_g": 0.0, "sodium_mg": 320.0, "potassium_mg": 266.0, "phosphorus_mg": 175.0},
+    "squid": {"ref": "USDA_FDC_174223", "energy_kcal": 92.0, "protein_g": 15.6, "carb_g": 3.1, "fat_g": 1.4, "sat_fat_g": 0.36, "sugar_g": 0.0, "added_sugar_g": 0.0, "fiber_g": 0.0, "sodium_mg": 145.0, "potassium_mg": 246.0, "phosphorus_mg": 221.0},
+    "clam_snail": {"ref": "USDA_FDC_174208", "energy_kcal": 86.0, "protein_g": 14.7, "carb_g": 3.5, "fat_g": 1.1, "sat_fat_g": 0.25, "sugar_g": 0.0, "added_sugar_g": 0.0, "fiber_g": 0.0, "sodium_mg": 160.0, "potassium_mg": 290.0, "phosphorus_mg": 198.0},
+    "chicken_egg": {"ref": "USDA_FDC_171287", "energy_kcal": 143.0, "protein_g": 12.6, "carb_g": 0.72, "fat_g": 9.51, "sat_fat_g": 3.13, "sugar_g": 0.37, "added_sugar_g": 0.0, "fiber_g": 0.0, "sodium_mg": 142.0, "potassium_mg": 138.0, "phosphorus_mg": 198.0},
+    "duck_egg": {"ref": "USDA_FDC_172189", "energy_kcal": 185.0, "protein_g": 12.8, "carb_g": 1.45, "fat_g": 13.8, "sat_fat_g": 3.68, "sugar_g": 0.93, "added_sugar_g": 0.0, "fiber_g": 0.0, "sodium_mg": 146.0, "potassium_mg": 222.0, "phosphorus_mg": 220.0},
+    "quail_egg": {"ref": "USDA_FDC_172191", "energy_kcal": 158.0, "protein_g": 13.1, "carb_g": 0.41, "fat_g": 11.1, "sat_fat_g": 3.56, "sugar_g": 0.4, "added_sugar_g": 0.0, "fiber_g": 0.0, "sodium_mg": 141.0, "potassium_mg": 132.0, "phosphorus_mg": 226.0},
+
+    "tofu": {"ref": "USDA_FDC_172475", "energy_kcal": 83.0, "protein_g": 9.0, "carb_g": 1.8, "fat_g": 4.8, "sat_fat_g": 0.72, "sugar_g": 0.6, "added_sugar_g": 0.0, "fiber_g": 0.3, "sodium_mg": 12.0, "potassium_mg": 135.0, "phosphorus_mg": 108.0},
+    "mung_bean_cooked": {"ref": "USDA_FDC_174257", "energy_kcal": 105.0, "protein_g": 7.0, "carb_g": 19.2, "fat_g": 0.38, "sat_fat_g": 0.12, "sugar_g": 2.0, "added_sugar_g": 0.0, "fiber_g": 7.6, "sodium_mg": 2.0, "potassium_mg": 266.0, "phosphorus_mg": 99.0},
+    "black_bean_cooked": {"ref": "USDA_FDC_173735", "energy_kcal": 132.0, "protein_g": 8.9, "carb_g": 23.7, "fat_g": 0.54, "sat_fat_g": 0.14, "sugar_g": 0.32, "added_sugar_g": 0.0, "fiber_g": 8.7, "sodium_mg": 1.0, "potassium_mg": 355.0, "phosphorus_mg": 140.0},
+    "red_bean_cooked": {"ref": "USDA_FDC_173728", "energy_kcal": 128.0, "protein_g": 7.5, "carb_g": 24.8, "fat_g": 0.1, "sat_fat_g": 0.03, "sugar_g": 0.3, "added_sugar_g": 0.0, "fiber_g": 7.3, "sodium_mg": 8.0, "potassium_mg": 532.0, "phosphorus_mg": 168.0},
+    "peanut_roasted": {"ref": "USDA_FDC_172430", "energy_kcal": 585.0, "protein_g": 23.7, "carb_g": 21.5, "fat_g": 49.7, "sat_fat_g": 7.7, "sugar_g": 4.2, "added_sugar_g": 0.0, "fiber_g": 8.0, "sodium_mg": 6.0, "potassium_mg": 658.0, "phosphorus_mg": 358.0},
+    "sesame_seed": {"ref": "USDA_FDC_170150", "energy_kcal": 573.0, "protein_g": 17.7, "carb_g": 23.4, "fat_g": 49.7, "sat_fat_g": 7.0, "sugar_g": 0.3, "added_sugar_g": 0.0, "fiber_g": 11.8, "sodium_mg": 11.0, "potassium_mg": 468.0, "phosphorus_mg": 629.0},
+    "lotus_seed": {"ref": "USDA_FDC_170174", "energy_kcal": 89.0, "protein_g": 4.1, "carb_g": 17.3, "fat_g": 0.5, "sat_fat_g": 0.09, "sugar_g": 1.2, "added_sugar_g": 0.0, "fiber_g": 1.2, "sodium_mg": 1.0, "potassium_mg": 367.0, "phosphorus_mg": 168.0},
+    "cashew_nut": {"ref": "USDA_FDC_170162", "energy_kcal": 574.0, "protein_g": 15.3, "carb_g": 32.7, "fat_g": 46.4, "sat_fat_g": 9.2, "sugar_g": 5.0, "added_sugar_g": 0.0, "fiber_g": 3.0, "sodium_mg": 16.0, "potassium_mg": 565.0, "phosphorus_mg": 490.0},
+    "coconut_milk": {"ref": "USDA_FDC_170172", "energy_kcal": 230.0, "protein_g": 2.3, "carb_g": 5.5, "fat_g": 23.8, "sat_fat_g": 21.1, "sugar_g": 3.3, "added_sugar_g": 0.0, "fiber_g": 2.2, "sodium_mg": 15.0, "potassium_mg": 263.0, "phosphorus_mg": 100.0},
+    "coconut_meat": {"ref": "USDA_FDC_170169", "energy_kcal": 354.0, "protein_g": 3.3, "carb_g": 15.2, "fat_g": 33.5, "sat_fat_g": 29.7, "sugar_g": 6.2, "added_sugar_g": 0.0, "fiber_g": 9.0, "sodium_mg": 20.0, "potassium_mg": 356.0, "phosphorus_mg": 113.0},
+    "soy_milk": {"ref": "USDA_FDC_175215", "energy_kcal": 43.0, "protein_g": 3.3, "carb_g": 4.9, "fat_g": 1.8, "sat_fat_g": 0.21, "sugar_g": 3.0, "added_sugar_g": 1.5, "fiber_g": 0.6, "sodium_mg": 35.0, "potassium_mg": 118.0, "phosphorus_mg": 52.0},
+
+    "water_spinach": {"ref": "USDA_FDC_169291", "energy_kcal": 20.0, "protein_g": 2.6, "carb_g": 3.1, "fat_g": 0.2, "sat_fat_g": 0.05, "sugar_g": 0.5, "added_sugar_g": 0.0, "fiber_g": 2.1, "sodium_mg": 113.0, "potassium_mg": 312.0, "phosphorus_mg": 39.0},
+    "leafy_greens": {"ref": "USDA_FDC_170390", "energy_kcal": 23.0, "protein_g": 2.2, "carb_g": 3.6, "fat_g": 0.3, "sat_fat_g": 0.05, "sugar_g": 1.1, "added_sugar_g": 0.0, "fiber_g": 2.1, "sodium_mg": 45.0, "potassium_mg": 290.0, "phosphorus_mg": 42.0},
+    "sauropus_rau_ngot": {"ref": "NIN_4076", "energy_kcal": 36.0, "protein_g": 5.3, "carb_g": 3.4, "fat_g": 0.1, "sat_fat_g": 0.02, "sugar_g": 0.6, "added_sugar_g": 0.0, "fiber_g": 2.5, "sodium_mg": 25.0, "potassium_mg": 457.0, "phosphorus_mg": 65.0},
+    "gourd_squash": {"ref": "USDA_FDC_169214", "energy_kcal": 15.0, "protein_g": 0.6, "carb_g": 3.4, "fat_g": 0.1, "sat_fat_g": 0.02, "sugar_g": 1.6, "added_sugar_g": 0.0, "fiber_g": 0.8, "sodium_mg": 12.0, "potassium_mg": 150.0, "phosphorus_mg": 19.0},
+    "bitter_melon": {"ref": "USDA_FDC_168393", "energy_kcal": 19.0, "protein_g": 0.84, "carb_g": 4.32, "fat_g": 0.18, "sat_fat_g": 0.02, "sugar_g": 1.9, "added_sugar_g": 0.0, "fiber_g": 2.0, "sodium_mg": 6.0, "potassium_mg": 319.0, "phosphorus_mg": 36.0},
+    "tomato": {"ref": "USDA_FDC_170457", "energy_kcal": 18.0, "protein_g": 0.88, "carb_g": 3.89, "fat_g": 0.2, "sat_fat_g": 0.03, "sugar_g": 2.63, "added_sugar_g": 0.0, "fiber_g": 1.2, "sodium_mg": 5.0, "potassium_mg": 237.0, "phosphorus_mg": 24.0},
+    "carrot": {"ref": "USDA_FDC_170393", "energy_kcal": 41.0, "protein_g": 0.93, "carb_g": 9.58, "fat_g": 0.24, "sat_fat_g": 0.04, "sugar_g": 4.74, "added_sugar_g": 0.0, "fiber_g": 2.8, "sodium_mg": 69.0, "potassium_mg": 320.0, "phosphorus_mg": 35.0},
+    "bean_sprout": {"ref": "USDA_FDC_168436", "energy_kcal": 30.0, "protein_g": 3.04, "carb_g": 5.94, "fat_g": 0.18, "sat_fat_g": 0.05, "sugar_g": 4.13, "added_sugar_g": 0.0, "fiber_g": 1.8, "sodium_mg": 6.0, "potassium_mg": 149.0, "phosphorus_mg": 54.0},
+    "cabbage": {"ref": "USDA_FDC_169975", "energy_kcal": 25.0, "protein_g": 1.28, "carb_g": 5.8, "fat_g": 0.1, "sat_fat_g": 0.03, "sugar_g": 3.2, "added_sugar_g": 0.0, "fiber_g": 2.5, "sodium_mg": 18.0, "potassium_mg": 170.0, "phosphorus_mg": 26.0},
+    "green_papaya": {"ref": "USDA_FDC_169926", "energy_kcal": 32.0, "protein_g": 0.5, "carb_g": 7.8, "fat_g": 0.14, "sat_fat_g": 0.04, "sugar_g": 3.5, "added_sugar_g": 0.0, "fiber_g": 1.7, "sodium_mg": 5.0, "potassium_mg": 182.0, "phosphorus_mg": 12.0},
+    "banana_blossom": {"ref": "NIN_4036", "energy_kcal": 28.0, "protein_g": 1.6, "carb_g": 5.0, "fat_g": 0.3, "sat_fat_g": 0.06, "sugar_g": 1.2, "added_sugar_g": 0.0, "fiber_g": 3.2, "sodium_mg": 12.0, "potassium_mg": 310.0, "phosphorus_mg": 45.0},
+    "mushroom": {"ref": "USDA_FDC_169251", "energy_kcal": 28.0, "protein_g": 3.1, "carb_g": 4.3, "fat_g": 0.34, "sat_fat_g": 0.05, "sugar_g": 1.9, "added_sugar_g": 0.0, "fiber_g": 1.5, "sodium_mg": 5.0, "potassium_mg": 318.0, "phosphorus_mg": 86.0},
+    "eggplant_ca_phao": {"ref": "USDA_FDC_169228", "energy_kcal": 25.0, "protein_g": 1.0, "carb_g": 5.88, "fat_g": 0.18, "sat_fat_g": 0.03, "sugar_g": 3.0, "added_sugar_g": 0.0, "fiber_g": 3.0, "sodium_mg": 2.0, "potassium_mg": 229.0, "phosphorus_mg": 24.0},
+    "herbs_scallion": {"ref": "USDA_FDC_170005", "energy_kcal": 32.0, "protein_g": 1.83, "carb_g": 7.34, "fat_g": 0.19, "sat_fat_g": 0.03, "sugar_g": 2.33, "added_sugar_g": 0.0, "fiber_g": 2.6, "sodium_mg": 16.0, "potassium_mg": 276.0, "phosphorus_mg": 37.0},
+
+    "banana": {"ref": "USDA_FDC_173944", "energy_kcal": 89.0, "protein_g": 1.09, "carb_g": 22.84, "fat_g": 0.33, "sat_fat_g": 0.11, "sugar_g": 12.23, "added_sugar_g": 0.0, "fiber_g": 2.6, "sodium_mg": 1.0, "potassium_mg": 358.0, "phosphorus_mg": 22.0},
+    "watermelon": {"ref": "USDA_FDC_167765", "energy_kcal": 30.0, "protein_g": 0.61, "carb_g": 7.55, "fat_g": 0.15, "sat_fat_g": 0.02, "sugar_g": 6.2, "added_sugar_g": 0.0, "fiber_g": 0.4, "sodium_mg": 1.0, "potassium_mg": 112.0, "phosphorus_mg": 11.0},
+    "pineapple": {"ref": "USDA_FDC_169124", "energy_kcal": 50.0, "protein_g": 0.54, "carb_g": 13.12, "fat_g": 0.12, "sat_fat_g": 0.01, "sugar_g": 9.85, "added_sugar_g": 0.0, "fiber_g": 1.4, "sodium_mg": 1.0, "potassium_mg": 109.0, "phosphorus_mg": 8.0},
+    "citrus_orange": {"ref": "USDA_FDC_169097", "energy_kcal": 45.0, "protein_g": 0.7, "carb_g": 10.4, "fat_g": 0.2, "sat_fat_g": 0.02, "sugar_g": 8.4, "added_sugar_g": 0.0, "fiber_g": 0.2, "sodium_mg": 1.0, "potassium_mg": 200.0, "phosphorus_mg": 17.0},
+    "lime": {"ref": "USDA_FDC_168155", "energy_kcal": 30.0, "protein_g": 0.7, "carb_g": 10.5, "fat_g": 0.2, "sat_fat_g": 0.02, "sugar_g": 1.69, "added_sugar_g": 0.0, "fiber_g": 2.8, "sodium_mg": 2.0, "potassium_mg": 102.0, "phosphorus_mg": 18.0},
+    "avocado": {"ref": "USDA_FDC_171705", "energy_kcal": 160.0, "protein_g": 2.0, "carb_g": 8.53, "fat_g": 14.66, "sat_fat_g": 2.13, "sugar_g": 0.66, "added_sugar_g": 0.0, "fiber_g": 6.7, "sodium_mg": 7.0, "potassium_mg": 485.0, "phosphorus_mg": 52.0},
+    "pomelo": {"ref": "USDA_FDC_167754", "energy_kcal": 38.0, "protein_g": 0.76, "carb_g": 9.62, "fat_g": 0.04, "sat_fat_g": 0.01, "sugar_g": 8.62, "added_sugar_g": 0.0, "fiber_g": 1.0, "sodium_mg": 1.0, "potassium_mg": 216.0, "phosphorus_mg": 20.0},
+    "tropical_fruit_sweet": {"ref": "USDA_FDC_169910", "energy_kcal": 60.0, "protein_g": 0.82, "carb_g": 15.0, "fat_g": 0.3, "sat_fat_g": 0.07, "sugar_g": 12.5, "added_sugar_g": 0.0, "fiber_g": 1.6, "sodium_mg": 2.0, "potassium_mg": 185.0, "phosphorus_mg": 18.0},
+    "coconut_water": {"ref": "USDA_FDC_170174", "energy_kcal": 19.0, "protein_g": 0.72, "carb_g": 3.71, "fat_g": 0.2, "sat_fat_g": 0.17, "sugar_g": 2.61, "added_sugar_g": 0.0, "fiber_g": 0.0, "sodium_mg": 25.0, "potassium_mg": 215.0, "phosphorus_mg": 20.0},
+    "sugarcane_juice": {"ref": "USDA_FDC_sugarcane", "energy_kcal": 79.6, "protein_g": 0.0, "carb_g": 20.2, "fat_g": 0.0, "sat_fat_g": 0.0, "sugar_g": 18.0, "added_sugar_g": 0.0, "fiber_g": 0.0, "sodium_mg": 43.0, "potassium_mg": 11.0, "phosphorus_mg": 12.0},
+
+    "whole_milk": {"ref": "USDA_FDC_171265", "energy_kcal": 61.0, "protein_g": 3.15, "carb_g": 4.8, "fat_g": 3.25, "sat_fat_g": 1.86, "sugar_g": 4.8, "added_sugar_g": 0.0, "fiber_g": 0.0, "sodium_mg": 43.0, "potassium_mg": 132.0, "phosphorus_mg": 84.0},
+    "yogurt_plain": {"ref": "USDA_FDC_171284", "energy_kcal": 61.0, "protein_g": 3.47, "carb_g": 4.66, "fat_g": 3.25, "sat_fat_g": 2.1, "sugar_g": 4.66, "added_sugar_g": 0.0, "fiber_g": 0.0, "sodium_mg": 46.0, "potassium_mg": 155.0, "phosphorus_mg": 95.0},
+    "yogurt_lowfat": {"ref": "USDA_FDC_170903", "energy_kcal": 56.0, "protein_g": 5.73, "carb_g": 7.68, "fat_g": 0.18, "sat_fat_g": 0.12, "sugar_g": 7.68, "added_sugar_g": 0.0, "fiber_g": 0.0, "sodium_mg": 77.0, "potassium_mg": 255.0, "phosphorus_mg": 157.0},
+    "cheese_hard": {"ref": "USDA_FDC_173414", "energy_kcal": 403.0, "protein_g": 24.9, "carb_g": 1.28, "fat_g": 33.1, "sat_fat_g": 21.1, "sugar_g": 0.52, "added_sugar_g": 0.0, "fiber_g": 0.0, "sodium_mg": 621.0, "potassium_mg": 98.0, "phosphorus_mg": 512.0},
+    "condensed_milk": {"ref": "USDA_FDC_170875", "energy_kcal": 321.0, "protein_g": 7.91, "carb_g": 54.4, "fat_g": 8.7, "sat_fat_g": 5.49, "sugar_g": 54.4, "added_sugar_g": 44.0, "fiber_g": 0.0, "sodium_mg": 127.0, "potassium_mg": 371.0, "phosphorus_mg": 253.0},
+
+    "vegetable_oil": {"ref": "USDA_FDC_171411", "energy_kcal": 884.0, "protein_g": 0.0, "carb_g": 0.0, "fat_g": 100.0, "sat_fat_g": 15.6, "sugar_g": 0.0, "added_sugar_g": 0.0, "fiber_g": 0.0, "sodium_mg": 0.0, "potassium_mg": 0.0, "phosphorus_mg": 0.0},
+    "butter": {"ref": "USDA_FDC_173410", "energy_kcal": 717.0, "protein_g": 0.85, "carb_g": 0.06, "fat_g": 81.1, "sat_fat_g": 51.4, "sugar_g": 0.06, "added_sugar_g": 0.0, "fiber_g": 0.0, "sodium_mg": 11.0, "potassium_mg": 24.0, "phosphorus_mg": 24.0},
+    "cane_sugar": {"ref": "USDA_FDC_169655", "energy_kcal": 387.0, "protein_g": 0.0, "carb_g": 99.98, "fat_g": 0.0, "sat_fat_g": 0.0, "sugar_g": 99.8, "added_sugar_g": 99.8, "fiber_g": 0.0, "sodium_mg": 1.0, "potassium_mg": 2.0, "phosphorus_mg": 0.0},
+    "fish_sauce": {"ref": "NIN_13017", "energy_kcal": 35.0, "protein_g": 5.06, "carb_g": 3.64, "fat_g": 0.01, "sat_fat_g": 0.0, "sugar_g": 0.6, "added_sugar_g": 0.0, "fiber_g": 0.0, "sodium_mg": 7850.0, "potassium_mg": 288.0, "phosphorus_mg": 30.0},
+    "soy_sauce": {"ref": "USDA_FDC_174277", "energy_kcal": 53.0, "protein_g": 8.14, "carb_g": 4.93, "fat_g": 0.57, "sat_fat_g": 0.07, "sugar_g": 0.4, "added_sugar_g": 0.0, "fiber_g": 0.8, "sodium_mg": 5493.0, "potassium_mg": 435.0, "phosphorus_mg": 166.0},
+    "shrimp_paste": {"ref": "NIN_13010", "energy_kcal": 73.0, "protein_g": 14.8, "carb_g": 1.5, "fat_g": 0.9, "sat_fat_g": 0.2, "sugar_g": 0.0, "added_sugar_g": 0.0, "fiber_g": 0.0, "sodium_mg": 8200.0, "potassium_mg": 260.0, "phosphorus_mg": 180.0},
+    "table_salt": {"ref": "USDA_FDC_173468", "energy_kcal": 0.0, "protein_g": 0.0, "carb_g": 0.0, "fat_g": 0.0, "sat_fat_g": 0.0, "sugar_g": 0.0, "added_sugar_g": 0.0, "fiber_g": 0.0, "sodium_mg": 38758.0, "potassium_mg": 8.0, "phosphorus_mg": 0.0},
+    "broth_bone": {"ref": "USDA_FDC_171609", "energy_kcal": 12.0, "protein_g": 1.5, "carb_g": 0.2, "fat_g": 0.5, "sat_fat_g": 0.18, "sugar_g": 0.1, "added_sugar_g": 0.0, "fiber_g": 0.0, "sodium_mg": 340.0, "potassium_mg": 65.0, "phosphorus_mg": 28.0},
+    "water": {"ref": "USDA_FDC_173647", "energy_kcal": 0.0, "protein_g": 0.0, "carb_g": 0.0, "fat_g": 0.0, "sat_fat_g": 0.0, "sugar_g": 0.0, "added_sugar_g": 0.0, "fiber_g": 0.0, "sodium_mg": 3.0, "potassium_mg": 0.0, "phosphorus_mg": 0.0},
+    "cola_beverage": {"ref": "USDA_FDC_174852", "energy_kcal": 42.0, "protein_g": 0.0, "carb_g": 10.4, "fat_g": 0.0, "sat_fat_g": 0.0, "sugar_g": 10.4, "added_sugar_g": 10.4, "fiber_g": 0.0, "sodium_mg": 4.0, "potassium_mg": 2.0, "phosphorus_mg": 15.0}
+  }
+}
+

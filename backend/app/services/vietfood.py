@@ -24,6 +24,8 @@ _KB_WATCHED_FILES = (
     "data/meal_advice_kb.json",
     "data/sources.json",
     "data/nutrition.csv",
+    "data/ingredient_base_composition.json",
+    "data/nutrition_vietnamese_reference.json",
     "data/food_allergens.csv",
     "data/food_attributes.json",
     "data/model_mapping.json",
@@ -431,9 +433,7 @@ def recognize_remote(db, images):
     for image_index, img in enumerate(images):
         prediction = vision_service.request_prediction([img])
         if isinstance(prediction, dict) and "schema_version" not in prediction:
-            detections, warnings = vision_service.validated_detections(
-                prediction, 1
-            )
+            detections, warnings = vision_service.validated_detections(prediction, 1)
             if any("vietfoodClassId" not in item for item in detections):
                 raise AppException(
                     "VISION_UNAVAILABLE", "VietFood class IDs are required", 502

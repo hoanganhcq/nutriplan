@@ -19,8 +19,9 @@ export function NutritionFacts({ nutrition, expanded = true }) {
   return <>
     <dl className="meal-totals">{Object.entries(labels).map(([key, label]) => {
       const value = nutrition[key];
+      const resolved = value == null ? 0 : value;
       const unit = key === 'kcal' ? 'kcal' : key.endsWith('Mg') ? 'mg' : 'g';
-      return <div key={key}><dt>{label}</dt><dd>{value == null ? '—' : `${numberFormat.format(value)} ${unit}`}</dd></div>;
+      return <div key={key}><dt>{label}</dt><dd>{`${numberFormat.format(resolved)} ${unit}`}</dd></div>;
     })}</dl>
     {expanded && extra.length > 0 && <details className="nutrition-extra">
       <summary>Vitamin, khoáng chất và các chỉ số khác</summary>

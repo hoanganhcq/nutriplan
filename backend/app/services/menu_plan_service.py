@@ -12,8 +12,10 @@ from pathlib import Path
 from app.core.exceptions import AppException
 from app.repositories import dish_repository, menu_plan_repository, rule_repository
 from app.schemas.e2e import MenuGenerateInput
-from app.services import consent_service, vietfood
+from app.services import consent_service, menu_fallback_optimizer, vietfood
 from app.services.ownership import member
+
+ALLERGEN_CAUTION_MESSAGE = menu_fallback_optimizer.ALLERGEN_CAUTION_MESSAGE
 
 MEAL_TYPES = ("breakfast", "lunch", "dinner", "snack", "snack2", "snack3")
 MEAL_LABELS = {
@@ -487,6 +489,7 @@ def _validate_plan(
         "violations": violations,
         "rulesetVersion": next(iter(versions), None),
         "profileVersion": profile.get("profile_version", 1),
+        "allergenCaution": ALLERGEN_CAUTION_MESSAGE,
     }
 
 
@@ -631,7 +634,12 @@ def detail(db, session_id, plan_id):
 def _candidate_pool(db, profile, excluded, max_effort):
     candidates = []
     rejected = []
-    for row in dish_repository.list_candidates(db):
+    for raw_row in dish_repository.list_candidates(db):
+        row = (
+            menu_fallback_optimizer.enrich_dish_nutrition(raw_row)
+            if raw_row.get("vietfood_food_id")
+            else raw_row
+        )
         if row["food_id"] in excluded:
             continue
         if row.get("entity_type", "DISH") != "DISH":
@@ -663,6 +671,34 @@ def _candidate_pool(db, profile, excluded, max_effort):
             "Cần bổ sung dữ liệu dị ứng đã xác minh cho danh mục món ăn.",
         )
     return candidates, reasons
+
+
+def _fallback_catalog_pool(db, excluded, max_effort):
+    """All valid dishes eligible for global-minimum-error fallback optimization."""
+    eligible = []
+    for raw_row in dish_repository.list_candidates(db):
+        row = (
+            menu_fallback_optimizer.enrich_dish_nutrition(raw_row)
+            if raw_row.get("vietfood_food_id")
+            else dict(raw_row)
+        )
+        if row["food_id"] in excluded:
+            continue
+        if row.get("entity_type", "DISH") != "DISH":
+            continue
+        portion = row.get("default_portion_g")
+        if portion is None or not math.isfinite(float(portion)) or float(portion) <= 0:
+            continue
+        kcal = _as_float(row.get("kcal_per_100g"))
+        if kcal is None or not math.isfinite(kcal) or kcal <= 0:
+            continue
+        if max_effort and (
+            row.get("cooking_effort") not in EFFORT
+            or EFFORT[row["cooking_effort"]] < EFFORT[max_effort]
+        ):
+            continue
+        eligible.append(row)
+    return eligible
 
 
 SOUP_WORDS = ("canh", "súp", "sup ", "lẩu", "cháo")
@@ -876,8 +912,7 @@ def _active_profile_tastes(profile, profile_conditions):
     tastes = {
         _TASTE_ALIASES[key]
         for item in raw
-        if isinstance(item, str)
-        and (key := item.strip().casefold()) in _TASTE_ALIASES
+        if isinstance(item, str) and (key := item.strip().casefold()) in _TASTE_ALIASES
     }
     if not tastes:
         return set()
@@ -1156,6 +1191,47 @@ def _generation_options(payload):
     }
 
 
+def _run_global_min_fallback(db, profile, payload, goal, enabled_rules, preferred):
+    fallback_pool = _fallback_catalog_pool(
+        db, set(payload.exclude_dish_ids), payload.max_cooking_effort
+    )
+    if not fallback_pool:
+        return None, None
+    _conditions, codes = _condition_codes(profile)
+    applicable_rules = [
+        rule
+        for rule in enabled_rules
+        if rule["condition_name"].casefold() == "general"
+        or rule["condition_name"].casefold() in codes
+    ]
+    allergy_codes = set(_json_list(profile.get("allergies")) or []) - {"none"}
+    selected, diagnostics = menu_fallback_optimizer.optimize_fallback_menu(
+        profile,
+        payload.start_date,
+        payload.meal_types,
+        fallback_pool,
+        goal,
+        applicable_rules,
+        preferred,
+        allergy_codes,
+    )
+    if not selected:
+        return None, None
+    validation = _validate_plan(
+        db,
+        profile,
+        selected,
+        payload.start_date,
+        payload.days,
+        enabled_rules,
+        goal,
+    )
+    validation["fallbackUsed"] = True
+    validation["allergenCaution"] = ALLERGEN_CAUTION_MESSAGE
+    validation["errorMetrics"] = diagnostics
+    return selected, validation
+
+
 def _prepare_generated_menu(db, session_id, payload):
     started = time.perf_counter()
     profile = member(db, session_id, payload.member_id)
@@ -1172,7 +1248,14 @@ def _prepare_generated_menu(db, session_id, payload):
         set(payload.exclude_dish_ids),
         payload.max_cooking_effort,
     )
-    if not candidates:
+    fallback_pool = (
+        _fallback_catalog_pool(
+            db, set(payload.exclude_dish_ids), payload.max_cooking_effort
+        )
+        if not candidates and payload.planning_mode == "draft"
+        else None
+    )
+    if not candidates and not fallback_pool:
         raise AppException(
             "CONSTRAINT_UNSATISFIABLE",
             "No dish satisfies the available hard constraints and data requirements.",
@@ -1185,48 +1268,74 @@ def _prepare_generated_menu(db, session_id, payload):
                 ],
             },
         )
-
     enabled_rules = rule_repository.enabled_rules(db)
     goal = float(goal)
     preferred = set(payload.prefer_dish_ids)
-    selected = _select_menu(
-        db,
-        profile,
-        payload.start_date,
-        payload.meal_types,
-        candidates,
-        goal,
-        enabled_rules,
-        preferred,
-        random.Random(payload.seed),
-        payload.planning_mode,
-    )
 
-    validation = _validate_plan(
-        db,
-        profile,
-        selected,
-        payload.start_date,
-        payload.days,
-        enabled_rules,
-        goal,
-    )
-    if not _can_use_validation(validation, payload.planning_mode):
-        raise AppException(
-            "CONSTRAINT_UNSATISFIABLE",
-            "The complete menu failed final hard-constraint validation.",
-            422,
-            details={"violations": validation["violations"]},
+    strict_error = None
+    if candidates:
+        try:
+            selected = _select_menu(
+                db,
+                profile,
+                payload.start_date,
+                payload.meal_types,
+                candidates,
+                goal,
+                enabled_rules,
+                preferred,
+                random.Random(payload.seed),
+                payload.planning_mode,
+            )
+            validation = _validate_plan(
+                db,
+                profile,
+                selected,
+                payload.start_date,
+                payload.days,
+                enabled_rules,
+                goal,
+            )
+            if _can_use_validation(validation, payload.planning_mode):
+                validation["fallbackUsed"] = False
+                return profile, selected, goal, preferred, validation, started
+            strict_error = AppException(
+                "CONSTRAINT_UNSATISFIABLE",
+                "The complete menu failed final hard-constraint validation.",
+                422,
+                details={"violations": validation["violations"]},
+            )
+        except AppException as exc:
+            if exc.code != "CONSTRAINT_UNSATISFIABLE":
+                raise
+            strict_error = exc
+
+    if payload.planning_mode == "draft":
+        selected, validation = _run_global_min_fallback(
+            db, profile, payload, goal, enabled_rules, preferred
         )
-    return profile, selected, goal, preferred, validation, started
+        if selected:
+            return profile, selected, goal, preferred, validation, started
+
+    if strict_error is not None:
+        raise strict_error
+    raise AppException(
+        "CONSTRAINT_UNSATISFIABLE",
+        "No dish satisfies the available hard constraints and data requirements.",
+        422,
+        details={
+            "violations": rejected[:20],
+            "suggestions": [
+                "Add dishes with verified nutrition and allergen data.",
+                "Add sourced enabled health rules for the member's conditions.",
+            ],
+        },
+    )
 
 
 def _draft_response(payload, profile, selected, goal, validation):
     days = getattr(payload, "days", 1)
-    items = [
-        {**item, "menu_item_id": index}
-        for index, item in enumerate(selected, 1)
-    ]
+    items = [{**item, "menu_item_id": index} for index, item in enumerate(selected, 1)]
     plan = {"start_date": payload.start_date, "duration_days": days}
     return {
         "data": {
@@ -1239,16 +1348,15 @@ def _draft_response(payload, profile, selected, goal, validation):
             "canUndo": False,
             "validation": validation,
             "days": [
-                _day_response(plan, day, items, goal)
-                for day in range(1, days + 1)
+                _day_response(plan, day, items, goal) for day in range(1, days + 1)
             ],
         }
     }
 
 
 def draft(db, session_id, payload):
-    profile, selected, goal, _preferred, validation, _started = (
-        _prepare_generated_menu(db, session_id, payload)
+    profile, selected, goal, _preferred, validation, _started = _prepare_generated_menu(
+        db, session_id, payload
     )
     return _draft_response(payload, profile, selected, goal, validation)
 
@@ -1263,20 +1371,26 @@ def generate(db, session_id, payload):
 
 
 def _selected_from_draft(db, profile, payload):
+    allow_fallback = bool(
+        payload.planning_mode == "draft" and getattr(payload, "allow_fallback", False)
+    )
     selected = []
     for index, item in enumerate(payload.items, 1):
         dish = dish_repository.find(db, item.dish_id)
         if not dish:
             raise AppException("NOT_FOUND", "Menu item not found", 404)
-        issues = _food_issues(profile, dish)
-        if issues:
-            raise AppException(
-                "CONSTRAINT_UNSATISFIABLE",
-                "The confirmed menu contains an item that does not satisfy "
-                "the profile.",
-                422,
-                details={"violations": issues},
-            )
+        if dish.get("vietfood_food_id"):
+            dish = menu_fallback_optimizer.enrich_dish_nutrition(dish)
+        if not allow_fallback:
+            issues = _food_issues(profile, dish)
+            if issues:
+                raise AppException(
+                    "CONSTRAINT_UNSATISFIABLE",
+                    "The confirmed menu contains an item that does not satisfy "
+                    "the profile.",
+                    422,
+                    details={"violations": issues},
+                )
         selected.append(
             {
                 **dish,
@@ -1301,6 +1415,7 @@ def _draft_plan_for_items(payload, profile, selected, validation):
             "energyGoalKcal": payload.energy_goal_kcal,
             "planningMode": payload.planning_mode,
             "balancedMeals": True,
+            "fallbackUsed": bool(getattr(payload, "allow_fallback", False)),
         }
     )
     plan["start_date"] = payload.start_date
@@ -1327,9 +1442,15 @@ def confirm(db, session_id, payload):
     consent_service.require(
         db, session_id, profile["household_id"], "store_health_profile"
     )
+    allow_fallback = bool(
+        payload.planning_mode == "draft" and getattr(payload, "allow_fallback", False)
+    )
     selected = _selected_from_draft(db, profile, payload)
     validation = _draft_validation(db, profile, payload, selected)
-    if not _can_use_validation(validation, payload.planning_mode):
+    if allow_fallback:
+        validation["fallbackUsed"] = True
+        validation["allergenCaution"] = ALLERGEN_CAUTION_MESSAGE
+    elif not _can_use_validation(validation, payload.planning_mode):
         raise AppException(
             "CONSTRAINT_UNSATISFIABLE",
             "The confirmed menu failed final hard-constraint validation.",
@@ -1445,6 +1566,9 @@ def _save_generated_menu(
     score = _soft_score(selected, goal, preferred, payload.max_cooking_effort)
     options = _generation_options(payload)
     options["energyGoalKcal"] = goal
+    fallback_used = bool(validation.get("fallbackUsed"))
+    if fallback_used:
+        options["fallbackUsed"] = True
     plan_id = menu_plan_repository.create(
         db,
         payload.member_id,
@@ -1468,7 +1592,11 @@ def _save_generated_menu(
         "data": detail(db, session_id, plan_id),
         "meta": {
             "generationMs": round((time.perf_counter() - started) * 1000),
-            "algorithm": "weighted-meal-targets+portion-scaling+backtracking",
+            "algorithm": (
+                "global-min-branch-and-bound+exact-simplex-lp"
+                if fallback_used
+                else "weighted-meal-targets+portion-scaling+backtracking"
+            ),
         },
     }
 
@@ -1660,7 +1788,55 @@ def _alternatives_for(db, profile, plan, all_items, current, limit, enabled_rule
             )
         )
     choices.sort(key=lambda item: (item[0], -item[1]["softScoreDelta"]))
-    return [item[1] for item in choices[:limit]]
+    if choices or not generation.get("fallbackUsed"):
+        return [item[1] for item in choices[:limit]]
+
+    # Fallback alternatives ranked by minimum allergen + texture + kcal error
+    fallback_pool = _fallback_catalog_pool(
+        db, excluded | {current["food_id"]}, generation.get("maxCookingEffort")
+    )
+    allergy_codes = set(_json_list(profile.get("allergies")) or []) - {"none"}
+    profile_tex = profile.get("texture_requirements")
+    target_kcal = _item_nutrition(current)["energyKcal"] or 250.0
+    fb_choices = []
+    for dish in fallback_pool:
+        alg_err = menu_fallback_optimizer.dish_allergen_error(allergy_codes, dish)
+        tex_err = menu_fallback_optimizer.dish_texture_error(profile_tex, dish)
+        cat_miss = 0 if dish.get("category") == current.get("category") else 1
+        replacement = dict(current)
+        replacement.update(dish)
+        replacement["food_id"] = dish["food_id"]
+        replacement["portion_g"] = _portion_for_energy(dish, target_kcal)
+        rep_nut = _item_nutrition(replacement)
+        kcal_diff = abs((rep_nut["energyKcal"] or 0.0) - target_kcal)
+        fb_choices.append(
+            (
+                (alg_err, tex_err, cat_miss, kcal_diff),
+                {
+                    "dishId": dish["food_id"],
+                    "name": dish["name"],
+                    "grams": replacement["portion_g"],
+                    "nutrition": rep_nut,
+                    "source": {
+                        "name": dish.get("source_name"),
+                        "url": dish.get("source_url"),
+                    },
+                    "nutritionDelta": {
+                        "energyKcal": round(
+                            (rep_nut["energyKcal"] or 0.0) - target_kcal, 2
+                        ),
+                        "sodiumMg": None,
+                    },
+                    "softScoreDelta": 0.0,
+                    "reason": (
+                        "Phương án dự phòng tối thiểu hóa sai số "
+                        "dị nguyên và năng lượng."
+                    ),
+                },
+            )
+        )
+    fb_choices.sort(key=lambda item: item[0])
+    return [item[1] for item in fb_choices[:limit]]
 
 
 def alternatives(db, session_id, plan_id, item_id, limit):
@@ -1685,9 +1861,7 @@ def draft_alternatives(db, session_id, payload, limit=5):
         raise AppException("NOT_FOUND", "Menu item not found", 404)
     rules = rule_repository.enabled_rules(db)
     return {
-        "data": _alternatives_for(
-            db, profile, plan, selected, current, limit, rules
-        )
+        "data": _alternatives_for(db, profile, plan, selected, current, limit, rules)
     }
 
 
@@ -2128,8 +2302,10 @@ def _pdf_export(plan_or_lines, font_scale, include_nutrition=True):
         pages = [[]]
         current_height = 0
         for row in rows:
-            wrapped = [_pdf_wrap(cell, max(8, int(width / (font_size * 0.52))))
-                       for cell, width in zip(row, column_widths)]
+            wrapped = [
+                _pdf_wrap(cell, max(8, int(width / (font_size * 0.52))))
+                for cell, width in zip(row, column_widths)
+            ]
             row_height = (
                 max(len(cell_lines) for cell_lines in wrapped) * line_height + 8
             )
@@ -2147,11 +2323,13 @@ def _pdf_export(plan_or_lines, font_scale, include_nutrition=True):
         commands = []
         y = 800
         if page_index == 0:
-            commands.extend([
-                "q 0.16 0.25 0.20 rg 36 774 523 34 re f Q",
-                f"BT /F1 {font_size + 4} Tf 1 0 0 1 48 787 Tm "
-                f"<{_pdf_text_hex(title)}> Tj ET",
-            ])
+            commands.extend(
+                [
+                    "q 0.16 0.25 0.20 rg 36 774 523 34 re f Q",
+                    f"BT /F1 {font_size + 4} Tf 1 0 0 1 48 787 Tm "
+                    f"<{_pdf_text_hex(title)}> Tj ET",
+                ]
+            )
             y = 752
             for line in metadata[1:]:
                 commands.append(
@@ -2214,17 +2392,20 @@ def _pdf_export(plan_or_lines, font_scale, include_nutrition=True):
         page_id = len(objects) + 1
         content_id = page_id + 1
         page_ids.append(page_id)
-        objects.extend([
-            (
-                f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] "
-                f"/Resources << /Font << /F1 3 0 R >> >> /Contents {content_id} 0 R >>"
-            ).encode("ascii"),
-            b"<< /Length "
-            + str(len(stream)).encode("ascii")
-            + b" >>\nstream\n"
-            + stream
-            + b"\nendstream",
-        ])
+        objects.extend(
+            [
+                (
+                    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] "
+                    f"/Resources << /Font << /F1 3 0 R >> >> "
+                    f"/Contents {content_id} 0 R >>"
+                ).encode("ascii"),
+                b"<< /Length "
+                + str(len(stream)).encode("ascii")
+                + b" >>\nstream\n"
+                + stream
+                + b"\nendstream",
+            ]
+        )
     objects[1] = (
         f"<< /Type /Pages /Kids [{' '.join(f'{item} 0 R' for item in page_ids)}] "
         f"/Count {len(page_ids)} >>"
@@ -2265,8 +2446,15 @@ def export(db, session_id, plan_id, output_format, font_scale, include_nutrition
 
     validation = validate(db, session_id, plan_id)["data"]
     plan = detail(db, session_id, plan_id)
-    plan["validation"] = validation
-    if not _can_use_validation(validation, plan.get("planningMode", "verified")):
+    saved_val = plan.get("validation") or {}
+    fallback_used = bool(saved_val.get("fallbackUsed"))
+    plan["validation"] = {
+        **validation,
+        **({"fallbackUsed": True} if fallback_used else {}),
+    }
+    if not fallback_used and not _can_use_validation(
+        validation, plan.get("planningMode", "verified")
+    ):
         raise AppException(
             "PLAN_INVALID",
             "Menu plan does not satisfy current hard constraints.",

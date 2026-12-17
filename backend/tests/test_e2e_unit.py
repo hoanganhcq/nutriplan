@@ -54,14 +54,23 @@ def test_rule_engine_does_not_claim_safe_without_rules(monkeypatch):
     assert not result["hardConstraintsPassed"]
 
 
-@pytest.mark.parametrize("food_id,code,status", [
-    ("NIN_F_4083002", "fish", "possible"), ("NIN_F_15071", "peanut", "contains"),
-])
+@pytest.mark.parametrize(
+    "food_id,code,status",
+    [
+        ("NIN_F_4083002", "fish", "possible"),
+        ("NIN_F_15071", "peanut", "contains"),
+    ],
+)
 def test_meal_item_uses_catalog_nutrition_and_positive_allergens(food_id, code, status):
-    item = meal_service._item({
-        "meal_item_id": 1, "food_id": 2, "vietfood_food_id": food_id,
-        "name": "Test dish", "confirmed_weight_g": 200,
-    })
+    item = meal_service._item(
+        {
+            "meal_item_id": 1,
+            "food_id": 2,
+            "vietfood_food_id": food_id,
+            "name": "Test dish",
+            "confirmed_weight_g": 200,
+        }
+    )
     assert {"code": code, "status": status} in item["allergens"]
     assert all(row["status"] != "unknown" for row in item["allergens"])
     assert set(nutrition_service.CATALOG_KEYS) <= item["nutrition"].keys()
@@ -258,11 +267,13 @@ def test_assessment_explanation_calls_llm_with_kb_and_owned_profile(monkeypatch)
         lambda *args: {"meal_id": 8, "member_id": 7},
     )
     monkeypatch.setattr(
-        assessment_service, "member",
+        assessment_service,
+        "member",
         lambda *args: {"age": 30, "health_conditions": '["hypertension","diabetes"]'},
     )
     monkeypatch.setattr(
-        meal_service, "detail",
+        meal_service,
+        "detail",
         lambda *args: {"knownTotals": {"kcal": 120}, "missingNutrients": ["fatG"]},
     )
     calls = []
@@ -505,3 +516,97 @@ def test_recipe_sodium_triggers_medical_caution_and_clinical_overview():
     first = household_meal_service._options(pool, diner, "lunch")
     second = household_meal_service._options(pool, diner, "lunch", {first[0][0]["id"]})
     assert second[0][0]["id"] != first[0][0]["id"]
+
+
+def test_confirmed_meal_resolves_all_11_nutrients_without_dashes_across_catalog():
+    from app.services import vietfood
+
+    _, _, foods, _ = vietfood._catalog()
+    for food_id, food in foods.items():
+        item = meal_service._item(
+            {
+                "meal_item_id": 1,
+                "food_id": 10,
+                "vietfood_food_id": food_id,
+                "name": food["name_vi"],
+                "confirmed_weight_g": 150.0,
+            }
+        )
+        for key in nutrition_service.CATALOG_KEYS:
+            val = item["nutrition"][key]
+            assert val is not None and val >= 0, (food_id, key, val)
+    totals = nutrition_service.meal_totals(
+        [
+            meal_service._item(
+                {
+                    "meal_item_id": 1,
+                    "food_id": 10,
+                    "vietfood_food_id": "NIN_F_15065",
+                    "name": "Phở bò chín",
+                    "confirmed_weight_g": 400.0,
+                }
+            )
+        ]
+    )
+    assert all(
+        totals[k] is not None and totals[k] >= 0 for k in nutrition_service.CATALOG_KEYS
+    )
+    assert totals["sodiumMg"] > 0
+    assert totals["potassiumMg"] > 0
+
+
+def test_fao_infoods_recipe_decomposition_pipeline_and_ui_isolation():
+    from app.services import recipe_decomposition as rd
+
+    # 1. Exact FAO/INFOODS Yield Factor & Retention Factor calculation
+    base = rd.load_base_composition()
+    boil_veg = rd.compute_recipe_100g(
+        {"sauropus_rau_ngot": 100.0}, "boiled_veg_drained", base
+    )
+    expected_k = (457.0 * 0.70) / 0.88
+    assert boil_veg["potassium_mg"] == pytest.approx(expected_k, abs=0.2)
+    soup = rd.compute_recipe_100g(
+        {"sauropus_rau_ngot": 75.0, "pork_medium_fat": 45.0, "water": 200.0},
+        "simmered_soup",
+        base,
+    )
+    assert soup["potassium_mg"] > 140.0
+    assert soup["added_sugar_g"] == 0.0
+
+    # 2. Logical Zero vs Analytical Missing via recipe decomposition
+    ref = nutrition_service._load_vietnamese_reference()
+    assert ref["foods"]["NIN_F_15006"]["added_sugar_g"] == 0.0
+    assert (
+        ref["pipeline_decomposition"]["NIN_F_15006"]["nutrient_provenance"][
+            "added_sugar_g"
+        ]
+        == "logical_zero"
+    )
+    assert ref["foods"]["NIN_F_15048"]["added_sugar_g"] > 8.0
+    assert (
+        ref["pipeline_decomposition"]["NIN_F_15048"]["nutrient_provenance"][
+            "added_sugar_g"
+        ]
+        == "recipe_decomposition"
+    )
+    assert ref["foods"]["NIN_DISH_VPF_000033"]["potassium_mg"] > 200.0
+
+    # 3. UI payload isolation: no decomposition metadata leaked to meal items
+    item = meal_service._item(
+        {
+            "meal_item_id": 1,
+            "food_id": 10,
+            "vietfood_food_id": "NIN_DISH_VPF_000033",
+            "name": "Canh rau ngót nấu thịt",
+            "confirmed_weight_g": 200.0,
+        }
+    )
+    assert "pipeline_decomposition" not in item
+    assert "ingredients_g" not in item["nutrition"]
+    assert "yield_factor" not in item["nutrition"]
+    assert set(item["nutrition"]) == set(nutrition_service.CATALOG_KEYS) | {
+        "extraNutrients"
+    }
+    assert item["nutrition"]["potassiumMg"] == pytest.approx(
+        ref["foods"]["NIN_DISH_VPF_000033"]["potassium_mg"] * 2.0, abs=0.1
+    )

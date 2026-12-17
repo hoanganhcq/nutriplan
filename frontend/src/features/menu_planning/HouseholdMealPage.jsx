@@ -172,6 +172,12 @@ export default function HouseholdMealPage() {
         <p>Ngày {result.date.split('-').reverse().join('/')}</p>
       </div></div>
       {result.generatedBy === 'template' && <p role="status">AI đang gián đoạn. Đây là phương án từ danh mục. Bạn có thể gợi ý lại.</p>}
+      {result.members.some((diner) => diner.items.length > 0) && (
+        <div className="menu-evidence" role="note" aria-label="Cảnh báo dị ứng">
+          <strong>Lưu ý an toàn dị ứng</strong>
+          <p>Thành phần hoặc nguyên liệu chế biến có thể chứa thành phần dị ứng. Vui lòng kiểm tra trước khi sử dụng</p>
+        </div>
+      )}
       {result.members.map((diner) => {
         const status = logStatus[diner.memberId];
         const target = diner.targetKcal;
