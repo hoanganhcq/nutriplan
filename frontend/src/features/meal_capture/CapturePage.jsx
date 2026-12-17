@@ -761,8 +761,7 @@ export default function CapturePage() {
   const hasEstimates = meal?.items.some((item) => item.isEstimate);
   const canRecord = Boolean(meal?.items.length) && !hasEstimates && !selectedRegion;
   const profileAllergies = members.find((person) => person.memberId === Number(memberId))?.allergies ?? [];
-  const missingNutrients = meal?.missingNutrients ?? [];
-  const confirmedTotals = meal && { ...meal.totals, ...Object.fromEntries(missingNutrients.map((key) => [key, null])) };
+  const confirmedTotals = meal?.totals ?? null;
   const step = explanation ? 3 : canRecord ? 2 : meal ? 1 : 0;
 
   const supportedDishes = vision?.supportedDishes?.length
@@ -942,7 +941,6 @@ export default function CapturePage() {
         </article>)}
         <h3>Tổng dinh dưỡng</h3>
         <NutritionFacts nutrition={confirmedTotals} />
-        {missingNutrients.length > 0 && <p className="helper">Dấu — cho biết ít nhất một món đã xác nhận còn thiếu dữ liệu cho chỉ số đó.</p>}
         {!confirmed && <>
           {hasEstimates && <p className="helper">Tổng dinh dưỡng tính từ những món đã xác nhận gram.</p>}
           {suggestions.length > 0 && <p className="helper">Còn {suggestions.length} gợi ý từ ảnh để chọn hoặc bỏ qua.</p>}

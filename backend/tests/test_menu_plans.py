@@ -265,3 +265,128 @@ def test_select_menu_prefers_complete_nutrient_candidates_for_enabled_rules():
     )
     assert validation["hardConstraintsPassed"] is True
     assert validation["assessmentStatus"] == "ASSESSED"
+
+
+def test_global_min_fallback_optimizer_minimizes_allergen_medical_and_kcal_globally():
+    from app.services import menu_fallback_optimizer as opt
+
+    # 1. Simplex LP finds exact global minimum under competing medical + kcal targets
+    high_na = _dish(1, kcal=200) | {"sodium_mg_per_100g": 300, "default_portion_g": 150}
+    low_na = _dish(2, kcal=200) | {"sodium_mg_per_100g": 40, "default_portion_g": 150}
+    dinner_d = _dish(3, kcal=150) | {"sodium_mg_per_100g": 50, "default_portion_g": 150}
+    rules = [
+        {
+            "rule_id": "na_day",
+            "condition_name": "HTN",
+            "nutrient": "sodium_mg",
+            "scope": "day",
+            "operator": "lte",
+            "threshold": 700,
+            "severity_when_violated": "RED",
+        }
+    ]
+    slots = [("breakfast", high_na), ("lunch", low_na), ("dinner", dinner_d)]
+    targets = {"breakfast": 350.0, "lunch": 400.0, "dinner": 250.0}
+    grams, med_err, kcal_err = opt.solve_portions_exact_lp(
+        slots, 1000.0, targets, rules
+    )
+    # Sodium must respect <= 700 mg (0 medical error) while hitting 1000 kcal exactly
+    total_na = sum(
+        d["sodium_mg_per_100g"] * g / 100 for (_, d), g in zip(slots, grams)
+    )
+    total_kcal = sum(d["kcal_per_100g"] * g / 100 for (_, d), g in zip(slots, grams))
+    assert med_err == 0.0
+    assert total_na <= 700.1
+    assert total_kcal == pytest.approx(1000.0, abs=1.0)
+    assert kcal_err < 0.05
+
+    # 2. Hierarchical search prefers absent_in_recipe over unknown/possible/contains
+    safe_dishes = [
+        _dish(i, kcal=160 + i * 5)
+        | {
+            "sodium_mg_per_100g": 60,
+            "allergen_codes": "[]",
+            "allergen_verified": True,
+            "default_portion_g": 180,
+        }
+        for i in range(10, 18)
+    ]
+    peanut_dish = _dish(99, kcal=250) | {
+        "sodium_mg_per_100g": 10,
+        "allergen_codes": '["peanut"]',
+        "allergen_verified": True,
+        "default_portion_g": 180,
+    }
+    profile = {
+        "health_conditions": '["hypertension"]',
+        "allergies": '["peanut"]',
+        "texture_requirements": "normal",
+    }
+    selected, diag = opt.optimize_fallback_menu(
+        profile,
+        date(2026, 12, 17),
+        ["breakfast", "lunch", "dinner"],
+        [peanut_dish, *safe_dishes],
+        1800.0,
+        rules,
+        set(),
+        {"peanut"},
+    )
+    assert selected
+    assert all(item["food_id"] != 99 for item in selected)
+    assert diag["allergenError"] == 0.0
+    assert diag["medicalError"] == 0.0
+    assert diag["kcalErrorPct"] <= 1.0
+
+
+def test_menu_draft_falls_back_gracefully_with_exact_allergen_caution(monkeypatch):
+    from app.schemas.e2e import MenuGenerateInput
+
+    profile = {
+        "household_id": 1,
+        "name": "Người thử",
+        "health_conditions": '["hypertension","diabetes"]',
+        "allergies": '["peanut","fish"]',
+        "texture_requirements": "other",
+        "energy_target_kcal": 1800,
+        "profile_version": 1,
+    }
+    catalog = [
+        _dish(i, kcal=150 + i * 10)
+        | {
+            "sodium_mg_per_100g": 70,
+            "carb_per_100g": 20,
+            "protein_per_100g": 10,
+            "fat_per_100g": 4,
+            "allergen_codes": "[]",
+            "allergen_verified": True,
+            "default_portion_g": 160,
+            "texture": "normal",
+        }
+        for i in range(1, 10)
+    ]
+    monkeypatch.setattr(menu_plan_service, "member", lambda *args: profile)
+    monkeypatch.setattr(
+        menu_plan_service.consent_service, "require", lambda *args: None
+    )
+    monkeypatch.setattr(
+        menu_plan_service.dish_repository, "list_candidates", lambda _db: catalog
+    )
+    monkeypatch.setattr(
+        menu_plan_service.rule_repository, "enabled_rules", lambda _db: []
+    )
+    payload = MenuGenerateInput(
+        memberId=1,
+        startDate="2026-12-17",
+        energyGoalKcal=1800,
+        planningMode="draft",
+    )
+    result = menu_plan_service.draft(None, 1, payload)["data"]
+    assert result["validation"]["fallbackUsed"] is True
+    assert result["validation"]["allergenCaution"] == (
+        "Thành phần hoặc nguyên liệu chế biến có thể chứa thành phần dị ứng. "
+        "Vui lòng kiểm tra trước khi sử dụng"
+    )
+    assert result["days"][0]["dayTotals"]["energyKcal"] == pytest.approx(
+        1800.0, abs=2.0
+    )

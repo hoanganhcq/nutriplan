@@ -10,6 +10,7 @@ from app.services import (
     consent_service,
     local_explanation,
     meal_guidance,
+    menu_fallback_optimizer,
     nutrition_service,
     vietfood,
 )
@@ -422,9 +423,7 @@ def _option_kcal(option, grams):
     )
 
 
-def _options(
-    pool, profiles, meal_type, excluded_ids=frozenset(), enabled_rules=()
-):
+def _options(pool, profiles, meal_type, excluded_ids=frozenset(), enabled_rules=()):
     meal_salt = {"breakfast": 0, "lunch": 1, "dinner": 2, "snack": 3}.get(meal_type, 0)
     day_seed = datetime.now(TODAY_ZONE).date().toordinal()
     targets = [_meal_target(profile, meal_type) for profile in profiles]
@@ -478,9 +477,7 @@ def _options(
                 profile, option, target, enabled_rules
             )
         soupy = sum(
-            1
-            for item in option
-            if any(word in item["name"].lower() for word in SOUPY)
+            1 for item in option if any(word in item["name"].lower() for word in SOUPY)
         )
         return penalty + 0.5 * max(0, soupy - 1)
 
@@ -519,20 +516,16 @@ def _candidates(db, catalog, attributes, meal_type):
         if not food or meal_type not in traits.get("meal_types", []):
             continue
         nutrition = food["nutrition"]
-        values = nutrition["values"]
-        if any(
-            values[key] is None
-            for key in ("energy_kcal", "protein_g", "carb_g", "fat_g")
-        ):
-            continue
+        values = nutrition_service.resolved_values(food_id, nutrition["values"])
         if values["energy_kcal"] <= 0:
             continue
+        resolved_nutrition = {**nutrition, "values": values}
         result.append(
             {
                 "id": row["food_id"],
                 "vietfood_id": food_id,
                 "name": row["name"],
-                "nutrition": nutrition,
+                "nutrition": resolved_nutrition,
                 "grams": food["reference_serving"]["grams"],
                 "tastes": traits.get("tastes", []),
                 "role": traits.get("role"),
@@ -548,9 +541,7 @@ def _candidates(db, catalog, attributes, meal_type):
     return result
 
 
-def _portions(
-    profile, option, meal_type, definitions, shared_ids, enabled_rules=()
-):
+def _portions(profile, option, meal_type, definitions, shared_ids, enabled_rules=()):
     target = _meal_target(profile, meal_type)
     selected = profile.get("selected_tastes") or set()
     items = []
@@ -558,16 +549,15 @@ def _portions(
     for food, grams in zip(
         option, _scaled_grams_for_profile(profile, option, target, enabled_rules)
     ):
-        known = nutrition_service.catalog_portion(food["nutrition"], definitions, grams)
-        missing.update(
-            key for key in nutrition_service.CATALOG_KEYS if known[key] is None
+        display = nutrition_service.resolved_catalog_portion(
+            food.get("vietfood_id"), food["nutrition"], definitions, grams
         )
         items.append(
             {
                 "dishId": food["id"],
                 "name": food["name"],
                 "grams": grams,
-                "nutrition": nutrition_service.display_portion(known),
+                "nutrition": display,
                 "source": food["source"],
                 "shared": food["id"] in shared_ids,
                 "matchedTastes": sorted(selected.intersection(food["tastes"])),
@@ -685,8 +675,7 @@ def _reasons(profile, option, totals, missing, meal_type, target):
     adult = (profile.get("age") or 0) >= 18
     if adult and conditions & SODIUM_CONDITIONS:
         names = ", ".join(
-            CONDITION_LABELS[code]
-            for code in sorted(conditions & SODIUM_CONDITIONS)
+            CONDITION_LABELS[code] for code in sorted(conditions & SODIUM_CONDITIONS)
         )
         sodium = _nutrient(totals, missing, "sodiumMg", "natri cả bữa", "mg")
         reasons.append(
@@ -844,16 +833,41 @@ def suggest(db, session_id, payload):
     if common:
         options = [[option] * len(profiles) for option in common]
     else:
-        individual = [
-            _options(pool, [profile], payload.meal_type, excluded_ids, enabled_rules)
-            for profile, pool in zip(profiles, eligible)
-        ]
+        individual = []
+        for profile, eligible_pool in zip(profiles, eligible):
+            strict_opts = _options(
+                eligible_pool, [profile], payload.meal_type, excluded_ids, enabled_rules
+            )
+            if strict_opts:
+                individual.append(strict_opts)
+            elif profile.get("texture_requirements") != "other" and pool:
+                cond_codes = {"general"}
+                for cond in profile.get("selected_conditions") or ():
+                    cond_codes |= _CONDITION_RULE_CODES.get(cond, {cond.casefold()})
+                applicable_rules = [
+                    rule
+                    for rule in enabled_rules
+                    if (rule.get("condition_name") or "").casefold() in cond_codes
+                ]
+                fb = menu_fallback_optimizer.optimize_fallback_single_meal(
+                    profile,
+                    payload.meal_type,
+                    pool,
+                    _meal_target(profile, payload.meal_type),
+                    applicable_rules,
+                    profile.get("selected_allergies") or set(),
+                    excluded_ids,
+                )
+                individual.append([fb] if fb else [])
+            else:
+                individual.append([])
+        max_len = max(map(len, individual), default=0)
         options = [
             [
                 selections[min(index, len(selections) - 1)] if selections else ()
                 for selections in individual
             ]
-            for index in range(max(map(len, individual)))
+            for index in range(max_len)
         ]
 
     chosen, advice_id, generated_by = _llm_choice(payload.meal_type, options, profiles)

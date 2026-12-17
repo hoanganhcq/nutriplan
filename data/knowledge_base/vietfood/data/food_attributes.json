@@ -430,7 +430,7 @@
     "tastes": [
       "salty"
     ],
-    "texture": "soft"
+    "texture": "liquid"
   },
   "NIN_F_15044": {
     "entity_type": "DISH",
@@ -1951,7 +1951,7 @@
     "tastes": [
       "salty"
     ],
-    "texture": "soft"
+    "texture": "liquid"
   },
   "NIN_FOOD_15076": {
     "entity_type": "DISH",
@@ -1964,7 +1964,7 @@
     "tastes": [
       "salty"
     ],
-    "texture": "soft"
+    "texture": "liquid"
   },
   "NIN_FOOD_15078": {
     "entity_type": "DISH",
@@ -3700,15 +3700,16 @@
   },
   "NIN_DISH_VPF_000253": {
     "entity_type": "DISH",
-    "role": "vegetable",
+    "role": "whole",
     "meal_types": [
+      "breakfast",
       "lunch",
       "dinner"
     ],
     "tastes": [
       "salty"
     ],
-    "texture": "soft"
+    "texture": "liquid"
   },
   "DD2598_oc_buou_hap_sa": {
     "entity_type": "DISH",
@@ -3860,8 +3861,9 @@
   },
   "DD2598_sup_cua": {
     "entity_type": "DISH",
-    "role": "vegetable",
+    "role": "whole",
     "meal_types": [
+      "breakfast",
       "lunch",
       "dinner"
     ],
@@ -3878,7 +3880,7 @@
       "Nấm",
       "Nước mắm"
     ],
-    "texture": "soft"
+    "texture": "liquid"
   },
   "NIN_FOOD_1011": {
     "entity_type": "DISH",

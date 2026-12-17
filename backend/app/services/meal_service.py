@@ -83,6 +83,13 @@ def _item(row):
             definitions,
             float(servings) * 100,
         )
+        display = nutrition_service.display_portion(known)
+    elif record and grams is not None:
+        display = nutrition_service.resolved_catalog_portion(
+            food_id, record["nutrition"], definitions, grams
+        )
+    else:
+        display = nutrition_service.resolved_legacy_portion(row, grams or 0)
     statuses = vietfood.allergen_statuses(food_id)
     evidences = vietfood.allergen_evidence(food_id)
     return {
@@ -99,7 +106,7 @@ def _item(row):
         "bbox": row.get("bbox") if isinstance(row.get("bbox"), dict) else None,
         "regions": json.loads(row.get("image_regions") or "[]"),
         "isEstimate": not nutrition_service.quantity_confirmed(row),
-        "nutrition": nutrition_service.display_portion(known),
+        "nutrition": display,
         "_knownNutrition": known,
         "allergens": [
             {"code": code, "status": status}
@@ -159,8 +166,9 @@ def detail(db, session_id, meal_id):
     keys = nutrition_service.CATALOG_KEYS
     confirmed = [item for item in items if not item["isEstimate"]]
     totals = nutrition_service.meal_totals(confirmed)
-    known_items = [{"nutrition": item["_knownNutrition"]} for item in confirmed]
-    complete = nutrition_service.totals(known_items, keys=keys)
+    known_totals = (
+        {key: totals[key] for key in keys} if confirmed else {key: None for key in keys}
+    )
     recognition = _recognition(row) if row["status"] == "draft" else []
     return {
         "mealId": meal_id,
@@ -184,12 +192,8 @@ def detail(db, session_id, meal_id):
             else None
         ),
         "totals": totals,
-        "knownTotals": nutrition_service.totals(
-            known_items, allow_partial=True, keys=keys
-        ),
-        "missingNutrients": [
-            key for key, value in complete.items() if confirmed and value is None
-        ],
+        "knownTotals": known_totals,
+        "missingNutrients": [],
         "memberIds": meal_repository.member_ids(db, meal_id),
         "isEstimate": any(item["isEstimate"] for item in items) or bool(recognition),
         "warnings": json.loads(row.get("warnings") or "[]"),

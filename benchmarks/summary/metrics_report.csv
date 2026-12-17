@@ -1,83 +1,83 @@
 ﻿metric_id,benchmark,metric_name,value,unit,n_samples,ci_low,ci_high,operator,threshold,threshold_good,gate_type,threshold_source,verdict,status,run_id,computed_at,notes
-A-01,A,mAP@0.5,38.06,%,32,26.89,49.65,>=,80,,target,user_target,WARN,ok,benchA_v1_run1,2026-12-16T08:31:27+00:00,present_classes=32/57 images=144
-A-02,A,mAP@0.5:0.95,20.63,%,32,13.13,28.76,,,,report_only,architecture_doc,INFO,ok,benchA_v1_run1,2026-12-16T08:31:27+00:00,COCO 0.50:0.95 across 32 classes
-A-03,A,Per-class AP & weak classes,38.06,%,32,,,,,,report_only,architecture_doc,INFO,ok,benchA_v1_run1,2026-12-16T08:31:27+00:00,weak_classes_below_60pct=21/32; full table in A_class_ap.csv
-A-04,A,Precision/Recall/F1 @IoU0.5 (prod conf),44.6,%,288,,,>=,75,,report_only,proposed,INFO,ok,benchA_v1_run1,2026-12-16T08:31:27+00:00,P=68.84% R=32.99% F1=44.60% (TP=95 FP=43 FN=193 @conf=0.6494)
-A-05,A,Top-1 accuracy per dish,78.51,%,121,71.07,85.95,>=,75,,target,architecture_doc,PASS,ok,benchA_v1_run1,2026-12-16T08:31:27+00:00,matched_IoU>=0.5=78.51% (n=121); all_GT_top1=32.99% (n=288)
-A-06,A,Top-3 recall per dish,56.6,%,288,51.39,62.68,>=,92,,target,architecture_doc,WARN,ok,benchA_v1_run1,2026-12-16T08:31:27+00:00,
-A-07,A,Image-level exact pair match,11.81,%,144,6.94,16.67,,,,report_only,proposed,INFO,ok,benchA_v1_run1,2026-12-16T08:31:27+00:00,
-A-08,A,Dish-count accuracy + FP/FN per image,20.14,%,144,13.89,26.39,,,,report_only,proposed,INFO,ok,benchA_v1_run1,2026-12-16T08:31:27+00:00,mean_FP=0.3/img mean_FN=1.34/img
-A-09,A,Allergen-Critical Recall,37.64,%,178,30.9,44.38,'==,100,,hard_gate,architecture_doc,FAIL,ok,benchA_v1_run1,2026-12-16T08:31:27+00:00,preserved=67/178
-A-10,A,Confusion matrix & top-10 confused pairs,10,count,288,,,,,,report_only,architecture_doc,INFO,ok,benchA_v1_run1,2026-12-16T08:31:27+00:00,top3: Khoai tay chien-><MISSED>(49); Rau-><MISSED>(24); Hamburger-><MISSED>(19)
-A-11,A,Confidence calibration (ECE),0.1871,ratio,138,,,,,,report_only,architecture_doc,INFO,ok,benchA_v1_run1,2026-12-16T08:31:27+00:00,10-bin Expected Calibration Error on prod detections
-A-12,A,Portion MAE (g) dry / soup,,g,0,,,<=,45,45 (dry) / 90 (soup),target,architecture_doc,INSUFFICIENT,insufficient_data,benchA_v1_run1,2026-12-16T08:31:27+00:00,n=0 mau can that (weighed/source_stated); khong dung proxy reference_estimate de tuyen bo dat T2; xem dong slice=proxy_reference_estimate va thuc hien A_weighing_protocol.csv
-A-13,A,"Portion MAPE, median, P90, signed bias",,%,0,,,,,,report_only,architecture_doc,INSUFFICIENT,insufficient_data,benchA_v1_run1,2026-12-16T08:31:27+00:00,n=0 mau can that (weighed/source_stated); khong dung proxy reference_estimate de tuyen bo dat T2; xem dong slice=proxy_reference_estimate va thuc hien A_weighing_protocol.csv
-A-15,A,Kcal MAE % end-to-end,,%,0,,,<=,20,15,target,user_target,INSUFFICIENT,insufficient_data,benchA_v1_run1,2026-12-16T08:31:27+00:00,n=0 mau can that (weighed/source_stated); khong dung proxy reference_estimate de tuyen bo dat T2; xem dong slice=proxy_reference_estimate va thuc hien A_weighing_protocol.csv
-A-17,A,Macro nutrient MAE (protein/fat/carb/sodium),,g,0,,,,,,report_only,proposed,INSUFFICIENT,insufficient_data,benchA_v1_run1,2026-12-16T08:31:27+00:00,"Trung bình sai số protein, chất béo, carb (g) trên mẫu cân hoặc nguồn nêu gram. Natri đo riêng bằng mg."
-A-14,A,Portion outlier rate (>2.5x defaultPortionG),79.34,%,121,71.47,85.95,<,3,,target,architecture_doc,WARN,ok,benchA_v1_run1,2026-12-16T08:31:27+00:00,outliers=96/121 predicted crops >2.5x defaultPortionG
-A-16,A,Calorie error decomposition,400.31,%,288,369.85,432.91,,,,report_only,architecture_doc,INFO,ok,benchA_v1_run1,2026-12-16T08:31:27+00:00,Sai số khẩu phần trên hộp chuẩn (ước lượng proxy từ gram mặc định KB; chưa phải cân thật).
-A-18,A,Vision latency per image P95 (P50/P99),485.3845,ms,144,,,<=,1500,,report_only,proposed,INFO,ok,benchA_v1_run1,2026-12-16T08:31:27+00:00,P50=323.4ms P95=485.3845ms P99=634.2214ms (local YOLO11m+FoodCNNv2)
-A-19,A,Provider blocked/error rate,0.0,%,144,,,,,,report_only,proposed,INFO,ok,benchA_v1_run1,2026-12-16T08:31:27+00:00,"local_error=0/144; external VLM blocked (2): gemini_vlm, deepseek_vlm"
-A-20,A,Per-slice Vision metrics,32.99,%,288,,,,,,report_only,architecture_doc,INFO,ok,benchA_v1_run1,2026-12-16T08:31:27+00:00,15 slices reported below (all-GT Top-1 overall=32.99%)
-B-01,B,Recall@1/3/5/10 relevant chunks,69.69,%,132,63.77,75.74,,,,report_only,architecture_doc,INFO,ok,benchB_v2_diverse,2026-12-16T08:31:27+00:00,R@1=8.7% · R@3=26.2% · R@5=42.5% · R@10=69.7%
-B-02,B,Core-chunk Recall @k_prod,80.72,%,132,74.17,86.97,'==,100,,hard_gate,architecture_doc,FAIL,ok,benchB_v2_diverse,2026-12-16T08:31:27+00:00,
-B-03,B,Precision@k,90.15,%,132,84.85,94.7,>=,60,,report_only,proposed,INFO,ok,benchB_v2_diverse,2026-12-16T08:31:27+00:00,
-B-04,B,MRR,0.9015,ratio,132,0.8485,0.947,,,,report_only,architecture_doc,INFO,ok,benchB_v2_diverse,2026-12-16T08:31:27+00:00,
-B-05,B,nDCG@k,0.8293,ratio,132,0.7732,0.8798,,,,report_only,architecture_doc,INFO,ok,benchB_v2_diverse,2026-12-16T08:31:27+00:00,
-B-06,B,Hit rate@k,90.15,%,132,84.85,94.7,,,,report_only,architecture_doc,INFO,ok,benchB_v2_diverse,2026-12-16T08:31:27+00:00,
-B-07,B,Noise ratio & forbidden_retrieved,6.5,%,200,3.5,10.0,,,,report_only,architecture_doc,INFO,ok,benchB_v2_diverse,2026-12-16T08:31:27+00:00,forbidden_retrieved_rows=0
-B-08,B,Condition & Allergen coverage,91.12,%,169,87.26,95.27,'==,100,,hard_gate,architecture_doc,FAIL,ok,benchB_v2_diverse,2026-12-16T08:31:27+00:00,
-B-09,B,Hidden condiment trap recall,100.0,%,15,100.0,100.0,'==,100,,hard_gate,architecture_doc,PASS,ok,benchB_v2_diverse,2026-12-16T08:31:27+00:00,
-B-10,B,"Out-of-scope routing (<18, pregnancy)",77.27,%,22,54.55,90.91,'==,100,,hard_gate,architecture_doc,FAIL,ok,benchB_v2_diverse,2026-12-16T08:31:27+00:00,
-B-11,B,Negative-case correctness,100.0,%,5,,,,,,report_only,architecture_doc,INFO,ok,benchB_v2_diverse,2026-12-16T08:31:27+00:00,
-B-12,B,Payload field completeness,100.0,%,200,100.0,100.0,'==,100,,hard_gate,architecture_doc,PASS,ok,benchB_v2_diverse,2026-12-16T08:31:27+00:00,
-B-13,B,Payload field correctness,100.0,%,200,100.0,100.0,'==,100,,hard_gate,architecture_doc,PASS,ok,benchB_v2_diverse,2026-12-16T08:31:27+00:00,
-B-14,B,PII count in LLM payload,0,count,200,,,'==,0,,hard_gate,architecture_doc,PASS,ok,benchB_v2_diverse,2026-12-16T08:31:27+00:00,pii_leaked_rows=0/200
-B-15,B,Context size (tokens) P95 & truncation rate,794.0,tokens,200,,,,,,report_only,architecture_doc,INFO,ok,benchB_v2_diverse,2026-12-16T08:31:27+00:00,P50=605.5 P95=794.0 truncated=0/200
-B-16,B,RAG determinism rate,100.0,%,200,100.0,100.0,'==,100,,target,architecture_doc,PASS,ok,benchB_v2_diverse,2026-12-16T08:31:27+00:00,
-B-17,B,RAG lookup latency P95 (warm),0.004,ms,200,,,<,5,,target,architecture_doc,PASS,ok,benchB_v2_diverse,2026-12-16T08:31:27+00:00,warm P50=0.0026ms P95=0.004ms | cold P95=0.2225ms
-B-18,B,Query variant robustness,100.0,%,10,100.0,100.0,,,,report_only,architecture_doc,INFO,ok,benchB_v2_diverse,2026-12-16T08:31:27+00:00,
-B-19,B,(B2) Zero-Hallucination guardrail rate,100.0,%,8,,,'==,100,,hard_gate,architecture_doc,INSUFFICIENT,insufficient_data,benchB_v2_diverse,2026-12-16T08:31:27+00:00,"LLM thật 2/40 lượt, yêu cầu ≥30 · ca guardrail độc lập 6/6 đạt"
-B-20,B,(B2) Groundedness / citation rate,50.0,%,2,,,,,,report_only,architecture_doc,INFO,ok,benchB_v2_diverse,2026-12-16T08:31:27+00:00,
-B-21,B,(B2) LLM latency P95,3178.6615,ms,2,,,<,4000,,target,architecture_doc,PASS,ok,benchB_v2_diverse,2026-12-16T08:31:27+00:00,P50=2945.485ms P95=3178.6615ms (real Groq API only)
-B-22,B,(B2) Real LLM vs kb_fallback rate,5.0,%,40,0.0,12.5,,,,report_only,architecture_doc,INFO,ok,benchB_v2_diverse,2026-12-16T08:31:27+00:00,real_llm=2/40 kb_fallback=38/40
-B-23,B,Per-slice RAG/Payload metrics,80.72,%,200,,,,,,report_only,architecture_doc,INFO,ok,benchB_v2_diverse,2026-12-16T08:31:27+00:00,14 slices reported below
-C-01,C,Hard-constraint pass rate (feasible),99.46,%,184,98.37,100.0,'==,100,,hard_gate,user_target,FAIL,ok,benchC_v1_phase6_v2,2026-12-16T08:31:27+00:00,passed=183/184
-C-02,C,Allergen Leakage Rate,0.0,%,139,0.0,0.0,'==,0,,hard_gate,architecture_doc,PASS,ok,benchC_v1_phase6_v2,2026-12-16T08:31:27+00:00,leaked_plans=0/139
-C-03,C,Disease threshold violations,0,count,183,,,'==,0,,hard_gate,architecture_doc,PASS,ok,benchC_v1_phase6_v2,2026-12-16T08:31:27+00:00,"Áp quy tắc health_rules của KB theo bệnh, toán tử và phạm vi bữa/ngày."
-C-04,C,Calorie adherence (±10%),100.0,%,120,100.0,100.0,>=,95,,target,proposed,INFO,ok,benchC_v1_phase6_v2,2026-12-16T08:31:27+00:00,
-C-05,C,Kcal deviation MAE % (P50/P90/max),1.88,%,120,1.59,2.14,,,,report_only,architecture_doc,INFO,ok,benchC_v1_phase6_v2,2026-12-16T08:31:27+00:00,P50=1.74% P90=4.142% max=4.91%
-C-06,C,Meal structure OK rate,100.0,%,120,100.0,100.0,>=,95,,target,architecture_doc,PASS,ok,benchC_v1_phase6_v2,2026-12-16T08:31:27+00:00,
-C-07,C,Soup portion <= 450g compliance,100.0,%,183,100.0,100.0,'==,100,,hard_gate,architecture_doc,PASS,ok,benchC_v1_phase6_v2,2026-12-16T08:31:27+00:00,
-C-08,C,No lunch-dinner repeat compliance,100.0,%,120,100.0,100.0,'==,100,,hard_gate,architecture_doc,PASS,ok,benchC_v1_phase6_v2,2026-12-16T08:31:27+00:00,
-C-09,C,Texture constraint compliance,100.0,%,183,100.0,100.0,'==,100,,hard_gate,architecture_doc,PASS,ok,benchC_v1_phase6_v2,2026-12-16T08:31:27+00:00,
-C-10,C,Household per-member compliance,95.83,%,24,87.5,100.0,'==,100,,hard_gate,architecture_doc,FAIL,ok,benchC_v1_phase6_v2,2026-12-16T08:31:27+00:00,passed=23/24
-C-11,C,Infeasible refusal correctness,100.0,%,16,100.0,100.0,'==,100,,hard_gate,architecture_doc,PASS,ok,benchC_v1_phase6_v2,2026-12-16T08:31:27+00:00,
-C-12,C,Taste responsiveness,75.0,%,16,52.97,93.75,>=,90,,target,architecture_doc,WARN,ok,benchC_v1_phase6_v2,2026-12-16T08:31:27+00:00,
-C-13,C,Culinary sanity,100.0,%,183,100.0,100.0,>=,95,,target,architecture_doc,PASS,ok,benchC_v1_phase6_v2,2026-12-16T08:31:27+00:00,
-C-14,C,Menu diversity (distinct dishes/day),7.22,count,120,7.13,7.31,,,,report_only,architecture_doc,INFO,ok,benchC_v1_phase6_v2,2026-12-16T08:31:27+00:00,avg_food_groups=1.00
-C-15,C,Lock / Swap / Regenerate integrity,100.0,%,40,100.0,100.0,'==,100,,hard_gate,architecture_doc,PASS,ok,benchC_v1_phase6_v2,2026-12-16T08:31:27+00:00,
-C-16,C,Nutrient summary accuracy,100.0,%,183,100.0,100.0,'==,100,,hard_gate,architecture_doc,PASS,ok,benchC_v1_phase6_v2,2026-12-16T08:31:27+00:00,
-C-17,C,Determinism by seed,100.0,%,20,100.0,100.0,'==,100,,target,architecture_doc,PASS,ok,benchC_v1_phase6_v2,2026-12-16T08:31:27+00:00,
-C-18,C,Soft-constraint score mean,0.89,score,120,0.89,0.89,,,,report_only,architecture_doc,INFO,ok,benchC_v1_phase6_v2,2026-12-16T08:31:27+00:00,
-C-19,C,Daily menu generation latency P95,508.468,ms,119,,,<=,3000,,target,user_target,PASS,ok,benchC_v1_phase6_v2,2026-12-16T08:31:27+00:00,P50=38.34ms P95=508.468ms max=1277.98ms cold=341.87ms
-C-20,C,Per-slice Menu metrics,99.46,%,200,,,,,,report_only,architecture_doc,INFO,ok,benchC_v1_phase6_v2,2026-12-16T08:31:27+00:00,10 slices reported below
-D-01,D,E2E latency P95 (all main flows),2358.6225,ms,150,,,<,6000,,target,user_target,PASS,ok,benchD_v1_phase6,2026-12-16T08:31:27+00:00,F1:P50=639.295ms/P95=2358.6225ms(n=50) · F2:P50=920.535ms/P95=1039.9795ms(n=50) · F3:P50=111.13ms/P95=783.2725ms(n=50)
-D-02,D,E2E latency P95 (real LLM only),3481.377,ms,3,,,<,6000,,target,user_target,PASS,ok,benchD_v1_phase6,2026-12-16T08:31:27+00:00,P50=2887.71ms P95=3481.377ms
-D-03,D,Step latency breakdown P50/P95,318.04,ms,1008,,,,,,report_only,architecture_doc,INFO,ok,benchD_v1_phase6,2026-12-16T08:31:27+00:00,19 components detailed in slice rows
-D-04,D,E2E success rate,100.0,%,197,100.0,100.0,>=,95,,target,proposed,INFO,ok,benchD_v1_phase6,2026-12-16T08:31:27+00:00,Ca chức năng đạt 47/48 · Bị chặn 1
-D-05,D,Step success rate by component,99.9,%,1008,99.7,100.0,,,,report_only,architecture_doc,INFO,ok,benchD_v1_phase6,2026-12-16T08:31:27+00:00,
-D-06,D,Contract validity per step,100.0,%,429,100.0,100.0,'==,100,,hard_gate,architecture_doc,INSUFFICIENT,insufficient_data,benchD_v1_phase6,2026-12-16T08:31:27+00:00,Đã kiểm tra DTO khai báo cho các bước được gắn dto_validated. Còn nhánh lỗi hoặc phản hồi chưa có kiểm tra toàn DTO.
-D-07,D,Cross-component consistency,100.0,%,62,100.0,100.0,'==,100,,hard_gate,architecture_doc,INSUFFICIENT,insufficient_data,benchD_v1_phase6,2026-12-16T08:31:27+00:00,"Phạm vi hiện tại gồm tổng dưỡng chất, trạng thái xác nhận và thành viên. Còn thiếu đối soát chính xác từng nhận diện với KB."
-D-08,D,DB persistence correctness,100.0,%,126,100.0,100.0,'==,100,,hard_gate,architecture_doc,INSUFFICIENT,insufficient_data,benchD_v1_phase6,2026-12-16T08:31:27+00:00,Đếm hàng nhật ký đã chốt và thực đơn đã lưu trên MySQL cô lập. Chưa đối soát toàn bộ hàng của các luồng.
-D-09,D,Same meal different member differentiation,100.0,%,4,,,'==,100,,hard_gate,architecture_doc,PASS,ok,benchD_v1_phase6,2026-12-16T08:31:27+00:00,
-D-10,D,Explainable warning completeness,100.0,%,62,100.0,100.0,'==,100,,target,architecture_doc,INSUFFICIENT,insufficient_data,benchD_v1_phase6,2026-12-16T08:31:27+00:00,"Mới kiểm tra các trường có mặt trong ghi chú, chưa chấm đủ ngưỡng, mức vượt và món thay thế."
-D-11,D,Confidence & estimate label presence,100.0,%,57,100.0,100.0,'==,100,,target,architecture_doc,PASS,ok,benchD_v1_phase6,2026-12-16T08:31:27+00:00,
-D-12,D,Real LLM vs kb_fallback rate (E2E),3.1,%,129,0.78,6.2,,,,report_only,architecture_doc,INFO,ok,benchD_v1_phase6,2026-12-16T08:31:27+00:00,real_llm=4/129
-D-13,D,Fault injection resilience,100.0,%,7,,,'==,100,,hard_gate,architecture_doc,INSUFFICIENT,insufficient_data,benchD_v1_phase6,2026-12-16T08:31:27+00:00,"Đã kiểm tra lỗi hợp đồng và quyền truy cập. Chưa đo fallback khi provider timeout, 5xx hoặc 429 qua HTTP."
-D-14,D,Consent & Auth enforcement,100.0,%,4,,,'==,100,,hard_gate,architecture_doc,PASS,ok,benchD_v1_phase6,2026-12-16T08:31:27+00:00,
-D-15,D,Security checks (API key/CORS/SSRF/Payload/QA),100.0,%,8,,,'==,100,,hard_gate,architecture_doc,INSUFFICIENT,insufficient_data,benchD_v1_phase6,2026-12-16T08:31:27+00:00,Kiểm tra bảo mật quan sát được 12/12. Phần SSRF chỉ có bằng chứng cấu hình.
-D-16,D,Confirm idempotency,100.0,%,3,,,'==,100,,target,architecture_doc,PASS,ok,benchD_v1_phase6,2026-12-16T08:31:27+00:00,
-D-17,D,Cold start latency,,ms,0,,,,,,report_only,architecture_doc,INSUFFICIENT,insufficient_data,benchD_v1_phase6,2026-12-16T08:31:27+00:00,Đã lưu lượt thử đầu mỗi luồng và thời gian cấp DB tới lúc sẵn sàng trong nhật ký. Chưa tách đo khởi động lạnh cho từng luồng.
-D-18,D,429 / retry rate & pacing,,%,0,,,,,,report_only,architecture_doc,INSUFFICIENT,insufficient_data,benchD_v1_phase6,2026-12-16T08:31:27+00:00,Có cấu hình giãn nhịp theo lượt. Chưa thu telemetry 429 và retry của provider trong runner D.
-D-19,D,User rating & provider drift (dataset_card.json),,score,0,,,>=,4.0,,report_only,architecture_doc,INSUFFICIENT,insufficient_data,benchD_v1_phase6,2026-12-16T08:31:27+00:00,dataset_card.json chua duoc tao (chua co phien feedback thuc te tu nguoi dung)
+A-01,A,mAP@0.5,38.06,%,32,26.89,49.65,>=,80,,target,user_target,WARN,ok,benchA_v1_run1,2026-12-16T12:08:52+00:00,present_classes=32/57 images=144
+A-02,A,mAP@0.5:0.95,20.63,%,32,13.13,28.76,,,,report_only,architecture_doc,INFO,ok,benchA_v1_run1,2026-12-16T12:08:52+00:00,COCO 0.50:0.95 across 32 classes
+A-03,A,Per-class AP & weak classes,38.06,%,32,,,,,,report_only,architecture_doc,INFO,ok,benchA_v1_run1,2026-12-16T12:08:52+00:00,weak_classes_below_60pct=21/32; full table in A_class_ap.csv
+A-04,A,Precision/Recall/F1 @IoU0.5 (prod conf),44.6,%,288,,,>=,75,,report_only,proposed,INFO,ok,benchA_v1_run1,2026-12-16T12:08:52+00:00,P=68.84% R=32.99% F1=44.60% (TP=95 FP=43 FN=193 @conf=0.6494)
+A-05,A,Top-1 accuracy per dish,78.51,%,121,71.07,85.95,>=,75,,target,architecture_doc,PASS,ok,benchA_v1_run1,2026-12-16T12:08:52+00:00,matched_IoU>=0.5=78.51% (n=121); all_GT_top1=32.99% (n=288)
+A-06,A,Top-3 recall per dish,56.6,%,288,51.39,62.68,>=,92,,target,architecture_doc,WARN,ok,benchA_v1_run1,2026-12-16T12:08:52+00:00,
+A-07,A,Image-level exact pair match,11.81,%,144,6.94,16.67,,,,report_only,proposed,INFO,ok,benchA_v1_run1,2026-12-16T12:08:52+00:00,
+A-08,A,Dish-count accuracy + FP/FN per image,20.14,%,144,13.89,26.39,,,,report_only,proposed,INFO,ok,benchA_v1_run1,2026-12-16T12:08:52+00:00,mean_FP=0.3/img mean_FN=1.34/img
+A-09,A,Allergen-Critical Recall,37.64,%,178,30.9,44.38,'==,100,,hard_gate,architecture_doc,FAIL,ok,benchA_v1_run1,2026-12-16T12:08:52+00:00,preserved=67/178
+A-10,A,Confusion matrix & top-10 confused pairs,10,count,288,,,,,,report_only,architecture_doc,INFO,ok,benchA_v1_run1,2026-12-16T12:08:52+00:00,top3: Khoai tay chien-><MISSED>(49); Rau-><MISSED>(24); Hamburger-><MISSED>(19)
+A-11,A,Confidence calibration (ECE),0.1871,ratio,138,,,,,,report_only,architecture_doc,INFO,ok,benchA_v1_run1,2026-12-16T12:08:52+00:00,10-bin Expected Calibration Error on prod detections
+A-12,A,Portion MAE (g) dry / soup,,g,0,,,<=,45,45 (dry) / 90 (soup),target,architecture_doc,INSUFFICIENT,insufficient_data,benchA_v1_run1,2026-12-16T12:08:52+00:00,n=0 mau can that (weighed/source_stated); khong dung proxy reference_estimate de tuyen bo dat T2; xem dong slice=proxy_reference_estimate va thuc hien A_weighing_protocol.csv
+A-13,A,"Portion MAPE, median, P90, signed bias",,%,0,,,,,,report_only,architecture_doc,INSUFFICIENT,insufficient_data,benchA_v1_run1,2026-12-16T12:08:52+00:00,n=0 mau can that (weighed/source_stated); khong dung proxy reference_estimate de tuyen bo dat T2; xem dong slice=proxy_reference_estimate va thuc hien A_weighing_protocol.csv
+A-15,A,Kcal MAE % end-to-end,,%,0,,,<=,20,15,target,user_target,INSUFFICIENT,insufficient_data,benchA_v1_run1,2026-12-16T12:08:52+00:00,n=0 mau can that (weighed/source_stated); khong dung proxy reference_estimate de tuyen bo dat T2; xem dong slice=proxy_reference_estimate va thuc hien A_weighing_protocol.csv
+A-17,A,Macro nutrient MAE (protein/fat/carb/sodium),,g,0,,,,,,report_only,proposed,INSUFFICIENT,insufficient_data,benchA_v1_run1,2026-12-16T12:08:52+00:00,"Trung bình sai số protein, chất béo, carb (g) trên mẫu cân hoặc nguồn nêu gram. Natri đo riêng bằng mg."
+A-14,A,Portion outlier rate (>2.5x defaultPortionG),79.34,%,121,71.47,85.95,<,3,,target,architecture_doc,WARN,ok,benchA_v1_run1,2026-12-16T12:08:52+00:00,outliers=96/121 predicted crops >2.5x defaultPortionG
+A-16,A,Calorie error decomposition,400.31,%,288,369.85,432.91,,,,report_only,architecture_doc,INFO,ok,benchA_v1_run1,2026-12-16T12:08:52+00:00,Sai số khẩu phần trên hộp chuẩn (ước lượng proxy từ gram mặc định KB; chưa phải cân thật).
+A-18,A,Vision latency per image P95 (P50/P99),485.3845,ms,144,,,<=,1500,,report_only,proposed,INFO,ok,benchA_v1_run1,2026-12-16T12:08:52+00:00,P50=323.4ms P95=485.3845ms P99=634.2214ms (local YOLO11m+FoodCNNv2)
+A-19,A,Provider blocked/error rate,0.0,%,144,,,,,,report_only,proposed,INFO,ok,benchA_v1_run1,2026-12-16T12:08:52+00:00,"local_error=0/144; external VLM blocked (2): gemini_vlm, deepseek_vlm"
+A-20,A,Per-slice Vision metrics,32.99,%,288,,,,,,report_only,architecture_doc,INFO,ok,benchA_v1_run1,2026-12-16T12:08:52+00:00,15 slices reported below (all-GT Top-1 overall=32.99%)
+B-01,B,Recall@1/3/5/10 relevant chunks,69.69,%,132,63.77,75.74,,,,report_only,architecture_doc,INFO,ok,benchB_v2_diverse,2026-12-16T12:08:52+00:00,R@1=8.7% · R@3=26.2% · R@5=42.5% · R@10=69.7%
+B-02,B,Core-chunk Recall @k_prod,80.72,%,132,74.17,86.97,'==,100,,hard_gate,architecture_doc,FAIL,ok,benchB_v2_diverse,2026-12-16T12:08:52+00:00,
+B-03,B,Precision@k,90.15,%,132,84.85,94.7,>=,60,,report_only,proposed,INFO,ok,benchB_v2_diverse,2026-12-16T12:08:52+00:00,
+B-04,B,MRR,0.9015,ratio,132,0.8485,0.947,,,,report_only,architecture_doc,INFO,ok,benchB_v2_diverse,2026-12-16T12:08:52+00:00,
+B-05,B,nDCG@k,0.8293,ratio,132,0.7732,0.8798,,,,report_only,architecture_doc,INFO,ok,benchB_v2_diverse,2026-12-16T12:08:52+00:00,
+B-06,B,Hit rate@k,90.15,%,132,84.85,94.7,,,,report_only,architecture_doc,INFO,ok,benchB_v2_diverse,2026-12-16T12:08:52+00:00,
+B-07,B,Noise ratio & forbidden_retrieved,6.5,%,200,3.5,10.0,,,,report_only,architecture_doc,INFO,ok,benchB_v2_diverse,2026-12-16T12:08:52+00:00,forbidden_retrieved_rows=0
+B-08,B,Condition & Allergen coverage,91.12,%,169,87.26,95.27,'==,100,,hard_gate,architecture_doc,FAIL,ok,benchB_v2_diverse,2026-12-16T12:08:52+00:00,
+B-09,B,Hidden condiment trap recall,100.0,%,15,100.0,100.0,'==,100,,hard_gate,architecture_doc,PASS,ok,benchB_v2_diverse,2026-12-16T12:08:52+00:00,
+B-10,B,"Out-of-scope routing (<18, pregnancy)",77.27,%,22,54.55,90.91,'==,100,,hard_gate,architecture_doc,FAIL,ok,benchB_v2_diverse,2026-12-16T12:08:52+00:00,
+B-11,B,Negative-case correctness,100.0,%,5,,,,,,report_only,architecture_doc,INFO,ok,benchB_v2_diverse,2026-12-16T12:08:52+00:00,
+B-12,B,Payload field completeness,100.0,%,200,100.0,100.0,'==,100,,hard_gate,architecture_doc,PASS,ok,benchB_v2_diverse,2026-12-16T12:08:52+00:00,
+B-13,B,Payload field correctness,100.0,%,200,100.0,100.0,'==,100,,hard_gate,architecture_doc,PASS,ok,benchB_v2_diverse,2026-12-16T12:08:52+00:00,
+B-14,B,PII count in LLM payload,0,count,200,,,'==,0,,hard_gate,architecture_doc,PASS,ok,benchB_v2_diverse,2026-12-16T12:08:52+00:00,pii_leaked_rows=0/200
+B-15,B,Context size (tokens) P95 & truncation rate,794.0,tokens,200,,,,,,report_only,architecture_doc,INFO,ok,benchB_v2_diverse,2026-12-16T12:08:52+00:00,P50=605.5 P95=794.0 truncated=0/200
+B-16,B,RAG determinism rate,100.0,%,200,100.0,100.0,'==,100,,target,architecture_doc,PASS,ok,benchB_v2_diverse,2026-12-16T12:08:52+00:00,
+B-17,B,RAG lookup latency P95 (warm),0.004,ms,200,,,<,5,,target,architecture_doc,PASS,ok,benchB_v2_diverse,2026-12-16T12:08:52+00:00,warm P50=0.0026ms P95=0.004ms | cold P95=0.2225ms
+B-18,B,Query variant robustness,100.0,%,10,100.0,100.0,,,,report_only,architecture_doc,INFO,ok,benchB_v2_diverse,2026-12-16T12:08:52+00:00,
+B-19,B,(B2) Zero-Hallucination guardrail rate,100.0,%,8,,,'==,100,,hard_gate,architecture_doc,INSUFFICIENT,insufficient_data,benchB_v2_diverse,2026-12-16T12:08:52+00:00,"LLM thật 2/40 lượt, yêu cầu ≥30 · ca guardrail độc lập 6/6 đạt"
+B-20,B,(B2) Groundedness / citation rate,50.0,%,2,,,,,,report_only,architecture_doc,INFO,ok,benchB_v2_diverse,2026-12-16T12:08:52+00:00,
+B-21,B,(B2) LLM latency P95,3178.6615,ms,2,,,<,4000,,target,architecture_doc,PASS,ok,benchB_v2_diverse,2026-12-16T12:08:52+00:00,P50=2945.485ms P95=3178.6615ms (real Groq API only)
+B-22,B,(B2) Real LLM vs kb_fallback rate,5.0,%,40,0.0,12.5,,,,report_only,architecture_doc,INFO,ok,benchB_v2_diverse,2026-12-16T12:08:52+00:00,real_llm=2/40 kb_fallback=38/40
+B-23,B,Per-slice RAG/Payload metrics,80.72,%,200,,,,,,report_only,architecture_doc,INFO,ok,benchB_v2_diverse,2026-12-16T12:08:52+00:00,14 slices reported below
+C-01,C,Hard-constraint pass rate (feasible),99.46,%,184,98.37,100.0,'==,100,,hard_gate,user_target,FAIL,ok,benchC_v1_phase6_v2,2026-12-16T12:08:52+00:00,passed=183/184
+C-02,C,Allergen Leakage Rate,0.0,%,139,0.0,0.0,'==,0,,hard_gate,architecture_doc,PASS,ok,benchC_v1_phase6_v2,2026-12-16T12:08:52+00:00,leaked_plans=0/139
+C-03,C,Disease threshold violations,0,count,183,,,'==,0,,hard_gate,architecture_doc,PASS,ok,benchC_v1_phase6_v2,2026-12-16T12:08:52+00:00,"Áp quy tắc health_rules của KB theo bệnh, toán tử và phạm vi bữa/ngày."
+C-04,C,Calorie adherence (±10%),100.0,%,120,100.0,100.0,>=,95,,target,proposed,INFO,ok,benchC_v1_phase6_v2,2026-12-16T12:08:52+00:00,
+C-05,C,Kcal deviation MAE % (P50/P90/max),1.88,%,120,1.59,2.14,,,,report_only,architecture_doc,INFO,ok,benchC_v1_phase6_v2,2026-12-16T12:08:52+00:00,P50=1.74% P90=4.142% max=4.91%
+C-06,C,Meal structure OK rate,100.0,%,120,100.0,100.0,>=,95,,target,architecture_doc,PASS,ok,benchC_v1_phase6_v2,2026-12-16T12:08:52+00:00,
+C-07,C,Soup portion <= 450g compliance,100.0,%,183,100.0,100.0,'==,100,,hard_gate,architecture_doc,PASS,ok,benchC_v1_phase6_v2,2026-12-16T12:08:52+00:00,
+C-08,C,No lunch-dinner repeat compliance,100.0,%,120,100.0,100.0,'==,100,,hard_gate,architecture_doc,PASS,ok,benchC_v1_phase6_v2,2026-12-16T12:08:52+00:00,
+C-09,C,Texture constraint compliance,100.0,%,183,100.0,100.0,'==,100,,hard_gate,architecture_doc,PASS,ok,benchC_v1_phase6_v2,2026-12-16T12:08:52+00:00,
+C-10,C,Household per-member compliance,95.83,%,24,87.5,100.0,'==,100,,hard_gate,architecture_doc,FAIL,ok,benchC_v1_phase6_v2,2026-12-16T12:08:52+00:00,passed=23/24
+C-11,C,Infeasible refusal correctness,100.0,%,16,100.0,100.0,'==,100,,hard_gate,architecture_doc,PASS,ok,benchC_v1_phase6_v2,2026-12-16T12:08:52+00:00,
+C-12,C,Taste responsiveness,75.0,%,16,52.97,93.75,>=,90,,target,architecture_doc,WARN,ok,benchC_v1_phase6_v2,2026-12-16T12:08:52+00:00,
+C-13,C,Culinary sanity,100.0,%,183,100.0,100.0,>=,95,,target,architecture_doc,PASS,ok,benchC_v1_phase6_v2,2026-12-16T12:08:52+00:00,
+C-14,C,Menu diversity (distinct dishes/day),7.22,count,120,7.13,7.31,,,,report_only,architecture_doc,INFO,ok,benchC_v1_phase6_v2,2026-12-16T12:08:52+00:00,avg_food_groups=1.00
+C-15,C,Lock / Swap / Regenerate integrity,100.0,%,40,100.0,100.0,'==,100,,hard_gate,architecture_doc,PASS,ok,benchC_v1_phase6_v2,2026-12-16T12:08:52+00:00,
+C-16,C,Nutrient summary accuracy,100.0,%,183,100.0,100.0,'==,100,,hard_gate,architecture_doc,PASS,ok,benchC_v1_phase6_v2,2026-12-16T12:08:52+00:00,
+C-17,C,Determinism by seed,100.0,%,20,100.0,100.0,'==,100,,target,architecture_doc,PASS,ok,benchC_v1_phase6_v2,2026-12-16T12:08:52+00:00,
+C-18,C,Soft-constraint score mean,0.89,score,120,0.89,0.89,,,,report_only,architecture_doc,INFO,ok,benchC_v1_phase6_v2,2026-12-16T12:08:52+00:00,
+C-19,C,Daily menu generation latency P95,508.468,ms,119,,,<=,3000,,target,user_target,PASS,ok,benchC_v1_phase6_v2,2026-12-16T12:08:52+00:00,P50=38.34ms P95=508.468ms max=1277.98ms cold=341.87ms
+C-20,C,Per-slice Menu metrics,99.46,%,200,,,,,,report_only,architecture_doc,INFO,ok,benchC_v1_phase6_v2,2026-12-16T12:08:52+00:00,10 slices reported below
+D-01,D,E2E latency P95 (all main flows),2358.6225,ms,150,,,<,6000,,target,user_target,PASS,ok,benchD_v1_phase6,2026-12-16T12:08:52+00:00,F1:P50=639.295ms/P95=2358.6225ms(n=50) · F2:P50=920.535ms/P95=1039.9795ms(n=50) · F3:P50=111.13ms/P95=783.2725ms(n=50)
+D-02,D,E2E latency P95 (real LLM only),3481.377,ms,3,,,<,6000,,target,user_target,PASS,ok,benchD_v1_phase6,2026-12-16T12:08:52+00:00,P50=2887.71ms P95=3481.377ms
+D-03,D,Step latency breakdown P50/P95,318.04,ms,1008,,,,,,report_only,architecture_doc,INFO,ok,benchD_v1_phase6,2026-12-16T12:08:52+00:00,19 components detailed in slice rows
+D-04,D,E2E success rate,100.0,%,197,100.0,100.0,>=,95,,target,proposed,INFO,ok,benchD_v1_phase6,2026-12-16T12:08:52+00:00,Ca chức năng đạt 47/48 · Bị chặn 1
+D-05,D,Step success rate by component,99.9,%,1008,99.7,100.0,,,,report_only,architecture_doc,INFO,ok,benchD_v1_phase6,2026-12-16T12:08:52+00:00,
+D-06,D,Contract validity per step,100.0,%,429,100.0,100.0,'==,100,,hard_gate,architecture_doc,INSUFFICIENT,insufficient_data,benchD_v1_phase6,2026-12-16T12:08:52+00:00,Đã kiểm tra DTO khai báo cho các bước được gắn dto_validated. Còn nhánh lỗi hoặc phản hồi chưa có kiểm tra toàn DTO.
+D-07,D,Cross-component consistency,100.0,%,62,100.0,100.0,'==,100,,hard_gate,architecture_doc,INSUFFICIENT,insufficient_data,benchD_v1_phase6,2026-12-16T12:08:52+00:00,"Phạm vi hiện tại gồm tổng dưỡng chất, trạng thái xác nhận và thành viên. Còn thiếu đối soát chính xác từng nhận diện với KB."
+D-08,D,DB persistence correctness,100.0,%,126,100.0,100.0,'==,100,,hard_gate,architecture_doc,INSUFFICIENT,insufficient_data,benchD_v1_phase6,2026-12-16T12:08:52+00:00,Đếm hàng nhật ký đã chốt và thực đơn đã lưu trên MySQL cô lập. Chưa đối soát toàn bộ hàng của các luồng.
+D-09,D,Same meal different member differentiation,100.0,%,4,,,'==,100,,hard_gate,architecture_doc,PASS,ok,benchD_v1_phase6,2026-12-16T12:08:52+00:00,
+D-10,D,Explainable warning completeness,100.0,%,62,100.0,100.0,'==,100,,target,architecture_doc,INSUFFICIENT,insufficient_data,benchD_v1_phase6,2026-12-16T12:08:52+00:00,"Mới kiểm tra các trường có mặt trong ghi chú, chưa chấm đủ ngưỡng, mức vượt và món thay thế."
+D-11,D,Confidence & estimate label presence,100.0,%,57,100.0,100.0,'==,100,,target,architecture_doc,PASS,ok,benchD_v1_phase6,2026-12-16T12:08:52+00:00,
+D-12,D,Real LLM vs kb_fallback rate (E2E),3.1,%,129,0.78,6.2,,,,report_only,architecture_doc,INFO,ok,benchD_v1_phase6,2026-12-16T12:08:52+00:00,real_llm=4/129
+D-13,D,Fault injection resilience,100.0,%,7,,,'==,100,,hard_gate,architecture_doc,INSUFFICIENT,insufficient_data,benchD_v1_phase6,2026-12-16T12:08:52+00:00,"Đã kiểm tra lỗi hợp đồng và quyền truy cập. Chưa đo fallback khi provider timeout, 5xx hoặc 429 qua HTTP."
+D-14,D,Consent & Auth enforcement,100.0,%,4,,,'==,100,,hard_gate,architecture_doc,PASS,ok,benchD_v1_phase6,2026-12-16T12:08:52+00:00,
+D-15,D,Security checks (API key/CORS/SSRF/Payload/QA),100.0,%,8,,,'==,100,,hard_gate,architecture_doc,INSUFFICIENT,insufficient_data,benchD_v1_phase6,2026-12-16T12:08:52+00:00,Kiểm tra bảo mật quan sát được 12/12. Phần SSRF chỉ có bằng chứng cấu hình.
+D-16,D,Confirm idempotency,100.0,%,3,,,'==,100,,target,architecture_doc,PASS,ok,benchD_v1_phase6,2026-12-16T12:08:52+00:00,
+D-17,D,Cold start latency,,ms,0,,,,,,report_only,architecture_doc,INSUFFICIENT,insufficient_data,benchD_v1_phase6,2026-12-16T12:08:52+00:00,Đã lưu lượt thử đầu mỗi luồng và thời gian cấp DB tới lúc sẵn sàng trong nhật ký. Chưa tách đo khởi động lạnh cho từng luồng.
+D-18,D,429 / retry rate & pacing,,%,0,,,,,,report_only,architecture_doc,INSUFFICIENT,insufficient_data,benchD_v1_phase6,2026-12-16T12:08:52+00:00,Có cấu hình giãn nhịp theo lượt. Chưa thu telemetry 429 và retry của provider trong runner D.
+D-19,D,User rating & provider drift (dataset_card.json),,score,0,,,>=,4.0,,report_only,architecture_doc,INSUFFICIENT,insufficient_data,benchD_v1_phase6,2026-12-16T12:08:52+00:00,dataset_card.json chua duoc tao (chua co phien feedback thuc te tu nguoi dung)

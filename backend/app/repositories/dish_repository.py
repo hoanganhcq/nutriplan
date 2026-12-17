@@ -34,9 +34,11 @@ def find(db, dish_id):
 def import_vietfood(db, food, source, *, refresh_nutrition=False, attributes=None):
     import json
 
+    from app.services import nutrition_service
+
     attributes = attributes or {}
     nutrition = food["nutrition"]
-    values = nutrition["values"]
+    values = nutrition_service.resolved_values(food["food_id"], nutrition["values"])
     update = "food_id = LAST_INSERT_ID(food_id)"
     if refresh_nutrition:
         columns = (

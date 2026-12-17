@@ -75,6 +75,46 @@ def catalog_portion(nutrition, definitions, grams):
     return result
 
 
+def resolved_legacy_portion(row, grams):
+    """Resolve all 11 nutrients for custom/legacy DB rows via recipe pipeline."""
+    from app.services import recipe_decomposition
+
+    values = recipe_decomposition.resolve_legacy_dish_row(row)
+    return display_portion(
+        catalog_portion({"values": values, "extra_values": {}}, {}, grams)
+    )
+
+
+def resolved_values(food_id, raw_values):
+    """Resolve all 11 KB nutrients via KB -> FAO/INFOODS recipe reference."""
+    raw_values = raw_values or {}
+    ref = (
+        _load_vietnamese_reference().get("foods", {}).get(food_id, {})
+        if food_id
+        else {}
+    )
+    resolved = {}
+    for kb_key in CATALOG_KEYS.values():
+        val = raw_values.get(kb_key)
+        if val is not None:
+            resolved[kb_key] = float(val)
+        elif kb_key in ref and ref[kb_key] is not None:
+            resolved[kb_key] = float(ref[kb_key])
+        else:
+            resolved[kb_key] = 0.0
+    return resolved
+
+
+def resolved_catalog_portion(food_id, nutrition, definitions, grams):
+    """Compute complete 11-nutrient portion with zero missing cells."""
+    complete_values = resolved_values(food_id, nutrition.get("values"))
+    complete_nutrition = {
+        **nutrition,
+        "values": complete_values,
+    }
+    return display_portion(catalog_portion(complete_nutrition, definitions, grams))
+
+
 def display_portion(known):
     return {
         key: known.get(key) if known.get(key) is not None else 0.0
@@ -112,6 +152,7 @@ METRICS = {
 
 
 _ESTIMATES_CACHE: tuple[tuple[int, int] | None, dict] | None = None
+_VN_REF_CACHE: tuple[tuple[int, int] | None, dict] | None = None
 
 
 def _load_estimates():
@@ -126,6 +167,24 @@ def _load_estimates():
         return _ESTIMATES_CACHE[1]
     data = json.loads(path.read_text(encoding="utf-8"))
     _ESTIMATES_CACHE = (sig, data)
+    return data
+
+
+def _load_vietnamese_reference():
+    global _VN_REF_CACHE
+    path = vietfood.KB_DIR / "data/nutrition_vietnamese_reference.json"
+    try:
+        st = path.stat()
+        sig = (st.st_mtime_ns, st.st_size)
+    except OSError:
+        sig = None
+    if _VN_REF_CACHE is not None and _VN_REF_CACHE[0] == sig:
+        return _VN_REF_CACHE[1]
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        data = {"foods": {}}
+    _VN_REF_CACHE = (sig, data)
     return data
 
 
